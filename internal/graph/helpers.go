@@ -1635,14 +1635,6 @@ func sceneSupportingStatesFromInput(inputs []*model.SceneSupportingStateInput) (
 	return supporting, nil
 }
 
-func loadAndMapScene(ctx context.Context, r *mutationResolver, id string) (*model.Scene, error) {
-	s, err := r.Store.GetScene(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	return mapScene(ctx, r.StateReader, r.TargetResolver, r.Store, s), nil
-}
-
 // computeScenePresentRooms returns the rooms whose resolved-device set
 // overlaps the scene's resolved-device set. The intersection resolves actions
 // exactly as scene-apply does, expression targets included, so a scene whose
@@ -1980,26 +1972,6 @@ func storedAutomationNodes(g store.AutomationGraph) []store.CreateAutomationNode
 		nodes[i] = store.CreateAutomationNodeParams{ID: n.ID, Type: n.Type, Config: n.Config, PositionX: n.PositionX, PositionY: n.PositionY}
 	}
 	return nodes
-}
-
-// validateAutomationMacros checks the definitions and that every macro
-// reference resolves. Saves of drafts run only this check: an incomplete
-// graph may be stored and reports itself through compilable, but a broken
-// macro is never a draft state.
-func validateAutomationMacros(definitions string, nodes []store.CreateAutomationNodeParams) error {
-	defs, err := automation.ParseDefinitions(definitions)
-	if err != nil {
-		return fmt.Errorf("automation validation failed: %w", err)
-	}
-	if err := defs.Validate(); err != nil {
-		return fmt.Errorf("automation validation failed: %w", err)
-	}
-	for _, n := range nodes {
-		if _, err := defs.ExpandNodeConfig(automation.NodeType(n.Type), n.Config); err != nil {
-			return fmt.Errorf("automation validation failed: node %s: %w", n.ID, err)
-		}
-	}
-	return nil
 }
 
 // validateAutomationReferences checks a graph and its definitions as they would be

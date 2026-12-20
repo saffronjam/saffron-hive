@@ -110,7 +110,6 @@ type mockStore struct {
 	floorplan           *store.Floorplan
 	stateSamples        []store.StateHistoryPoint
 	activityEvents      []store.ActivityEvent
-	activityCounter     int64
 	devices             map[device.DeviceID]device.Device
 	zigbeeMetadata      map[device.DeviceID]zigbeemetadata.Metadata
 	imageSources        map[device.DeviceID][]string

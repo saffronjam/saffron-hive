@@ -20,20 +20,11 @@ const (
 // RunRetention prunes old activity events on a fixed interval. Blocks until
 // ctx is cancelled.
 func RunRetention(ctx context.Context, s activityStore) {
-	store.RunRetention(ctx, logger, activityPruner{s}, retentionConfig())
-}
-
-// PruneOnce runs a single retention pass. Intended for tests.
-func PruneOnce(ctx context.Context, s activityStore) {
-	store.PruneOnce(ctx, logger, activityPruner{s}, retentionConfig())
-}
-
-func retentionConfig() store.RetentionConfig {
-	return store.RetentionConfig{
+	store.RunRetention(ctx, logger, activityPruner{s}, store.RetentionConfig{
 		SettingKey:  RetentionSettingKey,
 		DefaultDays: DefaultRetentionDays,
 		Label:       "activity events",
-	}
+	})
 }
 
 type activityPruner struct{ s activityStore }

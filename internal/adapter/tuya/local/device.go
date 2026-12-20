@@ -205,24 +205,6 @@ func (d *Device) ReadMessage(timeout time.Duration) (map[string]any, error) {
 	return extractDPS(stripVersionHeader(plain)), nil
 }
 
-// Status queries the device and waits for the reply (one-shot; not for use
-// alongside a read loop).
-func (d *Device) Status(timeout time.Duration) (map[string]any, error) {
-	if err := d.SendStatusQuery(); err != nil {
-		return nil, err
-	}
-	return d.readDPS(timeout)
-}
-
-// SetValues sends a CONTROL command and consumes the ack (one-shot).
-func (d *Device) SetValues(dps map[string]any, timeout time.Duration) error {
-	if err := d.SendControl(dps); err != nil {
-		return err
-	}
-	_, _ = d.readDPS(timeout)
-	return nil
-}
-
 func (d *Device) writeFrame(command uint32, payload []byte) error {
 	frame := encodeFrame(d.nextSeq(), command, payload, d.hmacKey())
 	_ = d.conn.SetWriteDeadline(time.Now().Add(8 * time.Second))
@@ -250,30 +232,6 @@ func (d *Device) readFrame(timeout time.Duration) (message, error) {
 			return message{}, err
 		}
 	}
-}
-
-// readDPS reads frames until one decrypts to a JSON object containing dps.
-func (d *Device) readDPS(timeout time.Duration) (map[string]any, error) {
-	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		msg, err := d.readFrame(time.Until(deadline))
-		if err != nil {
-			return nil, err
-		}
-		if len(msg.payload) == 0 {
-			continue
-		}
-		plain, err := aesECBDecrypt(d.cryptoKey(), msg.payload)
-		if err != nil {
-			continue
-		}
-		plain = stripVersionHeader(plain)
-		dps := extractDPS(plain)
-		if dps != nil {
-			return dps, nil
-		}
-	}
-	return nil, fmt.Errorf("no dps in response")
 }
 
 func stripVersionHeader(p []byte) []byte {

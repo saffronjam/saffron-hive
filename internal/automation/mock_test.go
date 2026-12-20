@@ -15,14 +15,12 @@ type mockStateReader struct {
 	devices []device.Device
 	states  map[device.DeviceID]*device.DeviceState
 	configs map[device.DeviceID][]device.AttributeValue
-	groups  map[device.GroupID][]device.DeviceID
 }
 
 func newMockStateReader() *mockStateReader {
 	return &mockStateReader{
 		states:  make(map[device.DeviceID]*device.DeviceState),
 		configs: make(map[device.DeviceID][]device.AttributeValue),
-		groups:  make(map[device.GroupID][]device.DeviceID),
 	}
 }
 
@@ -66,10 +64,8 @@ func (m *mockStateReader) ListGroups() []device.Group { return nil }
 
 func (m *mockStateReader) ListGroupMembers(_ device.GroupID) []device.GroupMember { return nil }
 
-func (m *mockStateReader) ResolveGroupDevices(gid device.GroupID) []device.DeviceID {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return m.groups[gid]
+func (m *mockStateReader) ResolveGroupDevices(device.GroupID) []device.DeviceID {
+	return nil
 }
 
 func (m *mockStateReader) addDevice(d device.Device) {
@@ -90,22 +86,12 @@ func (m *mockStateReader) setDeviceConfiguration(id device.DeviceID, values []de
 	m.configs[id] = append([]device.AttributeValue(nil), values...)
 }
 
-func (m *mockStateReader) setGroupDevices(gid device.GroupID, deviceIDs []device.DeviceID) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.groups[gid] = deviceIDs
-}
-
-// mockStore satisfies the automationStore narrow interface plus
-// device.TargetResolver (tests pass the same mock as both). All five
-// test-helper methods configure in-memory fixtures the engine/action code
-// then reads through the interface methods.
+// mockStore satisfies automationStore and device.TargetResolver.
 type mockStore struct {
 	mu           sync.RWMutex
 	automations  []store.Automation
 	nodes        map[string][]store.AutomationNode
 	edges        map[string][]store.AutomationEdge
-	sceneErr     map[string]error
 	scenes       map[string]store.Scene
 	groupMembers map[string][]store.GroupMember
 	roomMembers  map[string][]device.DeviceID
@@ -118,7 +104,6 @@ func newMockStore() *mockStore {
 	return &mockStore{
 		nodes:        make(map[string][]store.AutomationNode),
 		edges:        make(map[string][]store.AutomationEdge),
-		sceneErr:     make(map[string]error),
 		scenes:       make(map[string]store.Scene),
 		groupMembers: make(map[string][]store.GroupMember),
 		roomMembers:  make(map[string][]device.DeviceID),
@@ -131,9 +116,6 @@ func newMockStore() *mockStore {
 func (m *mockStore) GetScene(_ context.Context, id string) (store.Scene, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	if err, ok := m.sceneErr[id]; ok {
-		return store.Scene{}, err
-	}
 	sc, ok := m.scenes[id]
 	if !ok {
 		return store.Scene{}, sql.ErrNoRows
@@ -309,12 +291,6 @@ func (m *mockStore) removeAutomation(id string) {
 	m.automations = out
 	delete(m.nodes, id)
 	delete(m.edges, id)
-}
-
-func (m *mockStore) setSceneError(sceneID string, err error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.sceneErr[sceneID] = err
 }
 
 func (m *mockStore) setGroupMembers(groupID string, members []store.GroupMember) {

@@ -1,12 +1,13 @@
 # internal/
 
-All Go application code lives here. The `internal/` directory is a Go convention — the compiler prevents any external module from importing these packages, enforcing that this is private application code.
+The private Go packages live here. The `internal/` directory is a Go convention — the compiler prevents any external module from importing these packages, enforcing that this is private application code.
 
 ## Packages
 
 - `activity/` — event recorder that enriches bus events with device/room/scene/automation names and persists them; retention loop prunes old rows; in-memory ring buffer feeds the frontend live activity view.
-- `adapter/` — protocol adapters that bridge external device protocols to the internal event bus. `zigbee/` (via zigbee2mqtt over MQTT) and `tuya/` (via the Tuya cloud API) are the current adapters; more protocols drop in as sibling packages. Each adapter stamps devices with the `device.Source` of the integration that owns it, which is also the provider id the GraphQL API exposes.
+- `adapter/` — protocol adapters that bridge external device protocols to the internal event bus. `zigbee/` (via zigbee2mqtt over MQTT), `tuya/` (cloud discovery and local commands), and `dreame/` (vacuums) provide device integrations. Each adapter stamps devices with the `device.Source` of the integration that owns it, which is also the provider id the GraphQL API exposes.
 - `alarms/` — alarm-raising service, live subscription buffer, and system-health monitor. Severity-tagged actionable signals shown on the `/alarms` page; grouped by `alarm_id` in the service so consumers see one logical alarm per group with a count.
+- `assistant/` — Claude CLI invocation, per-user conversations, image attachments, the loopback MCP server, action decisions and bundled knowledge. `graph/assistant_gateway.go` mediates domain operations and their confirmation and private-input policies. Run `go generate ./internal/assistant` to refresh authoring guides.
 - `auth/` — JWT signing + validation, password hashing, bootstrap (initial user / JWT secret on first boot), HTTP middleware that injects the authenticated user into the request context.
 - `automation/` — rule engine: expr evaluation, action executor, cooldown tracking, graph-based triggers (event and cron-scheduled), hold timers for device-state triggers (`hold.go`), per-automation macros (`macro.go`), and the field change tracker behind `since()` (`changes.go`).
 - `avatars/` — per-user avatar image serving. Files live on the filesystem under a configurable data directory; the `users` table stores only the filename (UUID + extension), keeping GraphQL focused on structured data.
@@ -15,16 +16,17 @@ All Go application code lives here. The `internal/` directory is a Go convention
 - `effect/` — effect runtime: runs timed multi-track sequences ("timeline" effects) and named on-device programs ("native" effects). Handles preemption, drift detection, and per-target run lifecycle.
 - `eventbus/` — event bus interface (Publisher/Subscriber) and the channel-based implementation.
 - `graph/` — GraphQL resolver implementations (gqlgen-generated boilerplate + hand-written resolvers).
-- `history/` — persists device state samples into SQLite and exposes a retention loop that prunes them. The recorder decomposes each `EventDeviceStateChanged` into one row per non-nil scalar field so cross-device time series share a single shape.
+- `history/` — persists device state samples into SQLite. The recorder decomposes each `EventDeviceStateChanged` into one row per non-nil scalar field so cross-device time series share a single shape.
 - `logging/` — custom slog `TeeHandler` that writes to stderr **and** captures entries into a ring buffer, which the frontend `/logs` page streams via a GraphQL subscription.
 - `lightfield/` — pure canonical field, source compilers, perceptual interpolation, continuous-time motion, capability projection, and preview sampling for Vibe lighting.
 - `output/` — sole physical-write authority: target resolution, ownership preemption, coalescing, provider rate lanes, continuous sampling, retries, confirmation, and delivery events. Protocol adapters implement its actuator boundary.
 - `outputowner/` — physical-device lease coordinator shared by dynamic Scene and Effect runs.
 - `pubsub/` — tiny in-process fan-out primitives. Used by services (activity, alarms, GraphQL subscription resolvers) to broadcast events to per-subscriber buffered channels.
 - `scene/` — coordinated Manual/Vibe Scene runtime: typed plan compilation, active-run persistence, output ownership, continuous rendering, drift/membership handling, hydration, apply, and explicit stop.
+- `server/` — starts the application, wires the adapters and services, and serves the HTTP API and embedded dashboard.
 - `spatial/` — deterministic group-aware device coordinates built from placements, membership paths, linked room geometry, and seeded fallback layout.
 - `topology/` — mesh-topology persister: subscribes to `topology.scanned`, merges each scan with the stored snapshot (carrying stale parent links forward for devices that slept through it), persists, and announces `topology.updated`. Powers the map's connectivity view.
-- `store/` — database layer. `queries/*.sql` (sqlc input) → `sqlite/` (sqlc-generated Go, committed). Domain-facing wrapper methods on `*store.DB` live in `users.go`, `scenes.go`, etc. `migrations/` holds the golang-migrate schema migrations (unchanged by the sqlc pipeline). See `store/CLAUDE.md` for the query gate patterns.
+- `store/` — database layer. `queries/*.sql` (sqlc input) → `sqlite/` (sqlc-generated Go, committed). Domain-facing wrapper methods on `*store.DB` live in `users.go`, `scenes.go`, etc. `migrations/` holds the golang-migrate schema migrations (unchanged by the sqlc pipeline). See `store/AGENTS.md` for the query gate patterns.
 - `version/` — build-time version string (single const injected via ldflags at build).
 
 ## Domain behavior
@@ -67,7 +69,7 @@ avatars/             → auth/, narrow uploader/reader interfaces (uses *store.D
 effect/              → device/, eventbus/, narrow EffectStore interface
 graph/               → device/, eventbus/, activity/, alarms/, auth/, automation/, effect/, history/, scene/, narrow GraphStore interface
                        Integration lifecycle (reconnect, connection test, delete) goes through the
-                       narrow controller interfaces in resolver.go, satisfied by cmd/serve's
+                       narrow controller interfaces in resolver.go, satisfied by internal/server's
                        adapterManager, so graph/ never imports an adapter package.
 history/             → device/, eventbus/, narrow historyStore interface
 output/              → device/, eventbus/, outputowner/, narrow Store and actuator interfaces
@@ -79,4 +81,4 @@ store/               → device/, store/sqlite/ (generated)
 config/, logging/, version/  → stdlib only
 ```
 
-All wiring happens in `cmd/serve/` — no production package imports `adapter/`, `graph/`, or constructs `*store.DB` except the server entry point.
+The production service is assembled in `internal/server/`. The CLI opens the database separately for migrations and MQTT diagnostics.

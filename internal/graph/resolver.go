@@ -96,9 +96,7 @@ type IntegrationManager interface {
 	DeleteIntegration(ctx context.Context, provider string) (int, error)
 }
 
-// BootstrapTokenChecker guards the first-boot createInitialUser flow. Implemented
-// by serve.BootstrapTokenStore; declared here as a narrow interface so the graph
-// package does not depend on cmd/.
+// BootstrapTokenChecker guards the first-boot createInitialUser flow.
 type BootstrapTokenChecker interface {
 	Read() (string, error)
 	ConsumeAndDelete() error

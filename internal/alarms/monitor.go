@@ -30,7 +30,7 @@ const (
 const MonitorSource = "system.monitor"
 
 // ConnectivityProbe reports the health of the integrations the monitor watches.
-// adapterManager in cmd/serve satisfies this.
+// adapterManager in internal/server satisfies this.
 type ConnectivityProbe interface {
 	// Zigbee2MQTTEnabled reports whether the integration is configured and
 	// switched on. Broker connectivity is not evaluated at all while it is off,

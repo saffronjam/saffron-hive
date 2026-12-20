@@ -3,85 +3,12 @@ package zigbee
 import (
 	"context"
 	"encoding/json"
-	"log/slog"
-	"sync"
 	"testing"
 	"time"
 
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 )
-
-type capturedLog struct {
-	level slog.Level
-	msg   string
-}
-
-type captureHandler struct {
-	mu      sync.Mutex
-	entries []capturedLog
-}
-
-func (h *captureHandler) Enabled(_ context.Context, _ slog.Level) bool { return true }
-
-func (h *captureHandler) Handle(_ context.Context, r slog.Record) error {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	h.entries = append(h.entries, capturedLog{level: r.Level, msg: r.Message})
-	return nil
-}
-
-func (h *captureHandler) WithAttrs(_ []slog.Attr) slog.Handler { return h }
-func (h *captureHandler) WithGroup(_ string) slog.Handler      { return h }
-
-func (h *captureHandler) snapshot() []capturedLog {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	out := make([]capturedLog, len(h.entries))
-	copy(out, h.entries)
-	return out
-}
-
-// installCaptureLogger swaps slog.Default for one that records log records into
-// the returned handler. The original default is restored on test cleanup.
-func installCaptureLogger(t *testing.T) *captureHandler {
-	t.Helper()
-	prev := slog.Default()
-	h := &captureHandler{}
-	slog.SetDefault(slog.New(h))
-	t.Cleanup(func() { slog.SetDefault(prev) })
-	return h
-}
-
-func waitForWarn(t *testing.T, h *captureHandler, substr string, timeout time.Duration) capturedLog {
-	t.Helper()
-	deadline := time.After(timeout)
-	for {
-		for _, e := range h.snapshot() {
-			if e.level == slog.LevelWarn && containsString(e.msg, substr) {
-				return e
-			}
-		}
-		select {
-		case <-deadline:
-			t.Fatalf("timed out waiting for warn log containing %q", substr)
-			return capturedLog{}
-		case <-time.After(5 * time.Millisecond):
-		}
-	}
-}
-
-func containsString(s, sub string) bool {
-	if sub == "" {
-		return true
-	}
-	for i := 0; i+len(sub) <= len(s); i++ {
-		if s[i:i+len(sub)] == sub {
-			return true
-		}
-	}
-	return false
-}
 
 func registerEffectDevice(t *testing.T, adapter *ZigbeeAdapter, sw *mockStateWriter, sr *mockStateReader, friendlyName, ieee string, effectValues []string) device.Device {
 	t.Helper()

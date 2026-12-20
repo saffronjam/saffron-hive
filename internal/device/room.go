@@ -31,9 +31,6 @@ type RoomMember struct {
 	MemberID   string
 }
 
-// ErrRoomNotFound is returned when a room does not exist.
-var ErrRoomNotFound = fmt.Errorf("room not found")
-
 // ErrInvalidRoomMemberType is returned when a caller supplies a room member
 // type the system doesn't accept (e.g. "room").
 var ErrInvalidRoomMemberType = fmt.Errorf("invalid room member type")

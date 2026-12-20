@@ -12,13 +12,14 @@ RUN apk add --no-cache gcc musl-dev
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
-COPY . .
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
 # Overlay the built Svelte bundle on top of the dev placeholder so `go:embed`
 # ships the real frontend in the binary. Uses `/.` so directory contents (not
-# the web/build dir itself) merge into cmd/serve/webdist/.
-COPY --from=frontend /app/web/build/. ./cmd/serve/webdist/
+# the web/build dir itself) merge into internal/server/webdist/.
+COPY --from=frontend /app/web/build/. ./internal/server/webdist/
 ARG HIVE_VERSION=localbuild
-RUN CGO_ENABLED=1 go build -ldflags "-X github.com/saffronjam/saffron-hive/internal/version.Version=${HIVE_VERSION}" -o saffron-hive .
+RUN CGO_ENABLED=1 go build -ldflags "-X github.com/saffronjam/saffron-hive/internal/version.Version=${HIVE_VERSION}" -o saffron-hive ./cmd/saffron-hive
 
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates bash curl libgcc libstdc++ ripgrep

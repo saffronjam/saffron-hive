@@ -10,7 +10,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
-// mockIntegrationController stands in for cmd/serve's adapterManager, which
+// mockIntegrationController stands in for internal/server's adapterManager, which
 // satisfies every integration interface with one value.
 type mockIntegrationController struct {
 	z2mEnabled    bool

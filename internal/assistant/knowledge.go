@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-//go:generate go run ../../scripts/assistant-knowledge.go
+//go:generate go run generate.go
 
 //go:embed knowledge/*.md
 var knowledgeFS embed.FS

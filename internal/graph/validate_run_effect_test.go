@@ -7,7 +7,6 @@ import (
 
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/effect"
-	"github.com/saffronjam/saffron-hive/internal/graph/model"
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
@@ -24,10 +23,6 @@ func runEffectAutomation(actionConfigJSON string) []store.CreateAutomationNodePa
 			Config: actionConfigJSON,
 		},
 	}
-}
-
-func runEffectEdges() []*model.AutomationEdgeInput {
-	return []*model.AutomationEdgeInput{{FromNodeID: "trigger-1", ToNodeID: "action-1"}}
 }
 
 func seedEffect(t *testing.T, st *mockStore, id string) {

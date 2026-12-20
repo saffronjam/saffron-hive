@@ -16,13 +16,11 @@ const (
 // Tuya LAN command codes (subset used by this client).
 const (
 	cmdControl          uint32 = 0x07
-	cmdStatus           uint32 = 0x08 // unsolicited DP report (push)
 	cmdHeartbeat        uint32 = 0x09
 	cmdDPQuery          uint32 = 0x0a
 	cmdControlNew       uint32 = 0x0d
 	cmdDPQueryNew       uint32 = 0x10
 	cmdSessKeyNegStart  uint32 = 0x03
-	cmdSessKeyNegResp   uint32 = 0x04
 	cmdSessKeyNegFinish uint32 = 0x05
 )
 

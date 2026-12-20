@@ -447,16 +447,6 @@ type InsertStateSampleParams struct {
 	RecordedAt   time.Time
 }
 
-// StateSample represents a single recorded device state field value at a point in time.
-type StateSample struct {
-	ID           int64
-	DeviceID     device.DeviceID
-	Field        string
-	NumericValue *float64
-	TextValue    *string
-	RecordedAt   time.Time
-}
-
 // StateHistoryQuery parameterises a device state history lookup. Numeric
 // measurements are averaged in buckets while stateful values retain the last
 // value in each bucket. DeviceIDs and Fields must both be nonempty.

@@ -22,9 +22,5 @@ Product/model display names and other vendor metadata must come from provider re
 ## Current adapters
 
 - `zigbee/` — connects to zigbee2mqtt via MQTT. Discovers devices from `bridge/devices`, subscribes to state updates, publishes commands to `<friendly_name>/set` topics.
-
-## Future adapters
-
-- WiFi (Tuya, Shelly, WLED)
-- Sonos (via SoCo / UPnP)
-- Spotify (via Web API)
+- `tuya/` — discovers devices through Tuya Cloud and controls them on the local network.
+- `dreame/` — connects vacuums to the cleaning service.

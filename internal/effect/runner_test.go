@@ -1283,8 +1283,6 @@ func TestRunnerTimeline_NativeEffectClipPublishesNativeRequest(t *testing.T) {
 	}
 }
 
-func boolPtr(b bool) *bool { return &b }
-
 func TestRunnerTimeline_SetOnOffClipPublishesOnFlag(t *testing.T) {
 	rec := newRecorder()
 	st := newFakeStore()

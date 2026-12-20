@@ -238,7 +238,7 @@ func NewServeHandler(dir string) http.Handler {
 }
 
 // Dir returns the avatars subdirectory under the application data directory.
-// Centralised so callers in cmd/serve and the graph resolver stay in sync on
+// Centralised so callers in internal/server and the graph resolver stay in sync on
 // the location of uploaded files.
 func Dir(dataDir string) string {
 	return filepath.Join(dataDir, "avatars")

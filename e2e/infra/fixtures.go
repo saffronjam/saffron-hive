@@ -26,11 +26,6 @@ func LoadLightState() ([]byte, error) {
 	return os.ReadFile(filepath.Join(fixturesDir(), "light_state.json"))
 }
 
-// LoadSensorState returns the sensor_state.json fixture content.
-func LoadSensorState() ([]byte, error) {
-	return os.ReadFile(filepath.Join(fixturesDir(), "sensor_state.json"))
-}
-
 // LoadButtonState returns the button_state.json fixture content. Buttons
 // report a single transient "action" payload per press.
 func LoadButtonState() ([]byte, error) {

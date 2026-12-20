@@ -27,6 +27,7 @@ Press Ctrl+C to stop both servers.
 
 | Command | Purpose |
 | --- | --- |
+| `go build ./cmd/saffron-hive` | Build the CLI and API server with a development dashboard link. |
 | `just web` · `just api` | Run either development server separately. |
 | `just migrate-up` | Apply pending migrations before running the API separately. |
 | `just sqlc gqlgen codegen` | Regenerate SQLite queries, Go GraphQL bindings and frontend types. |

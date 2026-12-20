@@ -1,5 +1,5 @@
 # Go
-saffron-hive
+/saffron-hive
 *.exe
 *.db
 *.db-journal
@@ -7,14 +7,17 @@ saffron-hive
 *.db-shm
 
 # Frontend (build output embedded into Go binary)
-web/build/
+/web/build/
+/web/.svelte-kit/
+/web/test-results/
+/web/vite.config.*.timestamp-*
 node_modules/
 
-# The Dockerfile overlays web/build into cmd/serve/webdist/ before `go build`.
+# The Dockerfile overlays web/build into internal/server/webdist/ before `go build`.
 # Only the placeholder index.html is tracked for local-dev bootstrap; every
 # other file under webdist/ is a generated artifact.
-cmd/serve/webdist/*
-!cmd/serve/webdist/index.html
+internal/server/webdist/*
+!internal/server/webdist/index.html
 
 # Local plans and temporary project files
 /plans/
@@ -33,9 +36,11 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+!/web/.env.test
 
 # Local runtime data (HIVE_DATA_DIR defaults to ".")
 /avatars/
+/device-images/
 /oui/
 /zigbee-device-docs/
 .claude/scheduled_tasks.lock

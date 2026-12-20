@@ -1,5 +1,4 @@
-// Package history persists device state samples into SQLite and exposes a
-// retention loop that prunes them on a fixed interval.
+// Package history records device state samples in SQLite.
 package history
 
 // ValueKind controls storage, aggregation, and presentation for a field.

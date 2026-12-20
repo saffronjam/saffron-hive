@@ -73,7 +73,7 @@ first one.
 Each integration owns a singleton config table (`zigbee2mqtt_config`,
 `tuya_config`), a `Zigbee2MqttConfig`-style GraphQL type plus `update*` / `test*`
 mutations, and a narrow controller interface in `internal/graph/resolver.go` that
-`cmd/serve`'s `adapterManager` satisfies. The provider id is the same string as
+`internal/server`'s `adapterManager` satisfies. The provider id is the same string as
 the `device.Source` its devices carry (`internal/device/types.go`), which is what
 lets `deviceCount` and the delete path find them.
 
@@ -169,7 +169,7 @@ Real-time web UI powered by GraphQL subscriptions for live state updates. Intera
 **Self-managed — no dashboard config.** The dashboard is fully derived from existing structural data: room membership, group membership, Scene targets and behaviours, and device capabilities. Surfaces like "which Scenes appear in a room's drawer" come from physical-device-set intersection, not a separate tag table; "which controls show on a card" come from a device's capabilities, not a per-card config. If you find yourself reaching for a junction table or settings object whose only job is to mirror data the system already has, that's drift — derive it instead. New persisted state is reserved for things genuinely independent of the structural model (icons, display preferences, naming).
 
 ### Database and migrations
-SQLite for persistence. Migrations managed by golang-migrate as numbered up/down SQL files embedded into the binary via `go:embed` (`internal/store/migrations.go`). The migrator runs as a separate `saffron-hive migrate` subcommand (`cmd/migrate/migrate.go`) — `cmd/serve/` does not auto-migrate. The Kubernetes base invokes it in an init container before starting the server.
+SQLite for persistence. Migrations managed by golang-migrate as numbered up/down SQL files embedded into the binary via `go:embed` (`internal/store/migrations.go`). The migrator runs as a separate `saffron-hive migrate` subcommand (`cmd/saffron-hive/migrate.go`) — `internal/server/` does not auto-migrate. The Kubernetes base invokes it in an init container before starting the server.
 
 ### Type layers
 
@@ -185,10 +185,10 @@ Domain types are the authoritative representation. Everything else maps to/from 
 ### Repository layout
 
 - `api/` — GraphQL schema (the single source of truth for API types) and `gqlgen.yml`.
-- `cmd/` — subcommands dispatched from `cmd/main.go`: `serve` (the main application), `migrate` (CLI wrapper around golang-migrate), `mqttprint` (MQTT debug subscriber that reads broker credentials from the Zigbee2MQTT integration).
-- `internal/` — all Go application code. See `internal/CLAUDE.md` for the per-package breakdown.
-- `web/` — Svelte frontend. See `web/CLAUDE.md`.
-- `e2e/` — in-process end-to-end tests (Go side). Frontend e2e lives under `web/tests/`.
+- `cmd/saffron-hive/` — one executable with three subcommands: `serve` (the main application), `migrate` (CLI wrapper around golang-migrate), `mqttprint` (MQTT debug subscriber that reads broker credentials from the Zigbee2MQTT integration).
+- `internal/` — private Go application packages. See `internal/AGENTS.md` for the per-package breakdown.
+- `web/` — Svelte frontend. See `web/AGENTS.md`.
+- `e2e/` — in-process end-to-end tests (Go side). Frontend e2e lives under `web/e2e/`.
 - `resources/` — project brand assets (`brand.md`, `icon.svg`).
 - `deploy/kubernetes/` — portable Kustomize base; local routing, namespace, storage bindings and host networking belong to the environment overlay.
 

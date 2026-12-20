@@ -797,12 +797,6 @@ func compileGraph(g AutomationGraph) (compiledGraph, []compiledTrigger, error) {
 	return cg, triggers, nil
 }
 
-// Compilable reports whether the graph can be loaded by the automation engine.
-func Compilable(g AutomationGraph) bool {
-	_, _, err := compileGraph(g)
-	return err == nil
-}
-
 func topoSort(nodes []Node, edges []Edge) ([]NodeID, error) {
 	adj := make(map[NodeID][]NodeID, len(nodes))
 	inDegree := make(map[NodeID]int, len(nodes))

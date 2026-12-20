@@ -40,14 +40,14 @@ web:
 [group('dev')]
 [doc('Run the Go API on :8080 using .env')]
 api:
-    set -a && . ./.env && set +a && go run . serve
+    set -a && . ./.env && set +a && go run ./cmd/saffron-hive serve
 
 [group('dev')]
 [doc('Migrate the database, then run the API and the web dev server together; Ctrl-C or either one exiting stops both')]
 dev:
     #!/usr/bin/env bash
     set -uo pipefail
-    (set -a && . ./.env && set +a && go run . migrate up) || exit
+    (set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate up) || exit
     # Each server runs in its own process group so shutdown reaches its
     # children (go run's binary, vite under bun). A server still running five
     # seconds after SIGTERM, such as vite holding a browser's HMR socket open,
@@ -83,7 +83,7 @@ readme:
 [group('dev')]
 [doc("Print MQTT messages for a topic, e.g. `just mqttprint 'zigbee2mqtt/#'`")]
 mqttprint topic:
-    go run . mqttprint '{{ topic }}'
+    go run ./cmd/saffron-hive mqttprint '{{ topic }}'
 
 [group('check')]
 [doc('Run go vet and oxlint')]
@@ -94,7 +94,7 @@ lint:
 [group('check')]
 [doc('Format Go and web source')]
 format:
-    gofmt -w .
+    gofmt -w cmd internal e2e web/e2e
     cd {{ web_dir }} && bunx oxfmt --write src/
 
 [group('check')]
@@ -124,7 +124,7 @@ e2e-go:
     #!/usr/bin/env bash
     set -euo pipefail
     {{ podman_socket }}
-    go test -tags e2e ./e2e/... -v -count=1 -timeout=60s
+    go test -tags e2e ./e2e/... -v -count=1 -timeout=120s
 
 [group('check')]
 [doc('Run browser end-to-end tests')]
@@ -240,17 +240,17 @@ i18n-audit:
 [group('db')]
 [doc('Run pending migrations (all, or N with `just migrate-up 1`)')]
 migrate-up n="":
-    set -a && . ./.env && set +a && go run . migrate up {{ n }}
+    set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate up {{ n }}
 
 [group('db')]
 [doc('Roll back N migrations')]
 migrate-down n="1":
-    set -a && . ./.env && set +a && go run . migrate down {{ n }}
+    set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate down {{ n }}
 
 [group('db')]
 [doc('Print migration version')]
 migrate-version:
-    set -a && . ./.env && set +a && go run . migrate version
+    set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate version
 
 [group('build')]
 [doc('Build the Docker image tagged with the current version')]

@@ -17,23 +17,13 @@ const (
 	DefaultRetentionDays = 365
 )
 
-// RunRetention prunes old device state samples on a fixed interval. Blocks
-// until ctx is cancelled.
-func RunRetention(ctx context.Context, s historyStore) {
-	store.RunRetention(ctx, logger, historyPruner{s}, retentionConfig())
-}
-
 // PruneOnce runs a single retention pass. Intended for tests.
 func PruneOnce(ctx context.Context, s historyStore) {
-	store.PruneOnce(ctx, logger, historyPruner{s}, retentionConfig())
-}
-
-func retentionConfig() store.RetentionConfig {
-	return store.RetentionConfig{
+	store.PruneOnce(ctx, logger, historyPruner{s}, store.RetentionConfig{
 		SettingKey:  RetentionSettingKey,
 		DefaultDays: DefaultRetentionDays,
 		Label:       "device state samples",
-	}
+	})
 }
 
 type historyPruner struct{ s historyStore }

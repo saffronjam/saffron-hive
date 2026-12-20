@@ -45,12 +45,6 @@ type Actuator interface {
 	DispatchDeviceCommand(context.Context, device.DeviceCommandRequest) error
 }
 
-// Observer attributes protocol reports to accepted output deliveries.
-type Observer interface {
-	ObserveState(device.DeviceID, device.DeviceState) device.OutputObservation
-	ObserveConfiguration(device.DeviceID, []device.AttributeValue) device.CommandOrigin
-}
-
 // Store is the structural target data needed by the controller.
 type Store interface {
 	device.TargetResolver
