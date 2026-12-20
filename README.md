@@ -2,9 +2,9 @@
 <h1 align="center">Hive</h1>
 <p align="center">A self-hosted dashboard for your lights, sensors and home automations.</p>
 
-![Hive on mobile with the room overview on the left and living room controls on the right](docs/images/mobile.png)
+![Hive on mobile with the room overview on the left and the Devices tab on the right](docs/images/mobile.png)
 
-![Hive on desktop with the Golden hour scene active, living room lights, temperature and humidity](docs/images/hero.png)
+![Hive on desktop with Cleaning in the sidebar and the Golden hour scene active in the living room](docs/images/hero.png)
 
 ## Install
 

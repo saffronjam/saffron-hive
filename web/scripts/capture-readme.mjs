@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { getOperationAST, parse } from "graphql";
 import { chromium } from "playwright-core";
 
-const desktop = { width: 1320, height: 888 };
-const phone = { width: 414, height: 800 };
+const desktop = { width: 1320, height: 924 };
+const phone = { width: 414, height: 836 };
 const color = ([r, g, b]) => ({ r, g, b });
 
 function light(name, icon, brightness, rgb) {
@@ -28,8 +28,8 @@ function appliance(name, icon, on) {
   };
 }
 
-function climate(temperature, humidity) {
-  return { name: "Climate", type: "sensor", state: { temperature, humidity }, capabilities: [] };
+function climate(temperature, humidity, name = "Climate") {
+  return { name, type: "sensor", state: { temperature, humidity }, capabilities: [] };
 }
 
 const devices = [];
@@ -56,12 +56,22 @@ const rooms = [
     appliance("Fan", "fan", false),
     climate(21.5, 46),
   ),
-  room("Bedroom", "bed-double", light("Bedside", "lamp", 117, [145, 117, 255]), climate(19.2, 50)),
+  room(
+    "Bedroom",
+    "bed-double",
+    light("Bedside lamp", "lamp", 117, [145, 117, 255]),
+    climate(19.2, 50),
+  ),
   room("Kitchen", "cooking-pot", light("Counter", "lamp", 210, [255, 202, 107]), climate(22, 47)),
   room("Dining room", "utensils", light("Pendant", "lamp", 166, [255, 130, 77])),
   room("Office", "monitor", light("Desk", "lamp", 140, [64, 190, 245]), climate(21.4, 44)),
   room("Hallway", "door-open", light("Sconce", "lamp", 83, [255, 184, 96])),
-  room("Bathroom", "bath", light("Mirror", "lamp", 0, [233, 239, 255]), climate(23.8, 62)),
+  room(
+    "Bathroom",
+    "bath",
+    light("Mirror", "lamp", 0, [233, 239, 255]),
+    climate(23.8, 62, "Bath sensor"),
+  ),
   room("Balcony", "flower-2", light("String lights", "lamp", 140, [38, 210, 156])),
   room("Guest room", "bed", light("Nightstand", "lamp", 0, [255, 213, 106])),
 ];
@@ -81,15 +91,29 @@ const scenes = [
 }));
 
 const me = { id: "demo", name: "Alex", username: "alex", theme: "DARK", language: "EN" };
+const vacuum = {
+  id: "vacuum",
+  name: "Robot vacuum",
+  type: "vacuum",
+  source: "dreame",
+  available: true,
+  seen: true,
+  capabilities: [],
+  roles: {},
+  attributes: [],
+};
 const fixture = {
   setupStatus: { hasInitialUser: true },
   me,
-  devices,
+  devices: [...devices, vacuum],
   rooms,
   scenes,
-  integrations: [
-    { provider: "zigbee2mqtt", kind: "DEVICE_PROVIDER", configured: true, enabled: true },
-  ],
+  integrations: ["zigbee2mqtt", vacuum.source].map((provider) => ({
+    provider,
+    kind: "DEVICE_PROVIDER",
+    configured: true,
+    enabled: true,
+  })),
   settings: [],
   localizedNameSets: [],
   groups: [],
@@ -97,15 +121,33 @@ const fixture = {
   automations: [],
   webhookEndpoints: [],
   floorplan: null,
-  cleaningDevices: [],
+  cleaningDevices: [
+    {
+      id: vacuum.id,
+      deviceId: vacuum.id,
+      supported: true,
+      status: "docked",
+      controls: [],
+      consumables: [],
+      updatedAt: "2026-09-10T18:00:00Z",
+      activeMapId: "1",
+      maps: [{ id: 1, name: "Apartment", revision: "v1" }],
+      roomLinks: [
+        {
+          mapId: "1",
+          mapRevision: "v1",
+          revision: 1,
+          links: [{ roomId: rooms[0].id, areaId: "1" }],
+        },
+      ],
+    },
+  ],
   alarms: [],
   maintenanceTasks: [],
 };
 
 async function dashboard(browser, viewport, isMobile) {
-  const home = isMobile
-    ? { ...fixture, rooms: rooms.slice(0, 7), scenes: scenes.slice(0, 2) }
-    : fixture;
+  const home = isMobile ? { ...fixture, rooms: rooms.slice(0, 7) } : fixture;
   const page = await browser.newPage({
     viewport,
     isMobile,
@@ -158,23 +200,39 @@ async function dashboard(browser, viewport, isMobile) {
     const tabs = await page.locator(".mobile-navigation").boundingBox();
     assert.ok(lastRoom.y + lastRoom.height <= tabs.y, "Mobile navigation covers the last room");
     shots.push(await page.screenshot({ animations: "disabled" }));
-    await livingRoom.tap();
+    await page.getByRole("link", { name: "Devices", exact: true }).tap();
+    await page.waitForURL("**/devices");
+    const cards = page.locator("[data-slot=card]");
+    await cards.filter({ hasText: "Bookshelf" }).waitFor();
+    await page.waitForLoadState("networkidle");
+    const fits = await cards.evaluateAll(
+      (nodes, bottom) =>
+        nodes.every((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.top >= bottom || rect.bottom <= bottom;
+        }),
+      tabs.y,
+    );
+    assert.ok(fits, "Mobile navigation cuts through a device card");
   } else {
+    await page.getByRole("link", { name: "Cleaning", exact: true }).waitFor();
     await livingRoom.click();
     await page.mouse.move(0, 0);
-  }
-  await page.getByText("Golden hour").waitFor();
-  await page.getByText("Air purifier").waitFor();
-  const sections = isMobile
-    ? ["[data-slot=sheet-content]", ".scene-strip"]
-    : ["[data-sidebar=content]", "[data-dashboard-workstation] nav", "[data-dashboard-panel]"];
-  for (const selector of sections) {
-    const fits = await page
-      .locator(selector)
-      .evaluate(
-        (node) => node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth,
-      );
-    assert.ok(fits, `Clipped content in ${selector}`);
+    await page.getByText("Golden hour").waitFor();
+    await page.getByText("Air purifier").waitFor();
+    const sections = [
+      "[data-sidebar=content]",
+      "[data-dashboard-workstation] nav",
+      "[data-dashboard-panel]",
+    ];
+    for (const selector of sections) {
+      const fits = await page
+        .locator(selector)
+        .evaluate(
+          (node) => node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth,
+        );
+      assert.ok(fits, `Clipped content in ${selector}`);
+    }
   }
   shots.push(await page.screenshot({ animations: "disabled" }));
   assert.deepEqual(errors, []);
@@ -184,16 +242,17 @@ async function dashboard(browser, viewport, isMobile) {
 
 async function capture(browser, filename, viewport, isMobile) {
   const shots = await dashboard(browser, viewport, isMobile);
-  const gap = 16;
+  const paddingX = isMobile ? 32 : 50;
+  const paddingY = isMobile ? 12 : 18;
   const frame = await browser.newPage({
     viewport: {
-      width: viewport.width * shots.length + gap * (shots.length - 1),
-      height: viewport.height,
+      width: viewport.width * shots.length + paddingX * (shots.length + 1),
+      height: viewport.height + 2 * paddingY,
     },
     deviceScaleFactor: 2,
   });
   await frame.setContent(`<style>
-    body { margin: 0; display: flex; gap: ${gap}px; }
+    body { margin: ${paddingY}px ${paddingX}px; display: flex; gap: ${paddingX}px; }
     img {
       width: ${viewport.width}px;
       border-radius: ${isMobile ? 18 : 26}px;

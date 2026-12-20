@@ -39,7 +39,7 @@ Press Ctrl+C to stop both servers.
 
 With Google Chrome installed, run `just readme` to regenerate the [mobile pair](images/mobile.png) and [desktop hero](images/hero.png).
 The [capture script](../web/scripts/capture-readme.mjs) opens the built dashboard in Playwright with fictional devices, rooms and scenes.
-It captures the mobile dashboard before and after tapping **Living room**, then opens the same room on desktop.
-The rounded corners and the gap between the phones are transparent so the images blend into the page.
+It captures the mobile dashboard and **Devices** tab side by side, then opens **Living room** on desktop.
+The padding and rounded corners are transparent so the images blend into the page.
 
 [MIT license](../LICENSE)
