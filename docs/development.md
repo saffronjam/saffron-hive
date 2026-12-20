@@ -1,0 +1,44 @@
+# Build from source
+
+Install Go 1.26.1 or later, [Bun](https://bun.sh/) and [Just](https://just.systems/).
+Run these commands from the repository root.
+
+## Run locally
+
+```sh
+just deps
+mkdir -p tmp/dev
+```
+
+For a fresh checkout, create `.env` with these settings. The development server reads this file before running migrations and starting the API.
+
+```sh
+HIVE_DATA_DIR=tmp/dev
+HIVE_DB_PATH=tmp/dev/hive.db
+HIVE_ALLOWED_ORIGINS=http://localhost:5173
+HIVE_TRUST_PROXY=false
+```
+
+Run `just dev` and open [localhost:5173](http://localhost:5173). Vite proxies API requests to Hive on port 8080.
+Use the bootstrap token printed in the terminal to [set up your home](getting-started.md).
+Press Ctrl+C to stop both servers.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `just web` · `just api` | Run either development server separately. |
+| `just migrate-up` | Apply pending migrations before running the API separately. |
+| `just sqlc gqlgen codegen` | Regenerate SQLite queries, Go GraphQL bindings and frontend types. |
+| `HIVE_DB_PATH=tmp/dev/hive.db just mqttprint 'zigbee2mqtt/#'` | Watch broker traffic with the development database's Zigbee2MQTT credentials. |
+| `just prepare-for-commit` | Check generated files, format, lint, type-check and run unit tests. |
+| `just e2e` | Run the Go and browser suites with a container runtime and Chrome. |
+| `just package` | Build a container image with the dashboard embedded in the Go binary. |
+
+## README image
+
+With Google Chrome installed, run `just readme` to regenerate [the hero](images/hero.png).
+The [capture script](../web/scripts/capture-readme.mjs) opens the built dashboard in Playwright and serves fictional devices, rooms and scenes inside the browser.
+It runs independently of your Hive server and database. The honeycomb background and rounded frame appear only in the image.
+
+[MIT license](../LICENSE)

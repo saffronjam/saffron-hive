@@ -1,0 +1,36 @@
+# Getting started
+
+Hive serves the dashboard and GraphQL API from one Go binary and stores your home in SQLite.
+Start with [Docker](self-hosting.md#docker) or [run from source](development.md).
+
+## Create your account
+
+Open the dashboard. On first launch, Hive asks for your name, username, password and the bootstrap token from the server log.
+With Docker, run `docker logs hive` or read the token with `docker exec hive cat /data/bootstrap.token`.
+
+## Connect devices
+
+Open **System → Integrations → Add integration**. Choose the provider for your devices.
+
+- **Zigbee2MQTT** — Enter the address of the MQTT broker that Zigbee2MQTT publishes to, such as `mqtt.example.com:1883`. Enter any required credentials and select **Check connection**. Hive discovers paired devices through the broker.
+- **Tuya** — Link your Tuya app account to a Tuya cloud project. Enter the project's access ID, secret and region in Hive.
+- **Dreame** — Enter your Dreamehome credentials and select the same cloud server as the app. Open **Cleaning** to control your vacuum.
+
+Enable the integration and save it. Open **Devices** to check what Hive discovered.
+
+## Set up a room
+
+In **Rooms**, create a room called **Living room**. Add a lamp and a temperature sensor, then select **Living room** on the dashboard.
+The lamp gets a switch and, if it supports dimming, a brightness slider. The temperature reading comes from the sensor.
+
+Add a second lamp to control both together with the room slider. Each lamp still has its own controls.
+
+## Save the lighting as a scene
+
+1. Set the lights to the colors and brightness you want on the dashboard.
+2. In **Scenes**, choose **Create scene → Individual lights**.
+3. Add **Living room** as a target and continue to the editor.
+4. Choose **Live → Capture all**. Continue, name the scene **Golden hour** and save it.
+5. Change the brightness, then choose **Golden hour** on the room dashboard to recall the saved lighting.
+
+To run the scene each evening, create an automation with a **Schedule** trigger. Connect it to an **Activate scene** action, choose **Golden hour**, then save and enable the automation.

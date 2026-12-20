@@ -73,6 +73,14 @@ dev:
     wait -n
 
 [group('dev')]
+[working-directory('web')]
+[doc('Build the dashboard and capture the README hero in Chrome')]
+readme:
+    bun install --frozen-lockfile
+    HIVE_VERSION="$(git describe --tags --abbrev=0 2>/dev/null || echo localbuild)" bun run build
+    bun scripts/capture-readme.mjs
+
+[group('dev')]
 [doc("Print MQTT messages for a topic, e.g. `just mqttprint 'zigbee2mqtt/#'`")]
 mqttprint topic:
     go run . mqttprint '{{ topic }}'
