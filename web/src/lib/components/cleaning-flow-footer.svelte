@@ -1,9 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  let {
-    children,
-    contained = false,
-  }: { children: Snippet; contained?: boolean } = $props();
+  let { children, contained = false }: { children: Snippet; contained?: boolean } = $props();
 </script>
 
 <div

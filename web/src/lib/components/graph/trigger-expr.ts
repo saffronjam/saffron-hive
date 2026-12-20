@@ -12,13 +12,7 @@ import { locale } from "$lib/i18n/locale.svelte";
 import { formatList, formatShortDuration } from "$lib/i18n/format";
 
 export type TriggerMode =
-  | ""
-  | "device_state"
-  | "device_event"
-  | "availability"
-  | "webhook"
-  | "schedule"
-  | "custom";
+  "" | "device_state" | "device_event" | "availability" | "webhook" | "schedule" | "custom";
 
 export type WebhookFilterSource = "body" | "query" | "header";
 export type WebhookFilterOperator =

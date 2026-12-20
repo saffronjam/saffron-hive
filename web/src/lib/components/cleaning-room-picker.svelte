@@ -33,15 +33,9 @@
     ),
   );
   const mapped = $derived(new Set(roomByFace.values()));
-  const labels = $derived(
-    new Map([...roomByFace].map(([key, id]) => [key, names.get(id)!])),
-  );
+  const labels = $derived(new Map([...roomByFace].map(([key, id]) => [key, names.get(id)!])));
   const highlights = $derived(
-    new Set(
-      [...roomByFace]
-        .filter(([, id]) => selected.includes(id))
-        .map(([key]) => key),
-    ),
+    new Set([...roomByFace].filter(([, id]) => selected.includes(id)).map(([key]) => key)),
   );
   const unplaced = $derived(rooms.filter((r) => !mapped.has(r.id)));
   let focused = $state("");
@@ -57,9 +51,7 @@
 {#snippet roomList(items: { id: string; name: string }[])}
   <div class="grid gap-2 sm:grid-cols-2">
     {#each items as room (room.id)}
-      <label
-        class="flex cursor-pointer items-center gap-3 rounded-lg bg-card p-4 shadow-card"
-      >
+      <label class="flex cursor-pointer items-center gap-3 rounded-lg bg-card p-4 shadow-card">
         <Checkbox
           checked={selected.includes(room.id)}
           {disabled}
@@ -75,12 +67,8 @@
     data-room-selection-panel
     class="flex h-[calc(100dvh-9rem)] flex-col overflow-hidden rounded-lg bg-background shadow-card md:h-[calc(100dvh-10rem)] md:overflow-visible md:rounded-none md:shadow-none"
   >
-    <div
-      class="min-h-0 flex-1 overflow-y-auto"
-    >
-      <div
-        class="{unplaced.length ? 'h-64 md:h-[calc(100%-8rem)]' : 'h-full'}"
-      >
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <div class={unplaced.length ? "h-64 md:h-[calc(100%-8rem)]" : "h-full"}>
         <FloorplanEditor
           graph={plan.graph}
           {faces}

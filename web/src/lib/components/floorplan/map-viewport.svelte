@@ -119,11 +119,7 @@
       }, 500);
     }}
     onpointermove={(event) => {
-      if (
-        press &&
-        Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8
-      )
-        cancelHold();
+      if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) cancelHold();
     }}
     onpointerup={cancelHold}
     onpointercancel={cancelHold}

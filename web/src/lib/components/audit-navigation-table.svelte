@@ -6,10 +6,7 @@
 <script lang="ts">
   import HiveNavigationTable from "$lib/components/hive-navigation-table.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
-  import {
-    createTableState,
-    type ColumnDef,
-  } from "$lib/utils/table-state.svelte";
+  import { createTableState, type ColumnDef } from "$lib/utils/table-state.svelte";
   import { IsMobile } from "$lib/hooks/is-mobile.svelte";
   import { sentenceCase } from "$lib/utils";
   import {
@@ -120,17 +117,13 @@
 {/snippet}
 {#snippet timeCell(entry: AuditRow)}
   <span class="whitespace-nowrap text-xs text-muted-foreground"
-    >{formatTooltip(
-      new Date(entry.timestamp),
-      me.user?.timeFormat ?? "24h",
-    )}</span
+    >{formatTooltip(new Date(entry.timestamp), me.user?.timeFormat ?? "24h")}</span
   >
 {/snippet}
 {#snippet actorCell(entry: AuditRow)}
   <div class="flex min-w-0 flex-col items-start gap-1">
     {@render actorChip(entry)}
-    {#if auditActorSourceLabel(entry)}<span
-        class="text-xs text-muted-foreground"
+    {#if auditActorSourceLabel(entry)}<span class="text-xs text-muted-foreground"
         >{auditActorSourceLabel(entry)}</span
       >{/if}
   </div>
@@ -140,11 +133,8 @@
 {/snippet}
 {#snippet entityCell(entry: AuditRow)}
   <div class="flex min-w-0 flex-col items-start gap-1">
-    <span class="block max-w-full truncate text-left">{entry.entityName}</span
-    >
-    <span class="text-xs text-muted-foreground"
-      >{auditLabel(entry.entityType)}</span
-    >
+    <span class="block max-w-full truncate text-left">{entry.entityName}</span>
+    <span class="text-xs text-muted-foreground">{auditLabel(entry.entityType)}</span>
   </div>
 {/snippet}
 {#snippet resultCell(entry: AuditRow)}
@@ -153,15 +143,12 @@
 {#snippet compactCell(entry: AuditRow)}
   <div class="flex min-w-0 flex-col gap-2 py-2">
     <span class="block truncate text-left font-medium"
-      >{entry.entityName}<span
-        class="ml-2 text-xs font-normal text-muted-foreground"
+      >{entry.entityName}<span class="ml-2 text-xs font-normal text-muted-foreground"
         >{auditLabel(entry.entityType)}</span
       ></span
     >
     <div class="flex min-w-0 items-center gap-1.5">
-      {@render resultChip(entry)}{@render actionText(entry)}{@render actorChip(
-        entry,
-      )}
+      {@render resultChip(entry)}{@render actionText(entry)}{@render actorChip(entry)}
     </div>
     <div class="truncate text-xs text-muted-foreground">
       {@render timeCell(entry)}{#if auditActorSourceLabel(entry)}<span>

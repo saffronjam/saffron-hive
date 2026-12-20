@@ -655,24 +655,22 @@ export function automationCompletions(names: () => Names) {
       from: context.from + (quoted ? 1 : 0),
       to: completion.pos,
       filter: false,
-      options: ranked.map(
-        ({ option }): Completion => ({
-          label: option.label,
-          detail: option.detail,
-          type: option.type,
-          apply: (view: EditorView) => {
-            if (context.position === "key") {
-              const insert = `${JSON.stringify(option.value)}: ${templateText(option.template)}`;
-              snippet(insert)(view, { label: option.label }, context.from, to);
-            } else {
-              view.dispatch({
-                changes: { from: context.from, to, insert: option.value },
-                selection: { anchor: context.from + option.value.length },
-              });
-            }
-          },
-        }),
-      ),
+      options: ranked.map(({ option }): Completion => ({
+        label: option.label,
+        detail: option.detail,
+        type: option.type,
+        apply: (view: EditorView) => {
+          if (context.position === "key") {
+            const insert = `${JSON.stringify(option.value)}: ${templateText(option.template)}`;
+            snippet(insert)(view, { label: option.label }, context.from, to);
+          } else {
+            view.dispatch({
+              changes: { from: context.from, to, insert: option.value },
+              selection: { anchor: context.from + option.value.length },
+            });
+          }
+        },
+      })),
     };
   };
 }

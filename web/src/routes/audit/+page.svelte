@@ -8,11 +8,7 @@
   import HiveChip from "$lib/components/hive-chip.svelte";
   import JsonEditor from "$lib/components/json-editor.svelte";
   import JsonInline from "$lib/components/json-inline.svelte";
-  import {
-    auditLabel,
-    auditActionLabel,
-    auditActorSourceLabel,
-  } from "$lib/audit";
+  import { auditLabel, auditActionLabel, auditActorSourceLabel } from "$lib/audit";
   import HiveSearchbar from "$lib/components/hive-searchbar.svelte";
   import type { ChipConfig } from "$lib/components/hive-searchbar";
   import { createUrlSearchState } from "$lib/search-state.svelte";
@@ -105,9 +101,7 @@
       }
     }
   `);
-  type Result = NonNullable<
-    import("$lib/gql/graphql").AuditHistoryQuery["audit"]
-  >;
+  type Result = NonNullable<import("$lib/gql/graphql").AuditHistoryQuery["audit"]>;
   type Entry = Result["entries"][number];
   const client = getContextClient();
   const search = createUrlSearchState({
@@ -140,9 +134,7 @@
     return [...groups.values()].map((group) => {
       const actual = group.filter((e) => e.entityType !== "operation");
       const main = actual[0] ?? group[0];
-      const targets = new Set(
-        actual.map((e) => `${e.entityType}:${e.entityId}`),
-      );
+      const targets = new Set(actual.map((e) => `${e.entityType}:${e.entityId}`));
       const changes = new Map<string, Entry["changes"][number]>();
       for (const e of [...actual].reverse()) {
         if (e.action === "deleted") continue;
@@ -152,10 +144,7 @@
           changes.set(key, {
             ...change,
             before: previous?.before ?? change.before,
-            path:
-              targets.size > 1
-                ? `${e.entityType}.${e.entityId}.${change.path}`
-                : change.path,
+            path: targets.size > 1 ? `${e.entityType}.${e.entityId}.${change.path}` : change.path,
           });
         }
       }
@@ -178,9 +167,7 @@
               : actual.length > 0 && main.operation.startsWith("create")
                 ? "created"
                 : main.action,
-        changes: [...changes.values()].filter(
-          (change) => change.before !== change.after,
-        ),
+        changes: [...changes.values()].filter((change) => change.before !== change.after),
         before:
           actual.length > 1
             ? JSON.stringify(
@@ -233,11 +220,7 @@
     } while (before);
   }
   function entityKind(entry: Entry): string {
-    if (
-      ["device_state", "delivery", "run_target", "run_summary"].includes(
-        entry.entityType,
-      )
-    )
+    if (["device_state", "delivery", "run_target", "run_summary"].includes(entry.entityType))
       return "device";
     for (const kind of [
       "device",
@@ -252,11 +235,7 @@
       "setting",
       "floorplan",
     ]) {
-      if (
-        entry.entityType === `${kind}s` ||
-        entry.entityType.startsWith(`${kind}_`)
-      )
-        return kind;
+      if (entry.entityType === `${kind}s` || entry.entityType.startsWith(`${kind}_`)) return kind;
     }
     return entry.entityType;
   }
@@ -265,8 +244,7 @@
     const current = $deviceStore[entry.entityId];
     if (current) return current.type;
     for (const raw of [entry.after, entry.before]) {
-      const snapshot:
-        { type?: string } | { value: { type?: string } | null }[] | null =
+      const snapshot: { type?: string } | { value: { type?: string } | null }[] | null =
         JSON.parse(raw);
       const values = Array.isArray(snapshot)
         ? snapshot.map((row) => row.value)
@@ -288,9 +266,7 @@
       case "run_summary":
         return $deviceStore[entry.entityId] ? `/devices/${id}` : null;
       case "automations":
-        return automationsStore.byId.has(entry.entityId)
-          ? `/automations/${id}`
-          : null;
+        return automationsStore.byId.has(entry.entityId) ? `/automations/${id}` : null;
       case "scenes":
         return scenesStore.byId.has(entry.entityId) ? `/scenes/${id}` : null;
       case "effects":
@@ -298,9 +274,7 @@
       case "rooms":
         return roomsStore.byId.has(entry.entityId) ? `/rooms?edit=${id}` : null;
       case "groups":
-        return groupsStore.byId.has(entry.entityId)
-          ? `/groups?edit=${id}`
-          : null;
+        return groupsStore.byId.has(entry.entityId) ? `/groups?edit=${id}` : null;
       default: {
         type Snapshot = {
           automationId?: string;
@@ -310,20 +284,12 @@
           groupId?: string;
         };
         const snapshots = [entry.before, entry.after].flatMap((value) => {
-          const parsed: Snapshot | { value: Snapshot | null }[] | null =
-            JSON.parse(value);
-          return Array.isArray(parsed)
-            ? parsed.map((row) => row.value)
-            : parsed
-              ? [parsed]
-              : [];
+          const parsed: Snapshot | { value: Snapshot | null }[] | null = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed.map((row) => row.value) : parsed ? [parsed] : [];
         });
         for (const snapshot of snapshots) {
           if (!snapshot) continue;
-          if (
-            snapshot.automationId &&
-            automationsStore.byId.has(snapshot.automationId)
-          )
+          if (snapshot.automationId && automationsStore.byId.has(snapshot.automationId))
             return `/automations/${encodeURIComponent(snapshot.automationId)}`;
           if (snapshot.sceneId && scenesStore.byId.has(snapshot.sceneId))
             return `/scenes/${encodeURIComponent(snapshot.sceneId)}`;
@@ -339,8 +305,7 @@
     }
   }
   function proposedChanges(entry: Entry): Entry["changes"] {
-    if (entry.action === "deleted" || /^(delete|batchDelete)/.test(entry.operation))
-      return [];
+    if (entry.action === "deleted" || /^(delete|batchDelete)/.test(entry.operation)) return [];
     if (!/^(create|update|save|delete|batch)/.test(entry.operation)) return [];
     const proposal: {
       changes?: { path: string; before: unknown; after: unknown }[];
@@ -371,15 +336,7 @@
           keyword === "source"
             ? ["human", "assistant", "system", "automation", "integration"]
             : keyword === "action"
-              ? [
-                  "created",
-                  "updated",
-                  "deleted",
-                  "succeeded",
-                  "failed",
-                  "pending",
-                  "rejected",
-                ]
+              ? ["created", "updated", "deleted", "succeeded", "failed", "pending", "rejected"]
               : keyword === "result"
                 ? [
                     "succeeded",
@@ -469,15 +426,13 @@
                     : auditLabel(value),
             });
         }
-        return [
-          ...new Map(candidates.map((v) => [v.value, v])).values(),
-        ].filter((v) => v.label.toLowerCase().includes(q.toLowerCase()));
+        return [...new Map(candidates.map((v) => [v.value, v])).values()].filter((v) =>
+          v.label.toLowerCase().includes(q.toLowerCase()),
+        );
       },
       resolveLabel: (value: string) =>
         keyword === "actor"
-          ? sentenceCase(
-              entries.find((e) => e.actorId === value)?.actorName ?? value,
-            )
+          ? sentenceCase(entries.find((e) => e.actorId === value)?.actorName ?? value)
           : keyword === "entity"
             ? (entries.find((e) => e.entityId === value)?.entityName ?? value)
             : ["source", "action", "result", "type"].includes(keyword)
@@ -591,9 +546,7 @@
       if (drawerOpen || (listScroller?.scrollTop ?? 0) > 200) {
         pending = [...fresh, ...pending];
       } else {
-        entries = [...fresh, ...entries].sort(
-          (a, b) => Number(b.id) - Number(a.id),
-        );
+        entries = [...fresh, ...entries].sort((a, b) => Number(b.id) - Number(a.id));
       }
     });
   });
@@ -621,10 +574,7 @@
       }
       if (r.data) {
         const ids = new Set(entries.map((e) => e.id));
-        entries = [
-          ...entries,
-          ...r.data.audit.entries.filter((e) => !ids.has(e.id)),
-        ];
+        entries = [...entries, ...r.data.audit.entries.filter((e) => !ids.has(e.id))];
         hasMore = r.data.audit.hasMore;
       }
     } finally {
@@ -632,9 +582,7 @@
     }
   }
   function setChip(keyword: string, value: string) {
-    const existing = search.value.chips.filter(
-      (chip) => chip.keyword === keyword,
-    );
+    const existing = search.value.chips.filter((chip) => chip.keyword === keyword);
     if (existing.length === 1 && existing[0].value === value) return;
     search.set(
       {
@@ -658,9 +606,7 @@
     return JSON.stringify(JSON.parse(raw), null, 2);
   }
   function showNew() {
-    entries = [...pending, ...entries].sort(
-      (a, b) => Number(b.id) - Number(a.id),
-    );
+    entries = [...pending, ...entries].sort((a, b) => Number(b.id) - Number(a.id));
     pending = [];
     listScroller?.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -697,10 +643,7 @@
         bind:scrollElement={listScroller}
       />
     {:else}
-      <p
-        class="rounded-lg bg-card shadow-card p-8 text-center text-muted-foreground"
-        role="status"
-      >
+      <p class="rounded-lg bg-card shadow-card p-8 text-center text-muted-foreground" role="status">
         {loading ? m.common_loading({}, options) : m.audit_empty({}, options)}
       </p>
     {/if}
@@ -725,9 +668,7 @@
         {#if selected}<HiveChip
             type={entityKind(selected)}
             label={auditLabel(entityKind(selected))}
-          />{#if deviceType(selected)}<HiveChip
-              type={deviceType(selected)!}
-            />{/if}{/if}
+          />{#if deviceType(selected)}<HiveChip type={deviceType(selected)!} />{/if}{/if}
       </div>
       <Sheet.Description
         >{selected
@@ -735,10 +676,7 @@
               selected.actorName,
               auditActorSourceLabel(selected),
               auditActionLabel(selected),
-              formatTooltip(
-                new Date(selected.timestamp),
-                me.user?.timeFormat ?? "24h",
-              ),
+              formatTooltip(new Date(selected.timestamp), me.user?.timeFormat ?? "24h"),
             ]
               .filter(Boolean)
               .join(" / ")
@@ -753,9 +691,7 @@
               if (!selected?.parentOperationId) return;
               search.set({
                 freeText: "",
-                chips: [
-                  { keyword: "operation", value: selected.parentOperationId },
-                ],
+                chips: [{ keyword: "operation", value: selected.parentOperationId }],
               });
               drawerOpen = false;
             }}>{m.audit_parent({}, options)}</Button
@@ -771,16 +707,14 @@
               <Table.Root
                 ><Table.Header
                   ><Table.Row
-                    ><Table.Head>{m.audit_property({}, options)}</Table.Head
-                    ><Table.Head>{m.audit_before({}, options)}</Table.Head
-                    ><Table.Head>{m.audit_after({}, options)}</Table.Head
-                    ></Table.Row
+                    ><Table.Head>{m.audit_property({}, options)}</Table.Head><Table.Head
+                      >{m.audit_before({}, options)}</Table.Head
+                    ><Table.Head>{m.audit_after({}, options)}</Table.Head></Table.Row
                   ></Table.Header
                 ><Table.Body
                   >{#each selected.changes as change}<Table.Row
-                      ><Table.Cell
-                        >{change.path || selected.entityType}</Table.Cell
-                      ><Table.Cell class="max-w-96 whitespace-normal align-top"
+                      ><Table.Cell>{change.path || selected.entityType}</Table.Cell><Table.Cell
+                        class="max-w-96 whitespace-normal align-top"
                         ><JsonInline
                           value={prettyJson(change.before)}
                           class="whitespace-pre-wrap! break-all"
@@ -805,10 +739,9 @@
                 <Table.Root
                   ><Table.Header
                     ><Table.Row
-                      ><Table.Head>{m.audit_property({}, options)}</Table.Head
-                      ><Table.Head>{m.audit_before({}, options)}</Table.Head
-                      ><Table.Head>{m.audit_after({}, options)}</Table.Head
-                      ></Table.Row
+                      ><Table.Head>{m.audit_property({}, options)}</Table.Head><Table.Head
+                        >{m.audit_before({}, options)}</Table.Head
+                      ><Table.Head>{m.audit_after({}, options)}</Table.Head></Table.Row
                     ></Table.Header
                   >
                   <Table.Body
@@ -819,8 +752,7 @@
                             value={prettyJson(change.before)}
                             class="whitespace-pre-wrap! break-all"
                           /></Table.Cell
-                        ><Table.Cell
-                          class="max-w-96 whitespace-normal align-top"
+                        ><Table.Cell class="max-w-96 whitespace-normal align-top"
                           ><JsonInline
                             value={prettyJson(change.after)}
                             class="whitespace-pre-wrap! break-all"

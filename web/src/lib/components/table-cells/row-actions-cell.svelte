@@ -1,7 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { Button } from "$lib/components/ui/button";
-  import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "$lib/components/ui/dropdown-menu";
+  import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+  } from "$lib/components/ui/dropdown-menu";
   import { Tooltip, TooltipContent, TooltipTrigger } from "$lib/components/ui/tooltip";
   import { EllipsisVertical, Pencil, Trash2 } from "@lucide/svelte";
   import { m } from "$lib/i18n/messages";
@@ -30,13 +35,22 @@
     <DropdownMenu>
       <DropdownMenuTrigger>
         {#snippet child({ props })}
-          <Button {...props} variant="ghost" size="icon-sm" aria-label={m.shared_actions({}, locale.messageOptions())}><EllipsisVertical class="size-4" /></Button>
+          <Button
+            {...props}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={m.shared_actions({}, locale.messageOptions())}
+            ><EllipsisVertical class="size-4" /></Button
+          >
         {/snippet}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {#if editHref}
           <DropdownMenuItem>
-            {#snippet child({ props })}<a {...props} href={editHref}><Pencil class="size-4" />{editLabel ?? m.common_edit({}, locale.messageOptions())}</a>{/snippet}
+            {#snippet child({ props })}<a {...props} href={editHref}
+                ><Pencil class="size-4" />{editLabel ??
+                  m.common_edit({}, locale.messageOptions())}</a
+              >{/snippet}
           </DropdownMenuItem>
         {/if}
         {#if ondelete}
@@ -44,8 +58,11 @@
             <Tooltip>
               <TooltipTrigger>
                 {#snippet child({ props })}<div {...props}>
-                  <DropdownMenuItem variant="destructive" disabled><Trash2 class="size-4" />{deleteLabel ?? m.common_delete({}, locale.messageOptions())}</DropdownMenuItem>
-                </div>{/snippet}
+                    <DropdownMenuItem variant="destructive" disabled
+                      ><Trash2 class="size-4" />{deleteLabel ??
+                        m.common_delete({}, locale.messageOptions())}</DropdownMenuItem
+                    >
+                  </div>{/snippet}
               </TooltipTrigger>
               <TooltipContent>{deleteDisabledReason}</TooltipContent>
             </Tooltip>

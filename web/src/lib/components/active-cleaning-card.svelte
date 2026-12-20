@@ -39,9 +39,8 @@
         <span aria-hidden="true"> · </span>
         {robot.activeTask?.scope === CleaningScope.Apartment
           ? m.cleaning_whole_apartment({}, options)
-          : robot.activeTask?.roomIds
-              .map((id) => roomsStore.byId.get(id)?.name ?? id)
-              .join(", ") || m.cleaning_title({}, options)}
+          : robot.activeTask?.roomIds.map((id) => roomsStore.byId.get(id)?.name ?? id).join(", ") ||
+            m.cleaning_title({}, options)}
       </p>
       <p class="mt-1 text-sm text-muted-foreground">
         {cleaningStatus(activity.status)}{robot.elapsedMinutes != null
@@ -52,9 +51,22 @@
     <CleaningTaskControls {robot} />
   </div>
   {#if activity.progress != null}
-    <div class="mt-4 flex items-center gap-3" transition:slide={{ duration: progressMotionReady && !prefersReducedMotion.current ? 200 : 0 }}>
-      <ProgressBar class="min-w-0 flex-1" value={activity.progress} label={activity.estimated ? m.cleaning_estimated_progress({}, options) : m.cleaning_progress({}, options)} />
-      <span class="shrink-0 text-right text-xs tabular-nums text-muted-foreground">{formatPercent(activity.progress / 100)}</span>
+    <div
+      class="mt-4 flex items-center gap-3"
+      transition:slide={{
+        duration: progressMotionReady && !prefersReducedMotion.current ? 200 : 0,
+      }}
+    >
+      <ProgressBar
+        class="min-w-0 flex-1"
+        value={activity.progress}
+        label={activity.estimated
+          ? m.cleaning_estimated_progress({}, options)
+          : m.cleaning_progress({}, options)}
+      />
+      <span class="shrink-0 text-right text-xs tabular-nums text-muted-foreground"
+        >{formatPercent(activity.progress / 100)}</span
+      >
     </div>
   {/if}
   <button
@@ -64,7 +76,11 @@
     aria-controls={contentId}
     onclick={() => (expanded = !expanded)}
   >
-    <ChevronRight class="size-3 transition-transform duration-200 motion-reduce:transition-none {expanded ? 'rotate-90' : ''}" />
+    <ChevronRight
+      class="size-3 transition-transform duration-200 motion-reduce:transition-none {expanded
+        ? 'rotate-90'
+        : ''}"
+    />
     {m.map_title({}, options)}
   </button>
   {#if expanded}

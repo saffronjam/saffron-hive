@@ -7,11 +7,7 @@
   import { Crosshair, Link2, Loader2 } from "@lucide/svelte";
   import EmptyBinIcon from "$lib/components/icons/empty-bin-icon.svelte";
   import { CleaningAction, type CleaningMapViewQuery } from "$lib/gql/graphql";
-  import {
-    cleaningStore,
-    CLEANING_MAP,
-    type CleaningRobot,
-  } from "$lib/stores/cleaning.svelte";
+  import { cleaningStore, CLEANING_MAP, type CleaningRobot } from "$lib/stores/cleaning.svelte";
   import { floorplanStore } from "$lib/stores/floorplan.svelte";
   import { deviceStore } from "$lib/stores/devices";
   import { cleaningMapId } from "$lib/cleaning";
@@ -54,20 +50,12 @@
     let active = true;
     void revision;
     client
-      .query(
-        CLEANING_MAP,
-        { id, mapId: map, floorplanId },
-        { requestPolicy: "network-only" },
-      )
+      .query(CLEANING_MAP, { id, mapId: map, floorplanId }, { requestPolicy: "network-only" })
       .toPromise()
       .then((result) => {
         if (!active) return;
         data = result.data ?? null;
-        if (result.error)
-          error = graphqlErrorMessage(
-            result.error,
-            m.cleaning_failed({}, options),
-          );
+        if (result.error) error = graphqlErrorMessage(result.error, m.cleaning_failed({}, options));
       });
     return () => {
       active = false;
@@ -126,7 +114,9 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="flex min-w-0 items-center gap-3 font-semibold">
       <RobotVacuumIcon class="size-5 shrink-0 text-muted-foreground" />
-      <ResourceLink href={`/devices/${robot.id}`}>{deviceDisplayName($deviceStore[robot.id] ?? { id: robot.id })}</ResourceLink>
+      <ResourceLink href={`/devices/${robot.id}`}
+        >{deviceDisplayName($deviceStore[robot.id] ?? { id: robot.id })}</ResourceLink
+      >
     </h2>
     <div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
       <Button
@@ -134,22 +124,36 @@
         variant="outline"
         size="sm"
         class="w-8 px-0 md:w-auto md:px-2.5"
-        aria-label={m.cleaning_link_rooms({}, options)}><Link2 class="size-4" /><span class="hidden md:inline">{m.cleaning_link_rooms({}, options)}</span></Button>
+        aria-label={m.cleaning_link_rooms({}, options)}
+        ><Link2 class="size-4" /><span class="hidden md:inline"
+          >{m.cleaning_link_rooms({}, options)}</span
+        ></Button
+      >
       <Button
         href={`/integrations/dreame/${robot.id}/align`}
         variant="outline"
         size="sm"
         class="w-8 px-0 md:w-auto md:px-2.5"
         aria-label={m.cleaning_align({}, options)}
-        disabled={!floorplanStore.current}><Crosshair class="size-4" /><span class="hidden md:inline">{m.cleaning_align({}, options)}</span></Button>
-      {#if robot.controls?.some(control => control.action === CleaningAction.EmptyBin)}<Button
-        variant="outline"
-        size="sm"
-        class="w-8 px-0 md:w-auto md:px-2.5"
-        aria-label={m.cleaning_empty_bin({}, options)}
-        disabled={!robot.controls?.find(control => control.action === CleaningAction.EmptyBin)?.enabled || !!cleaningStore.pending[robot.id]}
-        onclick={emptyBin}
-        >{#if cleaningStore.pending[robot.id]}<Loader2 class="size-4 animate-spin" />{:else}<EmptyBinIcon />{/if}<span class="hidden md:inline">{m.cleaning_empty_bin({}, options)}</span></Button>{/if}
+        disabled={!floorplanStore.current}
+        ><Crosshair class="size-4" /><span class="hidden md:inline"
+          >{m.cleaning_align({}, options)}</span
+        ></Button
+      >
+      {#if robot.controls?.some((control) => control.action === CleaningAction.EmptyBin)}<Button
+          variant="outline"
+          size="sm"
+          class="w-8 px-0 md:w-auto md:px-2.5"
+          aria-label={m.cleaning_empty_bin({}, options)}
+          disabled={!robot.controls?.find((control) => control.action === CleaningAction.EmptyBin)
+            ?.enabled || !!cleaningStore.pending[robot.id]}
+          onclick={emptyBin}
+          >{#if cleaningStore.pending[robot.id]}<Loader2
+              class="size-4 animate-spin"
+            />{:else}<EmptyBinIcon />{/if}<span class="hidden md:inline"
+            >{m.cleaning_empty_bin({}, options)}</span
+          ></Button
+        >{/if}
     </div>
   </div>
   <div class="flex items-center gap-3">
@@ -157,7 +161,10 @@
       id={`cleaning-overlay-${robot.id}`}
       checked={overlay ?? calibration?.enabled ?? false}
       disabled={disabled || !calibration?.valid || busy}
-      onCheckedChange={(value) => { overlay = value; error = ""; }}
+      onCheckedChange={(value) => {
+        overlay = value;
+        error = "";
+      }}
     /><label for={`cleaning-overlay-${robot.id}`} class="text-sm"
       >{m.cleaning_show_on_map({}, options)}</label
     >

@@ -3,27 +3,14 @@
   import { toast } from "svelte-sonner";
   import { page } from "$app/state";
   import { getContextClient } from "@urql/svelte";
-  import {
-    Save,
-    Undo2,
-    Redo2,
-    RotateCcw,
-    RotateCw,
-    Plus,
-    Trash2,
-  } from "@lucide/svelte";
+  import { Save, Undo2, Redo2, RotateCcw, RotateCw, Plus, Trash2 } from "@lucide/svelte";
   import { graphql } from "$lib/gql";
   import { CLEANING_MAP, cleaningStore } from "$lib/stores/cleaning.svelte";
   import { floorplanStore } from "$lib/stores/floorplan.svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { HistoryStack } from "$lib/stores/history.svelte";
   import { Button } from "$lib/components/ui/button";
-  import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-  } from "$lib/components/ui/select";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import { Slider } from "$lib/components/ui/slider";
   import { DropdownMenuItem } from "$lib/components/ui/dropdown-menu";
   import MapViewport from "$lib/components/floorplan/map-viewport.svelte";
@@ -100,14 +87,11 @@
   const map = $derived(maps.find((item) => String(item.id) === mapId));
   const transform = $derived(fitCleaningMap(anchors));
   function snapshot(): Draft {
-    return structuredClone(
-      $state.snapshot({ anchors, rotation, pending, viewports }),
-    );
+    return structuredClone($state.snapshot({ anchors, rotation, pending, viewports }));
   }
   function record() {
     const value = snapshot();
-    if (JSON.stringify(value) !== JSON.stringify(history.current))
-      history.push(value);
+    if (JSON.stringify(value) !== JSON.stringify(history.current)) history.push(value);
   }
   function restore(value: Draft | null) {
     if (value) {
@@ -126,9 +110,7 @@
       );
     }
   }
-  const dirty = $derived(
-    loaded && JSON.stringify({ anchors, rotation, pending }) !== original,
-  );
+  const dirty = $derived(loaded && JSON.stringify({ anchors, rotation, pending }) !== original);
   const fitError = $derived.by(() =>
     !transform || !anchors.length
       ? null
@@ -141,10 +123,7 @@
   );
 
   async function read() {
-    await Promise.all([
-      cleaningStore.refresh(client),
-      floorplanStore.refresh(client),
-    ]);
+    await Promise.all([cleaningStore.refresh(client), floorplanStore.refresh(client)]);
     const robot = cleaningStore.byId.get(id),
       selected = mapId || (robot ? cleaningMapId(robot) : "");
     if (!floorplan || !selected) return null;
@@ -196,9 +175,7 @@
       apply(result);
       guard.accept(result);
     } catch (e) {
-      toast.error(
-        graphqlErrorMessage(e, m.cleaning_alignment_load_failed({}, options)),
-      );
+      toast.error(graphqlErrorMessage(e, m.cleaning_alignment_load_failed({}, options)));
     } finally {
       loaded = true;
     }
@@ -220,9 +197,7 @@
       pending = { side, point };
       return;
     }
-    anchors = anchors.map((a, i) =>
-      i === index ? { ...a, [side]: point } : a,
-    );
+    anchors = anchors.map((a, i) => (i === index ? { ...a, [side]: point } : a));
   }
   async function openMenu(value: Menu) {
     const request = ++menuRequest;
@@ -236,9 +211,7 @@
     event.preventDefault();
     event.stopPropagation();
     const target = event.target instanceof Element ? event.target : null,
-      indexValue = target
-        ?.closest("[data-landmark-index]")
-        ?.getAttribute("data-landmark-index");
+      indexValue = target?.closest("[data-landmark-index]")?.getAttribute("data-landmark-index");
     const center =
       event.clientX === 0 && event.clientY === 0
         ? api.worldToClient(api.getViewportCenterWorld())
@@ -256,19 +229,16 @@
   async function retargetMenu(event: MouseEvent) {
     const { clientX: x, clientY: y } = event;
     const side = (["robot", "hive"] as const).find((candidate) => {
-      const bounds = panes[candidate]
-        ?.querySelector('[role="region"]')
-        ?.getBoundingClientRect();
+      const bounds = panes[candidate]?.querySelector('[role="region"]')?.getBoundingClientRect();
       return (
-        bounds &&
-        x >= bounds.left &&
-        x <= bounds.right &&
-        y >= bounds.top &&
-        y <= bounds.bottom
+        bounds && x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom
       );
     });
     if (!side || !apis[side]) {
-      if (menuOpen) { event.preventDefault(); menuOpen = false; }
+      if (menuOpen) {
+        event.preventDefault();
+        menuOpen = false;
+      }
       return;
     }
     event.preventDefault();
@@ -322,15 +292,10 @@
     rotation = (rotation + delta + 360) % 360;
     await tick();
     apis.robot?.fitToContent();
-    if (apis.robot)
-      viewports = { ...viewports, robot: apis.robot.getViewport() };
+    if (apis.robot) viewports = { ...viewports, robot: apis.robot.getViewport() };
     record();
   }
-  function viewportChanged(
-    side: Side,
-    viewport: FloorplanViewport,
-    committed: boolean,
-  ) {
+  function viewportChanged(side: Side, viewport: FloorplanViewport, committed: boolean) {
     viewports = { ...viewports, [side]: viewport };
     if (committed) record();
     else if (history.stack.length === 1) history.reset(snapshot());
@@ -376,9 +341,7 @@
       apply(value);
       guard.accept(value);
     } catch (e) {
-      toast.error(
-        graphqlErrorMessage(e, m.cleaning_alignment_save_failed({}, options)),
-      );
+      toast.error(graphqlErrorMessage(e, m.cleaning_alignment_save_failed({}, options)));
     } finally {
       saving = false;
     }
@@ -408,9 +371,7 @@
         loaded = true;
       })
       .catch((e) => {
-        toast.error(
-          graphqlErrorMessage(e, m.cleaning_alignment_load_failed({}, options)),
-        );
+        toast.error(graphqlErrorMessage(e, m.cleaning_alignment_load_failed({}, options)));
         loaded = true;
       });
   });
@@ -418,9 +379,7 @@
 
 <svelte:window onkeydown={keydown} oncontextmenu={retargetMenu} />
 <UnsavedGuard {dirty} />
-{#if guard.conflict}<ExternalChangeBanner
-    onreload={() => void guard.refresh(true)}
-  />{/if}
+{#if guard.conflict}<ExternalChangeBanner onreload={() => void guard.refresh(true)} />{/if}
 
 {#if !loaded}<p class="text-sm text-muted-foreground">
     {m.common_loading({}, options)}
@@ -453,10 +412,7 @@
         >{m.cleaning_landmark_partner(
           {
             number: anchors.length + 1,
-            map:
-              pending.side === "robot"
-                ? floorplan.name
-                : m.cleaning_map_title(),
+            map: pending.side === "robot" ? floorplan.name : m.cleaning_map_title(),
           },
           options,
         )}</span
@@ -481,8 +437,7 @@
         title={m.cleaning_map_title({}, options)}
         framePoints={cleaningMapCorners(map, rotation)}
         onready={(api) => (apis.robot = api)}
-        onviewchange={(viewport, committed) =>
-          viewportChanged("robot", viewport, committed)}
+        onviewchange={(viewport, committed) => viewportChanged("robot", viewport, committed)}
         oncontextmenu={(e, api) => context("robot", e, api)}
       >
         {#snippet actions()}
@@ -532,8 +487,7 @@
         title={floorplan.name}
         graph={plan.graph}
         onready={(api) => (apis.hive = api)}
-        onviewchange={(viewport, committed) =>
-          viewportChanged("hive", viewport, committed)}
+        onviewchange={(viewport, committed) => viewportChanged("hive", viewport, committed)}
         oncontextmenu={(e, api) => context("hive", e, api)}
       >
         {#snippet children(pxPerM)}
@@ -572,8 +526,7 @@
           bind:value={opacity}
           aria-label={m.cleaning_overlay({}, options)}
         />
-        {#if fitError !== null}<span
-            class="text-xs tabular-nums text-muted-foreground"
+        {#if fitError !== null}<span class="text-xs tabular-nums text-muted-foreground"
             >{formatMeters(fitError)}</span
           >{/if}
       </div>
@@ -584,8 +537,7 @@
   {#if menu?.index != null}<DropdownMenuItem
       variant="destructive"
       disabled={saving}
-      onclick={remove}
-      ><Trash2 class="size-4" />{m.common_delete({}, options)}</DropdownMenuItem
+      onclick={remove}><Trash2 class="size-4" />{m.common_delete({}, options)}</DropdownMenuItem
     >
   {:else}<DropdownMenuItem disabled={saving} onclick={place}
       ><Plus class="size-4" />{pending

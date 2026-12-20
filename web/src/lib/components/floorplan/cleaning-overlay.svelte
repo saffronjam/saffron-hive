@@ -1,7 +1,11 @@
 <script lang="ts">
   import { cleaningRoomColor } from "$lib/cleaning-map";
   import type { CleaningMap, CleaningTransform } from "$lib/gql/graphql";
-  let { map, transform, opacity }: {
+  let {
+    map,
+    transform,
+    opacity,
+  }: {
     map: CleaningMap;
     transform: CleaningTransform;
     opacity: number;

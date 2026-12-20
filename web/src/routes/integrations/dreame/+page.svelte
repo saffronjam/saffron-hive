@@ -9,12 +9,7 @@
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import { Switch } from "$lib/components/ui/switch";
-  import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-  } from "$lib/components/ui/select";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import ConnectionTest from "$lib/components/connection-test.svelte";
   import ExternalChangeBanner from "$lib/components/external-change-banner.svelte";
   import UnsavedGuard from "$lib/components/unsaved-guard.svelte";
@@ -41,10 +36,7 @@
     }
   `);
   const SAVE = graphql(`
-    mutation DreameSettingsSave(
-      $input: DreameConfigInput!
-      $expectedRevision: Int!
-    ) {
+    mutation DreameSettingsSave($input: DreameConfigInput!, $expectedRevision: Int!) {
       updateDreameConfig(input: $input, expectedRevision: $expectedRevision) {
         config {
           revision
@@ -152,8 +144,12 @@
   const configDirty = $derived(
     loaded && JSON.stringify({ email, password, region, enabled }) !== original,
   );
-  let vacuumForms = $state<Record<string, { isDirty: () => boolean; save: () => Promise<void> } | undefined>>({});
-  const dirty = $derived(configDirty || cleaningStore.items.some((robot) => vacuumForms[robot.id]?.isDirty()));
+  let vacuumForms = $state<
+    Record<string, { isDirty: () => boolean; save: () => Promise<void> } | undefined>
+  >({});
+  const dirty = $derived(
+    configDirty || cleaningStore.items.some((robot) => vacuumForms[robot.id]?.isDirty()),
+  );
   const regions = $derived([
     { id: "eu", name: m.dreame_region_eu({}, options) },
     { id: "us", name: m.dreame_region_us({}, options) },
@@ -173,9 +169,7 @@
     original = JSON.stringify({ email, password, region, enabled });
   }
   async function read() {
-    const res = await client
-      .query(QUERY, {}, { requestPolicy: "network-only" })
-      .toPromise();
+    const res = await client.query(QUERY, {}, { requestPolicy: "network-only" }).toPromise();
     if (res.error) throw res.error;
     return res.data?.dreameConfig ?? null;
   }
@@ -244,12 +238,7 @@
         icon: Save,
         saving,
         onclick: save,
-        disabled:
-          !dirty ||
-          guard.conflict ||
-          saving ||
-          !email.trim() ||
-          (!stored && !password),
+        disabled: !dirty || guard.conflict || saving || !email.trim() || (!stored && !password),
       },
     ];
   });
@@ -260,21 +249,13 @@
         guard.accept(value);
         loaded = true;
       })
-      .catch(
-        (e) =>
-          (error = graphqlErrorMessage(
-            e,
-            m.common_error_load_data({}, options),
-          )),
-      );
+      .catch((e) => (error = graphqlErrorMessage(e, m.common_error_load_data({}, options))));
   });
   watchErrorToast(() => error);
 </script>
 
 <UnsavedGuard {dirty} />
-{#if guard.conflict}<ExternalChangeBanner
-    onreload={() => void guard.refresh(true)}
-  />{/if}
+{#if guard.conflict}<ExternalChangeBanner onreload={() => void guard.refresh(true)} />{/if}
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
   <section class="rounded-lg bg-card p-6 shadow-card">
@@ -289,17 +270,13 @@
     </div>
     <div class="grid max-w-xl gap-4">
       <div class="flex min-h-9 items-center gap-3">
-        <Switch
-          id="dreame-enabled"
-          bind:checked={enabled}
-          disabled={!loaded || saving}
-        /><label for="dreame-enabled" class="text-sm font-medium"
-          >{m.dreame_enabled({}, options)}</label
+        <Switch id="dreame-enabled" bind:checked={enabled} disabled={!loaded || saving} /><label
+          for="dreame-enabled"
+          class="text-sm font-medium">{m.dreame_enabled({}, options)}</label
         >
       </div>
       <div class="grid gap-1.5">
-        <label for="dreame-email" class="text-sm font-medium"
-          >{m.dreame_email({}, options)}</label
+        <label for="dreame-email" class="text-sm font-medium">{m.dreame_email({}, options)}</label
         ><Input
           id="dreame-email"
           type="email"
@@ -321,15 +298,14 @@
         />
       </div>
       <div class="grid gap-1.5">
-        <span class="text-sm font-medium">{m.dreame_region({}, options)}</span
-        ><Select type="single" bind:value={region} disabled={!loaded || saving}
-          ><SelectTrigger
-            class="w-full"
-            aria-label={m.dreame_region({}, options)}
+        <span class="text-sm font-medium">{m.dreame_region({}, options)}</span><Select
+          type="single"
+          bind:value={region}
+          disabled={!loaded || saving}
+          ><SelectTrigger class="w-full" aria-label={m.dreame_region({}, options)}
             >{regions.find((r) => r.id === region)?.name}</SelectTrigger
           ><SelectContent
-            >{#each regions as r (r.id)}<SelectItem value={r.id}
-                >{r.name}</SelectItem
+            >{#each regions as r (r.id)}<SelectItem value={r.id}>{r.name}</SelectItem
               >{/each}</SelectContent
           ></Select
         >
@@ -354,43 +330,54 @@
 </div>
 {#if cleaningStore.items.length}
   <div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
-  <div class="min-w-0 space-y-6">
-  {#each cleaningStore.items as robot (robot.id)}<DreameVacuumSettings
-      {robot}
-      bind:this={vacuumForms[robot.id]}
-      disabled={saving}
-    />{/each}
-  </div>
-  <section class="min-w-0 space-y-5 rounded-lg bg-card p-6 shadow-card" aria-labelledby="dreame-diagnostics-title">
-    <div class="flex items-center justify-between gap-3">
-      <h2 id="dreame-diagnostics-title" class="font-semibold">{m.cleaning_diagnostics({}, options)}</h2>
-      <div class="flex items-center gap-2">
-      {#if diagnostic}
-        <div transition:slide={{ axis: "x", duration: prefersReducedMotion.current ? 0 : 160 }}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={diagnosticCopied ? m.common_copied({}, options) : m.common_copy({}, options)}
-            title={diagnosticCopied ? m.common_copied({}, options) : m.common_copy({}, options)}
-            onclick={copyDiagnostics}
-          >{#if diagnosticCopied}<Check class="size-4" />{:else}<Copy class="size-4" />{/if}</Button>
-        </div>
-      {/if}
-      <Button
-        size="sm"
-        variant="outline"
-        class="w-8 px-0 md:w-auto md:px-2.5"
-        disabled={reading || dirty}
-        aria-busy={reading}
-        aria-label={m.dreame_read({}, options)}
-        onclick={readDiagnostics}
-        >{#if reading}<Loader2 class="size-4 animate-spin" />{:else}<ScanLine class="size-4" />{/if}<span class="hidden md:inline">{m.dreame_read({}, options)}</span></Button
-      >
-      </div>
+    <div class="min-w-0 space-y-6">
+      {#each cleaningStore.items as robot (robot.id)}<DreameVacuumSettings
+          {robot}
+          bind:this={vacuumForms[robot.id]}
+          disabled={saving}
+        />{/each}
     </div>
-    {#if diagnostic}<pre
-      class="max-h-80 overflow-auto text-xs">{diagnostic}</pre>
-    {/if}
-  </section>
+    <section
+      class="min-w-0 space-y-5 rounded-lg bg-card p-6 shadow-card"
+      aria-labelledby="dreame-diagnostics-title"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="dreame-diagnostics-title" class="font-semibold">
+          {m.cleaning_diagnostics({}, options)}
+        </h2>
+        <div class="flex items-center gap-2">
+          {#if diagnostic}
+            <div transition:slide={{ axis: "x", duration: prefersReducedMotion.current ? 0 : 160 }}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={diagnosticCopied
+                  ? m.common_copied({}, options)
+                  : m.common_copy({}, options)}
+                title={diagnosticCopied ? m.common_copied({}, options) : m.common_copy({}, options)}
+                onclick={copyDiagnostics}
+                >{#if diagnosticCopied}<Check class="size-4" />{:else}<Copy
+                    class="size-4"
+                  />{/if}</Button
+              >
+            </div>
+          {/if}
+          <Button
+            size="sm"
+            variant="outline"
+            class="w-8 px-0 md:w-auto md:px-2.5"
+            disabled={reading || dirty}
+            aria-busy={reading}
+            aria-label={m.dreame_read({}, options)}
+            onclick={readDiagnostics}
+            >{#if reading}<Loader2 class="size-4 animate-spin" />{:else}<ScanLine
+                class="size-4"
+              />{/if}<span class="hidden md:inline">{m.dreame_read({}, options)}</span></Button
+          >
+        </div>
+      </div>
+      {#if diagnostic}<pre class="max-h-80 overflow-auto text-xs">{diagnostic}</pre>
+      {/if}
+    </section>
   </div>
 {/if}

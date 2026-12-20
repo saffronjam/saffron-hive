@@ -4,17 +4,10 @@
   import { deviceChargeState } from "$lib/device-charging";
   import { getContextClient } from "@urql/svelte";
   import { Loader2, MapPin } from "@lucide/svelte";
-  import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-  } from "$lib/components/ui/popover";
+  import { Popover, PopoverTrigger, PopoverContent } from "$lib/components/ui/popover";
   import { Button } from "$lib/components/ui/button";
   import RobotVacuumIcon from "$lib/components/icons/robot-vacuum-icon.svelte";
-  import {
-    cleaningStore,
-    type CleaningRobot,
-  } from "$lib/stores/cleaning.svelte";
+  import { cleaningStore, type CleaningRobot } from "$lib/stores/cleaning.svelte";
   import { deviceStore } from "$lib/stores/devices";
   import { CleaningAction } from "$lib/gql/graphql";
   import { cleaningStatus } from "$lib/cleaning";
@@ -40,9 +33,7 @@
   } = $props();
   const client = getContextClient(),
     options = $derived(locale.messageOptions());
-  const name = $derived(
-    deviceDisplayName($deviceStore[robot.id] ?? { id: robot.id }),
-  );
+  const name = $derived(deviceDisplayName($deviceStore[robot.id] ?? { id: robot.id }));
   const chargeState = $derived(
     deviceChargeState({
       ...$deviceStore[robot.id],
@@ -63,10 +54,7 @@
   watchErrorToast(() => error);
 </script>
 
-<g
-  transform={`translate(${x} ${y}) scale(${1 / pxPerM})`}
-  class="pointer-events-auto"
->
+<g transform={`translate(${x} ${y}) scale(${1 / pxPerM})`} class="pointer-events-auto">
   <path
     d="M17 -4L24 0L17 4Z"
     transform={`rotate(${angle}) scale(${markerScale})`}
@@ -75,10 +63,7 @@
   />
   <foreignObject x="-22" y="-22" width="44" height="44" overflow="visible">
     <!-- svelte-ignore a11y_no_static_element_interactions (Keep marker interactions inside the popover.) -->
-    <span
-      onpointerdown={(e) => e.stopPropagation()}
-      onpointerup={(e) => e.stopPropagation()}
-    >
+    <span onpointerdown={(e) => e.stopPropagation()} onpointerup={(e) => e.stopPropagation()}>
       <Popover
         onOpenChange={(open) => {
           if (!open) markPopoverDismissed();
@@ -95,39 +80,39 @@
                 class="relative flex size-9 items-center justify-center rounded-full bg-card shadow-card ring-1 ring-border group-focus-visible:ring-2 group-focus-visible:ring-ring"
                 style:transform={`scale(${markerScale})`}
                 data-vacuum-marker
-              ><RobotVacuumIcon class="size-5" /><ChargingIndicator state={chargeState} /></span></button
+                ><RobotVacuumIcon class="size-5" /><ChargingIndicator state={chargeState} /></span
+              ></button
             >{/snippet}</PopoverTrigger
         >
         <PopoverContent class="w-60 space-y-3 p-4" side="top">
           <div>
             <p class="text-sm font-medium">{name}</p>
             <p class="text-xs text-muted-foreground">
-              {cleaningStatus(robot.status)}{robot.battery != null
-                ? ` · ${robot.battery}%`
-                : ""}
+              {cleaningStatus(robot.status)}{robot.battery != null ? ` · ${robot.battery}%` : ""}
             </p>
           </div>
           {#if !fresh && robot.liveAt}<p class="text-xs text-muted-foreground">
               {m.cleaning_last_seen(
                 {
-                  time: new Date(robot.liveAt).toLocaleTimeString(
-                    locale.intlLocale,
-                    { hour: "2-digit", minute: "2-digit" },
-                  ),
+                  time: new Date(robot.liveAt).toLocaleTimeString(locale.intlLocale, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
                 },
                 options,
               )}
             </p>{/if}
-          {#if robot.controls?.some(control => control.action === CleaningAction.Locate)}<Button
-            variant="outline"
-            size="sm"
-            disabled={pending || !robot.controls?.find(control => control.action === CleaningAction.Locate)?.enabled}
-            onclick={locate}
-            >{#if pending}<Loader2 class="size-4 animate-spin" />{:else}<MapPin
-                class="size-4"
-              />{/if}{m.cleaning_locate({}, options)}</Button
-          >{/if}
-
+          {#if robot.controls?.some((control) => control.action === CleaningAction.Locate)}<Button
+              variant="outline"
+              size="sm"
+              disabled={pending ||
+                !robot.controls?.find((control) => control.action === CleaningAction.Locate)
+                  ?.enabled}
+              onclick={locate}
+              >{#if pending}<Loader2 class="size-4 animate-spin" />{:else}<MapPin
+                  class="size-4"
+                />{/if}{m.cleaning_locate({}, options)}</Button
+            >{/if}
         </PopoverContent>
       </Popover>
     </span>

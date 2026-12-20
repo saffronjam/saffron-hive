@@ -1,11 +1,6 @@
 <script lang="ts">
   import { Checkbox } from "$lib/components/ui/checkbox";
-  import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-  } from "$lib/components/ui/select";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import SegmentedControl from "$lib/components/segmented-control.svelte";
   import { cleaningStore } from "$lib/stores/cleaning.svelte";
   import { roomsStore } from "$lib/stores/rooms.svelte";
@@ -45,18 +40,12 @@
   const links = $derived(robot ? cleaningLinks(robot) : []);
   const rooms = $derived(
     roomsStore.items.filter(
-      (r) =>
-        links.some((l) => l.roomId === r.id) ||
-        (payload.roomIds ?? []).includes(r.id),
+      (r) => links.some((l) => l.roomId === r.id) || (payload.roomIds ?? []).includes(r.id),
     ),
   );
-  const missing = $derived(
-    (payload.roomIds ?? []).filter((id) => !roomsStore.byId.has(id)),
-  );
+  const missing = $derived((payload.roomIds ?? []).filter((id) => !roomsStore.byId.has(id)));
   const unlinked = $derived(
-    (payload.roomIds ?? []).some(
-      (id) => !links.some((link) => link.roomId === id),
-    ),
+    (payload.roomIds ?? []).some((id) => !links.some((link) => link.roomId === id)),
   );
   const expanded = $derived(expandCleaningRooms(links, payload.roomIds ?? []));
   const options = $derived(locale.messageOptions());
@@ -111,8 +100,7 @@
         />{room.name}</label
       >{/each}
   </div>
-  {#each missing as id}<label
-      class="flex items-center gap-2 py-1.5 text-xs text-muted-foreground"
+  {#each missing as id}<label class="flex items-center gap-2 py-1.5 text-xs text-muted-foreground"
       ><Checkbox
         checked
         {disabled}
@@ -127,8 +115,7 @@
     >{/each}
   {#if !rooms.length || unlinked}<a
       href={`/integrations/dreame/${deviceId}/rooms`}
-      class="text-xs underline underline-offset-4"
-      >{m.cleaning_link_rooms({}, options)}</a
+      class="text-xs underline underline-offset-4">{m.cleaning_link_rooms({}, options)}</a
     >{/if}
   {#if expanded.some((id) => expandCleaningRooms(links, [id]).length > 1)}<p
       class="text-xs text-muted-foreground"
@@ -136,15 +123,17 @@
       {m.cleaning_shared_rooms({}, options)}
     </p>{/if}
   <details>
-    <summary class="cursor-pointer py-2 text-xs"
-      >{m.cleaning_options({}, options)}</summary
-    >
+    <summary class="cursor-pointer py-2 text-xs">{m.cleaning_options({}, options)}</summary>
     <div class="space-y-2">
       <div class="grid justify-items-start gap-1.5">
         <span class="text-xs">{m.cleaning_repeats({}, options)}</span>
         <SegmentedControl
           value={String(payload.options?.repeats ?? 1)}
-          options={[1, 2, 3].map((passes) => ({ value: String(passes), label: String(passes), disabled }))}
+          options={[1, 2, 3].map((passes) => ({
+            value: String(passes),
+            label: String(passes),
+            disabled,
+          }))}
           ariaLabel={m.cleaning_repeats({}, options)}
           class="w-fit [&_button]:min-w-12 [&_button]:px-4"
           onchange={(passes) => option("repeats", Number(passes))}
@@ -170,10 +159,7 @@
           value={selected == null ? "default" : String(selected)}
           {disabled}
           onValueChange={(v) =>
-            option(
-              key as "suction" | "water",
-              v === "default" ? null : Number(v),
-            )}
+            option(key as "suction" | "water", v === "default" ? null : Number(v))}
           ><SelectTrigger
             aria-label={key === "suction"
               ? m.cleaning_suction({}, options)
@@ -182,10 +168,9 @@
               ? m.cleaning_robot_settings({}, options)
               : choices[selected - (key === "water" ? 1 : 0)]}</SelectTrigger
           ><SelectContent
-            ><SelectItem value="default"
-              >{m.cleaning_robot_settings({}, options)}</SelectItem
-            >{#each choices as name, i}<SelectItem
-                value={String(i + (key === "water" ? 1 : 0))}>{name}</SelectItem
+            ><SelectItem value="default">{m.cleaning_robot_settings({}, options)}</SelectItem
+            >{#each choices as name, i}<SelectItem value={String(i + (key === "water" ? 1 : 0))}
+                >{name}</SelectItem
               >{/each}</SelectContent
           ></Select
         >

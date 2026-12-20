@@ -20,12 +20,24 @@
     [CleaningAction.Locate]: { icon: MapPin, label: m.cleaning_locate({}, options) },
     [CleaningAction.EmptyBin]: { icon: EmptyBinIcon, label: m.cleaning_empty_bin({}, options) },
   });
-  const controls = $derived((robot.controls ?? []).filter(control => control.action !== CleaningAction.Stop && (full || [CleaningAction.Pause, CleaningAction.Resume, CleaningAction.Dock].includes(control.action))));
+  const controls = $derived(
+    (robot.controls ?? []).filter(
+      (control) =>
+        control.action !== CleaningAction.Stop &&
+        (full ||
+          [CleaningAction.Pause, CleaningAction.Resume, CleaningAction.Dock].includes(
+            control.action,
+          )),
+    ),
+  );
   let error = $state("");
   async function control(action: CleaningAction) {
     error = "";
-    try { await cleaningStore.control(client, robot.id, action); }
-    catch (e) { error = graphqlErrorMessage(e, m.cleaning_failed({}, options)); }
+    try {
+      await cleaningStore.control(client, robot.id, action);
+    } catch (e) {
+      error = graphqlErrorMessage(e, m.cleaning_failed({}, options));
+    }
   }
   watchErrorToast(() => error);
 </script>
@@ -33,10 +45,18 @@
 <div class="flex flex-wrap items-center gap-2">
   {#each controls as item (item.action)}
     {@const view = presentation[item.action as keyof typeof presentation]}
-    <Button variant={item.action === CleaningAction.Dock ? "ghost" : "outline"} size="sm"
-      class="w-8 min-w-0 px-0 md:w-auto md:px-3" aria-label={view.label}
-      aria-busy={pending === item.action} disabled={!!pending || !item.enabled} onclick={() => control(item.action)}>
-      {#if pending === item.action}<Loader2 class="size-4 animate-spin" />{:else}<view.icon class="size-4" />{/if}
+    <Button
+      variant={item.action === CleaningAction.Dock ? "ghost" : "outline"}
+      size="sm"
+      class="w-8 min-w-0 px-0 md:w-auto md:px-3"
+      aria-label={view.label}
+      aria-busy={pending === item.action}
+      disabled={!!pending || !item.enabled}
+      onclick={() => control(item.action)}
+    >
+      {#if pending === item.action}<Loader2 class="size-4 animate-spin" />{:else}<view.icon
+          class="size-4"
+        />{/if}
       <span class="hidden md:inline">{view.label}</span>
     </Button>
   {/each}

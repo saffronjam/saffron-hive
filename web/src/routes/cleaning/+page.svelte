@@ -9,12 +9,7 @@
   import { getContextClient } from "@urql/svelte";
   import { ArrowLeft, House, DoorOpen, Loader2 } from "@lucide/svelte";
   import { Button } from "$lib/components/ui/button";
-  import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-  } from "$lib/components/ui/select";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
   import SectionDivider from "$lib/components/section-divider.svelte";
   import CleaningRoomPicker from "$lib/components/cleaning-room-picker.svelte";
@@ -76,14 +71,16 @@
   }
 
   $effect(() => queueStep(step));
-  const candidates = $derived(
-    cleaningCandidates(cleaningStore.items, $deviceStore),
-  );
+  const candidates = $derived(cleaningCandidates(cleaningStore.items, $deviceStore));
   let chosenRobot = $state("");
   const robot = $derived(cleaningStore.byId.get(chosenRobot));
-  const robotAvailable = $derived(candidates.some(candidate => candidate.id === chosenRobot));
+  const robotAvailable = $derived(candidates.some((candidate) => candidate.id === chosenRobot));
   $effect(() => {
-    if (step === "start" && !busy && !candidates.some(candidate => candidate.id === chosenRobot)) {
+    if (
+      step === "start" &&
+      !busy &&
+      !candidates.some((candidate) => candidate.id === chosenRobot)
+    ) {
       chosenRobot = candidates[0]?.id ?? "";
     }
   });
@@ -99,13 +96,9 @@
     requestId: string;
   } | null>(null);
   const links = $derived(robot ? cleaningLinks(robot) : []);
-  const rooms = $derived(
-    roomsStore.items.filter((r) => links.some((l) => l.roomId === r.id)),
-  );
+  const rooms = $derived(roomsStore.items.filter((r) => links.some((l) => l.roomId === r.id)));
   const expanded = $derived(
-    expandCleaningRooms(links, roomIds).filter((id) =>
-      rooms.some((r) => r.id === id),
-    ),
+    expandCleaningRooms(links, roomIds).filter((id) => rooms.some((r) => r.id === id)),
   );
   const summary = $derived(
     scope === CleaningScope.Apartment
@@ -119,14 +112,9 @@
     cleaningStore.items.filter(
       (r) =>
         r.activeTask &&
-        [
-          "starting",
-          "running",
-          "paused",
-          "stopping",
-          "returning",
-          "unknown",
-        ].includes(r.activeTask.state),
+        ["starting", "running", "paused", "stopping", "returning", "unknown"].includes(
+          r.activeTask.state,
+        ),
     ),
   );
 
@@ -160,9 +148,7 @@
   function toggle(id: string) {
     if (busy) return;
     const group = new Set(expandCleaningRooms(links, [id]));
-    roomIds = expanded.includes(id)
-      ? roomIds.filter((v) => !group.has(v))
-      : [...roomIds, id];
+    roomIds = expanded.includes(id) ? roomIds.filter((v) => !group.has(v)) : [...roomIds, id];
     approved = null;
     error = "";
   }
@@ -218,12 +204,9 @@
     } catch (e) {
       const errors =
         typeof e === "object" && e !== null && "graphQLErrors" in e
-          ? (e as { graphQLErrors: { extensions?: Record<string, unknown> }[] })
-              .graphQLErrors
+          ? (e as { graphQLErrors: { extensions?: Record<string, unknown> }[] }).graphQLErrors
           : [];
-      const conflict = errors.find(
-        (e) => e.extensions?.code === "CLEANING_BUSY",
-      );
+      const conflict = errors.find((e) => e.extensions?.code === "CLEANING_BUSY");
       if (
         conflict &&
         typeof conflict.extensions?.taskId === "string" &&
@@ -238,9 +221,8 @@
             task?.id === id
               ? task.scope === CleaningScope.Apartment
                 ? m.cleaning_whole_apartment({}, options)
-                : task.roomIds
-                    .map((id) => roomsStore.byId.get(id)?.name ?? id)
-                    .join(", ") || m.cleaning_external({}, options)
+                : task.roomIds.map((id) => roomsStore.byId.get(id)?.name ?? id).join(", ") ||
+                  m.cleaning_external({}, options)
               : m.cleaning_current_task({}, options),
         };
       } else {
@@ -259,22 +241,25 @@
   onMount(() => {
     replaceState("", { ...page.state, cleaningStep: "start" });
   });
-  watchErrorToast(() => cleaningStore.error, () => cleaningStore.refresh(client));
+  watchErrorToast(
+    () => cleaningStore.error,
+    () => cleaningStore.refresh(client),
+  );
   watchErrorToast(() => error);
 </script>
 
 {#snippet robotSelector()}
   {#if robot}
-  <Select type="single" value={robot.id} disabled={busy} onValueChange={changeRobot}>
-    <SelectTrigger class="w-52 max-w-full" aria-label={m.cleaning_select_robot({}, options)}>
-      {deviceDisplayName($deviceStore[robot.id])}
-    </SelectTrigger>
-    <SelectContent>
-      {#each candidates as item (item.id)}
-        <SelectItem value={item.id}>{deviceDisplayName($deviceStore[item.id])}</SelectItem>
-      {/each}
-    </SelectContent>
-  </Select>
+    <Select type="single" value={robot.id} disabled={busy} onValueChange={changeRobot}>
+      <SelectTrigger class="w-52 max-w-full" aria-label={m.cleaning_select_robot({}, options)}>
+        {deviceDisplayName($deviceStore[robot.id])}
+      </SelectTrigger>
+      <SelectContent>
+        {#each candidates as item (item.id)}
+          <SelectItem value={item.id}>{deviceDisplayName($deviceStore[item.id])}</SelectItem>
+        {/each}
+      </SelectContent>
+    </Select>
   {/if}
 {/snippet}
 
@@ -282,109 +267,119 @@
   {#if !cleaningStore.hydrated}
     <p class="mx-auto max-w-4xl text-sm text-muted-foreground">{m.common_loading({}, options)}</p>
   {:else if stepVisible}
-  <div
-    data-cleaning-page
-    class="w-full"
-    inert={!stepVisible}
-    onintrostart={(event) => {
-      if (event.target === event.currentTarget) event.currentTarget.inert = false;
-    }}
-    onoutrostart={(event) => {
-      if (event.target === event.currentTarget) event.currentTarget.inert = true;
-    }}
-    onoutroend={finishStepExit}
-    in:fade={{ duration: prefersReducedMotion.current ? 0 : 180, easing: cubicOut }}
-    out:fade={{ duration: prefersReducedMotion.current ? 0 : 140, easing: cubicIn }}
-  >
-  {#if renderedStep !== "start"}
-  <div class="mx-auto mb-6 hidden w-full max-w-4xl md:flex">
-    <Button variant="ghost" size="sm" class="-ml-3 hidden md:inline-flex" disabled={busy || pendingStep !== null} onclick={goBack}>
-      <ArrowLeft class="size-4" />{m.common_back({}, options)}
-    </Button>
-  </div>
-  {/if}
-
-
-  <div data-cleaning-step={renderedStep} class="mx-auto {renderedStep === 'rooms' ? 'w-full' : 'max-w-4xl'}">
-  {#if renderedStep === "start"}
-  {#each active as running (running.id)}
     <div
-      data-cleaning-active-card
-      class="w-full pb-6"
+      data-cleaning-page
+      class="w-full"
+      inert={!stepVisible}
+      onintrostart={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.inert = false;
+      }}
+      onoutrostart={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.inert = true;
+      }}
+      onoutroend={finishStepExit}
+      in:fade={{ duration: prefersReducedMotion.current ? 0 : 180, easing: cubicOut }}
+      out:fade={{ duration: prefersReducedMotion.current ? 0 : 140, easing: cubicIn }}
     >
-    <ActiveCleaningCard robot={running} />
-    </div>
-  {/each}
-  {#if active.length}
-    <SectionDivider label={m.cleaning_start_new({}, options)} class="mb-4">
-      {#if candidates.length > 1}{@render robotSelector()}{/if}
-    </SectionDivider>
-  {:else if candidates.length > 1}
-    <div class="mb-4 flex justify-end">{@render robotSelector()}</div>
-  {/if}
-  {/if}
-  <div class="space-y-6">
-  {#if !robot}<p class="text-sm text-muted-foreground">
-      {m.cleaning_no_available({}, options)}
-    </p>
-  {:else}
-    {#if renderedStep === "start"}
-      <div data-cleaning-scope-choices class="grid gap-4 sm:grid-cols-2">
-        <button
-          type="button"
-          class="rounded-lg bg-card p-6 text-left shadow-card transition-colors duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onclick={() => choose(CleaningScope.Apartment)}
-          ><House class="mb-5 size-7 text-muted-foreground" /><span
-            class="block text-lg font-medium"
-            >{m.cleaning_whole_apartment({}, options)}</span
-          ></button
-        >
-        <button
-          type="button"
-          class="rounded-lg bg-card p-6 text-left shadow-card transition-colors duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onclick={() => choose(CleaningScope.Rooms)}
-          ><DoorOpen class="mb-5 size-7 text-muted-foreground" /><span
-            class="block text-lg font-medium"
-            >{m.cleaning_rooms({}, options)}</span
-          ></button
-        >
-      </div>
-    {:else}
-      {#if renderedStep === "rooms"}
-        <CleaningRoomPicker
-          {rooms}
-          selected={expanded}
-          disabled={busy}
-          ontoggle={toggle}
-        >
-          {#snippet footer(contained)}
-            <CleaningFlowFooter {contained}>
-              <Button class="ml-auto" disabled={!expanded.length} onclick={() => move("options")}>{m.common_continue({}, options)}</Button>
-            </CleaningFlowFooter>
-          {/snippet}
-        </CleaningRoomPicker>
-      {:else}
-        <section class="space-y-6 rounded-lg bg-card p-6 shadow-card">
-          <p class="font-medium">{summary}</p>
-          {#if !robotAvailable}<p role="status" class="text-sm text-muted-foreground">{deviceDisplayName($deviceStore[robot.id] ?? { id: robot.id })} · {m.state_unavailable({}, options)}</p>{/if}
-          <CleaningOptions bind:value={settings} disabled={busy} />
-        </section>
-        <div class="flex justify-end">
-            <Button
-              disabled={busy || !robotAvailable ||
-                (scope === CleaningScope.Rooms && !expanded.length)}
-              onclick={() => start()}
-              >{#if busy}<Loader2
-                  class="size-4 animate-spin"
-                />{/if}{m.cleaning_start({}, options)}</Button
-            >
+      {#if renderedStep !== "start"}
+        <div class="mx-auto mb-6 hidden w-full max-w-4xl md:flex">
+          <Button
+            variant="ghost"
+            size="sm"
+            class="-ml-3 hidden md:inline-flex"
+            disabled={busy || pendingStep !== null}
+            onclick={goBack}
+          >
+            <ArrowLeft class="size-4" />{m.common_back({}, options)}
+          </Button>
         </div>
       {/if}
-    {/if}
-  {/if}
-  </div>
-  </div>
-  </div>
+
+      <div
+        data-cleaning-step={renderedStep}
+        class="mx-auto {renderedStep === 'rooms' ? 'w-full' : 'max-w-4xl'}"
+      >
+        {#if renderedStep === "start"}
+          {#each active as running (running.id)}
+            <div data-cleaning-active-card class="w-full pb-6">
+              <ActiveCleaningCard robot={running} />
+            </div>
+          {/each}
+          {#if active.length}
+            <SectionDivider label={m.cleaning_start_new({}, options)} class="mb-4">
+              {#if candidates.length > 1}{@render robotSelector()}{/if}
+            </SectionDivider>
+          {:else if candidates.length > 1}
+            <div class="mb-4 flex justify-end">{@render robotSelector()}</div>
+          {/if}
+        {/if}
+        <div class="space-y-6">
+          {#if !robot}<p class="text-sm text-muted-foreground">
+              {m.cleaning_no_available({}, options)}
+            </p>
+          {:else}
+            {#if renderedStep === "start"}
+              <div data-cleaning-scope-choices class="grid gap-4 sm:grid-cols-2">
+                <button
+                  type="button"
+                  class="rounded-lg bg-card p-6 text-left shadow-card transition-colors duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onclick={() => choose(CleaningScope.Apartment)}
+                  ><House class="mb-5 size-7 text-muted-foreground" /><span
+                    class="block text-lg font-medium"
+                    >{m.cleaning_whole_apartment({}, options)}</span
+                  ></button
+                >
+                <button
+                  type="button"
+                  class="rounded-lg bg-card p-6 text-left shadow-card transition-colors duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onclick={() => choose(CleaningScope.Rooms)}
+                  ><DoorOpen class="mb-5 size-7 text-muted-foreground" /><span
+                    class="block text-lg font-medium">{m.cleaning_rooms({}, options)}</span
+                  ></button
+                >
+              </div>
+            {:else}
+              {#if renderedStep === "rooms"}
+                <CleaningRoomPicker {rooms} selected={expanded} disabled={busy} ontoggle={toggle}>
+                  {#snippet footer(contained)}
+                    <CleaningFlowFooter {contained}>
+                      <Button
+                        class="ml-auto"
+                        disabled={!expanded.length}
+                        onclick={() => move("options")}>{m.common_continue({}, options)}</Button
+                      >
+                    </CleaningFlowFooter>
+                  {/snippet}
+                </CleaningRoomPicker>
+              {:else}
+                <section class="space-y-6 rounded-lg bg-card p-6 shadow-card">
+                  <p class="font-medium">{summary}</p>
+                  {#if !robotAvailable}<p role="status" class="text-sm text-muted-foreground">
+                      {deviceDisplayName($deviceStore[robot.id] ?? { id: robot.id })} · {m.state_unavailable(
+                        {},
+                        options,
+                      )}
+                    </p>{/if}
+                  <CleaningOptions bind:value={settings} disabled={busy} />
+                </section>
+                <div class="flex justify-end">
+                  <Button
+                    disabled={busy ||
+                      !robotAvailable ||
+                      (scope === CleaningScope.Rooms && !expanded.length)}
+                    onclick={() => start()}
+                    >{#if busy}<Loader2 class="size-4 animate-spin" />{/if}{m.cleaning_start(
+                      {},
+                      options,
+                    )}</Button
+                  >
+                </div>
+              {/if}
+            {/if}
+          {/if}
+        </div>
+      </div>
+    </div>
   {/if}
 </div>
 <ConfirmDialog

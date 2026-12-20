@@ -22,11 +22,7 @@ interface GraphQLConnectionOptions {
 
 export type AppRecoveryReason = "foreground" | "page_restore" | "network_restored";
 export type ConnectionRecoveryReason =
-  | AppRecoveryReason
-  | "heartbeat_timeout"
-  | "connection_timeout"
-  | "socket_closed"
-  | "socket_error";
+  AppRecoveryReason | "heartbeat_timeout" | "connection_timeout" | "socket_closed" | "socket_error";
 
 export interface ConnectionRecoveryEvent {
   reason: ConnectionRecoveryReason;

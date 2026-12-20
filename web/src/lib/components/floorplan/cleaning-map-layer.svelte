@@ -1,9 +1,6 @@
 <script lang="ts">
   import { getContextClient } from "@urql/svelte";
-  import {
-    cleaningStore,
-    type CleaningRobot,
-  } from "$lib/stores/cleaning.svelte";
+  import { cleaningStore, type CleaningRobot } from "$lib/stores/cleaning.svelte";
   import { transformCleaningPoint } from "$lib/cleaning-map";
   import { nowStore } from "$lib/stores/now.svelte";
   import CleaningRobotMarker from "./cleaning-robot-marker.svelte";
@@ -31,22 +28,18 @@
   });
   const calibration = $derived(data?.cleaningCalibration);
   const fresh = $derived(
-    !!robot.liveAt &&
-      nowStore.current.getTime() - new Date(robot.liveAt).getTime() < 30000,
+    !!robot.liveAt && nowStore.current.getTime() - new Date(robot.liveAt).getTime() < 30000,
   );
   const transform = $derived(
     calibration?.enabled && calibration.valid ? calibration.transform : null,
   );
   const robotPosition = $derived(data?.cleaningDevice?.liveMap?.robot);
   const position = $derived(
-    transform && robotPosition
-      ? transformCleaningPoint(transform, robotPosition)
-      : null,
+    transform && robotPosition ? transformCleaningPoint(transform, robotPosition) : null,
   );
   const heading = $derived(
     transform && robotPosition
-      ? robotPosition.angle +
-          (Math.atan2(transform.b, transform.a) * 180) / Math.PI
+      ? robotPosition.angle + (Math.atan2(transform.b, transform.a) * 180) / Math.PI
       : 0,
   );
   const trail = $derived(
@@ -73,12 +66,5 @@
       vector-effect="non-scaling-stroke"
       class="pointer-events-none"
     />{/if}
-  <CleaningRobotMarker
-    {robot}
-    x={position.x}
-    y={position.y}
-    angle={heading}
-    {pxPerM}
-    {fresh}
-  />
+  <CleaningRobotMarker {robot} x={position.x} y={position.y} angle={heading} {pxPerM} {fresh} />
 {/if}

@@ -62,19 +62,12 @@
 
 {#if picking}
   <IconPicker {value} {onselect} bind:open>
-    <IconPickerTrigger
-      {size}
-      class={tintBackground ? "bg-muted/50" : undefined}
-    >
+    <IconPickerTrigger {size} class={tintBackground ? "bg-muted/50" : undefined}>
       {@render icon()}
     </IconPickerTrigger>
   </IconPicker>
 {:else}
-  <IconPickerTrigger
-    {size}
-    onclick={activate}
-    class={tintBackground ? "bg-muted/50" : undefined}
-  >
+  <IconPickerTrigger {size} onclick={activate} class={tintBackground ? "bg-muted/50" : undefined}>
     {@render icon()}
   </IconPickerTrigger>
 {/if}

@@ -8,11 +8,7 @@ import {
 import type { EditableTarget, VibeDomain } from "$lib/scene-editable";
 
 export type VibeCapabilityClass =
-  | "fullColor"
-  | "tunableWhite"
-  | "dimming"
-  | "switchOnly"
-  | "skipped";
+  "fullColor" | "tunableWhite" | "dimming" | "switchOnly" | "skipped";
 
 export interface CapabilitySummary {
   fullColor: Device[];

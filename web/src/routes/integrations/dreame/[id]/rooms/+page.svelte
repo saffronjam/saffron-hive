@@ -7,12 +7,7 @@
   import { graphql } from "$lib/gql";
   import { Checkbox } from "$lib/components/ui/checkbox";
   import { Button } from "$lib/components/ui/button";
-  import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-  } from "$lib/components/ui/select";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import CleaningMapViewer from "$lib/components/cleaning-map-viewer.svelte";
   import ExternalChangeBanner from "$lib/components/external-change-banner.svelte";
   import UnsavedGuard from "$lib/components/unsaved-guard.svelte";
@@ -40,9 +35,7 @@
   const client = getContextClient();
   const options = $derived(locale.messageOptions());
   const id = $derived(page.params.id ?? "");
-  let maps = $state<
-    NonNullable<CleaningDetailsQuery["cleaningDevice"]>["maps"]
-  >([]);
+  let maps = $state<NonNullable<CleaningDetailsQuery["cleaningDevice"]>["maps"]>([]);
   let mapId = $state("");
   let selectedArea = $state("");
   let links = $state<{ roomId: string; areaId: string }[]>([]);
@@ -53,9 +46,11 @@
   let error = $state("");
   const map = $derived(maps.find((item) => String(item.id) === mapId));
   function snapshotLinks() {
-    return JSON.stringify(links.toSorted((a, b) =>
-      a.areaId.localeCompare(b.areaId) || a.roomId.localeCompare(b.roomId),
-    ));
+    return JSON.stringify(
+      links.toSorted(
+        (a, b) => a.areaId.localeCompare(b.areaId) || a.roomId.localeCompare(b.roomId),
+      ),
+    );
   }
   const dirty = $derived(loaded && snapshotLinks() !== original);
   async function read() {
@@ -71,25 +66,19 @@
   }
   function selectMap(next: string) {
     mapId = next;
-    const set = cleaningStore.byId
-      .get(id)
-      ?.roomLinks.find((s) => s.mapId === next);
+    const set = cleaningStore.byId.get(id)?.roomLinks.find((s) => s.mapId === next);
     links = (set?.links ?? []).map((l) => ({
       roomId: l.roomId,
       areaId: l.areaId,
     }));
     revision = set?.revision ?? 0;
     original = snapshotLinks();
-    selectedArea = String(
-      maps.find((m) => String(m.id) === next)?.rooms[0]?.id ?? "",
-    );
+    selectedArea = String(maps.find((m) => String(m.id) === next)?.rooms[0]?.id ?? "");
   }
   function apply(value: Awaited<ReturnType<typeof read>>) {
     maps = value.maps;
     selectMap(
-      mapId && maps.some((m) => String(m.id) === mapId)
-        ? mapId
-        : String(maps[0]?.id ?? ""),
+      mapId && maps.some((m) => String(m.id) === mapId) ? mapId : String(maps[0]?.id ?? ""),
     );
     loaded = true;
   }
@@ -101,9 +90,7 @@
   });
   function toggle(roomId: string) {
     if (links.some((l) => l.roomId === roomId && l.areaId === selectedArea))
-      links = links.filter(
-        (l) => l.roomId !== roomId || l.areaId !== selectedArea,
-      );
+      links = links.filter((l) => l.roomId !== roomId || l.areaId !== selectedArea);
     else links = [...links, { roomId, areaId: selectedArea }];
   }
   async function save() {
@@ -156,21 +143,13 @@
         apply(value);
         guard.accept(value);
       })
-      .catch(
-        (e) =>
-          (error = graphqlErrorMessage(
-            e,
-            m.common_error_load_data({}, options),
-          )),
-      );
+      .catch((e) => (error = graphqlErrorMessage(e, m.common_error_load_data({}, options))));
   });
   watchErrorToast(() => error);
 </script>
 
 <UnsavedGuard {dirty} />
-{#if guard.conflict}<ExternalChangeBanner
-    onreload={() => void guard.refresh(true)}
-  />{/if}
+{#if guard.conflict}<ExternalChangeBanner onreload={() => void guard.refresh(true)} />{/if}
 
 {#if !loaded}<p class="text-sm text-muted-foreground">
     {m.common_loading({}, options)}
@@ -193,9 +172,7 @@
           >{/each}</SelectContent
       ></Select
     >{/if}
-  {#if map}<div
-      class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
-    >
+  {#if map}<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <CleaningMapViewer
         maps={[map]}
         selectedRoomId={Number(selectedArea)}
@@ -208,8 +185,7 @@
               variant={selectedArea === String(area.id) ? "secondary" : "ghost"}
               size="sm"
               onclick={() => (selectedArea = String(area.id))}
-              >{area.name ||
-                m.cleaning_map_room({ id: area.id }, options)}</Button
+              >{area.name || m.cleaning_map_room({ id: area.id }, options)}</Button
             >{/each}
         </div>
         <h2 class="mb-2 text-sm font-semibold">
@@ -219,9 +195,7 @@
           {#each roomsStore.items as room (room.id)}<label
               class="flex cursor-pointer items-center gap-3 py-2 text-sm"
               ><Checkbox
-                checked={links.some(
-                  (l) => l.roomId === room.id && l.areaId === selectedArea,
-                )}
+                checked={links.some((l) => l.roomId === room.id && l.areaId === selectedArea)}
                 disabled={saving || !selectedArea}
                 onCheckedChange={() => toggle(room.id)}
               />{room.name}</label
