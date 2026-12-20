@@ -65,7 +65,6 @@ export function clauseSubjects(): readonly { value: TargetClauseSubject; label: 
     },
   ];
 }
-export type ClauseSubject = TargetClauseSubject;
 
 /** How a clause's values are matched. */
 export function clauseOps(): readonly { value: TargetClauseOperator; label: string }[] {
@@ -77,7 +76,6 @@ export function clauseOps(): readonly { value: TargetClauseOperator; label: stri
     { value: TargetClauseOperator.IsNotOneOf, label: m.target_op_is_not_one_of({}, options) },
   ];
 }
-export type ClauseOp = TargetClauseOperator;
 
 /** Physical classifications selectable for device_type clauses. */
 export const CLAUSE_DEVICE_TYPES = [

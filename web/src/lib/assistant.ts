@@ -1,7 +1,7 @@
 import { authenticatedFetch } from "$lib/graphql/client";
 import type { AssistantAttachment } from "$lib/gql/graphql";
 import { graphql } from "$lib/gql";
-export const ASSISTANT_CONVERSATION = graphql(`
+graphql(`
   fragment AssistantConversationFields on AssistantConversation {
     id
     autoTitle

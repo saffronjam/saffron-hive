@@ -43,20 +43,6 @@ export const activity_automation_fired_generic: ((inputs?: Activity_Automation_F
 /**
 * | output |
 * | --- |
-* | "Automation {id}" |
-*
-* @param {Activity_Automation_IdInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_automation_id: ((inputs: Activity_Automation_IdInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Automation_IdInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "{name}: command confirmed" |
 *
 * @param {Activity_Command_ConfirmedInputs} inputs
@@ -570,34 +556,6 @@ export const activity_node_pending: ((inputs: Activity_Node_PendingInputs, optio
 export const activity_payload: ((inputs?: Activity_PayloadInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_PayloadInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Recent activity" |
-*
-* @param {Activity_RecentInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_recent: ((inputs?: Activity_RecentInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_RecentInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "No recent automation activity." |
-*
-* @param {Activity_Recent_EmptyInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_recent_empty: ((inputs?: Activity_Recent_EmptyInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Recent_EmptyInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -14252,20 +14210,6 @@ export const effect_validation_name_required: ((inputs?: Effect_Validation_Name_
 /**
 * | output |
 * | --- |
-* | "Pick a Zigbee effect" |
-*
-* @param {Effect_Validation_Native_RequiredInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effect_validation_native_required: ((inputs?: Effect_Validation_Native_RequiredInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effect_Validation_Native_RequiredInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Clips on a track cannot overlap" |
 *
 * @param {Effect_Validation_OverlapInputs} inputs
@@ -14682,48 +14626,6 @@ export const effects_managed_zigbee: ((inputs?: Effects_Managed_ZigbeeInputs, op
 export const effects_name_placeholder: ((inputs?: Effects_Name_PlaceholderInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Name_PlaceholderInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "No native effects" |
-*
-* @param {Effects_Native_EmptyInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_native_empty: ((inputs?: Effects_Native_EmptyInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Native_EmptyInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Could not load Zigbee effects." |
-*
-* @param {Effects_Native_Load_ErrorInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_native_load_error: ((inputs?: Effects_Native_Load_ErrorInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Native_Load_ErrorInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Loading available effects…" |
-*
-* @param {Effects_Native_LoadingInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_native_loading: ((inputs?: Effects_Native_LoadingInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Native_LoadingInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -30405,9 +30307,6 @@ export type Activity_Automation_FiredInputs = {
     name: NonNullable<unknown>;
 };
 export type Activity_Automation_Fired_GenericInputs = {};
-export type Activity_Automation_IdInputs = {
-    id: NonNullable<unknown>;
-};
 export type Activity_Command_ConfirmedInputs = {
     name: NonNullable<unknown>;
 };
@@ -30472,8 +30371,6 @@ export type Activity_Node_PendingInputs = {
     name: NonNullable<unknown>;
 };
 export type Activity_PayloadInputs = {};
-export type Activity_RecentInputs = {};
-export type Activity_Recent_EmptyInputs = {};
 export type Activity_Scene_AppliedInputs = {
     name: NonNullable<unknown>;
 };
@@ -31682,7 +31579,6 @@ export type Effect_Validation_Config_InvalidInputs = {};
 export type Effect_Validation_Duration_NegativeInputs = {};
 export type Effect_Validation_Loop_Duration_PositiveInputs = {};
 export type Effect_Validation_Name_RequiredInputs = {};
-export type Effect_Validation_Native_RequiredInputs = {};
 export type Effect_Validation_OverlapInputs = {};
 export type Effect_Validation_Past_LoopInputs = {};
 export type Effect_Validation_Transition_InvalidInputs = {};
@@ -31717,9 +31613,6 @@ export type Effects_KindInputs = {};
 export type Effects_LoopInputs = {};
 export type Effects_Managed_ZigbeeInputs = {};
 export type Effects_Name_PlaceholderInputs = {};
-export type Effects_Native_EmptyInputs = {};
-export type Effects_Native_Load_ErrorInputs = {};
-export type Effects_Native_LoadingInputs = {};
 export type Effects_No_ConfirmationInputs = {};
 export type Effects_No_MatchInputs = {};
 export type Effects_No_Required_CapabilitiesInputs = {};

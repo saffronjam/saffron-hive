@@ -3,7 +3,6 @@
 /** @typedef {{}} Activity_AdvancedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Automation_FiredInputs */
 /** @typedef {{}} Activity_Automation_Fired_GenericInputs */
-/** @typedef {{ id: NonNullable<unknown> }} Activity_Automation_IdInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Command_ConfirmedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Command_FailedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Command_SentInputs */
@@ -41,8 +40,6 @@
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_DeactivatedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_PendingInputs */
 /** @typedef {{}} Activity_PayloadInputs */
-/** @typedef {{}} Activity_RecentInputs */
-/** @typedef {{}} Activity_Recent_EmptyInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Scene_AppliedInputs */
 /** @typedef {{}} Activity_Scene_Applied_GenericInputs */
 /** @typedef {{}} Activity_SearchInputs */
@@ -1015,7 +1012,6 @@
 /** @typedef {{}} Effect_Validation_Duration_NegativeInputs */
 /** @typedef {{}} Effect_Validation_Loop_Duration_PositiveInputs */
 /** @typedef {{}} Effect_Validation_Name_RequiredInputs */
-/** @typedef {{}} Effect_Validation_Native_RequiredInputs */
 /** @typedef {{}} Effect_Validation_OverlapInputs */
 /** @typedef {{}} Effect_Validation_Past_LoopInputs */
 /** @typedef {{}} Effect_Validation_Transition_InvalidInputs */
@@ -1046,9 +1042,6 @@
 /** @typedef {{}} Effects_LoopInputs */
 /** @typedef {{}} Effects_Managed_ZigbeeInputs */
 /** @typedef {{}} Effects_Name_PlaceholderInputs */
-/** @typedef {{}} Effects_Native_EmptyInputs */
-/** @typedef {{}} Effects_Native_Load_ErrorInputs */
-/** @typedef {{}} Effects_Native_LoadingInputs */
 /** @typedef {{}} Effects_No_ConfirmationInputs */
 /** @typedef {{}} Effects_No_MatchInputs */
 /** @typedef {{}} Effects_No_Required_CapabilitiesInputs */
@@ -2181,10 +2174,6 @@ export const activity_automation_fired_generic = /** @type {(inputs: Activity_Au
 	return /** @type {LocalizedString} */ (`Автоматизация сработала`)
 };
 
-export const activity_automation_id = /** @type {(inputs: Activity_Automation_IdInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Автоматизация ${i?.id}`)
-};
-
 export const activity_command_confirmed = /** @type {(inputs: Activity_Command_ConfirmedInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.name}: команда подтверждена`)
 };
@@ -2331,14 +2320,6 @@ export const activity_node_pending = /** @type {(inputs: Activity_Node_PendingIn
 
 export const activity_payload = /** @type {(inputs: Activity_PayloadInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Данные`)
-};
-
-export const activity_recent = /** @type {(inputs: Activity_RecentInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Последние события`)
-};
-
-export const activity_recent_empty = /** @type {(inputs: Activity_Recent_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Нет недавних запусков автоматизаций.`)
 };
 
 export const activity_scene_applied = /** @type {(inputs: Activity_Scene_AppliedInputs) => LocalizedString} */ (i) => {
@@ -6391,10 +6372,6 @@ export const effect_validation_name_required = /** @type {(inputs: Effect_Valida
 	return /** @type {LocalizedString} */ (`Выберите имя`)
 };
 
-export const effect_validation_native_required = /** @type {(inputs: Effect_Validation_Native_RequiredInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Выберите эффект Zigbee`)
-};
-
 export const effect_validation_overlap = /** @type {(inputs: Effect_Validation_OverlapInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Клипы на треке не могут перекрываться`)
 };
@@ -6517,18 +6494,6 @@ export const effects_managed_zigbee = /** @type {(inputs: Effects_Managed_Zigbee
 
 export const effects_name_placeholder = /** @type {(inputs: Effects_Name_PlaceholderInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Название эффекта`)
-};
-
-export const effects_native_empty = /** @type {(inputs: Effects_Native_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Нет встроенных эффектов`)
-};
-
-export const effects_native_load_error = /** @type {(inputs: Effects_Native_Load_ErrorInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Не удалось загрузить эффекты Zigbee.`)
-};
-
-export const effects_native_loading = /** @type {(inputs: Effects_Native_LoadingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Загрузка доступных эффектов...`)
 };
 
 export const effects_no_confirmation = /** @type {(inputs: Effects_No_ConfirmationInputs) => LocalizedString} */ () => {

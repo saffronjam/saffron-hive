@@ -5,7 +5,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Activity_AdvancedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Automation_FiredInputs */
 /** @typedef {{}} Activity_Automation_Fired_GenericInputs */
-/** @typedef {{ id: NonNullable<unknown> }} Activity_Automation_IdInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Command_ConfirmedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Command_FailedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Command_SentInputs */
@@ -43,8 +42,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_DeactivatedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_PendingInputs */
 /** @typedef {{}} Activity_PayloadInputs */
-/** @typedef {{}} Activity_RecentInputs */
-/** @typedef {{}} Activity_Recent_EmptyInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Scene_AppliedInputs */
 /** @typedef {{}} Activity_Scene_Applied_GenericInputs */
 /** @typedef {{}} Activity_SearchInputs */
@@ -1017,7 +1014,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Effect_Validation_Duration_NegativeInputs */
 /** @typedef {{}} Effect_Validation_Loop_Duration_PositiveInputs */
 /** @typedef {{}} Effect_Validation_Name_RequiredInputs */
-/** @typedef {{}} Effect_Validation_Native_RequiredInputs */
 /** @typedef {{}} Effect_Validation_OverlapInputs */
 /** @typedef {{}} Effect_Validation_Past_LoopInputs */
 /** @typedef {{}} Effect_Validation_Transition_InvalidInputs */
@@ -1048,9 +1044,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Effects_LoopInputs */
 /** @typedef {{}} Effects_Managed_ZigbeeInputs */
 /** @typedef {{}} Effects_Name_PlaceholderInputs */
-/** @typedef {{}} Effects_Native_EmptyInputs */
-/** @typedef {{}} Effects_Native_Load_ErrorInputs */
-/** @typedef {{}} Effects_Native_LoadingInputs */
 /** @typedef {{}} Effects_No_ConfirmationInputs */
 /** @typedef {{}} Effects_No_MatchInputs */
 /** @typedef {{}} Effects_No_Required_CapabilitiesInputs */
@@ -2219,21 +2212,6 @@ export const activity_automation_fired_generic = /** @type {((inputs?: Activity_
 /**
 * | output |
 * | --- |
-* | "Automation {id}" |
-*
-* @param {Activity_Automation_IdInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_automation_id = /** @type {((inputs: Activity_Automation_IdInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Automation_IdInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.activity_automation_id(inputs)
-	if (locale === "ru") return __ru.activity_automation_id(inputs)
-	return __en.activity_automation_id(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "{name}: command confirmed" |
 *
 * @param {Activity_Command_ConfirmedInputs} inputs
@@ -2785,36 +2763,6 @@ export const activity_payload = /** @type {((inputs?: Activity_PayloadInputs, op
 	if (locale === "sv") return __sv.activity_payload(inputs)
 	if (locale === "ru") return __ru.activity_payload(inputs)
 	return __en.activity_payload(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Recent activity" |
-*
-* @param {Activity_RecentInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_recent = /** @type {((inputs?: Activity_RecentInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_RecentInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.activity_recent(inputs)
-	if (locale === "ru") return __ru.activity_recent(inputs)
-	return __en.activity_recent(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "No recent automation activity." |
-*
-* @param {Activity_Recent_EmptyInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_recent_empty = /** @type {((inputs?: Activity_Recent_EmptyInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Recent_EmptyInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.activity_recent_empty(inputs)
-	if (locale === "ru") return __ru.activity_recent_empty(inputs)
-	return __en.activity_recent_empty(inputs)
 });
 /**
 * | output |
@@ -17440,21 +17388,6 @@ export const effect_validation_name_required = /** @type {((inputs?: Effect_Vali
 /**
 * | output |
 * | --- |
-* | "Pick a Zigbee effect" |
-*
-* @param {Effect_Validation_Native_RequiredInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effect_validation_native_required = /** @type {((inputs?: Effect_Validation_Native_RequiredInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effect_Validation_Native_RequiredInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effect_validation_native_required(inputs)
-	if (locale === "ru") return __ru.effect_validation_native_required(inputs)
-	return __en.effect_validation_native_required(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Clips on a track cannot overlap" |
 *
 * @param {Effect_Validation_OverlapInputs} inputs
@@ -17902,51 +17835,6 @@ export const effects_name_placeholder = /** @type {((inputs?: Effects_Name_Place
 	if (locale === "sv") return __sv.effects_name_placeholder(inputs)
 	if (locale === "ru") return __ru.effects_name_placeholder(inputs)
 	return __en.effects_name_placeholder(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "No native effects" |
-*
-* @param {Effects_Native_EmptyInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_native_empty = /** @type {((inputs?: Effects_Native_EmptyInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Native_EmptyInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effects_native_empty(inputs)
-	if (locale === "ru") return __ru.effects_native_empty(inputs)
-	return __en.effects_native_empty(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Could not load Zigbee effects." |
-*
-* @param {Effects_Native_Load_ErrorInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_native_load_error = /** @type {((inputs?: Effects_Native_Load_ErrorInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Native_Load_ErrorInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effects_native_load_error(inputs)
-	if (locale === "ru") return __ru.effects_native_load_error(inputs)
-	return __en.effects_native_load_error(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Loading available effects…" |
-*
-* @param {Effects_Native_LoadingInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_native_loading = /** @type {((inputs?: Effects_Native_LoadingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Native_LoadingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effects_native_loading(inputs)
-	if (locale === "ru") return __ru.effects_native_loading(inputs)
-	return __en.effects_native_loading(inputs)
 });
 /**
 * | output |

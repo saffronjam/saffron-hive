@@ -37,11 +37,3 @@ export function automationsByWebhookEndpoint<A extends { id: string; nodes: Auto
       result.set(id, [...(result.get(id) ?? []), automation]);
   return result;
 }
-export function referencedEffectIds(node: AutomationNodeLike): string[] {
-  const a = node.config.action;
-  return a?.actionType === "run_effect" && a.payload?.effectId ? [a.payload.effectId] : [];
-}
-export function referencedNativeEffectNames(node: AutomationNodeLike): string[] {
-  const a = node.config.action;
-  return a?.actionType === "run_effect" && a.payload?.nativeName ? [a.payload.nativeName] : [];
-}

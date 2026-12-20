@@ -11,7 +11,6 @@ const messages = {
   clip_config_invalid: m.effect_validation_config_invalid,
   clip_past_loop_end: m.effect_validation_past_loop,
   clips_overlap: m.effect_validation_overlap,
-  native_effect_required: m.effect_validation_native_required,
 } satisfies Record<EffectValidationCode, () => string>;
 
 export function effectValidationMessage(code: EffectValidationCode): string {

@@ -174,7 +174,3 @@ export function createEntityStore<TItem extends Identified, TData>(
     },
   };
 }
-
-export type EntityStore<TItem extends Identified, TData> = ReturnType<
-  typeof createEntityStore<TItem, TData>
->;

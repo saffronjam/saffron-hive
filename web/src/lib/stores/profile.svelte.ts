@@ -1,6 +1,6 @@
 import { loadProfile, saveProfile, type ProfileState } from "$lib/profile-core";
 
-export type { ListView, ProfileState } from "$lib/profile-core";
+export type { ListView } from "$lib/profile-core";
 
 function storage(): Storage | null {
   return typeof window === "undefined" ? null : window.localStorage;

@@ -6,11 +6,6 @@
       "reason": "Product short name"
     },
     {
-      "path": "src/lib/components/effect-native-editor.svelte",
-      "text": "Zigbee",
-      "reason": "Protocol name"
-    },
-    {
       "path": "src/lib/components/color-picker.svelte",
       "text": "rgb(, , )",
       "reason": "Standard color notation with dynamic channel values"

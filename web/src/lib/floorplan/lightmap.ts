@@ -48,8 +48,6 @@ export const CELL_SOLID = 0;
 export const CELL_OUTDOOR = 1;
 export const CELL_INDOOR = 2;
 export const CELL_KIND_MASK = 0x03;
-/** Diagnostic flag: the cell lies under an exterior window's span. */
-export const CELL_PORTAL = 0x04;
 /** The cell is solid because a piece of furniture blocks light there. */
 export const CELL_OCCLUDER = 0x08;
 

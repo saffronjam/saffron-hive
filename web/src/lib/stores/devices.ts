@@ -780,8 +780,3 @@ export function deviceSceneCapabilities(device: Device): SceneCapabilities {
     hasColorTemp: hasWritableCapability(device, "color_temp"),
   };
 }
-
-export function isSceneTarget(device: Device): boolean {
-  const c = deviceSceneCapabilities(device);
-  return c.hasOnOff || c.hasBrightness || c.hasColor || c.hasColorTemp;
-}

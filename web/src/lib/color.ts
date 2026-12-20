@@ -1,9 +1,3 @@
-export interface RgbColor {
-  r: number;
-  g: number;
-  b: number;
-}
-
 export interface XyColor {
   x: number;
   y: number;

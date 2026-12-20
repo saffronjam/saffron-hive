@@ -31,9 +31,7 @@ export interface BuildTargetTreeOptions {
   /**
    * Predicate deciding whether a device should appear as a leaf. Devices that
    * fail the filter are dropped from the tree and excluded from reachableCount
-   * — folders that contain only filtered-out devices end up empty. The scene
-   * editor passes `isSceneTarget` so buttons / non-controllable devices don't
-   * surface in the target picker.
+   * — folders that contain only filtered-out devices end up empty.
    */
   deviceFilter?: (device: Device) => boolean;
 }

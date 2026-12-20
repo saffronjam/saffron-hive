@@ -7,8 +7,6 @@ import type { Language } from "$lib/i18n/messages";
 import { languageFromGraphQL } from "$lib/i18n/graphql-language";
 import type { Language as GraphQLLanguage } from "$lib/gql/graphql";
 
-export type { Language } from "$lib/i18n/messages";
-
 const ME_QUERY = graphql(`
   query Me {
     me {

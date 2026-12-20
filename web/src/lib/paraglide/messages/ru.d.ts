@@ -1,7 +1,6 @@
 export const activity_advanced: (inputs: Activity_AdvancedInputs) => LocalizedString;
 export const activity_automation_fired: (inputs: Activity_Automation_FiredInputs) => LocalizedString;
 export const activity_automation_fired_generic: (inputs: Activity_Automation_Fired_GenericInputs) => LocalizedString;
-export const activity_automation_id: (inputs: Activity_Automation_IdInputs) => LocalizedString;
 export const activity_command_confirmed: (inputs: Activity_Command_ConfirmedInputs) => LocalizedString;
 export const activity_command_failed: (inputs: Activity_Command_FailedInputs) => LocalizedString;
 export const activity_command_sent: (inputs: Activity_Command_SentInputs) => LocalizedString;
@@ -39,8 +38,6 @@ export const activity_node_activated: (inputs: Activity_Node_ActivatedInputs) =>
 export const activity_node_deactivated: (inputs: Activity_Node_DeactivatedInputs) => LocalizedString;
 export const activity_node_pending: (inputs: Activity_Node_PendingInputs) => LocalizedString;
 export const activity_payload: (inputs: Activity_PayloadInputs) => LocalizedString;
-export const activity_recent: (inputs: Activity_RecentInputs) => LocalizedString;
-export const activity_recent_empty: (inputs: Activity_Recent_EmptyInputs) => LocalizedString;
 export const activity_scene_applied: (inputs: Activity_Scene_AppliedInputs) => LocalizedString;
 export const activity_scene_applied_generic: (inputs: Activity_Scene_Applied_GenericInputs) => LocalizedString;
 export const activity_search: (inputs: Activity_SearchInputs) => LocalizedString;
@@ -1013,7 +1010,6 @@ export const effect_validation_config_invalid: (inputs: Effect_Validation_Config
 export const effect_validation_duration_negative: (inputs: Effect_Validation_Duration_NegativeInputs) => LocalizedString;
 export const effect_validation_loop_duration_positive: (inputs: Effect_Validation_Loop_Duration_PositiveInputs) => LocalizedString;
 export const effect_validation_name_required: (inputs: Effect_Validation_Name_RequiredInputs) => LocalizedString;
-export const effect_validation_native_required: (inputs: Effect_Validation_Native_RequiredInputs) => LocalizedString;
 export const effect_validation_overlap: (inputs: Effect_Validation_OverlapInputs) => LocalizedString;
 export const effect_validation_past_loop: (inputs: Effect_Validation_Past_LoopInputs) => LocalizedString;
 export const effect_validation_transition_invalid: (inputs: Effect_Validation_Transition_InvalidInputs) => LocalizedString;
@@ -1044,9 +1040,6 @@ export const effects_kind: (inputs: Effects_KindInputs) => LocalizedString;
 export const effects_loop: (inputs: Effects_LoopInputs) => LocalizedString;
 export const effects_managed_zigbee: (inputs: Effects_Managed_ZigbeeInputs) => LocalizedString;
 export const effects_name_placeholder: (inputs: Effects_Name_PlaceholderInputs) => LocalizedString;
-export const effects_native_empty: (inputs: Effects_Native_EmptyInputs) => LocalizedString;
-export const effects_native_load_error: (inputs: Effects_Native_Load_ErrorInputs) => LocalizedString;
-export const effects_native_loading: (inputs: Effects_Native_LoadingInputs) => LocalizedString;
 export const effects_no_confirmation: (inputs: Effects_No_ConfirmationInputs) => LocalizedString;
 export const effects_no_match: (inputs: Effects_No_MatchInputs) => LocalizedString;
 export const effects_no_required_capabilities: (inputs: Effects_No_Required_CapabilitiesInputs) => LocalizedString;
@@ -2170,9 +2163,6 @@ export type Activity_Automation_FiredInputs = {
     name: NonNullable<unknown>;
 };
 export type Activity_Automation_Fired_GenericInputs = {};
-export type Activity_Automation_IdInputs = {
-    id: NonNullable<unknown>;
-};
 export type Activity_Command_ConfirmedInputs = {
     name: NonNullable<unknown>;
 };
@@ -2237,8 +2227,6 @@ export type Activity_Node_PendingInputs = {
     name: NonNullable<unknown>;
 };
 export type Activity_PayloadInputs = {};
-export type Activity_RecentInputs = {};
-export type Activity_Recent_EmptyInputs = {};
 export type Activity_Scene_AppliedInputs = {
     name: NonNullable<unknown>;
 };
@@ -3447,7 +3435,6 @@ export type Effect_Validation_Config_InvalidInputs = {};
 export type Effect_Validation_Duration_NegativeInputs = {};
 export type Effect_Validation_Loop_Duration_PositiveInputs = {};
 export type Effect_Validation_Name_RequiredInputs = {};
-export type Effect_Validation_Native_RequiredInputs = {};
 export type Effect_Validation_OverlapInputs = {};
 export type Effect_Validation_Past_LoopInputs = {};
 export type Effect_Validation_Transition_InvalidInputs = {};
@@ -3482,9 +3469,6 @@ export type Effects_KindInputs = {};
 export type Effects_LoopInputs = {};
 export type Effects_Managed_ZigbeeInputs = {};
 export type Effects_Name_PlaceholderInputs = {};
-export type Effects_Native_EmptyInputs = {};
-export type Effects_Native_Load_ErrorInputs = {};
-export type Effects_Native_LoadingInputs = {};
 export type Effects_No_ConfirmationInputs = {};
 export type Effects_No_MatchInputs = {};
 export type Effects_No_Required_CapabilitiesInputs = {};

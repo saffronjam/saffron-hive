@@ -26,10 +26,6 @@ export function formatNumber(
   return numberFormatter(options, language).format(value);
 }
 
-export function formatCount(value: number, language: Language = locale.currentLanguage): string {
-  return formatNumber(value, { maximumFractionDigits: 0 }, language);
-}
-
 export function formatPercent(
   value: number,
   options: Intl.NumberFormatOptions = {},

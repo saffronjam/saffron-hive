@@ -9,7 +9,6 @@ import { createEntityStore } from "$lib/stores/entity-store.svelte";
  * `memberId` / `resolvedDevices[].id` for names, state and capabilities.
  */
 export type Room = RoomsStoreQuery["rooms"][number];
-export type RoomMember = Room["members"][number];
 
 graphql(`
   fragment RoomFields on Room {

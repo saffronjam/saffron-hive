@@ -79,10 +79,6 @@ export function doorBindingViews(graph: PlanGraph, bindings: PlanDoorBinding[]):
   });
 }
 
-export function doorLeafAngle(geometry: DoorBindingGeometry, open: boolean): number {
-  return open ? geometry.openAngle : geometry.closedAngle;
-}
-
 export function doorSnapTarget(
   graph: PlanGraph,
   point: Point,

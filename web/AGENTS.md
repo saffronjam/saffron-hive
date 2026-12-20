@@ -53,7 +53,7 @@ When in doubt, search first with `rg -n "<thing-you-want>" src/lib/` and inspect
 
 ## Build
 
-The built output (`web/dist/`) is embedded into the Go binary via `go:embed`. The Go server serves the frontend — no separate web server needed.
+The built output (`web/build/`) is embedded into the Go binary via `go:embed`. The Go server serves the frontend — no separate web server needed.
 
 ## GraphQL
 
@@ -61,7 +61,8 @@ The built output (`web/dist/`) is embedded into the Go binary via `go:embed`. Th
 
 - `src/lib/gql/graphql.ts` — all schema types (`Device`, `Scene`, etc.) + operation types (`DevicesListQuery`, `UpdateSceneMutation`, …).
 - `src/lib/gql/gql.ts` + `index.ts` — the `graphql()` helper that takes a query string and returns a `TypedDocumentNode<Data, Variables>`.
-- `src/lib/gql/fragment-masking.ts` — fragment plumbing. Masking is off (`presetConfig.fragmentMasking: false` in `codegen.ts`), so a spread inlines into the parent type and reads like a hand-written selection.
+
+Fragment spreads are inlined into the parent type because `web/codegen.ts` sets `fragmentMasking: false`.
 
 Regenerate with `just codegen` (or `cd web && bun run codegen`). `just codegen-check` fails when the committed output drifts from the GraphQL schema or documents; it runs in `prepare-for-commit` and CI.
 

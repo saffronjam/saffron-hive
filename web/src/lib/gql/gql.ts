@@ -141,8 +141,6 @@ type Documents = {
     "\n\t\tmutation DevicesPageBatchDeleteDevices($ids: [ID!]!) {\n\t\t\tbatchDeleteDevices(ids: $ids)\n\t\t}\n\t": typeof types.DevicesPageBatchDeleteDevicesDocument,
     "\n\t\tmutation DevicesPageBatchRestoreDevices($ids: [ID!]!) {\n\t\t\tbatchRestoreDevices(ids: $ids)\n\t\t}\n\t": typeof types.DevicesPageBatchRestoreDevicesDocument,
     "\n    mutation CleaningOverlaySave($input: CleaningCalibrationInput!) {\n      updateCleaningCalibration(input: $input) {\n        revision\n        enabled\n      }\n    }\n  ": typeof types.CleaningOverlaySaveDocument,
-    "\n\t\tquery NativeEffectOptions {\n\t\t\tnativeEffectOptions {\n\t\t\t\tname\n\t\t\t\tdisplayName\n\t\t\t\tconfirmedDeviceCount\n\t\t\t\tuntestedDeviceCount\n\t\t\t\tunsupportedDeviceCount\n\t\t\t\tsource\n\t\t\t}\n\t\t}\n\t": typeof types.NativeEffectOptionsDocument,
-    "\n\t\tsubscription NativeEffectEditorSupportChanged {\n\t\t\tnativeEffectSupportChanged\n\t\t}\n\t": typeof types.NativeEffectEditorSupportChangedDocument,
     "\n\t\tmutation EffectRunTargetDrawerRunEffect($effectId: ID!, $targetType: String!, $targetId: ID!) {\n\t\t\trunEffect(effectId: $effectId, targetType: $targetType, targetId: $targetId) {\n\t\t\t\tid\n\t\t\t}\n\t\t}\n\t": typeof types.EffectRunTargetDrawerRunEffectDocument,
     "\n\t\tmutation EffectRunTargetDrawerRunNativeEffect($nativeName: String!, $targetType: String!, $targetId: ID!) {\n\t\t\trunNativeEffect(nativeName: $nativeName, targetType: $targetType, targetId: $targetId) {\n\t\t\t\trunId\n\t\t\t\tdevices {\n\t\t\t\t\tdeviceId\n\t\t\t\t\tstatus\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t": typeof types.EffectRunTargetDrawerRunNativeEffectDocument,
     "\n\t\tquery EffectRunTargetDrawerNativeSupport($name: String!) {\n\t\t\tnativeEffectSupport(name: $name) {\n\t\t\t\tdeviceId\n\t\t\t\tstatus\n\t\t\t}\n\t\t}\n\t": typeof types.EffectRunTargetDrawerNativeSupportDocument,
@@ -445,8 +443,6 @@ const documents: Documents = {
     "\n\t\tmutation DevicesPageBatchDeleteDevices($ids: [ID!]!) {\n\t\t\tbatchDeleteDevices(ids: $ids)\n\t\t}\n\t": types.DevicesPageBatchDeleteDevicesDocument,
     "\n\t\tmutation DevicesPageBatchRestoreDevices($ids: [ID!]!) {\n\t\t\tbatchRestoreDevices(ids: $ids)\n\t\t}\n\t": types.DevicesPageBatchRestoreDevicesDocument,
     "\n    mutation CleaningOverlaySave($input: CleaningCalibrationInput!) {\n      updateCleaningCalibration(input: $input) {\n        revision\n        enabled\n      }\n    }\n  ": types.CleaningOverlaySaveDocument,
-    "\n\t\tquery NativeEffectOptions {\n\t\t\tnativeEffectOptions {\n\t\t\t\tname\n\t\t\t\tdisplayName\n\t\t\t\tconfirmedDeviceCount\n\t\t\t\tuntestedDeviceCount\n\t\t\t\tunsupportedDeviceCount\n\t\t\t\tsource\n\t\t\t}\n\t\t}\n\t": types.NativeEffectOptionsDocument,
-    "\n\t\tsubscription NativeEffectEditorSupportChanged {\n\t\t\tnativeEffectSupportChanged\n\t\t}\n\t": types.NativeEffectEditorSupportChangedDocument,
     "\n\t\tmutation EffectRunTargetDrawerRunEffect($effectId: ID!, $targetType: String!, $targetId: ID!) {\n\t\t\trunEffect(effectId: $effectId, targetType: $targetType, targetId: $targetId) {\n\t\t\t\tid\n\t\t\t}\n\t\t}\n\t": types.EffectRunTargetDrawerRunEffectDocument,
     "\n\t\tmutation EffectRunTargetDrawerRunNativeEffect($nativeName: String!, $targetType: String!, $targetId: ID!) {\n\t\t\trunNativeEffect(nativeName: $nativeName, targetType: $targetType, targetId: $targetId) {\n\t\t\t\trunId\n\t\t\t\tdevices {\n\t\t\t\t\tdeviceId\n\t\t\t\t\tstatus\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t": types.EffectRunTargetDrawerRunNativeEffectDocument,
     "\n\t\tquery EffectRunTargetDrawerNativeSupport($name: String!) {\n\t\t\tnativeEffectSupport(name: $name) {\n\t\t\t\tdeviceId\n\t\t\t\tstatus\n\t\t\t}\n\t\t}\n\t": types.EffectRunTargetDrawerNativeSupportDocument,
@@ -1144,14 +1140,6 @@ export function graphql(source: "\n\t\tmutation DevicesPageBatchRestoreDevices($
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    mutation CleaningOverlaySave($input: CleaningCalibrationInput!) {\n      updateCleaningCalibration(input: $input) {\n        revision\n        enabled\n      }\n    }\n  "): (typeof documents)["\n    mutation CleaningOverlaySave($input: CleaningCalibrationInput!) {\n      updateCleaningCalibration(input: $input) {\n        revision\n        enabled\n      }\n    }\n  "];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n\t\tquery NativeEffectOptions {\n\t\t\tnativeEffectOptions {\n\t\t\t\tname\n\t\t\t\tdisplayName\n\t\t\t\tconfirmedDeviceCount\n\t\t\t\tuntestedDeviceCount\n\t\t\t\tunsupportedDeviceCount\n\t\t\t\tsource\n\t\t\t}\n\t\t}\n\t"): (typeof documents)["\n\t\tquery NativeEffectOptions {\n\t\t\tnativeEffectOptions {\n\t\t\t\tname\n\t\t\t\tdisplayName\n\t\t\t\tconfirmedDeviceCount\n\t\t\t\tuntestedDeviceCount\n\t\t\t\tunsupportedDeviceCount\n\t\t\t\tsource\n\t\t\t}\n\t\t}\n\t"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n\t\tsubscription NativeEffectEditorSupportChanged {\n\t\t\tnativeEffectSupportChanged\n\t\t}\n\t"): (typeof documents)["\n\t\tsubscription NativeEffectEditorSupportChanged {\n\t\t\tnativeEffectSupportChanged\n\t\t}\n\t"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

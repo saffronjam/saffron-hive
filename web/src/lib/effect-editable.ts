@@ -10,8 +10,6 @@ import { deviceHasCapability, type Device } from "$lib/stores/devices";
 
 export type ClipKind = "set_on_off" | "set_brightness" | "set_color" | "native_effect";
 
-export type ColorMode = "rgb" | "temp";
-
 export interface SetOnOffClipConfig {
   value: boolean;
 }
@@ -272,7 +270,7 @@ export function deviceSupportsCaps(device: Device, caps: readonly string[]): boo
 }
 
 export interface EffectValidationError {
-  field: "name" | "duration" | "tracks" | "clip" | "nativeName";
+  field: "name" | "duration" | "tracks" | "clip";
   trackIndex?: number;
   clipIndex?: number;
   code: EffectValidationCode;
@@ -286,8 +284,7 @@ export type EffectValidationCode =
   | "clip_transition_invalid"
   | "clip_config_invalid"
   | "clip_past_loop_end"
-  | "clips_overlap"
-  | "native_effect_required";
+  | "clips_overlap";
 
 function clipEnd(c: EditableClip): number {
   return c.startMs + Math.max(c.transitionMaxMs, 0);
@@ -378,23 +375,6 @@ export function validateTimelineEffect(
     }
   }
   return null;
-}
-
-export function validateNativeEffect(
-  name: string,
-  nativeName: string | null,
-): EffectValidationError | null {
-  if (name.trim() === "") return { field: "name", code: "name_required" };
-  if (!nativeName || nativeName.trim() === "") {
-    return { field: "nativeName", code: "native_effect_required" };
-  }
-  return null;
-}
-
-export function nativeOptionLabel(name: string, displayName?: string | null): string {
-  if (displayName && displayName.trim() !== "") return displayName;
-  if (!name) return "";
-  return name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " ");
 }
 
 export interface EffectSummary {

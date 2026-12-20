@@ -13,14 +13,9 @@ import {
   FloorplanOpeningKind,
 } from "$lib/gql/graphql";
 import { placementKey } from "$lib/floorplan/placement-conflicts";
-import type {
-  Placement,
-  PlacementMemberType,
-  PlacementRef,
-} from "$lib/floorplan/placement-conflicts";
+import type { Placement } from "$lib/floorplan/placement-conflicts";
 
 export { placementKey };
-export type { Placement, PlacementMemberType, PlacementRef };
 
 export interface FloorplanVertexData {
   id: string;

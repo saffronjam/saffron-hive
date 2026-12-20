@@ -53,7 +53,6 @@ Shared UI components. Before adding a new file, scan this index — most needs a
   when the message is null. Pair it with `aria-invalid` on the input, which the
   shadcn `Input` already styles with a destructive border and ring.
 - Request and action errors use `toast.error`; reactive loading errors use `watchErrorToast` from `$lib/error-toast.svelte`. Keep field validation on `FieldError`.
-- `activity-feed.svelte` — recent automation node activations.
 - `sensor-display.svelte` — formatted sensor reading list.
 
 ## Tables & search

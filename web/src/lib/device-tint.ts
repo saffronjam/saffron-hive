@@ -7,7 +7,7 @@ import {
 import { ContactRole } from "$lib/gql/graphql";
 import { formatContactSummary, summarizeContacts } from "$lib/contact-summary";
 import { contactIcon } from "$lib/utils";
-import type { DesiredSceneState, ScenePreview } from "$lib/scene-editable";
+import type { ScenePreview } from "$lib/scene-editable";
 import { formatTemperature, type TemperatureUnit } from "$lib/sensor-format";
 import { Droplets, Gauge, Sun, Thermometer } from "@lucide/svelte";
 import type { Component } from "svelte";
@@ -146,23 +146,6 @@ export interface TintInput {
   color?: { r: number; g: number; b: number } | null;
   colorTemp?: number | null;
   brightness?: number | null;
-}
-
-/**
- * Converts a typed Scene desired state to the shared tint vocabulary.
- */
-function sceneStateTintInput(state: DesiredSceneState, deviceType?: string): TintInput {
-  return {
-    type: deviceType,
-    on: state.on,
-    color: state.color,
-    colorTemp: state.colorTemp,
-    brightness: state.brightness,
-  };
-}
-
-function sceneStateIsSwitchOnly(state: DesiredSceneState): boolean {
-  return state.color == null && state.colorTemp == null && state.brightness == null;
 }
 
 export function resolveTintRgb(input: TintInput): RGB {
@@ -519,45 +502,7 @@ export function tintCardBg(color: string, mixPct = 12): string {
 }
 
 /**
- * Returns a single `rgb(...)` string for the device's base tint hue, suitable
- * for driving a `--tint-color` custom property so CSS can interpolate between
- * values. Null when the device has no active tint (off / no state).
- */
-export function deviceTintColor(device: Device): string | null {
-  const state: DeviceState | null | undefined = device.state;
-  if (!state?.on) return null;
-  return toCss(
-    resolveTintRgb({
-      type: device.type,
-      on: true,
-      color: state.color,
-      colorTemp: state.colorTemp,
-      brightness: state.brightness,
-    }),
-  );
-}
-
-/**
- * Returns up to three `rgb(...)` strings representing the scene's desired
- * hues, for driving `--tint-color`, `--tint-color-2`, `--tint-color-3` custom
- * properties so CSS can interpolate between values. Empty when no payload is
- * switched on.
- */
-export function sceneStateTintColors(states: DesiredSceneState[]): string[] {
-  const nonSwitchColors: RGB[] = [];
-  const switchColors: RGB[] = [];
-  for (const state of states) {
-    if (!state.on) continue;
-    const rgb = resolveTintRgb(sceneStateTintInput(state));
-    if (sceneStateIsSwitchOnly(state)) switchColors.push(rgb);
-    else nonSwitchColors.push(rgb);
-  }
-  const picked = nonSwitchColors.length > 0 ? nonSwitchColors : switchColors;
-  return dedupe(picked).slice(0, 3).map(toCss);
-}
-
-/**
- * Like {@link deviceTintColor} but ignores the device's on/off state, so
+ * Ignores the device's on/off state, so
  * the returned colour is always the device's "natural" hue. Use when the
  * card keeps the tint class applied even while the device is off and
  * conveys on-state via `--tint-strength` instead — the gradient then
@@ -723,22 +668,3 @@ export function aggregateSensorReadings(
 export function isDashboardCardReading(reading: AggregatedReading): boolean {
   return reading.field !== "contact" && reading.field !== "illuminance";
 }
-
-function dedupe(colors: RGB[]): RGB[] {
-  const seen = new Set<string>();
-  const out: RGB[] = [];
-  for (const c of colors) {
-    const key = `${c.r},${c.g},${c.b}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(c);
-  }
-  return out;
-}
-
-/**
- * Single-colour glow tint for a scene, suitable for driving a box-shadow
- * or solid-colour ring. Resolves the same nonSwitch / switch colour set
- * as {@link sceneTintColors} and returns the first deduplicated hue, or
- * a brand-token fallback when nothing resolves.
- */
