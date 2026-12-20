@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { deviceChargeState } from "../src/lib/device-charging";
 
 describe("charging indication", () => {
@@ -17,21 +17,17 @@ describe("charging indication", () => {
     ).toBeNull();
   });
   it("distinguishes a charging battery from a fully charged docked device", () => {
-    expect(
-      deviceChargeState({ state: { battery: 42, cleaningStatus: "docked" } }),
-    ).toBe("charging");
-    expect(
-      deviceChargeState({ state: { battery: 100, cleaningStatus: "docked" } }),
-    ).toBe("charged");
+    expect(deviceChargeState({ state: { battery: 42, cleaningStatus: "docked" } })).toBe(
+      "charging",
+    );
+    expect(deviceChargeState({ state: { battery: 100, cleaningStatus: "docked" } })).toBe(
+      "charged",
+    );
   });
   it("supports charging reported by other device integrations", () => {
     const attributes = [{ capability: "charging", booleanValue: true }];
-    expect(deviceChargeState({ attributes, state: { battery: 80 } })).toBe(
-      "charging",
-    );
-    expect(deviceChargeState({ attributes, state: { battery: 100 } })).toBe(
-      "charged",
-    );
+    expect(deviceChargeState({ attributes, state: { battery: 80 } })).toBe("charging");
+    expect(deviceChargeState({ attributes, state: { battery: 100 } })).toBe("charged");
     expect(
       deviceChargeState({
         attributes: [{ capability: "charging", booleanValue: false }],

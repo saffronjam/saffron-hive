@@ -8,7 +8,13 @@ const config: CodegenConfig = {
       preset: "client",
       config: {
         useTypeImports: true,
- scalars: { JSON: "unknown", AuthoringConnector: "string", AuthoringClauseSubject: "string", AuthoringClauseOp: "string", EffectColorMode: "string" },
+        scalars: {
+          JSON: "unknown",
+          AuthoringConnector: "string",
+          AuthoringClauseSubject: "string",
+          AuthoringClauseOp: "string",
+          EffectColorMode: "string",
+        },
       },
       presetConfig: {
         // Fragment spreads resolve to plain inlined types, so a shared

@@ -83,7 +83,7 @@ const SEVERITY_RANK: Record<AlarmSeverity, number> = {
  */
 function createAlarmsStore() {
   const restored = loadSessionSnapshot<Alarm[]>(storage(), "alarms", ALARMS_CACHE_VERSION);
-  let list = $state<Alarm[]>(restored ?? []);
+  const list = $state<Alarm[]>(restored ?? []);
   let started = false;
   let startGeneration = 0;
   let unsubFn: (() => void) | null = null;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { planLabels } from "$lib/floorplan";
 import type { Face, PlanGraph, PlanLabelInput } from "$lib/floorplan";
 
@@ -163,11 +163,7 @@ describe("scratch measurements", () => {
     const labels = planLabels(input({ measures: [box] })).filter((l) =>
       l.id.startsWith("measure-"),
     );
-    expect(labels.map((l) => l.text)).toEqual([
-      `6.00${nbsp}m²`,
-      `3.00${nbsp}m`,
-      `2.00${nbsp}m`,
-    ]);
+    expect(labels.map((l) => l.text)).toEqual([`6.00${nbsp}m²`, `3.00${nbsp}m`, `2.00${nbsp}m`]);
   });
 
   it("stays quiet about a measurement with no length", () => {

@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect as bunExpect, it } from "bun:test";
 import { m } from "$lib/i18n/messages";
 
+const expect = bunExpect<string>;
 describe("translated catalog plurals", () => {
   it("selects English and Swedish singular and plural forms", () => {
     expect(m.shared_device_count({ count: 1 }, { locale: "en" })).toBe("1 device");

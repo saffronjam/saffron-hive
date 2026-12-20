@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { faceAreaM2, faceBounds, formatArea, formatMeters, wallLength } from "$lib/floorplan";
 import type { Face, PlanVertex, PlanWall } from "$lib/floorplan";
 

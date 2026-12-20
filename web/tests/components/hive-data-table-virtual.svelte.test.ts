@@ -1,4 +1,4 @@
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it, afterEach } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import HiveDataTable from "$lib/components/hive-data-table.svelte";
 import { createTableState, type ColumnDef } from "$lib/utils/table-state.svelte";

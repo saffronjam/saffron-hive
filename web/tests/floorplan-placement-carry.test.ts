@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { carryPlacements } from "$lib/floorplan/placement-carry";
 import { detectFaces, normalizeGraph } from "$lib/floorplan";
 import type { PlanGraph, PlanRoomMeta } from "$lib/floorplan";

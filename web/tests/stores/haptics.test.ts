@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { haptics } from "$lib/stores/haptics.svelte";
 
 function installVibrate(result = true) {
-  const vibrate = vi.fn(() => result);
+  const vibrate = vi.fn((_duration: number) => result);
   Object.defineProperty(navigator, "vibrate", {
     configurable: true,
     value: vibrate,

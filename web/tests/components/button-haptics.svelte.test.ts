@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import Button from "$lib/components/ui/button/button.svelte";
 import { haptics } from "$lib/stores/haptics.svelte";

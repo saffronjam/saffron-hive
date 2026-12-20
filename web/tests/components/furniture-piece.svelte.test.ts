@@ -1,4 +1,4 @@
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it, afterEach } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import FurniturePiece from "$lib/components/floorplan/furniture-piece.svelte";
 import type { FloorplanFurnitureData } from "$lib/floorplan-editable";

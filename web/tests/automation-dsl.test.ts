@@ -1,5 +1,5 @@
 import contractFixtures from "../../testdata/automation-contract.json";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { SummaryLookups } from "$lib/components/graph/automation-summary";
 import { CapabilityCategory, type Device } from "$lib/gql/graphql";
 import { Names } from "$lib/automation-dsl/names";
@@ -57,18 +57,60 @@ const lookups: SummaryLookups = {
 const names = new Names(lookups);
 
 function node(id: string, type: WireNode["type"], config: object): WireNode {
-  const raw=config as Record<string,unknown>;
-  let authored:unknown=config;
-  if(raw.use) authored={macro:{name:raw.use,arguments:raw.args??[],negate:raw.negate??false}};
-  else if(type==="trigger"&&!raw.trigger) authored={trigger:raw.kind==="schedule"?{mode:"schedule",scheduleSubmode:"custom",cronExpr:raw.cron_expr,graceMs:raw.grace_ms}:raw.mode===""?{mode:"unset"}:{mode:raw.event_type==="webhook.received"?"webhook":"custom",eventType:raw.event_type,customExpr:raw.filter_expr,deviceId:raw.device_id,holdMs:raw.hold_ms,graceMs:raw.grace_ms,cooldownMs:raw.cooldown_ms,endpointId:raw.endpoint_id}};
-  else if(type==="condition"&&!raw.condition) authored={condition:raw.mode===""?{mode:"unset"}:{mode:"custom",customExpr:raw.expr,negate:raw.negate}};
-  else if(type==="operator"&&!raw.operator)authored={operator:{kind:raw.kind}};
-  else if(type==="action"&&!raw.action){
-   const payload=typeof raw.payload==="string"&&raw.payload?JSON.parse(raw.payload):{};
-   const keys:Record<string,string>={scene_id:"sceneId",effect_id:"effectId",native_name:"nativeName",alarm_id:"alarmId"};
-   authored={action:{actionType:raw.action_type,targetType:raw.target_type,targetId:raw.target_id,targetExpr:raw.target_expr??[],payload:Object.fromEntries(Object.entries(payload).map(([k,v])=>[keys[k]??k,v]))}};
+  const raw = config as Record<string, unknown>;
+  let authored: unknown = config;
+  if (raw.use)
+    authored = { macro: { name: raw.use, arguments: raw.args ?? [], negate: raw.negate ?? false } };
+  else if (type === "trigger" && !raw.trigger)
+    authored = {
+      trigger:
+        raw.kind === "schedule"
+          ? {
+              mode: "schedule",
+              scheduleSubmode: "custom",
+              cronExpr: raw.cron_expr,
+              graceMs: raw.grace_ms,
+            }
+          : raw.mode === ""
+            ? { mode: "unset" }
+            : {
+                mode: raw.event_type === "webhook.received" ? "webhook" : "custom",
+                eventType: raw.event_type,
+                customExpr: raw.filter_expr,
+                deviceId: raw.device_id,
+                holdMs: raw.hold_ms,
+                graceMs: raw.grace_ms,
+                cooldownMs: raw.cooldown_ms,
+                endpointId: raw.endpoint_id,
+              },
+    };
+  else if (type === "condition" && !raw.condition)
+    authored = {
+      condition:
+        raw.mode === ""
+          ? { mode: "unset" }
+          : { mode: "custom", customExpr: raw.expr, negate: raw.negate },
+    };
+  else if (type === "operator" && !raw.operator) authored = { operator: { kind: raw.kind } };
+  else if (type === "action" && !raw.action) {
+    const payload = typeof raw.payload === "string" && raw.payload ? JSON.parse(raw.payload) : {};
+    const keys: Record<string, string> = {
+      scene_id: "sceneId",
+      effect_id: "effectId",
+      native_name: "nativeName",
+      alarm_id: "alarmId",
+    };
+    authored = {
+      action: {
+        actionType: raw.action_type,
+        targetType: raw.target_type,
+        targetId: raw.target_id,
+        targetExpr: raw.target_expr ?? [],
+        payload: Object.fromEntries(Object.entries(payload).map(([k, v]) => [keys[k] ?? k, v])),
+      },
+    };
   }
-  return {id,type,config:JSON.stringify(authored)};
+  return { id, type, config: JSON.stringify(authored) };
 }
 
 function canonical(wire: WireAutomation) {
@@ -88,14 +130,25 @@ function roundTrip(wire: WireAutomation) {
   const text = formatDocument(doc);
   const parsed = parseAutomation(JSON.parse(text), names);
   expect(parsed.diagnostics).toEqual([]);
-  expect(parsed.automation!.nodes.map(n=>n.id).sort()).toEqual(wire.nodes.map(n=>n.id).sort());
+  expect(parsed.automation!.nodes.map((n) => n.id).sort()).toEqual(
+    wire.nodes.map((n) => n.id).sort(),
+  );
   expect(canonical(parsed.automation!).edges).toEqual(canonical(wire).edges);
   expect(canonical(parsed.automation!).definitions).toEqual(canonical(wire).definitions);
-  expect(formatDocument(printAutomation(parsed.automation!,names))).toEqual(text);
+  expect(formatDocument(printAutomation(parsed.automation!, names))).toEqual(text);
   return doc;
 }
 
-const motionOff={trigger:{mode:"device_state",deviceId:"0xmotion",property:"presence",comparator:"==",value:{booleanValue:false},holdMs:10000}};
+const motionOff = {
+  trigger: {
+    mode: "device_state",
+    deviceId: "0xmotion",
+    property: "presence",
+    comparator: "==",
+    value: { booleanValue: false },
+    holdMs: 10000,
+  },
+};
 
 const lampOff = {
   action_type: "set_device_state",
@@ -106,9 +159,34 @@ const lampOff = {
 };
 
 describe("automation language", () => {
- it("round-trips cleaning actions with Hive room names and options",()=>{
-  roundTrip({name:"Clean rooms",definitions:"{}",nodes:[node("t1","trigger",motionOff),node("a1","action",{action_type:"start_cleaning",target_type:"device",target_id:"0xlamp",payload:JSON.stringify({roomIds:["r-kit","r-bed"],options:{repeats:2,suction:1}})}),node("a2","action",{action_type:"control_cleaning",target_type:"device",target_id:"0xlamp",payload:JSON.stringify({action:"dock"})})],edges:[{fromNodeId:"t1",toNodeId:"a1"},{fromNodeId:"a1",toNodeId:"a2"}]});
- });
+  it("round-trips cleaning actions with Hive room names and options", () => {
+    roundTrip({
+      name: "Clean rooms",
+      definitions: "{}",
+      nodes: [
+        node("t1", "trigger", motionOff),
+        node("a1", "action", {
+          action_type: "start_cleaning",
+          target_type: "device",
+          target_id: "0xlamp",
+          payload: JSON.stringify({
+            roomIds: ["r-kit", "r-bed"],
+            options: { repeats: 2, suction: 1 },
+          }),
+        }),
+        node("a2", "action", {
+          action_type: "control_cleaning",
+          target_type: "device",
+          target_id: "0xlamp",
+          payload: JSON.stringify({ action: "dock" }),
+        }),
+      ],
+      edges: [
+        { fromNodeId: "t1", toNodeId: "a1" },
+        { fromNodeId: "a1", toNodeId: "a2" },
+      ],
+    });
+  });
   it("prints a simple automation as a rule with names and no ids", () => {
     const doc = roundTrip({
       name: "Motion off",
@@ -137,9 +215,18 @@ describe("automation language", () => {
 
   it("chains conditions after either trigger", () => {
     const press = {
-      trigger:{mode:"device_event",deviceId:"0xswitch",eventValue:"single"},
+      trigger: { mode: "device_event", deviceId: "0xswitch", eventValue: "single" },
     };
-    const schedule = {trigger:{mode:"schedule",scheduleSubmode:"at",scheduleHour:7,scheduleMinute:30,scheduleSecond:0,scheduleWeekdays:["MON","FRI"]}};
+    const schedule = {
+      trigger: {
+        mode: "schedule",
+        scheduleSubmode: "at",
+        scheduleHour: 7,
+        scheduleMinute: 30,
+        scheduleSecond: 0,
+        scheduleWeekdays: ["MON", "FRI"],
+      },
+    };
     const doc = roundTrip({
       name: "Morning",
       definitions: "{}",
@@ -363,7 +450,7 @@ describe("automation language", () => {
   });
 
   it("compiles macros into definitions and calls", () => {
-    const text = {
+    const text: JsonObject = {
       name: "Macros",
       define: {
         night: { time: { between: ["22:00", "06:00"] } },
@@ -405,9 +492,9 @@ describe("automation language", () => {
       lights_on: { kind: "condition", expr: 'any_of({"macro": "bedroom_lights"}, "on", true)' },
     });
     const configs = wire.nodes.map((n) => JSON.parse(n.config));
-    expect(configs).toContainEqual({ macro:{name:"night",arguments:[]} });
-    expect(configs).toContainEqual({ macro:{name:"lights_on",negate:true,arguments:[]} });
-    expect(configs).toContainEqual({ macro:{name:"dim",arguments:[51]} });
+    expect(configs).toContainEqual({ macro: { name: "night", arguments: [] } });
+    expect(configs).toContainEqual({ macro: { name: "lights_on", negate: true, arguments: [] } });
+    expect(configs).toContainEqual({ macro: { name: "dim", arguments: [51] } });
     expect(printAutomation(wire, names)).toEqual(text);
   });
 
@@ -452,12 +539,19 @@ describe("automation language", () => {
     ]);
     const parsed = parseAutomation(JSON.parse(formatDocument(doc)), clashing);
     expect(parsed.diagnostics).toEqual([]);
-    expect(parsed.automation!.nodes.map(n=>n.id).sort()).toEqual(wire.nodes.map(n=>n.id).sort());
-  expect(canonical(parsed.automation!).edges).toEqual(canonical(wire).edges);
-  expect(canonical(parsed.automation!).definitions).toEqual(canonical(wire).definitions);
-  expect(formatDocument(printAutomation(parsed.automation!,clashing))).toEqual(formatDocument(doc));
+    expect(parsed.automation!.nodes.map((n) => n.id).sort()).toEqual(
+      wire.nodes.map((n) => n.id).sort(),
+    );
+    expect(canonical(parsed.automation!).edges).toEqual(canonical(wire).edges);
+    expect(canonical(parsed.automation!).definitions).toEqual(canonical(wire).definitions);
+    expect(formatDocument(printAutomation(parsed.automation!, clashing))).toEqual(
+      formatDocument(doc),
+    );
     const bare = parseAutomation(
-      { name: "Bare", rules: [{ when: doc.rules && (doc.rules as JsonObject[])[0].when, do: { scene: "Cozy" } }] },
+      {
+        name: "Bare",
+        rules: [{ when: doc.rules && (doc.rules as JsonObject[])[0].when, do: { scene: "Cozy" } }],
+      },
       clashing,
     );
     expect(bare.diagnostics[0].message).toContain("More than one match");
@@ -504,18 +598,32 @@ describe("shared backend trigger contracts", () => {
   });
 });
 
-
 it("keeps a custom negated expression separate from condition inversion", () => {
   for (const negate of [false, true]) {
-    const config = { condition: { mode: "custom", customExpr: '!scene_active("s-night")', negate } };
+    const config = {
+      condition: { mode: "custom", customExpr: '!scene_active("s-night")', negate },
+    };
     const graph: WireAutomation = {
-      name: "Custom inversion", definitions: "{}",
-      nodes: [node("t1", "trigger", motionOff), node("c1", "condition", config), node("a1", "action", lampOff)],
-      edges: [{ fromNodeId: "t1", toNodeId: "c1" }, { fromNodeId: "c1", toNodeId: "a1" }],
+      name: "Custom inversion",
+      definitions: "{}",
+      nodes: [
+        node("t1", "trigger", motionOff),
+        node("c1", "condition", config),
+        node("a1", "action", lampOff),
+      ],
+      edges: [
+        { fromNodeId: "t1", toNodeId: "c1" },
+        { fromNodeId: "c1", toNodeId: "a1" },
+      ],
     };
     const printed = printAutomation(graph, names);
     const parsed = parseAutomation(printed, names);
     expect(parsed.diagnostics).toEqual([]);
-    expect(JSON.parse(parsed.automation!.nodes.find((n) => n.id === "c1")!.config).condition).toMatchObject({ customExpr: '!scene_active("s-night")', ...(negate ? { negate: true } : {}) });
+    expect(
+      JSON.parse(parsed.automation!.nodes.find((n) => n.id === "c1")!.config).condition,
+    ).toMatchObject({
+      customExpr: '!scene_active("s-night")',
+      ...(negate ? { negate: true } : {}),
+    });
   }
 });

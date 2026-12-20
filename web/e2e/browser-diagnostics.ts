@@ -1,6 +1,15 @@
+import { test } from "bun:test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Page } from "playwright-core";
+
+export function testWithDiagnostics(capture: (name: string) => Promise<void>) {
+  const it = test.extend({});
+  it.beforeEach(({ onTestFailed }) => {
+    onTestFailed(({ task }) => capture(task.name));
+  });
+  return it;
+}
 
 export function browserDiagnostics(suite: string) {
   let page: Page | undefined;

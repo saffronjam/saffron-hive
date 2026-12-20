@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import { Lightbulb } from "@lucide/svelte";
 import EntityCard from "$lib/components/entity-card.svelte";
@@ -104,5 +104,4 @@ describe("EntityCard", () => {
     (host.firstElementChild as HTMLElement).click();
     expect(activate).toHaveBeenCalledOnce();
   });
-
 });

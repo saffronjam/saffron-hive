@@ -67,7 +67,7 @@ export class ControlIntents {
 
   private async refreshBatch(batch: ControlBatch, refresh: () => Promise<boolean>): Promise<void> {
     if (!this.hasBatch(batch)) return;
-    let refreshed = false;
+    let refreshed: boolean;
     try {
       refreshed = await refresh();
     } catch {

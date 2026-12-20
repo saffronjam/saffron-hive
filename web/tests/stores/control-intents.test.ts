@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { ControlIntents } from "$lib/stores/control-intents.svelte";
 import type { Device } from "$lib/stores/devices";
 

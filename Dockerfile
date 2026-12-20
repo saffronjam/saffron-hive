@@ -1,7 +1,7 @@
-FROM oven/bun:latest AS frontend
+FROM oven/bun:1.5.0 AS frontend
 WORKDIR /app/web
-COPY web/package.json web/bun.lock ./
-RUN bun install --frozen-lockfile
+COPY web/package.json web/bun.lock web/bunfig.toml ./
+RUN bun install --frozen-lockfile --ignore-scripts
 COPY web/ ./
 ARG HIVE_VERSION=localbuild
 ENV HIVE_VERSION=$HIVE_VERSION

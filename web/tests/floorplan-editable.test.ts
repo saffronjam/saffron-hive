@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   buildUpdateFloorplanInput,
   floorplanToGraph,
@@ -25,7 +25,7 @@ function makeFace(vertexIds: string[], area = 1): Face {
   };
 }
 
-const sample: FloorplanData = {
+const sample = {
   id: "fplan-1",
   name: "Home",
   vertices: [
@@ -60,8 +60,8 @@ const sample: FloorplanData = {
     { id: "froom-1", name: "Kitchen", roomId: "room-9", vertexIds: ["vtx-a", "vtx-b", "vtx-c"] },
   ],
   placements: [
-    { memberType: "device", memberId: "dev-1", x: 1, y: 2 },
-    { memberType: "group", memberId: "grp-1", x: 3, y: 4 },
+    { memberType: "device" as const, memberId: "dev-1", x: 1, y: 2 },
+    { memberType: "group" as const, memberId: "grp-1", x: 3, y: 4 },
   ],
   furniture: [
     {
@@ -75,7 +75,7 @@ const sample: FloorplanData = {
       occluder: false,
     },
   ],
-};
+} satisfies FloorplanData;
 
 describe("floorplanToGraph", () => {
   it("maps walls to a/b endpoints and lifts curve points", () => {

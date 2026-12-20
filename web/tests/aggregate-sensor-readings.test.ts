@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { aggregateSensorReadings, isDashboardCardReading } from "$lib/device-tint";
 import type { Device, DeviceState } from "$lib/stores/devices";
 import { ContactRole } from "$lib/gql/graphql";

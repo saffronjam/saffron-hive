@@ -1,4 +1,4 @@
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it, afterEach } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import GlowLayer, { blendBytes, needsSnap } from "$lib/components/floorplan/glow-layer.svelte";
 import type { GlowGroup, LightmapFrame } from "$lib/components/floorplan/glow-layer.svelte";

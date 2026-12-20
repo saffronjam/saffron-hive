@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { MITER_LIMIT, wallOutline } from "$lib/floorplan";
 import type { PlanVertex, PlanWall } from "$lib/floorplan";
 

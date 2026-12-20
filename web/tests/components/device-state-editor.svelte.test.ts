@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import DeviceStateEditor from "$lib/components/graph/device-state-editor.svelte";
 import { CapabilityCategory, type Capability } from "$lib/gql/graphql";

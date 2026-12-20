@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   BRUSH_RADIUS_PX,
   BRUSH_RADIUS_STEP_PX,

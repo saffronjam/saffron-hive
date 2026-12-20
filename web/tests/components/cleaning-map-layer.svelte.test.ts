@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import Harness from "../fixtures/cleaning-map-layer-harness.svelte";
 import { createMockClient } from "../helpers/mock-client";
@@ -70,9 +70,9 @@ it("coalesces updates during an in-flight map request and displays the newest po
   });
   await vi.waitFor(() => {
     flushSync();
-    expect(
-      host.querySelector("g.pointer-events-auto")?.getAttribute("transform"),
-    ).toBe("translate(7 4) scale(1)");
+    expect(host.querySelector("g.pointer-events-auto")?.getAttribute("transform")).toBe(
+      "translate(7 4) scale(1)",
+    );
   });
   expect(host.querySelector("[data-cleaning-trail]")).toBeNull();
   view.setTrails(true);
@@ -86,31 +86,51 @@ it("coalesces updates during an in-flight map request and displays the newest po
 it("reports readiness only after the position response and handles unavailable alignment", async () => {
   const mock = createMockClient();
   const response = Promise.withResolvers<unknown>();
-  vi.spyOn(mock.client, "query").mockReturnValueOnce({ toPromise: () => response.promise } as ReturnType<typeof mock.client.query>);
+  vi.spyOn(mock.client, "query").mockReturnValueOnce({
+    toPromise: () => response.promise,
+  } as ReturnType<typeof mock.client.query>);
   const status = vi.fn();
   const robot: CleaningRobot = {
-    id: "robot", deviceId: "robot", supported: true, controls: [], status: "cleaning",
-    activeMapId: "7", maps: [cleaningMapFixture], consumables: [], roomLinks: [],
+    id: "robot",
+    deviceId: "robot",
+    supported: true,
+    controls: [],
+    status: "cleaning",
+    activeMapId: "7",
+    maps: [cleaningMapFixture],
+    consumables: [],
+    roomLinks: [],
     updatedAt: "2026-01-01T00:00:00Z",
   };
   host = document.createElement("div");
   document.body.append(host);
-  const view = mount(Harness, { target: host, props: { initial: robot, onstatuschange: status }, context: new Map([["$$_urql", mock.client]]) });
+  const view = mount(Harness, {
+    target: host,
+    props: { initial: robot, onstatuschange: status },
+    context: new Map([["$$_urql", mock.client]]),
+  });
   instance = view;
   view.setTrails(true);
   flushSync();
   expect(status).toHaveBeenLastCalledWith("loading");
   expect(host.querySelector("[data-cleaning-trail]")).toBeNull();
-  response.resolve({ data: {
-    cleaningDevice: { liveMap: cleaningMapFixture },
-    cleaningCalibration: { enabled: true, valid: true, transform: { a: 1, b: 0, x: 0, y: 0 } },
-  } });
+  response.resolve({
+    data: {
+      cleaningDevice: { liveMap: cleaningMapFixture },
+      cleaningCalibration: { enabled: true, valid: true, transform: { a: 1, b: 0, x: 0, y: 0 } },
+    },
+  });
   await vi.waitFor(() => {
     flushSync();
     expect(status).toHaveBeenLastCalledWith("available");
     expect(host.querySelector("[data-cleaning-trail]")).not.toBeNull();
   });
-  mock.queueResult({ data: { cleaningDevice: { liveMap: cleaningMapFixture }, cleaningCalibration: { enabled: true, valid: false } } });
+  mock.queueResult({
+    data: {
+      cleaningDevice: { liveMap: cleaningMapFixture },
+      cleaningCalibration: { enabled: true, valid: false },
+    },
+  });
   view.report("2026-01-01T00:00:01Z");
   await vi.waitFor(() => {
     flushSync();
@@ -122,20 +142,33 @@ it("reports readiness only after the position response and handles unavailable a
 it("renders a preloaded map without another request", async () => {
   const mock = createMockClient();
   const robot: CleaningRobot = {
-    id: "robot", deviceId: "robot", supported: true, controls: [], status: "cleaning",
-    activeMapId: "7", maps: [cleaningMapFixture], consumables: [], roomLinks: [],
+    id: "robot",
+    deviceId: "robot",
+    supported: true,
+    controls: [],
+    status: "cleaning",
+    activeMapId: "7",
+    maps: [cleaningMapFixture],
+    consumables: [],
+    roomLinks: [],
     updatedAt: "2026-01-01T00:00:00Z",
   };
-  mock.queueResult({ data: {
-    cleaningDevice: { liveMap: cleaningMapFixture },
-    cleaningCalibration: { enabled: true, valid: true, transform: { a: 1, b: 0, x: 0, y: 0 } },
-  } });
+  mock.queueResult({
+    data: {
+      cleaningDevice: { liveMap: cleaningMapFixture },
+      cleaningCalibration: { enabled: true, valid: true, transform: { a: 1, b: 0, x: 0, y: 0 } },
+    },
+  });
   await cleaningStore.loadMapView(mock.client, robot, "floor");
   expect(mock.queryCount).toBe(1);
   const status = vi.fn();
   host = document.createElement("div");
   document.body.append(host);
-  const view = mount(Harness, { target: host, props: { initial: robot, onstatuschange: status }, context: new Map([["$$_urql", mock.client]]) });
+  const view = mount(Harness, {
+    target: host,
+    props: { initial: robot, onstatuschange: status },
+    context: new Map([["$$_urql", mock.client]]),
+  });
   instance = view;
   view.setTrails(true);
   flushSync();
@@ -147,10 +180,19 @@ it("renders a preloaded map without another request", async () => {
 it("shares an in-flight preload and discards its result when the session stops", async () => {
   const mock = createMockClient();
   const response = Promise.withResolvers<unknown>();
-  vi.spyOn(mock.client, "query").mockReturnValue({ toPromise: () => response.promise } as ReturnType<typeof mock.client.query>);
+  vi.spyOn(mock.client, "query").mockReturnValue({
+    toPromise: () => response.promise,
+  } as ReturnType<typeof mock.client.query>);
   const robot: CleaningRobot = {
-    id: "robot", deviceId: "robot", supported: true, controls: [], status: "cleaning",
-    activeMapId: "7", maps: [cleaningMapFixture], consumables: [], roomLinks: [],
+    id: "robot",
+    deviceId: "robot",
+    supported: true,
+    controls: [],
+    status: "cleaning",
+    activeMapId: "7",
+    maps: [cleaningMapFixture],
+    consumables: [],
+    roomLinks: [],
     updatedAt: "2026-01-01T00:00:00Z",
   };
   host = document.createElement("div");
@@ -167,8 +209,15 @@ it("shares an in-flight preload and discards its result when the session stops",
 it("retries a failed preload when the same map is requested again", async () => {
   const mock = createMockClient();
   const robot: CleaningRobot = {
-    id: "robot", deviceId: "robot", supported: true, controls: [], status: "cleaning",
-    activeMapId: "7", maps: [cleaningMapFixture], consumables: [], roomLinks: [],
+    id: "robot",
+    deviceId: "robot",
+    supported: true,
+    controls: [],
+    status: "cleaning",
+    activeMapId: "7",
+    maps: [cleaningMapFixture],
+    consumables: [],
+    roomLinks: [],
     updatedAt: "2026-01-01T00:00:00Z",
   };
   host = document.createElement("div");

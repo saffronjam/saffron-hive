@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import {
   allLocalizedNames,
   compareLocalizedNames,
@@ -11,7 +11,7 @@ import { deviceSourceName, groupSourceName } from "$lib/utils";
 import { localizedNamesStore } from "$lib/stores/localized-names.svelte";
 
 const names: LocalizedNameSet = {
- revision:1,
+  revision: 1,
   entityType: "room",
   entityId: "room-1",
   sourceLanguage: "en",

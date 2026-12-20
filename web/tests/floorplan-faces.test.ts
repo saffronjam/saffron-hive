@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { detectFaces, normalizeGraph, shoelaceArea } from "$lib/floorplan";
 import type { PlanGraph, PlanVertex, PlanWall } from "$lib/floorplan";
 

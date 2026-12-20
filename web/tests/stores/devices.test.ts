@@ -1,5 +1,5 @@
 import { Client, fetchExchange } from "@urql/svelte";
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test";
 import { get } from "svelte/store";
 import {
   deviceStore,
@@ -277,16 +277,19 @@ describe("device snapshot reconciliation", () => {
     client = new Client({
       url: "http://localhost/graphql",
       exchanges: [fetchExchange],
-      fetch: () =>
-        new Promise<Response>((resolve) => {
-          responses.push((devices) =>
-            resolve(
-              new Response(JSON.stringify({ data: { devices } }), {
-                headers: { "Content-Type": "application/json" },
-              }),
-            ),
-          );
-        }),
+      fetch: Object.assign(
+        () =>
+          new Promise<Response>((resolve) => {
+            responses.push((devices) =>
+              resolve(
+                new Response(JSON.stringify({ data: { devices } }), {
+                  headers: { "Content-Type": "application/json" },
+                }),
+              ),
+            );
+          }),
+        { preconnect: vi.fn() },
+      ),
     });
   });
 

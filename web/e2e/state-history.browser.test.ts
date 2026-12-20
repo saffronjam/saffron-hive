@@ -1,8 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { graphql } from "$lib/gql";
 import { getContext, publishDeviceState } from "./setup.js";
-import { browserDiagnostics } from "./browser-diagnostics.js";
+import { browserDiagnostics, testWithDiagnostics } from "./browser-diagnostics.js";
 
 const CREATE_ROOM = graphql(`
   mutation HistoryBrowserCreateRoom {
@@ -78,9 +78,7 @@ beforeAll(async () => {
   await page.goto(appUrl, { waitUntil: "domcontentloaded" });
 });
 
-afterEach(async ({ task }) => {
-  if (task.result?.state === "fail") await diagnostics.capture(task.name);
-});
+const it = testWithDiagnostics(diagnostics.capture);
 
 afterAll(async () => {
   for (const release of releases.splice(0)) release();

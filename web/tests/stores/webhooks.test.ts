@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { createMockClient } from "../helpers/mock-client";
 import { createWebhooksStore } from "$lib/stores/webhooks.svelte";
 
 const endpoint = {
   id: "hook-1",
+  revision: 1,
   name: "Pipeline failed",
   enabled: true,
   rateLimitCount: 1,
@@ -66,7 +67,7 @@ describe("webhooksStore", () => {
     const disabled = { ...endpoint, enabled: false };
     mock.queueMutationResult({ data: { updateWebhookEndpoint: disabled } });
     await fresh.webhooksStore.update(mock.client, endpoint.id, {
- expectedRevision:1,
+      expectedRevision: 1,
       name: endpoint.name,
       enabled: false,
       rateLimitCount: 1,

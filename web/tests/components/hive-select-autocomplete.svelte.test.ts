@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import HiveSelectAutocomplete from "$lib/components/hive-select-autocomplete.svelte";
 import { Dialog } from "$lib/components/ui/dialog/index.js";

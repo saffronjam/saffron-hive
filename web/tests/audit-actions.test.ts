@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { auditActionLabel, auditActorSourceLabel, type AuditActionRecord } from "$lib/audit";
 import { setLanguage } from "$lib/i18n/locale.svelte";
 

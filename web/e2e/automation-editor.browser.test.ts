@@ -1,5 +1,5 @@
 import { revision } from "./revision";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "bun:test";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { graphql } from "$lib/gql";
 import { Language } from "$lib/gql/graphql";
@@ -365,22 +365,27 @@ it("repairs a disconnected gate and preserves inversion through save and reopen"
   await page.keyboard.press("Control+a");
   const { graphqlClient } = getContext();
   const original = await graphqlClient.query(AUTOMATION_CONFIG, { id: automationId! }).toPromise();
-  const target = original.data?.automation?.nodes.find((n) => n.id === "a1")?.config.action?.targetId;
+  const target = original.data?.automation?.nodes.find((n) => n.id === "a1")?.config.action
+    ?.targetId;
   if (!target) throw new Error("missing fixture target");
   await page.keyboard.press("Control+a");
-  await page.keyboard.insertText(JSON.stringify({
-    name: "Gated night lighting",
-    graph: [
-      { id: "t1", when: { schedule: { at: "01:00" } } },
-      { id: "c1", if: { time: { between: ["00:00", "04:00"] } } },
-      { id: "a1", do: { toggle: { device: target } }, after: ["c1"] },
-    ],
-  }));
+  await page.keyboard.insertText(
+    JSON.stringify({
+      name: "Gated night lighting",
+      graph: [
+        { id: "t1", when: { schedule: { at: "01:00" } } },
+        { id: "c1", if: { time: { between: ["00:00", "04:00"] } } },
+        { id: "a1", do: { toggle: { device: target } }, after: ["c1"] },
+      ],
+    }),
+  );
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await expect.poll(() => node("c1").innerText()).toContain("Connect an input");
   expect(await page.getByRole("switch").first().isDisabled()).toBe(true);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect.poll(() => page.getByRole("button", { name: "Save", exact: true }).isDisabled()).toBe(true);
+  await expect
+    .poll(() => page.getByRole("button", { name: "Save", exact: true }).isDisabled())
+    .toBe(true);
   await node("t1").locator(".source").hover();
   await node("c1").locator(".target").hover();
   const source = await node("t1").locator(".source").boundingBox();
@@ -388,7 +393,11 @@ it("repairs a disconnected gate and preserves inversion through save and reopen"
   if (!source || !destination) throw new Error("missing connection handles");
   await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
   await page.mouse.down();
-  await page.mouse.move(destination.x + destination.width / 2, destination.y + destination.height / 2, { steps: 16 });
+  await page.mouse.move(
+    destination.x + destination.width / 2,
+    destination.y + destination.height / 2,
+    { steps: 16 },
+  );
   await page.mouse.up();
   await expect.poll(() => node("c1").innerText()).not.toContain("Connect an input");
   expect(await page.getByRole("switch").first().isDisabled()).toBe(false);
@@ -405,16 +414,27 @@ it("repairs a disconnected gate and preserves inversion through save and reopen"
   await expect.poll(() => editor.innerText()).toContain('"not"');
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect.poll(async () => {
-    const result = await graphqlClient.query(AUTOMATION_CONFIG, { id: automationId! }, { requestPolicy: "network-only" }).toPromise();
-    return result.data?.automation?.nodes.find((n) => n.id === "c1")?.config.condition?.negate;
-  }).toBe(true);
+  await expect
+    .poll(async () => {
+      const result = await graphqlClient
+        .query(AUTOMATION_CONFIG, { id: automationId! }, { requestPolicy: "network-only" })
+        .toPromise();
+      return result.data?.automation?.nodes.find((n) => n.id === "c1")?.config.condition?.negate;
+    })
+    .toBe(true);
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect.poll(() => node("c1").innerText()).toContain("NOT (");
   await node("c1").dblclick();
   expect(await panel().getByRole("switch", { name: "Invert condition" }).isChecked()).toBe(true);
   for (const theme of ["dark", "light"]) {
-    await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
-    await page.screenshot({ path: `/tmp/hive-condition-gates-${theme}.png`, fullPage: true, animations: "disabled" });
+    await page.evaluate(
+      (value) => document.documentElement.classList.toggle("dark", value === "dark"),
+      theme,
+    );
+    await page.screenshot({
+      path: `/tmp/hive-condition-gates-${theme}.png`,
+      fullPage: true,
+      animations: "disabled",
+    });
   }
 });

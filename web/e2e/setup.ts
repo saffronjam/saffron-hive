@@ -1,5 +1,5 @@
 import { GenericContainer, Network, Wait } from "testcontainers";
-import type { StartedTestContainer, StartedNetwork } from "testcontainers";
+import type { StartedTestContainer } from "testcontainers";
 import { connectAsync } from "mqtt";
 import type { MqttClient } from "mqtt";
 import { Client, fetchExchange, subscriptionExchange } from "@urql/core";
@@ -11,7 +11,6 @@ import ws from "ws";
 import { graphql } from "$lib/gql";
 
 const FIXTURES_DIR = resolve(import.meta.dirname, "../../e2e/fixtures");
-const _PROJECT_ROOT = resolve(import.meta.dirname, "../..");
 
 // The server's WebSocket upgrader checks the Origin header against
 // HIVE_ALLOWED_ORIGINS. graphql-ws constructs the socket with only (url,
@@ -25,18 +24,16 @@ class OriginWebSocket extends ws {
   }
 }
 
-export interface E2EContext {
-  network: StartedNetwork;
-  mosquitto: StartedTestContainer;
+interface E2EContext {
   app: StartedTestContainer;
   graphqlClient: Client;
   mqttClient: MqttClient;
   graphqlUrl: string;
-  wsUrl: string;
   appUrl: string;
   token: string;
 }
 
+const resources = new AsyncDisposableStack();
 let ctx: E2EContext | undefined;
 
 function loadFixture<T>(name: string): T {
@@ -65,14 +62,6 @@ export function getLightStateFixture(): Record<string, unknown> {
 
 export function getSensorStateFixture(): Record<string, unknown> {
   return loadFixture<Record<string, unknown>>("sensor_state.json");
-}
-
-export function getButtonStateFixture(): Record<string, unknown> {
-  return loadFixture<Record<string, unknown>>("button_state.json");
-}
-
-export function getPlugStateFixture(): Record<string, unknown> {
-  return loadFixture<Record<string, unknown>>("plug_state.json");
 }
 
 export async function publishBridgeDevices(devices: unknown[]): Promise<void> {
@@ -152,15 +141,11 @@ function createTestGraphQLClient(httpUrl: string, wsUrl: string, token: string):
     connectionParams: () => ({ authToken: token }),
   });
 
-  const authenticatedFetch: typeof fetch = async (input, init) => {
-    const headers = new Headers(init?.headers);
-    headers.set("Authorization", `Bearer ${token}`);
-    return fetch(input, { ...init, headers });
-  };
+  resources.defer(() => wsClient.dispose());
 
   return new Client({
     url: httpUrl,
-    fetch: authenticatedFetch,
+    fetchOptions: { headers: { Authorization: `Bearer ${token}` } },
     exchanges: [
       fetchExchange,
       subscriptionExchange({
@@ -254,7 +239,7 @@ async function configureZigbee2MQTT(graphqlUrl: string, token: string): Promise<
 }
 
 export async function setupE2E(): Promise<void> {
-  const network = await new Network().start();
+  const network = resources.use(await new Network().start());
 
   const suffix = randomBytes(4).toString("hex");
 
@@ -272,6 +257,7 @@ export async function setupE2E(): Promise<void> {
     .withWaitStrategy(Wait.forListeningPorts())
     .start();
 
+  resources.use(mosquitto);
   const mosquittoHost = mosquitto.getHost();
   const mosquittoPort = mosquitto.getMappedPort(1883);
 
@@ -293,6 +279,7 @@ export async function setupE2E(): Promise<void> {
     .withStartupTimeout(30_000)
     .start();
 
+  resources.use(app);
   const appHost = app.getHost();
   const appPort = app.getMappedPort(8080);
   const graphqlUrl = `http://${appHost}:${appPort}/graphql`;
@@ -301,18 +288,16 @@ export async function setupE2E(): Promise<void> {
 
   const mqttClient = await connectAsync(`mqtt://${mosquittoHost}:${mosquittoPort}`);
 
+  resources.defer(() => mqttClient.endAsync());
   const token = await loginForE2E(graphqlUrl);
   await configureZigbee2MQTT(graphqlUrl, token);
   const graphqlClient = createTestGraphQLClient(graphqlUrl, wsUrl, token);
 
   ctx = {
-    network,
-    mosquitto,
     app,
     graphqlClient,
     mqttClient,
     graphqlUrl,
-    wsUrl,
     appUrl,
     token,
   };
@@ -351,11 +336,6 @@ export async function subscribeMQTTCommands(): Promise<{
 }
 
 export async function teardownE2E(): Promise<void> {
-  if (!ctx) return;
-
-  await ctx.mqttClient.endAsync();
-  await ctx.app.stop();
-  await ctx.mosquitto.stop();
-  await ctx.network.stop();
   ctx = undefined;
+  await resources.disposeAsync();
 }

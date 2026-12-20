@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import { toast } from "svelte-sonner";
 import VibeGuided from "$lib/components/vibe-guided.svelte";
@@ -116,9 +116,7 @@ describe("VibeGuided", () => {
       context: new Map([["$$_urql", mock.client]]),
     });
 
-    await vi.waitFor(() =>
-      expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull(),
-    );
+    await vi.waitFor(() => expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull());
     const use = Array.from(host.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("Use this vibe"),
     );
@@ -146,9 +144,7 @@ describe("VibeGuided", () => {
       context: new Map([["$$_urql", mock.client]]),
     });
 
-    await vi.waitFor(() =>
-      expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull(),
-    );
+    await vi.waitFor(() => expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull());
     const use = Array.from(host.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("Use this vibe"),
     );
@@ -174,9 +170,7 @@ describe("VibeGuided", () => {
       context: new Map([["$$_urql", mock.client]]),
     });
 
-    await vi.waitFor(() =>
-      expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull(),
-    );
+    await vi.waitFor(() => expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull());
     host.querySelector<HTMLButtonElement>('button[aria-label="Ember"]')!.click();
     flushSync();
     const expected = [...selectedIds, "round-5-dawn"];
@@ -205,7 +199,12 @@ describe("VibeGuided", () => {
       context: new Map([["$$_urql", mock.client]]),
     });
 
-    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("Could not load the next choices.", expect.any(Object)));
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "Could not load the next choices.",
+        expect.any(Object),
+      ),
+    );
     expect(host.textContent).not.toContain("Could not load the next choices.");
     expect(host.textContent).not.toContain("Choice 4 of 3–5");
     expect(host.textContent).toContain("Use this vibe");

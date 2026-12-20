@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { setLanguage } from "$lib/i18n/locale.svelte";
 import { historyFieldLabel, identifierLabel } from "$lib/i18n/vocabulary";
 

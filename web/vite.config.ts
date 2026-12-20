@@ -13,6 +13,7 @@ export default defineConfig({
       strategy: ["globalVariable", "baseLocale"],
       emitTsDeclarations: true,
       emitGitIgnore: false,
+      emitPrettierIgnore: false,
       emitReadme: false,
       outputStructure: "locale-modules",
     }),

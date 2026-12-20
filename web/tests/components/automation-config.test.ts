@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { automationsByWebhookEndpoint, referencedWebhookEndpointIds } from "$lib/automation-config";
 
 describe("webhook automation references", () => {
@@ -6,17 +6,21 @@ describe("webhook automation references", () => {
     expect(
       referencedWebhookEndpointIds({
         type: "trigger",
-        config: {trigger:{mode:"webhook",endpointId:"hook-1"}},
+        config: { trigger: { mode: "webhook", endpointId: "hook-1" } },
       }),
     ).toEqual(["hook-1"]);
     expect(
       referencedWebhookEndpointIds({
         type: "trigger",
-        config: {trigger:{mode:"device_state",endpointId:"hook-1"}},
+        config: { trigger: { mode: "device_state", endpointId: "hook-1" } },
       }),
     ).toEqual([]);
-    expect(referencedWebhookEndpointIds({ type: "action", config: {action:{actionType:""}} })).toEqual([]);
-    expect(referencedWebhookEndpointIds({ type: "trigger", config: {trigger:{mode:"unset"}} })).toEqual([]);
+    expect(
+      referencedWebhookEndpointIds({ type: "action", config: { action: { actionType: "" } } }),
+    ).toEqual([]);
+    expect(
+      referencedWebhookEndpointIds({ type: "trigger", config: { trigger: { mode: "unset" } } }),
+    ).toEqual([]);
   });
 
   it("groups each automation once per endpoint", () => {
@@ -26,11 +30,11 @@ describe("webhook automation references", () => {
       nodes: [
         {
           type: "trigger",
-          config: {trigger:{mode:"webhook",endpointId:"hook-1"}},
+          config: { trigger: { mode: "webhook", endpointId: "hook-1" } },
         },
         {
           type: "trigger",
-          config: {trigger:{mode:"webhook",endpointId:"hook-1"}},
+          config: { trigger: { mode: "webhook", endpointId: "hook-1" } },
         },
       ],
     };
@@ -40,11 +44,11 @@ describe("webhook automation references", () => {
       nodes: [
         {
           type: "trigger",
-          config: {trigger:{mode:"webhook",endpointId:"hook-1"}},
+          config: { trigger: { mode: "webhook", endpointId: "hook-1" } },
         },
         {
           type: "trigger",
-          config: {trigger:{mode:"webhook",endpointId:"hook-2"}},
+          config: { trigger: { mode: "webhook", endpointId: "hook-2" } },
         },
       ],
     };

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
 import NodeTypeSelect from "$lib/components/graph/node-type-select.svelte";

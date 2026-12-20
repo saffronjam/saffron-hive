@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { graphql } from "$lib/gql";
 import { getContext } from "./setup.js";
 

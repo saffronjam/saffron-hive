@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import { House } from "@lucide/svelte";
 import DashboardTargetPanel from "$lib/components/dashboard-target-panel.svelte";

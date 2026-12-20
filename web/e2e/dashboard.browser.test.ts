@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { graphql } from "$lib/gql";
 import { SceneLightOverrideKind, SceneTargetType } from "$lib/gql/graphql";

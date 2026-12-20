@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import VibePreview from "$lib/components/vibe-preview.svelte";
 
@@ -49,13 +49,13 @@ describe("VibePreview", () => {
     let nextFrameId = 0;
     const callbacks = new Map<number, FrameRequestCallback>();
     const animationFrame = vi
-      .spyOn(window, "requestAnimationFrame")
+      .spyOn(globalThis, "requestAnimationFrame")
       .mockImplementation((callback) => {
         const id = ++nextFrameId;
         callbacks.set(id, callback);
         return id;
       });
-    const cancelFrame = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    const cancelFrame = vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
     const runFrame = () => {
       const entry = callbacks.entries().next().value as [number, FrameRequestCallback] | undefined;
       if (!entry) throw new Error("no animation frame queued");
@@ -106,7 +106,7 @@ describe("VibePreview", () => {
       }),
       putImageData: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((callback) => {
       callback(performance.now());
       return 17;
     });

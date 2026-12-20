@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import TargetSelectorField from "$lib/components/target-selector-field.svelte";
 import type { Device } from "$lib/gql/graphql";

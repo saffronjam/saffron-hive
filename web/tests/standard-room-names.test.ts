@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { standardRoomName, standardRoomSearchNames } from "$lib/i18n/standard-room-names";
 
 describe("standard room names", () => {

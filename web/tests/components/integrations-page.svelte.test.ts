@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import IntegrationsPage from "../../src/routes/integrations/+page.svelte";
 import { pageHeader } from "$lib/stores/page-header.svelte";

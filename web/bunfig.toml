@@ -1,0 +1,13 @@
+[test]
+environment = "jsdom"
+root = "./tests"
+preload = ["./tests/setup.ts"]
+
+[fmt]
+printWidth = 100
+ignorePatterns = ["**/*.md", "src/lib/gql/**", "src/lib/paraglide/**"]
+
+[lint]
+# Include Svelte components in the lint pass.
+flavor = "oxlint"
+ignorePatterns = ["src/lib/gql/**", "src/lib/paraglide/**"]

@@ -1,5 +1,5 @@
 import { CombinedError, type Client } from "@urql/svelte";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { waitForSetupStatus } from "$lib/graphql/setup-status";
 
 function result(value: unknown) {

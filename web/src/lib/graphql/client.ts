@@ -5,7 +5,7 @@ import {
   mapExchange,
   subscriptionExchange,
 } from "@urql/svelte";
-import { createClient as createWSClient, type Client as WSClient } from "graphql-ws";
+import { createClient as createWSClient } from "graphql-ws";
 import { goto } from "$app/navigation";
 import { auth } from "$lib/stores/auth.svelte";
 import { sessionTeardown } from "$lib/session";
@@ -89,7 +89,6 @@ export function createGraphQLConnection(options: GraphQLConnectionOptions = {}):
   let wakeRetry: (() => void) | null = null;
   let recoveryReason: ConnectionRecoveryReason | null = null;
   let previousCloseCode: number | undefined;
-  let wsClient: WSClient;
   let activeSocket: WebSocket | null = null;
   let suspended = false;
   let connecting = false;
@@ -141,7 +140,7 @@ export function createGraphQLConnection(options: GraphQLConnectionOptions = {}):
     }, PONG_TIMEOUT_MS);
   }
 
-  wsClient = createWSClient({
+  const wsClient = createWSClient({
     url: getWSUrl(endpoint),
     connectionParams: () => {
       const token = auth.token;
@@ -159,7 +158,6 @@ export function createGraphQLConnection(options: GraphQLConnectionOptions = {}):
       const delay = Math.min(1000 * 2 ** (retries - 1), MAX_RETRY_DELAY_MS);
       await new Promise<void>((resolve) => {
         let settled = false;
-        let timer: ReturnType<typeof setTimeout>;
         const finish = () => {
           if (settled) return;
           settled = true;
@@ -167,7 +165,7 @@ export function createGraphQLConnection(options: GraphQLConnectionOptions = {}):
           if (wakeRetry === finish) wakeRetry = null;
           resolve();
         };
-        timer = setTimeout(finish, delay);
+        const timer = setTimeout(finish, delay);
         wakeRetry = finish;
       });
     },

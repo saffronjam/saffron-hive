@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import {
   cleaningActivity,
   cleaningCandidates,
@@ -22,14 +22,35 @@ const robot = {
 };
 const device = { available: true, disabled: false, deleted: false };
 describe("cleaning activity", () => {
-  const activity = { status: "cleaning", activeTask: { state: "running" } as CleaningRobot["activeTask"], progress: null, estimatedProgress: 58 };
+  const activity = {
+    status: "cleaning",
+    activeTask: { state: "running" } as CleaningRobot["activeTask"],
+    progress: null,
+    estimatedProgress: 58,
+  };
   it("uses the reported return state and stops showing the area estimate", () => {
-    expect(cleaningActivity({ ...activity, status: "returning" })).toEqual({ status: "returning", progress: null, estimated: false });
-    expect(cleaningActivity({ ...activity, status: "docked" })).toEqual({ status: "docked", progress: null, estimated: false });
+    expect(cleaningActivity({ ...activity, status: "returning" })).toEqual({
+      status: "returning",
+      progress: null,
+      estimated: false,
+    });
+    expect(cleaningActivity({ ...activity, status: "docked" })).toEqual({
+      status: "docked",
+      progress: null,
+      estimated: false,
+    });
   });
   it("resumes estimates when cleaning resumes and respects native zero", () => {
-    expect(cleaningActivity(activity)).toEqual({ status: "cleaning", progress: 58, estimated: true });
-    expect(cleaningActivity({ ...activity, progress: 0 })).toEqual({ status: "cleaning", progress: 0, estimated: false });
+    expect(cleaningActivity(activity)).toEqual({
+      status: "cleaning",
+      progress: 58,
+      estimated: true,
+    });
+    expect(cleaningActivity({ ...activity, progress: 0 })).toEqual({
+      status: "cleaning",
+      progress: 0,
+      estimated: false,
+    });
   });
 });
 describe("cleaning option defaults", () => {
@@ -46,11 +67,7 @@ describe("cleaning option defaults", () => {
     });
   });
   it("falls back to standard suction and medium water for unavailable settings", () => {
-    for (const current of [
-      undefined,
-      { suction: null, water: null },
-      { suction: -1, water: 0 },
-    ]) {
+    for (const current of [undefined, { suction: null, water: null }, { suction: -1, water: 0 }]) {
       expect(cleaningDefaultOptions(current)).toEqual({
         suction: 1,
         water: 2,
@@ -87,10 +104,6 @@ describe("cleaning eligibility", () => {
       { roomId: "balcony", areaId: "2" },
       { roomId: "hall", areaId: "2" },
     ];
-    expect(expandCleaningRooms(links, ["living"])).toEqual([
-      "balcony",
-      "hall",
-      "living",
-    ]);
+    expect(expandCleaningRooms(links, ["living"])).toEqual(["balcony", "hall", "living"]);
   });
 });

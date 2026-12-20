@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { graphql } from "$lib/gql";
+import { MaintenanceKind } from "$lib/gql/graphql";
 import {
   getBridgeDevicesFixture,
   getContext,
@@ -43,7 +44,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-async function waitForKinds(kinds: string[], timeout = 80_000) {
+async function waitForKinds(kinds: MaintenanceKind[], timeout = 80_000) {
   const { graphqlClient } = getContext();
   await expect
     .poll(
@@ -129,7 +130,11 @@ describe("Maintenance", () => {
         }),
       ),
     );
-    await waitForKinds(["BATTERY", "FIRMWARE", "POSTURE"]);
+    await waitForKinds([
+      MaintenanceKind.Battery,
+      MaintenanceKind.Firmware,
+      MaintenanceKind.Posture,
+    ]);
     await waitForTaskCount(8);
 
     const { appUrl } = getContext();
@@ -215,7 +220,10 @@ describe("Maintenance", () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 750));
     await publishDeviceState("Multi-state sensor P100", { device_posture: "abnormal" });
-    await waitForKinds(["BATTERY", "FIRMWARE", "POSTURE"], 20_000);
+    await waitForKinds(
+      [MaintenanceKind.Battery, MaintenanceKind.Firmware, MaintenanceKind.Posture],
+      20_000,
+    );
     await expect.poll(() => page.getByLabel("3 maintenance tasks").count()).toBe(1);
   }, 120_000);
 });

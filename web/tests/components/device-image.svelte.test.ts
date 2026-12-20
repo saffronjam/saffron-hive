@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { mount, unmount } from "svelte";
 import DeviceImage from "$lib/components/device-image.svelte";
 import { auth } from "$lib/stores/auth.svelte";

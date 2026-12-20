@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import type { AfterNavigate, BeforeNavigate } from "@sveltejs/kit";
 import MobileNavigation from "$lib/components/mobile-navigation.svelte";
@@ -9,8 +9,7 @@ import { resetMockPage, setMockPageUrl } from "../mocks/app-state.svelte";
 const navigation = vi.hoisted(() => ({
   after: undefined as ((nav: Pick<AfterNavigate, "to" | "type">) => void) | undefined,
   before: undefined as
-    | ((nav: Pick<BeforeNavigate, "to" | "type" | "complete">) => void)
-    | undefined,
+    ((nav: Pick<BeforeNavigate, "to" | "type" | "complete">) => void) | undefined,
 }));
 vi.mock("$app/navigation", () => ({
   afterNavigate: (callback: typeof navigation.after) => {

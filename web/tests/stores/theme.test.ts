@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "bun:test";
 import { get } from "svelte/store";
 import { createThemeStore } from "$lib/stores/theme";
 

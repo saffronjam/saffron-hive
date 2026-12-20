@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import { writable } from "svelte/store";
 import GuestSessionGuard from "$lib/components/guest-session-guard.svelte";

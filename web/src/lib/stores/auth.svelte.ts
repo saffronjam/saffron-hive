@@ -44,7 +44,7 @@ function expiresInSeconds(payload: JWTPayload | null): number {
  */
 function createAuth() {
   let token = $state<string | null>(readStoredToken());
-  let payload = $derived(decodeSafely(token));
+  const payload = $derived(decodeSafely(token));
 
   return {
     get token() {

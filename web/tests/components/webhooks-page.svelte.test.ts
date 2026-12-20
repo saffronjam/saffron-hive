@@ -1,26 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import WebhooksPage from "$lib/components/webhooks-page.svelte";
 import { automationsStore } from "$lib/stores/automations.svelte";
 import { webhooksStore } from "$lib/stores/webhooks.svelte";
 import { createMockClient } from "../helpers/mock-client";
 import { resetMockPage, setMockPageUrl } from "../mocks/app-state.svelte";
-
-vi.hoisted(() => {
-  Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    value: vi.fn((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  });
-});
 
 const endpoint = {
   id: "hook-1",

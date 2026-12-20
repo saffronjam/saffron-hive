@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { contactCollectionSummary } from "$lib/device-collection-summary";
 import type { Device } from "$lib/stores/devices";
 import { ContactRole } from "$lib/gql/graphql";

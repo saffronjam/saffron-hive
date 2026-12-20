@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { graphql } from "$lib/gql";
 import { getContext } from "./setup.js";
 
@@ -237,7 +237,7 @@ describe("groups", () => {
     const updated = await graphqlClient
       .mutation(UPDATE_GROUP, {
         id,
-        input: { expectedRevision:1, name: "Updated Name" },
+        input: { expectedRevision: 1, name: "Updated Name" },
       })
       .toPromise();
 

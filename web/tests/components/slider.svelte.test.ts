@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import { Slider } from "$lib/components/ui/slider";
 
@@ -23,7 +23,13 @@ afterEach(async () => {
 
 describe("slider position updates", () => {
   it("keeps its thumb mounted and focused through live value changes", () => {
-    const props = $state({ type: "single" as const, value: 40, max: 254, "aria-label": "Brightness", onValueChange: vi.fn() });
+    const props = $state({
+      type: "single" as const,
+      value: 40,
+      max: 254,
+      "aria-label": "Brightness",
+      onValueChange: vi.fn(),
+    });
     host = document.createElement("div");
     document.body.appendChild(host);
     instance = mount(Slider, { target: host, props });

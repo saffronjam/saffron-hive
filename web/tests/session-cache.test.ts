@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import {
   SESSION_CACHE_KEY_PREFIX,
   boundSessionSnapshotList,

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { mount, unmount } from "svelte";
 import DeviceInfoCard from "$lib/components/device-info-card.svelte";
 import ZigbeeDetailsCard from "$lib/components/zigbee-details-card.svelte";
@@ -26,7 +26,7 @@ afterEach(async () => {
 describe("DeviceInfoCard", () => {
   it("reserves the image column while product artwork metadata loads", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x123",
       name: "Hallway switch",
       friendlyName: "Hallway switch",
@@ -52,7 +52,7 @@ describe("DeviceInfoCard", () => {
 
   it("renders compact device status", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x123",
       name: "Hallway switch",
       friendlyName: "Hallway switch",
@@ -78,7 +78,7 @@ describe("DeviceInfoCard", () => {
 
   it("renders normalized Zigbee status labels", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x123",
       name: null,
       friendlyName: "Bedroom sensor",
@@ -119,7 +119,7 @@ describe("DeviceInfoCard", () => {
 
   it("identifies unsupported Zigbee devices", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x123",
       name: null,
       friendlyName: "Unsupported device",
@@ -150,7 +150,7 @@ describe("DeviceInfoCard", () => {
 
   it("renders battery type as plain text below the power source", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x123",
       name: null,
       friendlyName: "Bedroom sensor",
@@ -188,7 +188,7 @@ describe("DeviceInfoCard", () => {
 
   it("omits battery type when documentation has no confident value", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x123",
       name: null,
       friendlyName: "Bedroom sensor",
@@ -218,7 +218,7 @@ describe("DeviceInfoCard", () => {
 
   it("renders coordinator bridge diagnostics", () => {
     const device: Device = {
-    revision: 1,
+      revision: 1,
       id: "0x00124b0000000000",
       name: null,
       friendlyName: "Coordinator",

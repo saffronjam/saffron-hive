@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test";
 import type { AnyVariables, TypedDocumentNode } from "@urql/svelte";
 import { createEntityStore } from "$lib/stores/entity-store.svelte";
 import { cacheKey, loadSnapshot, saveSnapshot } from "$lib/entity-cache";

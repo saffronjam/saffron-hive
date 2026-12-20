@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { graphql } from "$lib/gql";
 import { getContext, subscribeMQTTCommands } from "./setup.js";
 import { SceneLightOverrideKind, SceneTargetType } from "$lib/gql/graphql";
@@ -182,7 +182,7 @@ describe("scenes", () => {
     expect(result.data).toBeDefined();
     expect(result.data!.createScene.name).toBe("Evening Lights");
     expect(result.data!.createScene.targets).toHaveLength(1);
-    expect(result.data!.createScene.targets[0].targetType).toBe("device");
+    expect(result.data!.createScene.targets[0].targetType).toBe(SceneTargetType.Device);
     expect(result.data!.createScene.targets[0].targetId).toBe(targetDeviceId);
 
     sceneId = result.data!.createScene.id;
@@ -372,7 +372,8 @@ describe("scenes", () => {
     const updated = await graphqlClient
       .mutation(UPDATE_SCENE, {
         id,
-        input: { expectedRevision: 1,
+        input: {
+          expectedRevision: 1,
           definition: {
             targets: [{ targetType: SceneTargetType.Device, targetId: lightDevice!.id }],
             lighting: {

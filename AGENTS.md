@@ -372,10 +372,9 @@ both harnesses are callers that nothing else type-checks.
 - **errcheck** — catches unchecked errors
 
 ### Frontend (web/)
-- **oxfmt** — formatting
-- **oxlint** — linting
-
-Both oxfmt and oxlint are installed as dev dependencies in `web/`.
+- Bun 1.5.0 provides formatting (`bun format`), linting (`bun lint`) and tests.
+- `bun run test` runs the unit and Svelte component suites with browser resolution and per-file isolation.
+- `bun run check` checks Svelte components and TypeScript. Run `just e2e-ts` from the repository root for container-backed tests.
 
 ## Infrastructure context
 - MQTT broker (Mosquitto) runs on 192.168.1.200 as a Home Assistant add-on

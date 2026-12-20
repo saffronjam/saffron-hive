@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { resolveSnap, snapGuides, snapRectOffset } from "$lib/floorplan";
 import type { PlanGraph, SnapContext } from "$lib/floorplan";
 

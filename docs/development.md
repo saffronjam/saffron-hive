@@ -1,6 +1,6 @@
 # Build from source
 
-Install Go 1.26.1 or later, [Bun](https://bun.sh/) and [Just](https://just.systems/).
+Install Go 1.26.1 or later, [Bun](https://bun.sh/) 1.5.0 and [Just](https://just.systems/).
 Run these commands from the repository root.
 
 ## Run locally
@@ -28,6 +28,8 @@ Press Ctrl+C to stop both servers.
 | Command | Purpose |
 | --- | --- |
 | `go build ./cmd/saffron-hive` | Build the CLI and API server with a development dashboard link. |
+| `just format` · `just lint` | Format or lint Go and frontend sources. |
+| `cd web && bun run test` | Run Bun unit tests with Svelte browser imports and isolated workers. |
 | `just web` · `just api` | Run either development server separately. |
 | `just migrate-up` | Apply pending migrations before running the API separately. |
 | `just sqlc gqlgen codegen` | Regenerate SQLite queries, Go GraphQL bindings and frontend types. |

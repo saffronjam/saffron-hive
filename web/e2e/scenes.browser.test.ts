@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { graphql } from "$lib/gql";
 import { getContext } from "./setup.js";
@@ -114,7 +114,9 @@ async function finishCreation(name: string): Promise<string> {
     }
   } catch (caught) {
     if (caught instanceof Error && caught.message.includes("create response:")) throw caught;
-    throw new Error(`Scene ${JSON.stringify(name)} create mutation did not return.`);
+    throw new Error(`Scene ${JSON.stringify(name)} create mutation did not return.`, {
+      cause: caught,
+    });
   }
   try {
     await page.waitForURL(
@@ -452,10 +454,14 @@ describe("advanced Scene browser journeys", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByText("Lava Lamp", { exact: true }).click();
     let releaseAuthoring!: () => void;
-    const authoringGate = new Promise<void>((resolve) => { releaseAuthoring = resolve; });
+    const authoringGate = new Promise<void>((resolve) => {
+      releaseAuthoring = resolve;
+    });
     let requested = false;
     await page.route("**/graphql*", async (route) => {
-      if (`${route.request().url()} ${route.request().postData() ?? ""}`.includes("SceneAuthoring")) {
+      if (
+        `${route.request().url()} ${route.request().postData() ?? ""}`.includes("SceneAuthoring")
+      ) {
         requested = true;
         await authoringGate;
       }
@@ -464,7 +470,9 @@ describe("advanced Scene browser journeys", () => {
     try {
       await dialog.getByRole("button", { name: "Add 1 item" }).click();
       await expect.poll(() => requested).toBe(true);
-      expect(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled()).toBe(true);
+      expect(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled()).toBe(
+        true,
+      );
     } finally {
       releaseAuthoring();
     }

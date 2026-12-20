@@ -1,5 +1,5 @@
 import { revision } from "./revision";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { graphql } from "$lib/gql";
 import { pipe, subscribe } from "wonka";
 import {
@@ -63,7 +63,9 @@ const DEVICE_QUERY = graphql(`
 const ZIGBEE_METADATA_QUERY = graphql(`
   query E2EZigbeeDeviceMetadata($id: ID!) {
     device(id: $id) {
-      image { version }
+      image {
+        version
+      }
       zigbee2Mqtt {
         ieeeAddress
         networkAddress
@@ -391,9 +393,7 @@ describe("devices", () => {
     expect(result.error).toBeDefined();
   });
 
-  // EXPECTED FAIL: updateDevice updates DB but response reads from in-memory StateReader
-  // which still has the old name. Same class of bug as the group-target resolution issues.
-  it.skip("should rename a device via updateDevice", async () => {
+  it("should rename a device via updateDevice", async () => {
     const { graphqlClient } = getContext();
 
     const devicesResult = await graphqlClient.query(DEVICES_QUERY, {}).toPromise();
@@ -407,7 +407,10 @@ describe("devices", () => {
     const updateResult = await graphqlClient
       .mutation(UPDATE_DEVICE, {
         id: device.id,
-        input: { expectedRevision:await revision(graphqlClient,"device",device.id),name: newName },
+        input: {
+          expectedRevision: await revision(graphqlClient, "device", device.id),
+          name: newName,
+        },
       })
       .toPromise();
 
@@ -424,7 +427,10 @@ describe("devices", () => {
     await graphqlClient
       .mutation(UPDATE_DEVICE, {
         id: device.id,
-        input: { expectedRevision:await revision(graphqlClient,"device",device.id),name: originalName },
+        input: {
+          expectedRevision: await revision(graphqlClient, "device", device.id),
+          name: originalName,
+        },
       })
       .toPromise();
   });

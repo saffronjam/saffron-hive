@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import {
   computeRequiredCapabilities,
   defaultClipConfig,
@@ -78,11 +78,9 @@ describe("parseClipConfig / clipConfigInput", () => {
   });
 
   it("preserves out-of-range brightness for validation", () => {
-    const out = parseClipConfig("set_brightness", {setBrightness:{value:9999}});
+    const out = parseClipConfig("set_brightness", { setBrightness: { value: 9999 } });
     expect(out).toEqual({ kind: "set_brightness", config: { value: 9999 } });
   });
-
-
 });
 
 describe("effectToEditable / editableToInputTracks", () => {
@@ -100,7 +98,7 @@ describe("effectToEditable / editableToInputTracks", () => {
               transitionMinMs: 200,
               transitionMaxMs: 400,
               kind: EffectClipKind.SetBrightness,
-              config: {setBrightness:{value:200}},
+              config: { setBrightness: { value: 200 } },
             },
             {
               id: "c1",
@@ -108,7 +106,7 @@ describe("effectToEditable / editableToInputTracks", () => {
               transitionMinMs: 100,
               transitionMaxMs: 100,
               kind: EffectClipKind.SetOnOff,
-              config: {setOnOff:{value:true}},
+              config: { setOnOff: { value: true } },
             },
           ],
         },
@@ -123,7 +121,7 @@ describe("effectToEditable / editableToInputTracks", () => {
 
     const dto = editableToInputTracks(editable);
     expect(dto).toHaveLength(1);
-	expect(dto[0].id).toBe("t1");
+    expect(dto[0].id).toBe("t1");
     expect(dto[0].clips).toHaveLength(2);
     expect(dto[0].clips[0].kind).toBe(EffectClipKind.SetOnOff);
     expect(dto[0].clips[0].startMs).toBe(0);

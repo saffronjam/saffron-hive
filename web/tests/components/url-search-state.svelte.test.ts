@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import Harness from "./url-search-state-harness.svelte";
 import { gotoCalls, resetMockNavigation, runAfterNavigate } from "../mocks/app-navigation";

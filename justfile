@@ -86,16 +86,16 @@ mqttprint topic:
     go run ./cmd/saffron-hive mqttprint '{{ topic }}'
 
 [group('check')]
-[doc('Run go vet and oxlint')]
+[doc('Run go vet and bun lint')]
 lint:
     go vet ./...
-    cd {{ web_dir }} && bunx oxlint .
+    cd {{ web_dir }} && bun lint
 
 [group('check')]
 [doc('Format Go and web source')]
 format:
     gofmt -w cmd internal e2e web/e2e
-    cd {{ web_dir }} && bunx oxfmt --write src/
+    cd {{ web_dir }} && bun format
 
 [group('check')]
 [doc('Build Go packages and run svelte-check')]

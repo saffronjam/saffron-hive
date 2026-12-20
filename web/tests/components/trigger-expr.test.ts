@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   capabilityToExprProperty,
   normalizeActionConfig,
@@ -86,35 +86,77 @@ describe("run_effect action validation", () => {
   });
 });
 
-
-describe("typed trigger authoring",()=>{
- it.each(["true","42","",'a"b\\c'])("preserves string %s",value=>{
-  const config:TriggerConfig={mode:"device_state",deviceId:"sensor",property:"value",value,valueType:"string"};
-  const input=JSON.parse(serializeTriggerConfig(config));
-  expect(input.trigger.value).toEqual({stringValue:value});
-  expect(normalizeTriggerConfig(input)).toMatchObject(config);
- });
- it("keeps an incomplete selection",()=>{
-  const config:TriggerConfig={mode:"device_state",deviceId:"sensor",property:"occupancy",holdMs:600000};
-  expect(normalizeTriggerConfig(JSON.parse(serializeTriggerConfig(config)))).toMatchObject(config);
- });
- it("preserves custom held expressions and timing",()=>{
-  const config:TriggerConfig={mode:"custom",deviceId:"sensor",customExpr:'device("sensor").occupancy != false',holdMs:600000,graceMs:500,cooldownMs:1000};
-  expect(normalizeTriggerConfig(JSON.parse(serializeTriggerConfig(config)))).toMatchObject(config);
- });
- it("maps a scene selection to the typed action payload",()=>{
-  const config={actionType:"activate_scene",targetType:"scene",targetId:"night",payload:""};
-  const input=JSON.parse(serializeActionConfig(config));
-  expect(input.action.payload).toEqual({sceneId:"night"});
-  expect(normalizeActionConfig(input)).toMatchObject(config);
- });
+describe("typed trigger authoring", () => {
+  it.each(["true", "42", "", 'a"b\\c'])("preserves string %s", (value) => {
+    const config: TriggerConfig = {
+      mode: "device_state",
+      deviceId: "sensor",
+      property: "value",
+      value,
+      valueType: "string",
+    };
+    const input = JSON.parse(serializeTriggerConfig(config));
+    expect(input.trigger.value).toEqual({ stringValue: value });
+    expect(normalizeTriggerConfig(input)).toMatchObject(config);
+  });
+  it("keeps an incomplete selection", () => {
+    const config: TriggerConfig = {
+      mode: "device_state",
+      deviceId: "sensor",
+      property: "occupancy",
+      holdMs: 600000,
+    };
+    expect(normalizeTriggerConfig(JSON.parse(serializeTriggerConfig(config)))).toMatchObject(
+      config,
+    );
+  });
+  it("preserves custom held expressions and timing", () => {
+    const config: TriggerConfig = {
+      mode: "custom",
+      deviceId: "sensor",
+      customExpr: 'device("sensor").occupancy != false',
+      holdMs: 600000,
+      graceMs: 500,
+      cooldownMs: 1000,
+    };
+    expect(normalizeTriggerConfig(JSON.parse(serializeTriggerConfig(config)))).toMatchObject(
+      config,
+    );
+  });
+  it("maps a scene selection to the typed action payload", () => {
+    const config = {
+      actionType: "activate_scene",
+      targetType: "scene",
+      targetId: "night",
+      payload: "",
+    };
+    const input = JSON.parse(serializeActionConfig(config));
+    expect(input.action.payload).toEqual({ sceneId: "night" });
+    expect(normalizeActionConfig(input)).toMatchObject(config);
+  });
 });
 
-it("offers action events only on devices reporting actions",()=>{
- expect(supportsDeviceEvents({capabilities:[{name:"occupancy"}]})).toBe(false);
- expect(supportsDeviceEvents({capabilities:[{name:"action"}]})).toBe(true);
+it("offers action events only on devices reporting actions", () => {
+  expect(supportsDeviceEvents({ capabilities: [{ name: "occupancy" }] })).toBe(false);
+  expect(supportsDeviceEvents({ capabilities: [{ name: "action" }] })).toBe(true);
 });
-it("requires webhook filter values matching their operators",()=>{
- expect(validateTriggerConfig({mode:"webhook",endpointId:"hook",webhookFilters:[{source:"body",path:"value",operator:"contains",value_type:"number",value:2}]})).toMatchObject({code:"filter_text_operator_type"});
- expect(validateTriggerConfig({mode:"webhook",endpointId:"hook",webhookFilters:[{source:"body",path:"value",operator:"greater_than",value_type:"number",value:2}]})).toBeNull();
+it("requires webhook filter values matching their operators", () => {
+  expect(
+    validateTriggerConfig({
+      mode: "webhook",
+      endpointId: "hook",
+      webhookFilters: [
+        { source: "body", path: "value", operator: "contains", value_type: "number", value: 2 },
+      ],
+    }),
+  ).toMatchObject({ code: "filter_text_operator_type" });
+  expect(
+    validateTriggerConfig({
+      mode: "webhook",
+      endpointId: "hook",
+      webhookFilters: [
+        { source: "body", path: "value", operator: "greater_than", value_type: "number", value: 2 },
+      ],
+    }),
+  ).toBeNull();
 });

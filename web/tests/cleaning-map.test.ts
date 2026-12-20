@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   fitCleaningMap,
   rotateCleaningPoint,
@@ -30,9 +30,7 @@ describe("cleaning map alignment", () => {
 
   it("leaves incomplete or degenerate alignments without a transform", () => {
     expect(fitCleaningMap([])).toBeNull();
-    expect(
-      fitCleaningMap([{ robot: { x: 1, y: 1 }, hive: { x: 2, y: 2 } }]),
-    ).toBeNull();
+    expect(fitCleaningMap([{ robot: { x: 1, y: 1 }, hive: { x: 2, y: 2 } }])).toBeNull();
     expect(
       fitCleaningMap([
         { robot: { x: 1, y: 1 }, hive: { x: 2, y: 2 } },

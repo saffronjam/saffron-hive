@@ -1,5 +1,5 @@
 import { revision } from "./revision";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
 import {
   chromium,
   type Browser,
@@ -16,7 +16,7 @@ import {
   SceneTargetType,
 } from "$lib/gql/graphql";
 import { getContext, publishDeviceState } from "./setup.js";
-import { browserDiagnostics } from "./browser-diagnostics.js";
+import { browserDiagnostics, testWithDiagnostics } from "./browser-diagnostics.js";
 
 const CREATE_SEARCH_FIXTURES = graphql(`
   mutation BrowserSearchCreateFixtures(
@@ -124,7 +124,10 @@ async function cleanUpDeletedDevice(): Promise<void> {
   await graphqlClient
     .mutation(CLEAN_UP_DELETED_DEVICE, {
       id: deletedDeviceId,
-      input: { expectedRevision:await revision(graphqlClient,"device",deletedDeviceId), disabled: false },
+      input: {
+        expectedRevision: await revision(graphqlClient, "device", deletedDeviceId),
+        disabled: false,
+      },
     })
     .toPromise();
 }
@@ -212,9 +215,7 @@ beforeAll(async () => {
   await browserPage.goto(appUrl, { waitUntil: "domcontentloaded" });
 }, 120_000);
 
-afterEach(async ({ task }) => {
-  if (task.result?.state === "fail") await diagnostics.capture(task.name);
-});
+const it = testWithDiagnostics(diagnostics.capture);
 
 afterAll(async () => {
   await browserContext?.close();

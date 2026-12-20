@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import DoorLeaf from "$lib/components/floorplan/door-leaf.svelte";
 import type { DoorBindingGeometry } from "$lib/floorplan";

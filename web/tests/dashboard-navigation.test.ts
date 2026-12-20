@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { DashboardNavigation } from "$lib/dashboard-navigation.svelte";
 
 const rooms = new Set(["kitchen", "bedroom"]);

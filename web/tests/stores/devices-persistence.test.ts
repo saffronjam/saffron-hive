@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test";
 import { get } from "svelte/store";
 import { createDeviceStore, deviceStore, devicesHydrated } from "$lib/stores/devices";
 import { cacheKey, saveSnapshot } from "$lib/entity-cache";

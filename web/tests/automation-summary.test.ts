@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   activeCycleIndex,
   operatorLabel,
@@ -145,9 +145,9 @@ describe("summarizeCondition with functions and macros", () => {
     ).text;
     expect(any).toContain("Kitchen");
     expect(any).not.toContain("any_of");
-    expect(summarizeCondition({ mode: "macro", macro: "night", negate: true }, lookups).text).toContain(
-      "NOT (Uses $night)",
-    );
+    expect(
+      summarizeCondition({ mode: "macro", macro: "night", negate: true }, lookups).text,
+    ).toContain("NOT (Uses $night)");
   });
 });
 

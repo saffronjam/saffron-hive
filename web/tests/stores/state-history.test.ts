@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { Client, cacheExchange, fetchExchange } from "@urql/core";
 import {
   clearStateHistory,
@@ -21,13 +21,20 @@ function network() {
     url: "http://localhost/graphql",
     preferGetMethod: false,
     exchanges: [cacheExchange, fetchExchange],
-    fetch: (_input, init) =>
-      new Promise<Response>((resolve) => {
-        const body = JSON.parse(init!.body as string) as {
-          variables: (typeof requests)[number]["variables"];
-        };
-        requests.push({ variables: body.variables, signal: init?.signal, resolve });
-      }),
+    fetch: Object.assign(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((resolve) => {
+          const body = JSON.parse(init!.body as string) as {
+            variables: (typeof requests)[number]["variables"];
+          };
+          requests.push({
+            variables: body.variables,
+            signal: init?.signal,
+            resolve,
+          });
+        }),
+      { preconnect: vi.fn() },
+    ),
   });
   function store() {
     const result = createStateHistory(client);

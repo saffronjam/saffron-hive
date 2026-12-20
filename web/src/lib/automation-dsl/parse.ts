@@ -182,21 +182,13 @@ class Compiler {
         }
         if (kind === "condition") return { kind, expr: this.conditionExpr(body, at) };
         const authored = (JSON.parse(this.actionConfig(body, at)) as AutomationConfigInput).action!;
-        const config = {
+        const action = {
           action_type: authored.actionType,
           target_type: authored.targetType,
           target_id: authored.targetId,
           target_expr: authored.targetExpr,
-          payload: JSON.stringify(actionPayloadFromAPI(authored.payload)),
+          payload: actionPayloadFromAPI(authored.payload),
         } as JsonObject;
-        const payloadText = typeof config.payload === "string" ? config.payload : "";
-        let payload: JsonValue = payloadText;
-        try {
-          payload = payloadText ? (JSON.parse(payloadText) as JsonValue) : "";
-        } catch {
-          payload = payloadText;
-        }
-        const action = { ...config, payload };
         const params = Math.max(
           0,
           ...Array.from(JSON.stringify(action).matchAll(/"\$(\d+)"/g), (match) => Number(match[1])),

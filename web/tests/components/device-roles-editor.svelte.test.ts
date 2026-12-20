@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import DeviceRolesEditor from "$lib/components/device-roles-editor.svelte";
 import { ContactRole } from "$lib/gql/graphql";

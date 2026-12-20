@@ -1,4 +1,4 @@
-import { beforeAll, afterAll } from "vitest";
+import { beforeAll, afterAll } from "bun:test";
 import {
   setupE2E,
   teardownE2E,
@@ -19,9 +19,7 @@ beforeAll(async () => {
   await publishBridgeDevices(devices);
 
   // Every entry registers, the coordinator included: it becomes a hub device.
-  await waitForDevices((devices as unknown[]).length, 15_000);
+  await waitForDevices(devices.length, 15_000);
 }, 120_000);
 
-afterAll(async () => {
-  await teardownE2E();
-});
+afterAll(teardownE2E, 120_000);

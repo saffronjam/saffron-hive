@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
   buildTargetInfo,
   displayedSceneState,
@@ -137,7 +137,7 @@ describe("typed scene editing", () => {
     });
 
     expect(definition.targets[0]).toMatchObject({
-		id: "target",
+      id: "target",
       targetType: SceneTargetType.Room,
       targetId: "living",
     });

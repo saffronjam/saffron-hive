@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mount, unmount } from "svelte";
 import HiveChip from "$lib/components/hive-chip.svelte";
 

@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import InlineEditName from "$lib/components/inline-edit-name.svelte";
 import { createMockClient } from "../helpers/mock-client";
@@ -18,9 +18,15 @@ it("restores the confirmed name after a rejected save and submits Enter once", a
   host = document.createElement("div");
   document.body.append(host);
   let reject: (reason: Error) => void = () => {};
-  const save = vi.fn(() => new Promise<void>((_, fail) => { reject = fail; }));
+  const save = vi.fn(
+    () =>
+      new Promise<void>((_, fail) => {
+        reject = fail;
+      }),
+  );
   component = mount(InlineEditName, {
-    target: host, context: new Map([["$$_urql", client]]),
+    target: host,
+    context: new Map([["$$_urql", client]]),
     props: { name: "Confirmed", onsave: save },
   });
   flushSync();

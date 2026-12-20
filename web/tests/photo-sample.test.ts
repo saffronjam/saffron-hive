@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import {
   MAX_PHOTO_FILE_BYTES,
   PHOTO_SAMPLE_SIZE,

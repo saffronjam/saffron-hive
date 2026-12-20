@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { tokenize } from "$lib/components/json-inline.svelte";
 
 describe("tokenize", () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect } from "bun:test";
 import {
   formatFutureRelative,
   formatRelative,

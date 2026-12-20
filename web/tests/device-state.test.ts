@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { stateSummary } from "$lib/device-state";
 import type { DeviceState } from "$lib/stores/devices";
 

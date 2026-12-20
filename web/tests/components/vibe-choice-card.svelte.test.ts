@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import VibeChoiceCard from "$lib/components/vibe-choice-card.svelte";
 
@@ -69,8 +69,8 @@ describe("VibeChoiceCard", () => {
   });
 
   it("uses compositor motion without starting a raster animation loop", () => {
-    const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    const requestFrame = vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(() => 1);
+    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
     const props = $state({
       preview,
       label: "Aurora haze",
@@ -92,8 +92,8 @@ describe("VibeChoiceCard", () => {
   });
 
   it("uses mouse hover instead of selection for hover-driven live previews", () => {
-    const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    const requestFrame = vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(() => 1);
+    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
 
     instance = mount(VibeChoiceCard, {
       target: host,

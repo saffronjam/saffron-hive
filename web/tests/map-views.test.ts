@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   availableMapViews,
   EMPTY_MAP_VIEW_CONTEXT,

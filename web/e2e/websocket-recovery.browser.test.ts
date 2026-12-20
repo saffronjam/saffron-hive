@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
 import {
   chromium,
   type Browser,
@@ -13,7 +13,7 @@ import {
   DashboardBrowserDeleteRoomDocument,
 } from "$lib/gql/graphql";
 import { getContext, publishDeviceState } from "./setup.js";
-import { browserDiagnostics } from "./browser-diagnostics.js";
+import { browserDiagnostics, testWithDiagnostics } from "./browser-diagnostics.js";
 
 const DEVICE_ID = "0x00158d0001a2b3c4";
 const UI_TIMEOUT = 30_000;
@@ -164,9 +164,7 @@ beforeAll(async () => {
   await page.setViewportSize({ width: 1280, height: 900 });
 }, 120_000);
 
-afterEach(async ({ task }) => {
-  if (task.result?.state === "fail") await diagnostics.capture(task.name);
-});
+const it = testWithDiagnostics(diagnostics.capture);
 
 afterAll(async () => {
   await browserContext?.close();

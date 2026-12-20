@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { createMockClient } from "../helpers/mock-client";
 import { saveSessionSnapshot } from "$lib/session-cache";
 import { createMaintenanceStore } from "$lib/stores/maintenance.svelte";

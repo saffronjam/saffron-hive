@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import DreameSettings from "../../src/routes/integrations/dreame/+page.svelte";
 import { pageHeader } from "$lib/stores/page-header.svelte";
@@ -10,7 +10,13 @@ vi.mock("$lib/graphql/app-recovery", () => ({ onGraphQLRecovered: () => {} }));
 
 let instance: ReturnType<typeof mount> | undefined;
 let host: HTMLDivElement;
-const config = { revision: 4, email: "test@example.com", password: REDACTED_SECRET, region: "eu", enabled: true };
+const config = {
+  revision: 4,
+  email: "test@example.com",
+  password: REDACTED_SECRET,
+  region: "eu",
+  enabled: true,
+};
 
 beforeEach(() => {
   cleaningStore.clear();
@@ -65,11 +71,26 @@ it("keeps explicit password changes dirty until saved", async () => {
   password.dispatchEvent(new Event("input", { bubbles: true }));
   flushSync();
   expect(pageHeader.actions[0].disabled).toBe(false);
-  mock.queueMutationResult({ data: { updateDreameConfig: { config: { ...config, revision: 5 }, application: { success: true, code: "OK" } } } });
+  mock.queueMutationResult({
+    data: {
+      updateDreameConfig: {
+        config: { ...config, revision: 5 },
+        application: { success: true, code: "OK" },
+      },
+    },
+  });
   mock.queueResult({ data: { cleaningDevices: [] } });
   await pageHeader.actions[0].onclick?.();
   flushSync();
-  expect(mock.mutations[0].variables).toEqual({ input: { email: config.email, region: config.region, enabled: config.enabled, password: "replacement-password" }, expectedRevision: 4 });
+  expect(mock.mutations[0].variables).toEqual({
+    input: {
+      email: config.email,
+      region: config.region,
+      enabled: config.enabled,
+      password: "replacement-password",
+    },
+    expectedRevision: 4,
+  });
   expect(pageHeader.actions[0].disabled).toBe(true);
   expect(password.value).toBe("");
 });
