@@ -74,7 +74,7 @@ dev:
 
 [group('dev')]
 [working-directory('web')]
-[doc('Build the dashboard and capture the README hero in Chrome')]
+[doc('Build the dashboard and capture the mobile and desktop README images in Chrome')]
 readme:
     bun install --frozen-lockfile
     HIVE_VERSION="$(git describe --tags --abbrev=0 2>/dev/null || echo localbuild)" bun run build

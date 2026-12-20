@@ -35,10 +35,11 @@ Press Ctrl+C to stop both servers.
 | `just e2e` | Run the Go and browser suites with a container runtime and Chrome. |
 | `just package` | Build a container image with the dashboard embedded in the Go binary. |
 
-## README image
+## README images
 
-With Google Chrome installed, run `just readme` to regenerate [the hero](images/hero.png).
-The [capture script](../web/scripts/capture-readme.mjs) opens the built dashboard in Playwright and serves fictional devices, rooms and scenes inside the browser.
-It runs independently of your Hive server and database. The honeycomb background and rounded frame appear only in the image.
+With Google Chrome installed, run `just readme` to regenerate the [mobile pair](images/mobile.png) and [desktop hero](images/hero.png).
+The [capture script](../web/scripts/capture-readme.mjs) opens the built dashboard in Playwright with fictional devices, rooms and scenes.
+It captures the mobile dashboard before and after tapping **Living room**, then opens the same room on desktop.
+The rounded corners and the gap between the phones are transparent so the images blend into the page.
 
 [MIT license](../LICENSE)
