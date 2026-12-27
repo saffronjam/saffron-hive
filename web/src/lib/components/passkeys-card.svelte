@@ -59,6 +59,7 @@
   type Passkey = MyPasskeysQuery["myPasskeys"][number];
   type Action = { mode: "add" } | { mode: "rename" | "remove"; key: Passkey };
   const client = getContextClient();
+  let actionForm: HTMLFormElement;
   const supported = passkeysSupported();
   const options = $derived(locale.messageOptions());
   let keys = $state<Passkey[]>([]);
@@ -78,6 +79,8 @@
   const canVerify = $derived(
     supported && keys.some((key) => key.rpId === window.location.hostname),
   );
+  const needsPassword = $derived(action.mode !== "rename" && (usePassword || !canVerify));
+  const submitDisabled = $derived(saving || (needsPassword && !password));
   const title = $derived(
     action.mode === "add"
       ? m.passkey_add({}, options)
@@ -131,9 +134,15 @@
     open = false;
   }
 
+  function submitOnEnter(event: KeyboardEvent) {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    if (!submitDisabled) actionForm.requestSubmit();
+  }
+
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (saving) return;
+    if (submitDisabled) return;
     error = null;
     saving = true;
     try {
@@ -144,13 +153,9 @@
           .toPromise();
         if (result.error || !result.data) throw result.error;
       } else {
-        const proof =
-          usePassword || !canVerify
-            ? { password }
-            : await confirmWithPasskey(
-                client,
-                action.mode === "remove" ? action.key.id : undefined,
-              );
+        const proof = needsPassword
+          ? { password }
+          : await confirmWithPasskey(client, action.mode === "remove" ? action.key.id : undefined);
         if (disposed) return;
         if (action.mode === "add") {
           await registerPasskey(client, proof, name);
@@ -266,21 +271,36 @@
             : m.passkey_remove_help({ name: label(action.key) }, options)}
       </DialogDescription>
     </DialogHeader>
-    <form class="space-y-5" onsubmit={submit}>
+    <div class="space-y-5">
       {#if action.mode !== "remove"}
         <div class="grid gap-1.5">
           <label class="font-medium" for="passkey-name">{m.passkey_name({}, options)}</label>
-          <Input id="passkey-name" bind:value={name} autocomplete="off" disabled={saving} />
+          <Input
+            onkeydown={submitOnEnter}
+            id="passkey-name"
+            bind:value={name}
+            autocomplete="off"
+            disabled={saving}
+          />
         </div>
       {/if}
       {#if action.mode !== "rename"}
-        {#if usePassword || !canVerify}
-          <div class="grid gap-1.5">
+        {#if needsPassword}
+          <!-- Keep the password manager's account identity separate from the passkey nickname. -->
+          <form class="grid gap-1.5" onsubmit={(event) => event.preventDefault()}>
+            <input
+              hidden
+              readonly
+              name="username"
+              autocomplete="username"
+              value={me.user?.username}
+            />
             <label class="font-medium" for="passkey-password"
               >{m.profile_current_password({}, options)}</label
             >
             <Input
               id="passkey-password"
+              onkeydown={submitOnEnter}
               type="password"
               bind:value={password}
               autocomplete="current-password"
@@ -288,7 +308,7 @@
               disabled={saving}
               oninput={() => (error = null)}
             />
-          </div>
+          </form>
         {:else}
           <p class="flex items-center gap-2">
             <KeyRound class="size-4 shrink-0" aria-hidden="true" />{m.passkey_verify({}, options)}
@@ -313,21 +333,22 @@
         {/if}
       {/if}
       <FieldError message={error} />
-      <DialogFooter>
-        <Button variant="outline" type="button" onclick={close} disabled={saving}
-          >{m.common_cancel({}, options)}</Button
-        >
-        <Button
-          type="submit"
-          variant={action.mode === "remove" ? "destructive" : "default"}
-          disabled={saving ||
-            (action.mode !== "rename" && (usePassword || !canVerify) && !password)}
-          aria-busy={saving}
-        >
-          {#if spinner.visible}<Loader2 class="size-4 animate-spin" aria-hidden="true" />{/if}
-          {action.mode === "rename" ? m.common_save({}, options) : title}
-        </Button>
-      </DialogFooter>
-    </form>
+      <form bind:this={actionForm} onsubmit={submit}>
+        <DialogFooter>
+          <Button variant="outline" type="button" onclick={close} disabled={saving}
+            >{m.common_cancel({}, options)}</Button
+          >
+          <Button
+            type="submit"
+            variant={action.mode === "remove" ? "destructive" : "default"}
+            disabled={submitDisabled}
+            aria-busy={saving}
+          >
+            {#if spinner.visible}<Loader2 class="size-4 animate-spin" aria-hidden="true" />{/if}
+            {action.mode === "rename" ? m.common_save({}, options) : title}
+          </Button>
+        </DialogFooter>
+      </form>
+    </div>
   </DialogContent>
 </Dialog>
