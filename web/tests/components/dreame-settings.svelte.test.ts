@@ -2,8 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import DreameSettings from "../../src/routes/integrations/dreame/+page.svelte";
 import { pageHeader } from "$lib/stores/page-header.svelte";
-import { cleaningStore } from "$lib/stores/cleaning.svelte";
+import DreameVacuumSettings from "$lib/components/dreame-vacuum-settings.svelte";
+import { floorplanStore } from "$lib/stores/floorplan.svelte";
+import { cleaningStore, type CleaningRobot } from "$lib/stores/cleaning.svelte";
 import { REDACTED_SECRET } from "$lib/redacted-secret";
+import { cleaningMapFixture } from "../fixtures/cleaning-map";
 import { createMockClient } from "../helpers/mock-client";
 
 vi.mock("$lib/graphql/app-recovery", () => ({ onGraphQLRecovered: () => {} }));
@@ -28,7 +31,55 @@ afterEach(async () => {
   instance = undefined;
   host.remove();
   pageHeader.reset();
+  floorplanStore.clear();
   cleaningStore.clear();
+});
+
+it("shows the saved account values on the first render of the controls", async () => {
+  const mock = createMockClient();
+  mock.queueResult({ data: { dreameConfig: { ...config, enabled: false, region: "us" } } });
+  instance = mount(DreameSettings, { target: host, context: new Map([["$$_urql", mock.client]]) });
+  flushSync();
+  expect(host.querySelector("#dreame-enabled")).toBeNull();
+  expect(host.querySelector("#dreame-email")).toBeNull();
+  await vi.waitFor(() => {
+    flushSync();
+    expect(host.querySelector("#dreame-enabled")?.getAttribute("aria-checked")).toBe("false");
+    expect(host.querySelector<HTMLInputElement>("#dreame-email")?.value).toBe(config.email);
+    expect(host.textContent).toContain("North America");
+  });
+});
+
+it("waits for calibration before showing the overlay switch and alignment hint", async () => {
+  const mock = createMockClient();
+  const robot: CleaningRobot = {
+    id: "robot",
+    deviceId: "robot",
+    supported: true,
+    status: "docked",
+    updatedAt: "2026-01-01T00:00:00Z",
+    activeMapId: String(cleaningMapFixture.id),
+    maps: [cleaningMapFixture],
+    controls: [],
+    consumables: [],
+    roomLinks: [],
+  };
+  mock.queueResult({ data: { floorplan: { id: "floor", revision: 1 } } });
+  await floorplanStore.refresh(mock.client);
+  mock.queueResult({ data: { cleaningCalibration: { enabled: true, valid: true } } });
+  instance = mount(DreameVacuumSettings, {
+    target: host,
+    props: { robot },
+    context: new Map([["$$_urql", mock.client]]),
+  });
+  flushSync();
+  const toggle = () => host.querySelector("#cleaning-overlay-robot");
+  expect(toggle()).toBeNull();
+  expect(host.textContent).not.toContain("Align the maps to enable the overlay.");
+  await vi.waitFor(() => {
+    flushSync();
+    expect(toggle()?.getAttribute("aria-checked")).toBe("true");
+  });
 });
 
 it("opens saved settings clean and reserves the password field for replacement", async () => {

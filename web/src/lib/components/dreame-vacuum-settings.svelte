@@ -26,6 +26,9 @@
     error = $state(""),
     busy = $state(false);
   const calibration = $derived(data?.cleaningCalibration);
+  const overlayReady = $derived(
+    !mapId || (floorplanStore.hydrated && !floorplanStore.current) || data !== null,
+  );
   let overlay = $state<boolean | null>(null);
   export function isDirty() {
     return overlay !== null && overlay !== (calibration?.enabled ?? false);
@@ -48,6 +51,7 @@
       return;
     }
     let active = true;
+    data = null;
     void revision;
     client
       .query(CLEANING_MAP, { id, mapId: map, floorplanId }, { requestPolicy: "network-only" })
@@ -156,22 +160,25 @@
         >{/if}
     </div>
   </div>
-  <div class="flex items-center gap-3">
-    <Switch
-      id={`cleaning-overlay-${robot.id}`}
-      checked={overlay ?? calibration?.enabled ?? false}
-      disabled={disabled || !calibration?.valid || busy}
-      onCheckedChange={(value) => {
-        overlay = value;
-        error = "";
-      }}
-    /><label for={`cleaning-overlay-${robot.id}`} class="text-sm"
-      >{m.cleaning_show_on_map({}, options)}</label
-    >
-  </div>
-  {#if !calibration?.valid}<p class="text-xs text-muted-foreground">
-      {m.cleaning_align_first({}, options)}
-    </p>{/if}
-
+  {#if overlayReady}
+    <div class="flex items-center gap-3">
+      <Switch
+        id={`cleaning-overlay-${robot.id}`}
+        checked={overlay ?? calibration?.enabled ?? false}
+        disabled={disabled || !calibration?.valid || busy}
+        onCheckedChange={(value) => {
+          overlay = value;
+          error = "";
+        }}
+      /><label for={`cleaning-overlay-${robot.id}`} class="text-sm"
+        >{m.cleaning_show_on_map({}, options)}</label
+      >
+    </div>
+    {#if !calibration?.valid}<p class="text-xs text-muted-foreground">
+        {m.cleaning_align_first({}, options)}
+      </p>{/if}
+  {:else}
+    <div class="h-5" aria-busy="true"></div>
+  {/if}
   <CleaningHistory deviceId={robot.id} />
 </section>
