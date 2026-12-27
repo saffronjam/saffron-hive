@@ -41,7 +41,12 @@
       else void goto("/automations");
       return;
     }
-    if (graphFingerprint(auto) === savedGraphFingerprint && !discard) return;
+    if (
+      !discard &&
+      (auto.revision < savedRevision ||
+        (auto.revision === savedRevision && graphFingerprint(auto) === savedGraphFingerprint))
+    )
+      return;
     if (isDirty && !discard) {
       externalConflict = true;
       return;
@@ -245,7 +250,7 @@
   }
 
   interface UpdateAutomationResult {
-    updateAutomation: AutomationData;
+    updateAutomation: AutomationData & { application?: { success: boolean } | null };
   }
 
   interface DevicesQueryResult {
@@ -279,6 +284,9 @@
   const UPDATE_AUTOMATION = graphql(`
     mutation AutomationEditUpdate($id: ID!, $input: UpdateAutomationInput!) {
       updateAutomation(id: $id, input: $input) {
+        application {
+          success
+        }
         revision
         id
         name
@@ -1900,6 +1908,9 @@
 
     if (result.data) {
       const auto = result.data.updateAutomation;
+      externalConflict = false;
+      if (auto.application?.success === false)
+        toast.warning(m.saved_automation_reload_failed({}, messageOptions));
       savedGraphFingerprint = graphFingerprint(auto);
       const cached = automationsStore.byId.get(auto.id);
       automationsStore.upsert({

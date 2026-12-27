@@ -21,7 +21,7 @@ function light(id: string, on: boolean, brightness = 100): Device {
   };
 }
 
-const accepted = async () => ({ data: { setTargetState: true } });
+const accepted = async () => ({ data: { setTargetState: "op-1" } });
 let power: ControlIntents;
 let refresh: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
 
@@ -81,7 +81,7 @@ describe("optimistic power intent", () => {
         async () => {
           if (failure === "network") throw new Error("Disconnected");
           if (failure === "graphql") return { error: new Error("Rejected") };
-          return { data: { setTargetState: false } };
+          return { data: { setTargetState: "" } };
         },
         refresh,
       );
@@ -151,7 +151,7 @@ describe("optimistic power intent", () => {
   it("starts the confirmation deadline after command acceptance", async () => {
     const a = light("a", true);
     power.reconcile({ a });
-    let accept!: (value: { data: { setTargetState: boolean } }) => void;
+    let accept!: (value: { data: { setTargetState: string } }) => void;
     const command = power.toggle(
       [a],
       false,
@@ -164,7 +164,7 @@ describe("optimistic power intent", () => {
     await vi.advanceTimersByTimeAsync(15_000);
     expect(power.device(a).state?.on).toBe(false);
     expect(refresh).not.toHaveBeenCalled();
-    accept({ data: { setTargetState: true } });
+    accept({ data: { setTargetState: "op-1" } });
     await command;
     await vi.advanceTimersByTimeAsync(10_000);
     expect(refresh).toHaveBeenCalledOnce();

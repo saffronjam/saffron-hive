@@ -8,7 +8,7 @@ SELECT device_id, effect_name, result, evidence_fingerprint, observed_at
 FROM native_effect_observations
 ORDER BY device_id, effect_name;
 
--- name: UpsertNativeEffectObservation :one
+-- name: UpsertNativeEffectObservation :execrows
 INSERT INTO native_effect_observations (
     device_id, effect_name, result, evidence_fingerprint
 ) VALUES (?, ?, ?, ?)
@@ -17,8 +17,7 @@ ON CONFLICT(device_id, effect_name) DO UPDATE SET
     evidence_fingerprint = excluded.evidence_fingerprint,
     observed_at = CURRENT_TIMESTAMP
 WHERE native_effect_observations.result != excluded.result
-   OR native_effect_observations.evidence_fingerprint != excluded.evidence_fingerprint
-RETURNING device_id, effect_name, result, evidence_fingerprint, observed_at;
+   OR native_effect_observations.evidence_fingerprint != excluded.evidence_fingerprint;
 
 -- name: DeleteNativeEffectObservation :exec
 DELETE FROM native_effect_observations

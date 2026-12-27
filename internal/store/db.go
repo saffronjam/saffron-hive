@@ -5,24 +5,49 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"github.com/saffronjam/saffron-hive/internal/audit"
 
+	"github.com/saffronjam/saffron-hive/internal/audit"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
 
-// DB is the concrete persistence type returned by New. All SQL goes through
-// the sqlc-generated *sqlite.Queries; consumers depend on narrow interfaces
-// they declare locally and *DB satisfies them structurally. The underlying
-// *sql.DB is retained so a few wrappers that need multi-statement atomicity
-// (e.g. InsertAlarmTx) can open transactions.
+// DB binds sqlc queries to the shared pool or to an active transaction.
 type DB struct {
 	q  *sqlite.Queries
-	db *sql.DB
+	db *writePool
 }
 
-// New creates a new DB backed by the given *sql.DB.
+// SQLite permits one writer. Queue writes before they occupy connections so
+// WAL readers can continue during bursts of device reports.
+type writePool struct {
+	*sql.DB
+	writing chan struct{}
+}
+
+// New creates the shared store for a database.
 func New(db *sql.DB) *DB {
-	return &DB{q: sqlite.New(db), db: db}
+	pool := &writePool{DB: db, writing: make(chan struct{}, 1)}
+	return &DB{q: sqlite.New(pool), db: pool}
+}
+
+func (p *writePool) acquire(ctx context.Context) error {
+	select {
+	case p.writing <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (p *writePool) release() { <-p.writing }
+
+// ExecContext covers standalone sqlc writes. Statements with RETURNING
+// use QueryContext or QueryRowContext and must run inside execTx.
+func (p *writePool) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
+	if err := p.acquire(ctx); err != nil {
+		return nil, err
+	}
+	defer p.release()
+	return p.DB.ExecContext(ctx, query, args...)
 }
 
 // execTx runs fn inside a BEGIN IMMEDIATE transaction, committing on success
@@ -32,10 +57,15 @@ func (s *DB) execTx(ctx context.Context, fn func(*sqlite.Queries) error) error {
 	if s.db == nil {
 		return fn(s.q)
 	}
+	if err := s.db.acquire(ctx); err != nil {
+		return err
+	}
+	defer s.db.release()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
 	}
+	defer func() { _ = tx.Rollback() }()
 	q := s.q.WithTx(tx)
 	origin := audit.FromContext(ctx)
 	var operationID *string
@@ -43,15 +73,12 @@ func (s *DB) execTx(ctx context.Context, fn func(*sqlite.Queries) error) error {
 		operationID = &origin.OperationID
 	}
 	if err := q.SetAuditWriteContext(ctx, operationID); err != nil {
-		_ = tx.Rollback()
 		return fmt.Errorf("audit context: %w", err)
 	}
 	if err := fn(q); err != nil {
-		_ = tx.Rollback()
 		return err
 	}
 	if err := q.SetAuditWriteContext(ctx, nil); err != nil {
-		_ = tx.Rollback()
 		return err
 	}
 	return tx.Commit()

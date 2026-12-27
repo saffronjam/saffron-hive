@@ -39,7 +39,7 @@ func (r *mutationResolver) UpdateClaudeConfig(ctx context.Context, input model.C
 	if err != nil {
 		return nil, err
 	}
-	return r.Query().ClaudeConfig(ctx)
+	return &model.ClaudeConfig{Revision: expectedRevision + 1, Token: redactedPasswordSentinel, Enabled: input.Enabled, Model: input.Model, Ready: r.Assistant.Ready()}, nil
 }
 
 // TestClaudeConnection is the resolver for the testClaudeConnection field.

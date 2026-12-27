@@ -73,24 +73,24 @@ func (s *DB) GetCleaningRoomLinks(ctx context.Context, deviceID string) ([]clean
 	}
 	return result, nil
 }
-func (s *DB) ReplaceCleaningRoomLinks(ctx context.Context, deviceID string, links cleaning.RoomLinks) error {
-	return s.atomic(ctx, func(tx *DB) error {
+func (s *DB) ReplaceCleaningRoomLinks(ctx context.Context, deviceID string, links cleaning.RoomLinks) ([]cleaning.RoomLinks, error) {
+	return writeTx(s, ctx, func(tx *DB) ([]cleaning.RoomLinks, error) {
 		n, err := tx.q.AdvanceCleaningLinkRevision(ctx, sqlite.AdvanceCleaningLinkRevisionParams{DeviceID: deviceID, MapID: links.MapID, ExpectedRevision: links.Revision})
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if n != 1 {
-			return ErrRevisionConflict
+			return nil, ErrRevisionConflict
 		}
 		if err := tx.q.DeleteCleaningRoomLinks(ctx, sqlite.DeleteCleaningRoomLinksParams{DeviceID: deviceID, MapID: links.MapID}); err != nil {
-			return err
+			return nil, err
 		}
 		for _, link := range links.Links {
 			if err := tx.q.InsertCleaningRoomLink(ctx, sqlite.InsertCleaningRoomLinkParams{DeviceID: deviceID, MapID: links.MapID, RoomID: link.RoomID, AreaID: link.AreaID, MapRevision: links.MapRevision}); err != nil {
-				return err
+				return nil, err
 			}
 		}
-		return nil
+		return tx.GetCleaningRoomLinks(ctx, deviceID)
 	})
 }
 func (s *DB) GetCleaningCalibration(ctx context.Context, deviceID, mapID, floorplanID string) (*cleaning.Calibration, error) {

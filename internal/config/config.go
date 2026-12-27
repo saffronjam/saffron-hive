@@ -77,7 +77,11 @@ func defaultMQTTClientID() string {
 // alongside the adapter's — a connection test or a debug subscriber — so it
 // never evicts the session the adapter is running on.
 func SubClientID(base, suffix string) string {
-	return truncateClientID(base + "-" + sanitizeClientID(suffix))
+	tail := "-" + sanitizeClientID(suffix)
+	if len(tail) >= maxMQTTClientID {
+		return truncateClientID(tail)
+	}
+	return base[:min(len(base), maxMQTTClientID-len(tail))] + tail
 }
 
 // sanitizeClientID reduces s to characters brokers accept unambiguously in a

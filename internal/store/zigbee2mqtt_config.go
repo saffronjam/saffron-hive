@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/saffronjam/saffron-hive/internal/mqtt"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
 
@@ -22,10 +23,11 @@ func (s *DB) GetZigbee2MQTTConfig(ctx context.Context) (*Zigbee2MQTTConfig, erro
 	return &Zigbee2MQTTConfig{
 		Revision:                     row.Revision,
 		Broker:                       row.Broker,
+		BrokerIP:                     row.BrokerIp,
 		FrontendURL:                  row.FrontendUrl,
 		Username:                     row.Username,
 		Password:                     row.Password,
-		UseWSS:                       row.UseWss,
+		Transport:                    mqtt.Transport(row.Transport),
 		Enabled:                      row.Enabled,
 		ScanScheduleEnabled:          row.ScanScheduleEnabled,
 		ScanHour:                     row.ScanHour,
@@ -42,10 +44,11 @@ func (s *DB) UpsertZigbee2MQTTConfig(ctx context.Context, cfg Zigbee2MQTTConfig)
 		n, err := s.q.UpsertZigbee2MQTTConfig(ctx, sqlite.UpsertZigbee2MQTTConfigParams{
 			ExpectedRevision:             cfg.Revision,
 			Broker:                       cfg.Broker,
+			BrokerIp:                     cfg.BrokerIP,
 			FrontendUrl:                  cfg.FrontendURL,
 			Username:                     cfg.Username,
 			Password:                     cfg.Password,
-			UseWss:                       cfg.UseWSS,
+			Transport:                    string(cfg.Transport),
 			Enabled:                      cfg.Enabled,
 			ScanScheduleEnabled:          cfg.ScanScheduleEnabled,
 			ScanHour:                     cfg.ScanHour,

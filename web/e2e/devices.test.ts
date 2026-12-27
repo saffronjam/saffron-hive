@@ -372,7 +372,7 @@ describe("devices", () => {
 
     expect(result.error).toBeUndefined();
     expect(result.data).toBeDefined();
-    expect(result.data!.setTargetState).toBe(true);
+    expect(result.data!.setTargetState).toBeTruthy();
 
     await new Promise((r) => setTimeout(r, 500));
     expect(messages.length).toBeGreaterThan(0);

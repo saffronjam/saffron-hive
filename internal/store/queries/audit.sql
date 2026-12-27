@@ -3,7 +3,7 @@ INSERT INTO audit_operations(id,started_at,actor_id,actor_name,source,field,prop
 VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING;
 
 -- name: FinishAuditOperation :execrows
-UPDATE audit_operations SET status=sqlc.arg('status'), finished_at=sqlc.narg('finished_at'), error_code=sqlc.narg('error_code') WHERE id=sqlc.arg('id') AND status<>sqlc.arg('status');
+UPDATE audit_operations SET status=sqlc.arg('status'), finished_at=sqlc.narg('finished_at'), error_code=sqlc.narg('error_code') WHERE id=sqlc.arg('id') AND finished_at IS NULL AND status<>sqlc.arg('status');
 
 -- name: SetAuditWriteContext :exec
 UPDATE audit_write_context SET operation_id=? WHERE id=1;
@@ -64,7 +64,7 @@ DELETE FROM audit_operations WHERE finished_at IS NOT NULL AND finished_at < ? A
 SELECT CAST(snapshot AS TEXT) FROM audit_snapshots WHERE entity_type=? AND entity_id=?;
 
 -- name: InterruptedAuditOperations :many
-SELECT * FROM audit_operations o WHERE status='running' AND (
+SELECT * FROM audit_operations o WHERE status='running' AND NOT EXISTS(SELECT 1 FROM audit_pending_outcomes p WHERE p.operation_id=o.id) AND (
  id NOT LIKE 'run:%' OR (
  NOT EXISTS(SELECT 1 FROM active_scene_runs s WHERE o.id='run:scene:'||s.run_id)
  AND NOT EXISTS(SELECT 1 FROM active_effects e WHERE o.id='run:effect:'||e.id AND e.volatile=0)
@@ -99,3 +99,19 @@ SELECT CAST(COUNT(*) AS INTEGER) FROM audit_events WHERE operation_id=? AND acti
 
 -- name: CountAuditSharedEvents :one
 SELECT CAST(COUNT(*) AS INTEGER) FROM audit_events WHERE operation_id=? AND owner_id IS NULL AND entity_type<>'operation';
+
+-- name: QueueAuditOutcome :exec
+INSERT INTO audit_pending_outcomes(operation_id,status,finished_at)
+SELECT id,sqlc.arg('status'),sqlc.arg('finished_at') FROM audit_operations
+WHERE id=sqlc.arg('operation_id') AND finished_at IS NULL
+ON CONFLICT(operation_id) DO NOTHING;
+
+-- name: PendingAuditIDs :many
+SELECT operation_id FROM audit_pending_outcomes ORDER BY finished_at;
+
+-- name: GetPendingAuditOutcome :one
+SELECT p.*,o.owner_id FROM audit_pending_outcomes p JOIN audit_operations o ON p.operation_id=o.id
+WHERE operation_id=?;
+
+-- name: ClearAuditOutcome :exec
+DELETE FROM audit_pending_outcomes WHERE operation_id=?;

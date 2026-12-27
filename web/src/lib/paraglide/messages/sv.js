@@ -1250,6 +1250,7 @@
 /** @typedef {{}} Maintenance_Battery_ActionInputs */
 /** @typedef {{ name: NonNullable<unknown>, value: NonNullable<unknown> }} Maintenance_Battery_DetailInputs */
 /** @typedef {{ name: NonNullable<unknown>, value: NonNullable<unknown> }} Maintenance_Cleaning_DetailInputs */
+/** @typedef {{}} Maintenance_Completion_FailedInputs */
 /** @typedef {{}} Maintenance_Correct_PostureInputs */
 /** @typedef {{}} Maintenance_EmptyInputs */
 /** @typedef {{}} Maintenance_Filter_DeviceInputs */
@@ -1555,6 +1556,10 @@
 /** @typedef {{}} Room_Rename_FailedInputs */
 /** @typedef {{}} Room_Save_FailedInputs */
 /** @typedef {{}} Room_SearchInputs */
+/** @typedef {{}} Saved_Automation_Reload_FailedInputs */
+/** @typedef {{}} Saved_Connection_FailedInputs */
+/** @typedef {{}} Saved_Scene_Deactivation_FailedInputs */
+/** @typedef {{}} Saved_Timezone_FailedInputs */
 /** @typedef {{}} Scene_Action_ApplyInputs */
 /** @typedef {{}} Scene_Action_StopInputs */
 /** @typedef {{}} Scene_Add_SourceInputs */
@@ -2117,6 +2122,9 @@
 /** @typedef {{}} Zigbee_Address_VendorInputs */
 /** @typedef {{}} Zigbee_Battery_TypeInputs */
 /** @typedef {{}} Zigbee_Broker_AddressInputs */
+/** @typedef {{ address: NonNullable<unknown> }} Zigbee_Broker_IpInputs */
+/** @typedef {{}} Zigbee_Brokers_EmptyInputs */
+/** @typedef {{}} Zigbee_Brokers_UnavailableInputs */
 /** @typedef {{}} Zigbee_ChannelInputs */
 /** @typedef {{}} Zigbee_Check_ConnectionInputs */
 /** @typedef {{}} Zigbee_Command_TrafficInputs */
@@ -2139,6 +2147,7 @@
 /** @typedef {{}} Zigbee_DeviceInputs */
 /** @typedef {{}} Zigbee_EnabledInputs */
 /** @typedef {{}} Zigbee_Extended_Pan_IdInputs */
+/** @typedef {{}} Zigbee_Find_BrokersInputs */
 /** @typedef {{}} Zigbee_FirmwareInputs */
 /** @typedef {{}} Zigbee_Frontend_UrlInputs */
 /** @typedef {{}} Zigbee_Frontend_Url_HelpInputs */
@@ -2166,12 +2175,14 @@
 /** @typedef {{}} Zigbee_Pan_IdInputs */
 /** @typedef {{}} Zigbee_PasswordInputs */
 /** @typedef {{}} Zigbee_Password_KeepInputs */
+/** @typedef {{}} Zigbee_Plain_CredentialsInputs */
 /** @typedef {{}} Zigbee_Power_SourceInputs */
 /** @typedef {{}} Zigbee_Rate_Continuous_InvalidInputs */
 /** @typedef {{}} Zigbee_Rate_Interactive_InvalidInputs */
 /** @typedef {{}} Zigbee_Rate_Order_InvalidInputs */
 /** @typedef {{}} Zigbee_Reconnect_HelpInputs */
 /** @typedef {{}} Zigbee_Runs_Daily_AtInputs */
+/** @typedef {{}} Zigbee_Scan_AgainInputs */
 /** @typedef {{}} Zigbee_Scan_CompleteInputs */
 /** @typedef {{}} Zigbee_Scan_HourInputs */
 /** @typedef {{}} Zigbee_Scan_MinuteInputs */
@@ -2179,13 +2190,18 @@
 /** @typedef {{}} Zigbee_Scan_Start_FailedInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Zigbee_ScanningInputs */
 /** @typedef {{}} Zigbee_Scheduled_ScanInputs */
+/** @typedef {{}} Zigbee_SearchingInputs */
 /** @typedef {{}} Zigbee_Software_BuildInputs */
 /** @typedef {{}} Zigbee_SupportInputs */
 /** @typedef {{}} Zigbee_TopologyInputs */
 /** @typedef {{}} Zigbee_Topology_AboutInputs */
 /** @typedef {{}} Zigbee_Topology_HelpInputs */
+/** @typedef {{}} Zigbee_TransportInputs */
+/** @typedef {{}} Zigbee_Transport_TcpInputs */
+/** @typedef {{}} Zigbee_Transport_TlsInputs */
+/** @typedef {{}} Zigbee_Transport_WsInputs */
+/** @typedef {{}} Zigbee_Transport_WssInputs */
 /** @typedef {{}} Zigbee_Unknown_VersionInputs */
-/** @typedef {{}} Zigbee_Use_WssInputs */
 /** @typedef {{}} Zigbee_UsernameInputs */
 /** @typedef {{}} Zigbee_VendorInputs */
 import * as registry from "../registry.js"
@@ -7273,6 +7289,10 @@ export const maintenance_cleaning_detail = /** @type {(inputs: Maintenance_Clean
 	return /** @type {LocalizedString} */ (`${i?.name} · ${i?.value}% kvar`)
 };
 
+export const maintenance_completion_failed = /** @type {(inputs: Maintenance_Completion_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vissa uppgifter kunde inte slutföras. Kontrollera återstående uppgifter.`)
+};
+
 export const maintenance_correct_posture = /** @type {(inputs: Maintenance_Correct_PostureInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Korrekt sensorplacering`)
 };
@@ -8499,6 +8519,22 @@ export const room_save_failed = /** @type {(inputs: Room_Save_FailedInputs) => L
 
 export const room_search = /** @type {(inputs: Room_SearchInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sök bland rum…`)
+};
+
+export const saved_automation_reload_failed = /** @type {(inputs: Saved_Automation_Reload_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ändringarna sparades. Hive kunde inte läsa in automationerna igen. Tidigare regler är fortfarande aktiva.`)
+};
+
+export const saved_connection_failed = /** @type {(inputs: Saved_Connection_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inställningarna sparades. Hive kunde inte ansluta med de här inställningarna.`)
+};
+
+export const saved_scene_deactivation_failed = /** @type {(inputs: Saved_Scene_Deactivation_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Scenen sparades. Hive kunde inte stoppa den aktiva scenen.`)
+};
+
+export const saved_timezone_failed = /** @type {(inputs: Saved_Timezone_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tidszonen sparades. Automationer använder fortfarande den tidigare tidszonen.`)
 };
 
 export const scene_action_apply = /** @type {(inputs: Scene_Action_ApplyInputs) => LocalizedString} */ () => {
@@ -10790,6 +10826,18 @@ export const zigbee_broker_address = /** @type {(inputs: Zigbee_Broker_AddressIn
 	return /** @type {LocalizedString} */ (`Broker-adress`)
 };
 
+export const zigbee_broker_ip = /** @type {(inputs: Zigbee_Broker_IpInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Hive ansluter till ${i?.address}.`)
+};
+
+export const zigbee_brokers_empty = /** @type {(inputs: Zigbee_Brokers_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inga MQTT-servrar hittades i Hive-serverns nätverk. Du kan ange adressen manuellt.`)
+};
+
+export const zigbee_brokers_unavailable = /** @type {(inputs: Zigbee_Brokers_UnavailableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sökningen är inte tillgänglig. Kontrollera multicast på Hive-servern eller ange adressen manuellt.`)
+};
+
 export const zigbee_channel = /** @type {(inputs: Zigbee_ChannelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kanal`)
 };
@@ -10876,6 +10924,10 @@ export const zigbee_enabled = /** @type {(inputs: Zigbee_EnabledInputs) => Local
 
 export const zigbee_extended_pan_id = /** @type {(inputs: Zigbee_Extended_Pan_IdInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Utökat PAN ID`)
+};
+
+export const zigbee_find_brokers = /** @type {(inputs: Zigbee_Find_BrokersInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hitta MQTT-servrar`)
 };
 
 export const zigbee_firmware = /** @type {(inputs: Zigbee_FirmwareInputs) => LocalizedString} */ () => {
@@ -10986,6 +11038,10 @@ export const zigbee_password_keep = /** @type {(inputs: Zigbee_Password_KeepInpu
 	return /** @type {LocalizedString} */ (`Lösenord sparat – lämna tomt för att behålla det`)
 };
 
+export const zigbee_plain_credentials = /** @type {(inputs: Zigbee_Plain_CredentialsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inloggningsuppgifterna skickas okrypterade.`)
+};
+
 export const zigbee_power_source = /** @type {(inputs: Zigbee_Power_SourceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Strömkälla`)
 };
@@ -11008,6 +11064,10 @@ export const zigbee_reconnect_help = /** @type {(inputs: Zigbee_Reconnect_HelpIn
 
 export const zigbee_runs_daily_at = /** @type {(inputs: Zigbee_Runs_Daily_AtInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Körs dagligen kl.`)
+};
+
+export const zigbee_scan_again = /** @type {(inputs: Zigbee_Scan_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sök igen`)
 };
 
 export const zigbee_scan_complete = /** @type {(inputs: Zigbee_Scan_CompleteInputs) => LocalizedString} */ () => {
@@ -11038,6 +11098,10 @@ export const zigbee_scheduled_scan = /** @type {(inputs: Zigbee_Scheduled_ScanIn
 	return /** @type {LocalizedString} */ (`Schemalagd skanning`)
 };
 
+export const zigbee_searching = /** @type {(inputs: Zigbee_SearchingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Söker i Hive-serverns nätverk…`)
+};
+
 export const zigbee_software_build = /** @type {(inputs: Zigbee_Software_BuildInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Firmwareversion`)
 };
@@ -11058,12 +11122,28 @@ export const zigbee_topology_help = /** @type {(inputs: Zigbee_Topology_HelpInpu
 	return /** @type {LocalizedString} */ (`En skanning kartlägger vilka enheter som reläer för vilka, visas som kartans anslutningsvy. Det tar några minuter och saktar ner Zigbee-nätverket medan det körs.`)
 };
 
-export const zigbee_unknown_version = /** @type {(inputs: Zigbee_Unknown_VersionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Okänd version`)
+export const zigbee_transport = /** @type {(inputs: Zigbee_TransportInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Transport`)
 };
 
-export const zigbee_use_wss = /** @type {(inputs: Zigbee_Use_WssInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Använd WebSocket Secure (WSS)`)
+export const zigbee_transport_tcp = /** @type {(inputs: Zigbee_Transport_TcpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`MQTT (TCP)`)
+};
+
+export const zigbee_transport_tls = /** @type {(inputs: Zigbee_Transport_TlsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`MQTT över TLS`)
+};
+
+export const zigbee_transport_ws = /** @type {(inputs: Zigbee_Transport_WsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`WebSocket (WS)`)
+};
+
+export const zigbee_transport_wss = /** @type {(inputs: Zigbee_Transport_WssInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Säker WebSocket (WSS)`)
+};
+
+export const zigbee_unknown_version = /** @type {(inputs: Zigbee_Unknown_VersionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Okänd version`)
 };
 
 export const zigbee_username = /** @type {(inputs: Zigbee_UsernameInputs) => LocalizedString} */ () => {

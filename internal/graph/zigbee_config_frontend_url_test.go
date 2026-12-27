@@ -12,7 +12,7 @@ func TestZigbee2MQTTFrontendURLValidationAndNormalization(t *testing.T) {
 	}`
 	base := map[string]any{
 		"broker": "mqtt.example.com:1883", "username": "", "password": "",
-		"useWss": false, "enabled": false, "scanScheduleEnabled": false,
+		"transport": "TCP", "enabled": false, "scanScheduleEnabled": false,
 	}
 	base["frontendUrl"] = " https://z2m.example.com/app/// "
 	response := env.query(t, mutation, map[string]any{"input": base})

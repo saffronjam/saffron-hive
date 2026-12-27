@@ -53,6 +53,7 @@ type automationStore interface {
 
 // Engine evaluates automation graphs against incoming events.
 type Engine struct {
+	reloadMu  sync.Mutex
 	audit     AuditRecorder
 	bus       eventbus.EventBus
 	reader    device.StateReader
@@ -167,13 +168,6 @@ func (e *Engine) localNow() time.Time {
 	return e.inLocation(e.now())
 }
 
-func (e *Engine) cronLocation() *time.Location {
-	if location := e.location.Load(); location != nil {
-		return location
-	}
-	return time.Local
-}
-
 func (e *Engine) exprScope() exprScope {
 	return exprScope{
 		ctx:      e.baseCtx,
@@ -195,10 +189,26 @@ func (e *Engine) seedChanges() {
 	}
 }
 
-// Reload loads enabled automation graphs from the store, replacing the current
-// set. It stops any previous cron scheduler and starts a fresh one with all
-// schedule triggers registered.
+// Reload builds a complete replacement before switching active rules.
 func (e *Engine) Reload(ctx context.Context) error {
+	e.reloadMu.Lock()
+	defer e.reloadMu.Unlock()
+	return e.reload(ctx, e.location.Load())
+}
+
+func (e *Engine) ReloadInLocation(ctx context.Context, location *time.Location) error {
+	e.reloadMu.Lock()
+	defer e.reloadMu.Unlock()
+	if location == nil {
+		location = time.Local
+	}
+	return e.reload(ctx, location)
+}
+
+func (e *Engine) reload(ctx context.Context, location *time.Location) error {
+	e.mu.RLock()
+	replacing := e.cron != nil
+	e.mu.RUnlock()
 	autos, err := e.store.ListEnabledAutomations(ctx)
 	if err != nil {
 		return err
@@ -211,17 +221,26 @@ func (e *Engine) Reload(ctx context.Context) error {
 	for _, a := range autos {
 		graph, err := e.store.GetAutomationGraph(ctx, a.ID)
 		if err != nil {
+			if replacing {
+				return fmt.Errorf("load automation %s: %w", a.ID, err)
+			}
 			logger.Warn("skipping automation, cannot load graph", "id", a.ID, "name", a.Name, "error", err)
 			continue
 		}
 
 		domainGraph, err := mapStoreToDomain(graph)
 		if err != nil {
+			if replacing {
+				return fmt.Errorf("load automation %s: %w", a.ID, err)
+			}
 			logger.Warn("skipping automation, macro error", "id", a.ID, "name", a.Name, "error", err)
 			continue
 		}
 		cg, triggers, err := compileGraph(domainGraph)
 		if err != nil {
+			if replacing {
+				return fmt.Errorf("load automation %s: %w", a.ID, err)
+			}
 			logger.Warn("skipping automation, compile error", "id", a.ID, "name", a.Name, "error", err)
 			continue
 		}
@@ -238,13 +257,20 @@ func (e *Engine) Reload(ctx context.Context) error {
 		}
 	}
 
-	newCron := cron.New(cron.WithSeconds(), cron.WithLocation(e.cronLocation()))
+	cronLocation := location
+	if cronLocation == nil {
+		cronLocation = time.Local
+	}
+	newCron := cron.New(cron.WithSeconds(), cron.WithLocation(cronLocation))
 	for _, ct := range scheduleTriggers {
 		ct := ct // capture for closure
 		_, err := newCron.AddFunc(ct.config.CronExpr, func() {
 			e.handleScheduledTrigger(ct.graphID, ct.nodeID)
 		})
 		if err != nil {
+			if replacing {
+				return fmt.Errorf("schedule automation %s: %w", ct.graphID, err)
+			}
 			logger.Warn("skipping schedule trigger, invalid cron expression",
 				"automation_id", ct.graphID,
 				"node_id", ct.nodeID,
@@ -254,7 +280,11 @@ func (e *Engine) Reload(ctx context.Context) error {
 		}
 	}
 
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	e.mu.Lock()
+	e.location.Store(location)
 	oldCron := e.cron
 	e.triggers = triggersByEvent
 	e.graphs = graphs
@@ -490,9 +520,7 @@ func (e *Engine) evaluateGraph(ctx context.Context, cg compiledGraph, env ExprEn
 	audited := false
 	defer func() {
 		if audited {
-			if err := e.audit.FinishAudit(context.WithoutCancel(ctx), "accepted"); err != nil {
-				logger.Error("Automation audit failed", "error", err)
-			}
+			audit.Finish(ctx, e.audit, "accepted", logger)
 		}
 	}()
 

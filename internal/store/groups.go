@@ -17,7 +17,9 @@ import (
 // CreateGroup inserts a new group and returns it.
 func (s *DB) CreateGroup(ctx context.Context, params CreateGroupParams) (Group, error) {
 	name := params.Name
-	err := s.execTx(ctx, func(q *sqlite.Queries) error {
+	var result Group
+	err := s.atomic(ctx, func(tx *DB) error {
+		q := tx.q
 		if err := q.CreateGroup(ctx, sqlite.CreateGroupParams{
 			ID:        params.ID,
 			Name:      &name,
@@ -33,12 +35,14 @@ func (s *DB) CreateGroup(ctx context.Context, params CreateGroupParams) (Group, 
 				return fmt.Errorf("insert group tag: %w", err)
 			}
 		}
-		return nil
+		var readErr error
+		result, readErr = tx.GetGroup(ctx, params.ID)
+		return readErr
 	})
 	if err != nil {
 		return Group{}, err
 	}
-	return s.GetGroup(ctx, params.ID)
+	return result, nil
 }
 
 // GetGroup retrieves a group by its ID.

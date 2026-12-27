@@ -90,7 +90,7 @@ func TestAutomations_MacrosAndFunctions(t *testing.T) {
 	}
 	_ = json.Unmarshal(data, &created)
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": created.CreateAutomation.ID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": created.CreateAutomation.ID})
 	})
 	if !created.CreateAutomation.Validation.Valid {
 		t.Fatal("automation with macros should compile")

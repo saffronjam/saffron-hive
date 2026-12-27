@@ -50,6 +50,7 @@ type Querier interface {
 	ClaimRoomRevision(ctx context.Context, arg ClaimRoomRevisionParams) (int64, error)
 	ClaimSceneRevision(ctx context.Context, arg ClaimSceneRevisionParams) (int64, error)
 	ClaimWebhookEndpointRevision(ctx context.Context, arg ClaimWebhookEndpointRevisionParams) (int64, error)
+	ClearAuditOutcome(ctx context.Context, operationID string) error
 	ClearAutomationIcon(ctx context.Context, id string) error
 	ClearDeviceDisplayBrightness(ctx context.Context, id device.DeviceID) error
 	ClearDeviceDisplayColor(ctx context.Context, id device.DeviceID) error
@@ -111,7 +112,6 @@ type Querier interface {
 	DeleteAlarmsByAlarmID(ctx context.Context, alarmID string) (int64, error)
 	DeleteAssistantAttachment(ctx context.Context, arg DeleteAssistantAttachmentParams) error
 	DeleteAssistantConversation(ctx context.Context, arg DeleteAssistantConversationParams) error
-	DeleteAutomation(ctx context.Context, id string) error
 	DeleteAutomationEdgesByAutomation(ctx context.Context, automationID string) error
 	DeleteAutomationNodeStateByAutomation(ctx context.Context, automationID string) error
 	DeleteAutomationNodeStateExcept(ctx context.Context, arg DeleteAutomationNodeStateExceptParams) error
@@ -193,6 +193,7 @@ type Querier interface {
 	GetLocalizedNameSubject(ctx context.Context, arg GetLocalizedNameSubjectParams) (GetLocalizedNameSubjectRow, error)
 	GetNativeEffectObservation(ctx context.Context, arg GetNativeEffectObservationParams) (NativeEffectObservation, error)
 	GetNetworkTopology(ctx context.Context, provider device.Source) (NetworkTopologySnapshot, error)
+	GetPendingAuditOutcome(ctx context.Context, operationID string) (GetPendingAuditOutcomeRow, error)
 	GetRoom(ctx context.Context, id string) (GetRoomRow, error)
 	GetRoomMemberRoomID(ctx context.Context, id string) (string, error)
 	GetScene(ctx context.Context, id string) (GetSceneRow, error)
@@ -308,10 +309,11 @@ type Querier interface {
 	MarkDevicesDeleted(ctx context.Context, idsJson string) ([]device.DeviceID, error)
 	MarkDevicesSeen(ctx context.Context, idsJson string) (int64, error)
 	MarkProviderGroupsRemovedExcept(ctx context.Context, arg MarkProviderGroupsRemovedExceptParams) error
-	MergeZigbeeBridgeInfo(ctx context.Context, arg MergeZigbeeBridgeInfoParams) (device.DeviceID, error)
-	MergeZigbeeOTAStatus(ctx context.Context, arg MergeZigbeeOTAStatusParams) (device.DeviceID, error)
+	MergeZigbeeBridgeInfo(ctx context.Context, arg MergeZigbeeBridgeInfoParams) (int64, error)
+	MergeZigbeeOTAStatus(ctx context.Context, arg MergeZigbeeOTAStatusParams) (int64, error)
 	ParkEffectTrackIndexes(ctx context.Context, effectID string) error
 	ParkSceneTargetPositions(ctx context.Context, sceneID string) error
+	PendingAuditIDs(ctx context.Context) ([]string, error)
 	PruneActivityEventsOlderThan(ctx context.Context, timestamp time.Time) (int64, error)
 	PruneAuditEvents(ctx context.Context, recordedAt string) error
 	PruneAuditOperations(ctx context.Context, finishedAt *string) error
@@ -324,6 +326,7 @@ type Querier interface {
 	QueryStateHistoryNumericBucketed(ctx context.Context, arg QueryStateHistoryNumericBucketedParams) ([]QueryStateHistoryNumericBucketedRow, error)
 	QueryStateHistoryRaw(ctx context.Context, arg QueryStateHistoryRawParams) ([]QueryStateHistoryRawRow, error)
 	QueryStateHistoryStatefulBucketed(ctx context.Context, arg QueryStateHistoryStatefulBucketedParams) ([]QueryStateHistoryStatefulBucketedRow, error)
+	QueueAuditOutcome(ctx context.Context, arg QueueAuditOutcomeParams) error
 	RecordPasskeyUse(ctx context.Context, arg RecordPasskeyUseParams) (int64, error)
 	RemoveGroupMember(ctx context.Context, id string) error
 	// Cleanup of dangling polymorphic room references when a room is deleted.
@@ -416,7 +419,7 @@ type Querier interface {
 	UpsertDreameDevice(ctx context.Context, arg UpsertDreameDeviceParams) error
 	UpsertFloorplan(ctx context.Context, arg UpsertFloorplanParams) error
 	UpsertLocalizedName(ctx context.Context, arg UpsertLocalizedNameParams) error
-	UpsertNativeEffectObservation(ctx context.Context, arg UpsertNativeEffectObservationParams) (NativeEffectObservation, error)
+	UpsertNativeEffectObservation(ctx context.Context, arg UpsertNativeEffectObservationParams) (int64, error)
 	UpsertNetworkTopology(ctx context.Context, arg UpsertNetworkTopologyParams) error
 	UpsertProviderGroup(ctx context.Context, arg UpsertProviderGroupParams) error
 	UpsertSceneDynamicSource(ctx context.Context, arg UpsertSceneDynamicSourceParams) error
@@ -424,7 +427,7 @@ type Querier interface {
 	UpsertTuyaConfig(ctx context.Context, arg UpsertTuyaConfigParams) (int64, error)
 	UpsertTuyaDevice(ctx context.Context, arg UpsertTuyaDeviceParams) error
 	UpsertZigbee2MQTTConfig(ctx context.Context, arg UpsertZigbee2MQTTConfigParams) (int64, error)
-	UpsertZigbeeBridgeMetadata(ctx context.Context, arg UpsertZigbeeBridgeMetadataParams) (device.DeviceID, error)
+	UpsertZigbeeBridgeMetadata(ctx context.Context, arg UpsertZigbeeBridgeMetadataParams) (int64, error)
 }
 
 var _ Querier = (*Queries)(nil)

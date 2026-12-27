@@ -123,6 +123,17 @@ func (s *DB) UpdateAutomation(ctx context.Context, id string, params UpdateAutom
 		if changed != 1 {
 			return ErrRevisionConflict
 		}
+		if params.Enabled != nil && *params.Enabled {
+			prior, err := s.GetAutomation(ctx, id)
+			if err != nil {
+				return err
+			}
+			if !prior.Enabled {
+				if err := s.DeleteAutomationNodeStateByAutomation(ctx, id); err != nil {
+					return err
+				}
+			}
+		}
 		var writeErr error
 		result, writeErr = func() (Automation, error) {
 			clearIcon := params.SetIcon && params.Icon == nil
@@ -189,16 +200,6 @@ func (s *DB) UpdateAutomationLastFired(ctx context.Context, id string, firedAt t
 		return fmt.Errorf("update automation last fired: %w", err)
 	}
 	return nil
-}
-
-// DeleteAutomation deletes an automation by its ID. Cascading deletes remove associated nodes and edges.
-func (s *DB) DeleteAutomation(ctx context.Context, id string) error {
-	return s.atomic(ctx, func(s *DB) error {
-		if err := s.q.DeleteAutomation(ctx, id); err != nil {
-			return fmt.Errorf("delete automation: %w", err)
-		}
-		return nil
-	})
 }
 
 // BatchDeleteAutomations deletes the automations with the given IDs. Returns

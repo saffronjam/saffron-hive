@@ -134,6 +134,12 @@ type AuditOperation struct {
 	ErrorCode      *string
 }
 
+type AuditPendingOutcome struct {
+	OperationID string
+	Status      string
+	FinishedAt  string
+}
+
 type AuditRunTarget struct {
 	OperationID string
 	DeviceID    string
@@ -660,7 +666,6 @@ type Zigbee2mqttConfig struct {
 	Broker                       string
 	Username                     string
 	Password                     string
-	UseWss                       bool
 	Enabled                      bool
 	ScanScheduleEnabled          bool
 	ScanHour                     *int64
@@ -669,6 +674,8 @@ type Zigbee2mqttConfig struct {
 	InteractiveCommandsPerSecond int64
 	ContinuousCommandsPerSecond  int64
 	Revision                     int64
+	BrokerIp                     string
+	Transport                    string
 }
 
 type ZigbeeDeviceMetadatum struct {

@@ -213,7 +213,7 @@ async function configureZigbee2MQTT(graphqlUrl: string, token: string): Promise<
           broker: "mosquitto:1883",
           username: "",
           password: "",
-          useWss: false,
+          transport: "TCP",
           enabled: true,
           scanScheduleEnabled: false,
           frontendUrl: "https://z2m.example.com",

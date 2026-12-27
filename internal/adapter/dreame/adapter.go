@@ -72,12 +72,20 @@ func (a *Adapter) Start(ctx context.Context) error {
 	go func() { defer a.wg.Done(); a.run(ctx) }()
 	return startErr
 }
-func (a *Adapter) Stop() {
+func (a *Adapter) Stop() { a.stop(true) }
+
+// Retire closes a replaced session while its successor owns availability.
+func (a *Adapter) Retire() { a.stop(false) }
+
+func (a *Adapter) stop(offline bool) {
 	a.mu.Lock()
 	a.stopped = true
 	a.cancel()
 	a.mu.Unlock()
 	a.wg.Wait()
+	if !offline {
+		return
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	for id := range a.devices {

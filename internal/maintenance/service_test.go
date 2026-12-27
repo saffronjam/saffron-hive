@@ -94,16 +94,16 @@ func TestBatteryEscalationAndRechargeCycle(t *testing.T) {
 	if len(first) != 1 || first[0].ConditionFingerprint != "band:25" {
 		t.Fatalf("25%% tasks = %+v", first)
 	}
-	if accepted, err := service.Complete(ctx, []string{first[0].ID, "stale"}, "user-1"); err != nil || len(accepted) != 1 {
-		t.Fatalf("complete = %v, %v", accepted, err)
+	if accepted := service.Complete(ctx, []string{first[0].ID, "stale"}, "user-1"); len(accepted.Accepted) != 1 {
+		t.Fatalf("complete = %v", accepted)
 	}
 	setBattery(20)
 	second := service.Snapshot()
 	if len(second) != 1 || second[0].ConditionFingerprint != "band:20" {
 		t.Fatalf("20%% tasks = %+v", second)
 	}
-	if _, err := service.Complete(ctx, []string{second[0].ID}, "user-1"); err != nil {
-		t.Fatal(err)
+	if result := service.Complete(ctx, []string{second[0].ID}, "user-1"); len(result.Failed) != 0 {
+		t.Fatal(result)
 	}
 	setBattery(25)
 	if len(service.Snapshot()) != 0 {
@@ -149,8 +149,8 @@ func TestFirmwarePostureAndStorageRecurrence(t *testing.T) {
 		t.Fatalf("firmware action URL = %v", tasks[0].ActionURL)
 	}
 	ids := []string{tasks[0].ID, tasks[1].ID, tasks[2].ID}
-	if accepted, err := service.Complete(ctx, ids, "user-1"); err != nil || len(accepted) != 3 {
-		t.Fatalf("complete all = %v, %v", accepted, err)
+	if accepted := service.Complete(ctx, ids, "user-1"); len(accepted.Accepted) != 3 {
+		t.Fatalf("complete all = %v", accepted)
 	}
 	if len(service.Snapshot()) != 0 {
 		t.Fatal("completed tasks remain visible")
@@ -224,15 +224,15 @@ func TestCleaningMaintenanceRequiresConfirmedReset(t *testing.T) {
 		t.Fatalf("tasks=%+v", tasks)
 	}
 	provider.fail = true
-	if _, err := svc.Complete(t.Context(), []string{tasks[0].ID}, "user"); err == nil {
+	if result := svc.Complete(t.Context(), []string{tasks[0].ID}, "user"); len(result.Failed) == 0 {
 		t.Fatal("failed reset was accepted")
 	}
 	if len(svc.Snapshot()) != 1 || len(db.acks) != 0 {
 		t.Fatal("failed reset hid the task")
 	}
 	provider.fail = false
-	if accepted, err := svc.Complete(t.Context(), []string{tasks[0].ID}, "user"); err != nil || len(accepted) != 1 {
-		t.Fatalf("completion=%v %v", accepted, err)
+	if accepted := svc.Complete(t.Context(), []string{tasks[0].ID}, "user"); len(accepted.Accepted) != 1 {
+		t.Fatalf("completion=%v", accepted)
 	}
 	if len(svc.Snapshot()) != 0 || len(db.acks) != 0 {
 		t.Fatal("reported reset did not remove derived task")
@@ -261,5 +261,34 @@ func TestCleaningMaintenanceRetainsMissingCounterUntilReportedRecovery(t *testin
 	}
 	if len(svc.Snapshot()) != 0 {
 		t.Fatal("confirmed recovery left a stale task")
+	}
+}
+
+func TestMixedMaintenanceCompletion(t *testing.T) {
+	db := &memoryMaintenanceStore{}
+	reader := device.NewMemoryStore()
+	reader.Register(device.Device{ID: "robot", Available: true})
+	reader.Register(device.Device{ID: "sensor", Source: device.SourceZigbee2MQTT, Type: device.Sensor})
+	low := 10.0
+	reader.UpdateDeviceState("sensor", device.DeviceState{Battery: &low})
+	provider := &cleaningFixture{fail: true, snapshots: []cleaning.Snapshot{{DeviceID: "robot", Consumables: []cleaning.Consumable{{Name: "sensors", Percent: 0, Resettable: true}}}}}
+	svc := NewService(db, reader, NewBuffer(), "", nil, provider)
+	if err := svc.Evaluate(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	var reset, battery string
+	for _, task := range svc.Snapshot() {
+		if task.Kind == KindCleaning {
+			reset = task.ID
+		} else if task.Kind == KindBattery {
+			battery = task.ID
+		}
+	}
+	result := svc.Complete(t.Context(), []string{reset, battery, "stale", reset, battery}, "user")
+	if len(result.Failed) != 1 || result.Failed[0] != reset || len(result.Accepted) != 1 || result.Accepted[0] != battery || len(result.Skipped) != 1 || result.Skipped[0] != "stale" {
+		t.Fatalf("completion = %+v", result)
+	}
+	if tasks := svc.Snapshot(); len(tasks) != 1 || tasks[0].ID != reset || provider.calls != 1 || len(db.acks) != 1 {
+		t.Fatalf("tasks = %+v, resets = %d, acknowledgements = %d", tasks, provider.calls, len(db.acks))
 	}
 }

@@ -169,6 +169,16 @@ func (s *DB) UpdateUserPasswordHash(ctx context.Context, id, hash string) error 
 	})
 }
 
+// ChangeUserPassword revokes existing sessions while retaining passkeys.
+func (s *DB) ChangeUserPassword(ctx context.Context, id, hash string) error {
+	return s.atomic(ctx, func(tx *DB) error {
+		if err := tx.UpdateUserPasswordHash(ctx, id, hash); err != nil {
+			return err
+		}
+		return tx.BumpUserTokenVersion(ctx, id)
+	})
+}
+
 // CompleteFirstPasswordChange sets a fresh password hash and clears the
 // must_change_password flag in one statement. Returns the number of rows
 // affected: 0 means the user was not in the forced-change state and the

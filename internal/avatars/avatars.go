@@ -78,9 +78,7 @@ func NewUploadHandler(dir string, writer ProfileWriter, recorder AuditRecorder) 
 				if tracked.status >= 400 {
 					status = "failed"
 				}
-				if err := recorder.FinishAudit(context.WithoutCancel(ctx), status); err != nil {
-					logger.Error("Avatar audit failed", "error", err)
-				}
+				audit.Finish(ctx, recorder, status, logger)
 			}()
 		}
 

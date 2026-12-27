@@ -26,7 +26,7 @@ func (q *Queries) ActivityBounds(ctx context.Context) (ActivityBoundsRow, error)
 	return i, err
 }
 
-const insertActivityEvent = `-- name: InsertActivityEvent :one
+const insertActivityEvent = `-- name: InsertActivityEvent :execlastid
 
 INSERT INTO activity_events (
     type, timestamp, payload_json,
@@ -35,7 +35,6 @@ INSERT INTO activity_events (
     automation_id, automation_name,
     webhook_id, webhook_name
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-RETURNING id
 `
 
 type InsertActivityEventParams struct {
@@ -69,7 +68,7 @@ type InsertActivityEventParams struct {
 //   - IIF(lim > 0, lim, -1): single-query optional LIMIT; SQLite treats -1 as
 //     unbounded.
 func (q *Queries) InsertActivityEvent(ctx context.Context, arg InsertActivityEventParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, insertActivityEvent,
+	result, err := q.db.ExecContext(ctx, insertActivityEvent,
 		arg.Type,
 		arg.Timestamp,
 		arg.PayloadJson,
@@ -85,9 +84,10 @@ func (q *Queries) InsertActivityEvent(ctx context.Context, arg InsertActivityEve
 		arg.WebhookID,
 		arg.WebhookName,
 	)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
 }
 
 const pruneActivityEventsOlderThan = `-- name: PruneActivityEventsOlderThan :execrows

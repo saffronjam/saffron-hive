@@ -120,7 +120,7 @@ func TestDeleteAutomationCascadesNodesAndEdges(t *testing.T) {
 		t.Fatalf("create edge: %v", err)
 	}
 
-	if err := s.DeleteAutomation(ctx, "auto-1"); err != nil {
+	if n, err := s.BatchDeleteAutomations(ctx, []string{"auto-1"}); err != nil || n != 1 {
 		t.Fatalf("delete: %v", err)
 	}
 

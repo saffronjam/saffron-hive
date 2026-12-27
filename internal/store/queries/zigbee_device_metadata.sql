@@ -13,7 +13,7 @@ SELECT device_id, network_type, ieee_address, network_address, supported,
 FROM zigbee_device_metadata
 WHERE device_id = ?;
 
--- name: UpsertZigbeeBridgeMetadata :one
+-- name: UpsertZigbeeBridgeMetadata :execrows
 INSERT INTO zigbee_device_metadata (
     device_id, network_type, ieee_address, network_address, supported,
     interview_state, interview_completed, interviewing, description,
@@ -53,10 +53,9 @@ ON CONFLICT(device_id) DO UPDATE SET
     definition_supports_ota = excluded.definition_supports_ota,
     bridge_fingerprint = excluded.bridge_fingerprint,
     updated_at = CURRENT_TIMESTAMP
-WHERE zigbee_device_metadata.bridge_fingerprint != excluded.bridge_fingerprint
-RETURNING device_id;
+WHERE zigbee_device_metadata.bridge_fingerprint != excluded.bridge_fingerprint;
 
--- name: MergeZigbeeBridgeInfo :one
+-- name: MergeZigbeeBridgeInfo :execrows
 INSERT INTO zigbee_device_metadata (
     device_id, bridge_adapter_type, bridge_firmware_version, bridge_channel,
     bridge_pan_id, bridge_extended_pan_id, bridge_zigbee2mqtt_version,
@@ -82,10 +81,9 @@ ON CONFLICT(device_id) DO UPDATE SET
     bridge_converters_version = excluded.bridge_converters_version,
     bridge_info_fingerprint = excluded.bridge_info_fingerprint,
     updated_at = CURRENT_TIMESTAMP
-WHERE zigbee_device_metadata.bridge_info_fingerprint != excluded.bridge_info_fingerprint
-RETURNING device_id;
+WHERE zigbee_device_metadata.bridge_info_fingerprint != excluded.bridge_info_fingerprint;
 
--- name: MergeZigbeeOTAStatus :one
+-- name: MergeZigbeeOTAStatus :execrows
 INSERT INTO zigbee_device_metadata (
     device_id, ota_state, ota_installed_version, ota_latest_version,
     ota_progress, ota_fingerprint
@@ -100,8 +98,7 @@ ON CONFLICT(device_id) DO UPDATE SET
     ota_progress = excluded.ota_progress,
     ota_fingerprint = excluded.ota_fingerprint,
     updated_at = CURRENT_TIMESTAMP
-WHERE zigbee_device_metadata.ota_fingerprint != excluded.ota_fingerprint
-RETURNING device_id;
+WHERE zigbee_device_metadata.ota_fingerprint != excluded.ota_fingerprint;
 
 -- name: ListZigbeeFirmwareCandidates :many
 SELECT device_id, network_type, ieee_address, network_address, supported,

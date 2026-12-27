@@ -70,7 +70,11 @@ describe("maintenanceStore", () => {
     await fresh.maintenanceStore.start(mock.client);
     await vi.waitFor(() => expect(fresh.maintenanceStore.actionableCount).toBe(1));
 
-    mock.queueMutationResult({ data: { completeMaintenanceTasks: ["task-1"] } });
+    mock.queueMutationResult({
+      data: {
+        completeMaintenanceTasks: { acceptedIds: ["task-1"], failedIds: [], skippedIds: [] },
+      },
+    });
     mock.queueResult({ data: { maintenanceTasks: [] } });
     await expect(fresh.maintenanceStore.completeOne("task-1")).resolves.toBe(true);
     expect(fresh.maintenanceStore.actionableCount).toBe(0);
@@ -120,7 +124,9 @@ it("keeps cleaning maintenance visible until the device confirms a reset", async
   expect(await store.completeOne(task.id)).toBe(false);
   expect(store.items).toHaveLength(1);
   expect(store.isPending(task.id)).toBe(false);
-  mock.queueMutationResult({ data: { completeMaintenanceTasks: [task.id] } });
+  mock.queueMutationResult({
+    data: { completeMaintenanceTasks: { acceptedIds: [task.id], failedIds: [], skippedIds: [] } },
+  });
   mock.queueResult({ data: { maintenanceTasks: [] } });
   expect(await store.completeOne(task.id)).toBe(true);
   expect(store.items).toHaveLength(0);

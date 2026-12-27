@@ -129,7 +129,6 @@ type mockStore struct {
 	createSceneCalled       bool
 	deleteSceneCalled       bool
 	createAutomationCalled  bool
-	deleteAutomationCalled  bool
 	createGroupCalled       bool
 	deleteGroupCalled       bool
 	toggleCalled            bool
@@ -629,16 +628,6 @@ func (m *mockStore) UpdateAutomation(ctx context.Context, id string, params stor
 	return a, nil
 }
 
-func (m *mockStore) DeleteAutomation(_ context.Context, id string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.deleteAutomationCalled = true
-	delete(m.automations, id)
-	delete(m.automationNodes, id)
-	delete(m.automationEdges, id)
-	return nil
-}
-
 func (m *mockStore) BatchDeleteAutomations(_ context.Context, ids []string) (int64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -691,9 +680,7 @@ func (m *mockStore) ListAutomationEdges(_ context.Context, automationID string) 
 	return m.automationEdges[automationID], nil
 }
 
-func (m *mockStore) DeleteAutomationNodeStateByAutomation(_ context.Context, _ string) error {
-	return nil
-}
+func (m *mockStore) Edit(_ context.Context, fn func(store.EditStore) error) error { return fn(m) }
 
 func (m *mockStore) GetWebhookEndpoint(_ context.Context, id string) (store.WebhookEndpoint, error) {
 	return store.WebhookEndpoint{}, fmt.Errorf("webhook endpoint %q not found", id)
@@ -1314,6 +1301,13 @@ func (m *mockStore) UpdateUserPasswordHash(_ context.Context, id, hash string) e
 	return nil
 }
 
+func (m *mockStore) ChangeUserPassword(ctx context.Context, id, hash string) error {
+	if err := m.UpdateUserPasswordHash(ctx, id, hash); err != nil {
+		return err
+	}
+	return m.BumpUserTokenVersion(ctx, id)
+}
+
 func (m *mockStore) CompleteFirstPasswordChange(_ context.Context, id, hash string) (int64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -1326,6 +1320,7 @@ func (m *mockStore) CompleteFirstPasswordChange(_ context.Context, id, hash stri
 	}
 	u.PasswordHash = hash
 	u.MustChangePassword = false
+	u.TokenVersion++
 	m.users[id] = u
 	return 1, nil
 }
@@ -1817,25 +1812,26 @@ func newMockEffectRunner(st *mockStore) *mockEffectRunner {
 	return &mockEffectRunner{store: st}
 }
 
-func (m *mockEffectRunner) Start(_ context.Context, effectID string, target effect.Target) (string, error) {
+func (m *mockEffectRunner) Start(_ context.Context, effectID string, target effect.Target) (effect.ActiveEffectRecord, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.startErr != nil {
-		return "", m.startErr
+		return effect.ActiveEffectRecord{}, m.startErr
 	}
 	m.runIDSeq++
 	runID := fmt.Sprintf("run-%d", m.runIDSeq)
 	m.startCalls = append(m.startCalls, effectStartCall{effectID: effectID, target: target})
-	if m.store != nil {
-		m.store.upsertActiveEffectRecord(effect.ActiveEffectRecord{
-			ID:         runID,
-			EffectID:   effectID,
-			TargetType: string(target.Type),
-			TargetID:   target.ID,
-			StartedAt:  time.Now(),
-		})
+	row := effect.ActiveEffectRecord{
+		ID:         runID,
+		EffectID:   effectID,
+		TargetType: string(target.Type),
+		TargetID:   target.ID,
+		StartedAt:  time.Now(),
 	}
-	return runID, nil
+	if m.store != nil {
+		m.store.upsertActiveEffectRecord(row)
+	}
+	return row, nil
 }
 
 func (m *mockEffectRunner) StartNative(_ context.Context, nativeName string, target effect.Target) (string, error) {

@@ -17553,6 +17553,20 @@ export const maintenance_cleaning_detail: ((inputs: Maintenance_Cleaning_DetailI
 /**
 * | output |
 * | --- |
+* | "Some tasks could not be completed. Check the remaining tasks." |
+*
+* @param {Maintenance_Completion_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const maintenance_completion_failed: ((inputs?: Maintenance_Completion_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Maintenance_Completion_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Correct sensor placement" |
 *
 * @param {Maintenance_Correct_PostureInputs} inputs
@@ -21822,6 +21836,62 @@ export const room_save_failed: ((inputs?: Room_Save_FailedInputs, options?: {
 export const room_search: ((inputs?: Room_SearchInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Room_SearchInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Changes saved. Hive could not reload automations. The previous rules are still active." |
+*
+* @param {Saved_Automation_Reload_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const saved_automation_reload_failed: ((inputs?: Saved_Automation_Reload_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Saved_Automation_Reload_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Settings saved. Hive could not connect with these settings." |
+*
+* @param {Saved_Connection_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const saved_connection_failed: ((inputs?: Saved_Connection_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Saved_Connection_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Scene saved. Hive could not stop the active scene." |
+*
+* @param {Saved_Scene_Deactivation_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const saved_scene_deactivation_failed: ((inputs?: Saved_Scene_Deactivation_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Saved_Scene_Deactivation_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Time zone saved. Automations still use the previous time zone." |
+*
+* @param {Saved_Timezone_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const saved_timezone_failed: ((inputs?: Saved_Timezone_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Saved_Timezone_FailedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -29716,6 +29786,48 @@ export const zigbee_broker_address: ((inputs?: Zigbee_Broker_AddressInputs, opti
 /**
 * | output |
 * | --- |
+* | "Hive will connect to {address}." |
+*
+* @param {Zigbee_Broker_IpInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_broker_ip: ((inputs: Zigbee_Broker_IpInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Broker_IpInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "No brokers found on the Hive server’s network. You can enter the address manually." |
+*
+* @param {Zigbee_Brokers_EmptyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_brokers_empty: ((inputs?: Zigbee_Brokers_EmptyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Brokers_EmptyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Discovery is unavailable. Check multicast access on the Hive server or enter the address manually." |
+*
+* @param {Zigbee_Brokers_UnavailableInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_brokers_unavailable: ((inputs?: Zigbee_Brokers_UnavailableInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Brokers_UnavailableInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Channel" |
 *
 * @param {Zigbee_ChannelInputs} inputs
@@ -30019,6 +30131,20 @@ export const zigbee_enabled: ((inputs?: Zigbee_EnabledInputs, options?: {
 export const zigbee_extended_pan_id: ((inputs?: Zigbee_Extended_Pan_IdInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Extended_Pan_IdInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Find brokers" |
+*
+* @param {Zigbee_Find_BrokersInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_find_brokers: ((inputs?: Zigbee_Find_BrokersInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Find_BrokersInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -30402,6 +30528,20 @@ export const zigbee_password_keep: ((inputs?: Zigbee_Password_KeepInputs, option
 /**
 * | output |
 * | --- |
+* | "This transport sends credentials without encryption." |
+*
+* @param {Zigbee_Plain_CredentialsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_plain_credentials: ((inputs?: Zigbee_Plain_CredentialsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Plain_CredentialsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Power source" |
 *
 * @param {Zigbee_Power_SourceInputs} inputs
@@ -30481,6 +30621,20 @@ export const zigbee_reconnect_help: ((inputs?: Zigbee_Reconnect_HelpInputs, opti
 export const zigbee_runs_daily_at: ((inputs?: Zigbee_Runs_Daily_AtInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Runs_Daily_AtInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Scan again" |
+*
+* @param {Zigbee_Scan_AgainInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_scan_again: ((inputs?: Zigbee_Scan_AgainInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Scan_AgainInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -30584,6 +30738,20 @@ export const zigbee_scheduled_scan: ((inputs?: Zigbee_Scheduled_ScanInputs, opti
 /**
 * | output |
 * | --- |
+* | "Searching the Hive server’s network…" |
+*
+* @param {Zigbee_SearchingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_searching: ((inputs?: Zigbee_SearchingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_SearchingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Software build" |
 *
 * @param {Zigbee_Software_BuildInputs} inputs
@@ -30654,6 +30822,76 @@ export const zigbee_topology_help: ((inputs?: Zigbee_Topology_HelpInputs, option
 /**
 * | output |
 * | --- |
+* | "Transport" |
+*
+* @param {Zigbee_TransportInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_transport: ((inputs?: Zigbee_TransportInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_TransportInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "MQTT (TCP)" |
+*
+* @param {Zigbee_Transport_TcpInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_transport_tcp: ((inputs?: Zigbee_Transport_TcpInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Transport_TcpInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "MQTT over TLS" |
+*
+* @param {Zigbee_Transport_TlsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_transport_tls: ((inputs?: Zigbee_Transport_TlsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Transport_TlsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "WebSocket (WS)" |
+*
+* @param {Zigbee_Transport_WsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_transport_ws: ((inputs?: Zigbee_Transport_WsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Transport_WsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Secure WebSocket (WSS)" |
+*
+* @param {Zigbee_Transport_WssInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_transport_wss: ((inputs?: Zigbee_Transport_WssInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Transport_WssInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Unknown version" |
 *
 * @param {Zigbee_Unknown_VersionInputs} inputs
@@ -30663,20 +30901,6 @@ export const zigbee_topology_help: ((inputs?: Zigbee_Topology_HelpInputs, option
 export const zigbee_unknown_version: ((inputs?: Zigbee_Unknown_VersionInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Unknown_VersionInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Use WebSocket Secure (WSS)" |
-*
-* @param {Zigbee_Use_WssInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const zigbee_use_wss: ((inputs?: Zigbee_Use_WssInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Use_WssInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -32282,6 +32506,7 @@ export type Maintenance_Cleaning_DetailInputs = {
     name: NonNullable<unknown>;
     value: NonNullable<unknown>;
 };
+export type Maintenance_Completion_FailedInputs = {};
 export type Maintenance_Correct_PostureInputs = {};
 export type Maintenance_EmptyInputs = {};
 export type Maintenance_Filter_DeviceInputs = {};
@@ -32651,6 +32876,10 @@ export type Room_NoneInputs = {};
 export type Room_Rename_FailedInputs = {};
 export type Room_Save_FailedInputs = {};
 export type Room_SearchInputs = {};
+export type Saved_Automation_Reload_FailedInputs = {};
+export type Saved_Connection_FailedInputs = {};
+export type Saved_Scene_Deactivation_FailedInputs = {};
+export type Saved_Timezone_FailedInputs = {};
 export type Scene_Action_ApplyInputs = {};
 export type Scene_Action_StopInputs = {};
 export type Scene_Add_SourceInputs = {};
@@ -33332,6 +33561,11 @@ export type Zigbee_AdapterInputs = {};
 export type Zigbee_Address_VendorInputs = {};
 export type Zigbee_Battery_TypeInputs = {};
 export type Zigbee_Broker_AddressInputs = {};
+export type Zigbee_Broker_IpInputs = {
+    address: NonNullable<unknown>;
+};
+export type Zigbee_Brokers_EmptyInputs = {};
+export type Zigbee_Brokers_UnavailableInputs = {};
 export type Zigbee_ChannelInputs = {};
 export type Zigbee_Check_ConnectionInputs = {};
 export type Zigbee_Command_TrafficInputs = {};
@@ -33354,6 +33588,7 @@ export type Zigbee_DescriptionInputs = {};
 export type Zigbee_DeviceInputs = {};
 export type Zigbee_EnabledInputs = {};
 export type Zigbee_Extended_Pan_IdInputs = {};
+export type Zigbee_Find_BrokersInputs = {};
 export type Zigbee_FirmwareInputs = {};
 export type Zigbee_Frontend_UrlInputs = {};
 export type Zigbee_Frontend_Url_HelpInputs = {};
@@ -33393,12 +33628,14 @@ export type Zigbee_Ota_Version_ProgressInputs = {
 export type Zigbee_Pan_IdInputs = {};
 export type Zigbee_PasswordInputs = {};
 export type Zigbee_Password_KeepInputs = {};
+export type Zigbee_Plain_CredentialsInputs = {};
 export type Zigbee_Power_SourceInputs = {};
 export type Zigbee_Rate_Continuous_InvalidInputs = {};
 export type Zigbee_Rate_Interactive_InvalidInputs = {};
 export type Zigbee_Rate_Order_InvalidInputs = {};
 export type Zigbee_Reconnect_HelpInputs = {};
 export type Zigbee_Runs_Daily_AtInputs = {};
+export type Zigbee_Scan_AgainInputs = {};
 export type Zigbee_Scan_CompleteInputs = {};
 export type Zigbee_Scan_HourInputs = {};
 export type Zigbee_Scan_MinuteInputs = {};
@@ -33408,12 +33645,17 @@ export type Zigbee_ScanningInputs = {
     duration: NonNullable<unknown>;
 };
 export type Zigbee_Scheduled_ScanInputs = {};
+export type Zigbee_SearchingInputs = {};
 export type Zigbee_Software_BuildInputs = {};
 export type Zigbee_SupportInputs = {};
 export type Zigbee_TopologyInputs = {};
 export type Zigbee_Topology_AboutInputs = {};
 export type Zigbee_Topology_HelpInputs = {};
+export type Zigbee_TransportInputs = {};
+export type Zigbee_Transport_TcpInputs = {};
+export type Zigbee_Transport_TlsInputs = {};
+export type Zigbee_Transport_WsInputs = {};
+export type Zigbee_Transport_WssInputs = {};
 export type Zigbee_Unknown_VersionInputs = {};
-export type Zigbee_Use_WssInputs = {};
 export type Zigbee_UsernameInputs = {};
 export type Zigbee_VendorInputs = {};

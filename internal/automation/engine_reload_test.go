@@ -100,3 +100,30 @@ func TestReloadRemovesDeletedAutomation(t *testing.T) {
 	case <-time.After(100 * time.Millisecond):
 	}
 }
+
+func TestReplacementFailureRetainsRulesAndTimeZone(t *testing.T) {
+	s := newMockStore()
+	s.addAutomationGraph(
+		store.Automation{ID: "auto-1", Name: "new", Enabled: true},
+		[]store.AutomationNode{
+			{ID: "t1", AutomationID: "auto-1", Type: "trigger", Config: `{"event_type":"device.state_changed","filter_expr":"true"}`},
+			{ID: "a1", AutomationID: "auto-1", Type: "action", Config: `{"action_type":"set_device_state","target_type":"device","target_id":"light-1","payload":"{\"brightness\":100}"}`},
+		},
+		[]store.AutomationEdge{
+			{AutomationID: "auto-1", FromNodeID: "t1", ToNodeID: "a1"},
+		},
+	)
+	engine := NewEngine(eventbus.NewChannelBus(), newMockStateReader(), s, s, nil, nil, nil, nil)
+	defer engine.Stop()
+	if err := engine.ReloadInLocation(t.Context(), time.UTC); err != nil {
+		t.Fatal(err)
+	}
+	original := engine.cron
+	s.addAutomationGraph(store.Automation{ID: "broken", Enabled: true}, []store.AutomationNode{{ID: "broken", Type: "trigger", Config: "{"}}, nil)
+	if err := engine.ReloadInLocation(t.Context(), time.FixedZone("other", 3600)); err == nil {
+		t.Fatal("invalid replacement accepted")
+	}
+	if engine.cron != original || engine.location.Load() != time.UTC || len(engine.graphs) != 1 {
+		t.Fatal("running scheduler was changed")
+	}
+}

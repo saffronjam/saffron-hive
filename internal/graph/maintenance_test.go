@@ -37,7 +37,7 @@ func TestMaintenanceQueryAndCompletion(t *testing.T) {
 		t.Fatalf("tasks = %+v", body.MaintenanceTasks)
 	}
 
-	response = env.query(t, `mutation($ids: [ID!]!) { completeMaintenanceTasks(ids: $ids) }`, map[string]any{
+	response = env.query(t, `mutation($ids: [ID!]!) { completeMaintenanceTasks(ids: $ids) { acceptedIds skippedIds failedIds } }`, map[string]any{
 		"ids": []string{body.MaintenanceTasks[0].ID, "stale"},
 	})
 	if len(response.Errors) != 0 {

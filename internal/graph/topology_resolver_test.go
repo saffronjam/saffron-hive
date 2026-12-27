@@ -14,6 +14,7 @@ import (
 
 func z2mInput(scheduleEnabled bool, hour, minute *int) model.Zigbee2MqttConfigInput {
 	in := model.Zigbee2MqttConfigInput{
+		Transport:                    model.MqttTransportTCP,
 		Broker:                       "mqtt.example.com:1883",
 		Enabled:                      true,
 		ScanScheduleEnabled:          scheduleEnabled,
@@ -66,6 +67,7 @@ func TestUpdateZigbee2MqttConfigDisableKeepsStoredTime(t *testing.T) {
 	st := newMockStore()
 	hour, minute := int64(4), int64(30)
 	st.zigbee2mqttCfg = &store.Zigbee2MQTTConfig{
+		Transport:           "TCP",
 		Broker:              "mqtt.example.com:1883",
 		Enabled:             true,
 		ScanScheduleEnabled: true,
@@ -92,7 +94,8 @@ func TestUpdateZigbee2MqttConfigDisableKeepsStoredTime(t *testing.T) {
 func TestUpdateZigbee2MqttConfigAppliesRateOnlyChangeWithoutReconnect(t *testing.T) {
 	st := newMockStore()
 	st.zigbee2mqttCfg = &store.Zigbee2MQTTConfig{
-		Broker: "mqtt.example.com:1883", Enabled: true,
+		Transport: "TCP",
+		Broker:    "mqtt.example.com:1883", Enabled: true,
 		InteractiveCommandsPerSecond: 10, ContinuousCommandsPerSecond: 2,
 	}
 	controller := &mockIntegrationController{}

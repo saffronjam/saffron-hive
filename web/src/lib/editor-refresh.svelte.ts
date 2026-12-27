@@ -3,16 +3,18 @@ import { onExternalChanges } from "$lib/external-changes";
 /** Refreshes clean editors and holds remote changes until dirty edits are discarded. */
 export function createEditorRefresh<T>(options: {
   read: () => Promise<T>;
+  fingerprint?: (value: T) => string;
   apply: (value: T) => void;
   dirty: () => boolean;
   busy: () => boolean;
 }) {
+  const fingerprint = options.fingerprint ?? ((value: T) => JSON.stringify(value));
   let baseline = "";
   let conflict = $state(false);
   let generation = 0;
   function accept(value: T) {
     generation++;
-    baseline = JSON.stringify(value);
+    baseline = fingerprint(value);
     conflict = false;
   }
   async function refresh(discard = false) {
@@ -21,7 +23,7 @@ export function createEditorRefresh<T>(options: {
     try {
       const value = await options.read();
       if (current !== generation || options.busy()) return;
-      if (!discard && JSON.stringify(value) === baseline) return;
+      if (!discard && fingerprint(value) === baseline) return;
       if (!discard && options.dirty()) {
         conflict = true;
         return;

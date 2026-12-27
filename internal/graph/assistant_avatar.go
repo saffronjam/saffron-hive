@@ -68,6 +68,6 @@ func (g *AssistantGateway) executeAvatar(ctx context.Context, op assistant.Opera
 	if rec.Code < 200 || rec.Code >= 300 {
 		return "", errors.New("could not update avatar")
 	}
-	g.resolver.ApplicationRevision.Add(1)
+	g.resolver.announceChange()
 	return `{"updated":true}`, nil
 }

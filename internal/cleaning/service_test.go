@@ -32,8 +32,8 @@ func (s *serviceMemory) GetActiveCleaningTask(context.Context, string) (*Task, e
 func (s *serviceMemory) GetCleaningRoomLinks(context.Context, string) ([]RoomLinks, error) {
 	return s.links, nil
 }
-func (s *serviceMemory) ReplaceCleaningRoomLinks(context.Context, string, RoomLinks) error {
-	return nil
+func (s *serviceMemory) ReplaceCleaningRoomLinks(context.Context, string, RoomLinks) ([]RoomLinks, error) {
+	return s.links, nil
 }
 func (s *serviceMemory) CleaningRooms(context.Context) ([]RoomIdentity, error) {
 	return []RoomIdentity{{ID: "kitchen", Name: "Kitchen"}}, nil

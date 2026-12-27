@@ -586,3 +586,44 @@ func TestConversationNamingFailureDoesNotPreventLaterNaming(t *testing.T) {
 		t.Fatalf("title = %q", c.AutoTitle)
 	}
 }
+
+type failingAuditFinish struct{ *store.DB }
+
+func (failingAuditFinish) FinishAudit(context.Context, string) error {
+	return errors.New("cannot finish audit")
+}
+
+func TestActionOutcomeSurvivesAuditFinishError(t *testing.T) {
+	for _, choice := range []string{"direct", "approve", "reject"} {
+		t.Run(choice, func(t *testing.T) {
+			s, st, ctx, p := testService(t, nil)
+			s.SetAudit(failingAuditFinish{st})
+			g := &testGateway{assessment: Assessment{NeedsConfirmation: choice != "direct"}, result: ExecutionResult{Public: "saved"}}
+			s.SetGateway(g)
+			id, run := seededRun(t, s, ctx, p)
+			result, err := s.act(ctx, p, id, run, Operation{Field: "createRoom", Arguments: json.RawMessage(`{}`)}, false)
+			if err != nil {
+				t.Errorf("action: %v", err)
+			}
+			c, err := s.Get(ctx, id)
+			if err != nil || len(c.Actions) != 1 {
+				t.Fatalf("load action: %v", err)
+			}
+			if choice != "direct" {
+				c, err = s.Respond(ctx, id, c.Actions[0].ID, choice == "approve", true, nil)
+				if err != nil {
+					t.Fatalf("respond: %v", err)
+				}
+			} else if result != "saved" {
+				t.Errorf("action returned %q", result)
+			}
+			want, calls := Done, 1
+			if choice == "reject" {
+				want, calls = Rejected, 0
+			}
+			if c.Actions[0].Status != want || g.count() != calls {
+				t.Fatalf("status = %s, executions = %d", c.Actions[0].Status, g.count())
+			}
+		})
+	}
+}

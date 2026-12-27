@@ -362,7 +362,8 @@ func TestRunnerTimeline_PublishesClipsInOrder(t *testing.T) {
 	})
 	r := makeRunner(rec, st, newFakeReader(), nil)
 
-	runID, err := r.Start(context.Background(), "e1", deviceTarget("dev-1"))
+	runIDRecord, err := r.Start(context.Background(), "e1", deviceTarget("dev-1"))
+	runID := runIDRecord.ID
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
@@ -528,13 +529,15 @@ func TestRunnerStart_PreemptsExistingRun(t *testing.T) {
 
 	target := deviceTarget("dev-1")
 
-	runA, err := r.Start(context.Background(), "long", target)
+	runARecord, err := r.Start(context.Background(), "long", target)
+	runA := runARecord.ID
 	if err != nil {
 		t.Fatalf("Start A: %v", err)
 	}
 	waitFor(t, 1, func() int { return len(rec.commands()) }, "first cmd from A")
 
-	runB, err := r.Start(context.Background(), "short", target)
+	runBRecord, err := r.Start(context.Background(), "short", target)
+	runB := runBRecord.ID
 	if err != nil {
 		t.Fatalf("Start B: %v", err)
 	}
@@ -649,7 +652,8 @@ func TestRunnerNative_StartPublishesRequest(t *testing.T) {
 	})
 	r := makeRunner(rec, st, reader, fakeStopper{terminator: "stop_effect"})
 
-	runID, err := r.Start(context.Background(), "candle", deviceTarget("dev-1"))
+	runIDRecord, err := r.Start(context.Background(), "candle", deviceTarget("dev-1"))
+	runID := runIDRecord.ID
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
@@ -1263,7 +1267,8 @@ func TestRunnerTimeline_NativeEffectClipPublishesNativeRequest(t *testing.T) {
 	})
 	r := makeRunner(rec, st, newFakeReader(), nil)
 
-	runID, err := r.Start(context.Background(), "mixed", deviceTarget("dev-1"))
+	runIDRecord, err := r.Start(context.Background(), "mixed", deviceTarget("dev-1"))
+	runID := runIDRecord.ID
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}

@@ -84,6 +84,11 @@
   }
   const guard = createEditorRefresh({
     read,
+    fingerprint: (value) =>
+      JSON.stringify([
+        value.maps.map((m) => [m.id, m.revision]),
+        value.sets.map((s) => [s.mapId, s.revision]),
+      ]),
     apply,
     dirty: () => dirty,
     busy: () => saving || !loaded,
@@ -109,9 +114,9 @@
           },
         })
         .toPromise();
-      if (result.error) throw result.error;
-      await cleaningStore.refresh(client);
-      const value = await read();
+      if (result.error || !result.data) throw result.error;
+      const value = { maps, sets: result.data.updateCleaningRoomLinks };
+      cleaningStore.acceptRoomLinks(id, value.sets);
       apply(value);
       guard.accept(value);
     } catch (e) {

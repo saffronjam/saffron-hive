@@ -172,7 +172,9 @@ func (s *DB) UpdateDevice(ctx context.Context, params UpdateDeviceParams) (devic
 	if !lastSeen.IsZero() {
 		lastSeenArg = &lastSeen
 	}
-	err := s.execTx(ctx, func(q *sqlite.Queries) error {
+	var result device.Device
+	err := s.atomic(ctx, func(tx *DB) error {
+		q := tx.q
 		if err := q.UpdateDevice(ctx, sqlite.UpdateDeviceParams{
 			Available: params.Available,
 			Removed:   params.Removed,
@@ -190,12 +192,14 @@ func (s *DB) UpdateDevice(ctx context.Context, params UpdateDeviceParams) (devic
 				return fmt.Errorf("set device roles: %w", err)
 			}
 		}
-		return nil
+		var readErr error
+		result, readErr = tx.GetDevice(ctx, params.ID)
+		return readErr
 	})
 	if err != nil {
 		return device.Device{}, err
 	}
-	return s.GetDevice(ctx, params.ID)
+	return result, nil
 }
 
 func deviceRolesFromStrings(controlledLoad, contact *string) device.DeviceRoles {
@@ -269,14 +273,16 @@ func (s *DB) MarkDeviceDeleted(ctx context.Context, id device.DeviceID) (device.
 
 // RestoreDevice makes a deleted device visible while leaving it disabled.
 func (s *DB) RestoreDevice(ctx context.Context, id device.DeviceID) (device.Device, error) {
-	changed, err := s.BatchRestoreDevices(ctx, []device.DeviceID{id})
-	if err != nil {
-		return device.Device{}, err
-	}
-	if len(changed) > 0 {
-		return changed[0], nil
-	}
-	return s.GetDevice(ctx, id)
+	return writeTx(s, ctx, func(s *DB) (device.Device, error) {
+		changed, err := s.BatchRestoreDevices(ctx, []device.DeviceID{id})
+		if err != nil {
+			return device.Device{}, err
+		}
+		if len(changed) > 0 {
+			return changed[0], nil
+		}
+		return s.GetDevice(ctx, id)
+	})
 }
 
 // BatchMarkDevicesDeleted hides and disables existing non-deleted devices and

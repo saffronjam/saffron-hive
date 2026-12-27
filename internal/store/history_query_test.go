@@ -46,7 +46,7 @@ func TestHistoryUsesDeviceFieldTimeIndex(t *testing.T) {
 		for _, fields := range [][]string{{"temperature"}, {"contact"}, {"temperature", "contact"}, {}} {
 			t.Run(fmt.Sprintf("bucket=%d/fields=%v", bucket, fields), func(t *testing.T) {
 				s := newTestStore(t)
-				probe := &historyPlanDB{DB: s.db}
+				probe := &historyPlanDB{DB: s.db.DB}
 				s.q = sqlite.New(probe)
 				_, err := s.QueryStateHistory(t.Context(), StateHistoryQuery{
 					DeviceIDs: []device.DeviceID{"sensor"}, Fields: fields,

@@ -57,9 +57,7 @@ func (s *Service) act(ctx context.Context, p auth.Principal, conversationID, run
 			if returnErr != nil {
 				auditStatus = "failed"
 			}
-			if err := s.audit.FinishAudit(context.WithoutCancel(ctx), auditStatus); err != nil {
-				returnErr = err
-			}
+			audit.Finish(ctx, s.audit, auditStatus, logger)
 		}()
 	}
 	c, err := s.toolAccess(ctx, p, conversationID, runID, true)
@@ -266,9 +264,7 @@ func (s *Service) Respond(ctx context.Context, id, actionID string, approve, ack
 		ctx = audit.WithOrigin(ctx, audit.Origin{OperationID: a.Operation.AuditID, ActorID: p.ID, ActorName: actorName, Source: "assistant", OwnerID: &owner, ConversationID: &id, RunID: &a.RunID, ActionID: &actionID})
 	}
 	if !approve && s.audit != nil {
-		if err := s.audit.FinishAudit(ctx, "rejected"); err != nil {
-			return nil, err
-		}
+		audit.Finish(ctx, s.audit, "rejected", logger)
 	}
 	if approve {
 		result, execErr := s.gateway.Execute(ctx, a.Operation, values)
@@ -277,9 +273,7 @@ func (s *Service) Respond(ctx context.Context, id, actionID string, approve, ack
 			if execErr != nil {
 				status = "failed"
 			}
-			if err := s.audit.FinishAudit(context.WithoutCancel(ctx), status); err != nil {
-				return nil, err
-			}
+			audit.Finish(ctx, s.audit, status, logger)
 		}
 		if err := s.recordAction(context.WithoutCancel(ctx), p, id, actionID, result, execErr); err != nil {
 			return nil, err

@@ -21,7 +21,7 @@ interface ControlIntent {
 
 interface CommandResult {
   error?: unknown;
-  data?: { setTargetState: boolean } | null;
+  data?: { setTargetState: string } | null;
 }
 
 /** Transient control feedback, kept separate from confirmed device state and disk snapshots. */
@@ -171,7 +171,7 @@ export class ControlIntents {
     this.replace(next);
     try {
       const result = await send();
-      if (result.error || result.data?.setTargetState !== true) {
+      if (result.error || !result.data?.setTargetState) {
         this.release(batch);
         return;
       }

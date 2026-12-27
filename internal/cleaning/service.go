@@ -25,7 +25,7 @@ type Store interface {
 	ListCleaningSnapshots(context.Context) ([]Snapshot, error)
 	GetActiveCleaningTask(context.Context, string) (*Task, error)
 	GetCleaningRoomLinks(context.Context, string) ([]RoomLinks, error)
-	ReplaceCleaningRoomLinks(context.Context, string, RoomLinks) error
+	ReplaceCleaningRoomLinks(context.Context, string, RoomLinks) ([]RoomLinks, error)
 	CleaningRooms(context.Context) ([]RoomIdentity, error)
 	CleaningRoomAreas(context.Context) (map[string]float64, error)
 	CleaningAreaHistory(context.Context, string, string) ([]Task, error)
@@ -156,10 +156,10 @@ func (s *Service) Links(ctx context.Context, id string) ([]RoomLinks, error) {
 	}
 	return s.store.GetCleaningRoomLinks(ctx, id)
 }
-func (s *Service) SaveLinks(ctx context.Context, id string, links RoomLinks) error {
+func (s *Service) SaveLinks(ctx context.Context, id string, links RoomLinks) ([]RoomLinks, error) {
 	snap, err := s.Snapshot(ctx, id)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var saved *MapSnapshot
 	for i := range snap.Maps {
@@ -169,12 +169,12 @@ func (s *Service) SaveLinks(ctx context.Context, id string, links RoomLinks) err
 		}
 	}
 	if saved == nil {
-		return errors.New("cleaning map not found")
+		return nil, errors.New("cleaning map not found")
 	}
 	links.MapRevision = saved.Revision
 	rooms, err := s.store.CleaningRooms(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	validRooms := map[string]bool{}
 	for _, r := range rooms {
@@ -186,14 +186,15 @@ func (s *Service) SaveLinks(ctx context.Context, id string, links RoomLinks) err
 	}
 	for _, l := range links.Links {
 		if !validRooms[l.RoomID] || !areas[l.AreaID] {
-			return errors.New("invalid cleaning room link")
+			return nil, errors.New("invalid cleaning room link")
 		}
 	}
-	if err := s.store.ReplaceCleaningRoomLinks(ctx, id, links); err != nil {
-		return err
+	savedLinks, err := s.store.ReplaceCleaningRoomLinks(ctx, id, links)
+	if err != nil {
+		return nil, err
 	}
 	s.changed(id)
-	return nil
+	return savedLinks, nil
 }
 
 // Start requires a fresh server preparation and explicit identity for an interrupted task.
@@ -416,14 +417,14 @@ func (s *Service) ResetConsumable(ctx context.Context, id, name, origin string) 
 		return false
 	})
 }
-func (s *Service) SaveCalibration(ctx context.Context, c Calibration) error {
+func (s *Service) SaveCalibration(ctx context.Context, c Calibration) (*Calibration, error) {
 	if !finite(c.MapRotation) {
-		return errors.New("map rotation must be finite")
+		return nil, errors.New("map rotation must be finite")
 	}
 	c.MapRotation = math.Mod(math.Mod(c.MapRotation, 360)+360, 360)
 	snap, err := s.Snapshot(ctx, c.DeviceID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	valid := false
 	for _, m := range snap.Maps {
@@ -433,20 +434,21 @@ func (s *Service) SaveCalibration(ctx context.Context, c Calibration) error {
 		}
 	}
 	if !valid {
-		return errors.New("cleaning map changed; reload before aligning")
+		return nil, errors.New("cleaning map changed; reload before aligning")
 	}
 	id, revision, err := s.store.CleaningFloorplan(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if id != c.FloorplanID || revision != c.FloorplanRevision {
-		return errors.New("floor plan changed; reload before aligning")
+		return nil, errors.New("floor plan changed; reload before aligning")
 	}
 	if err := s.store.SaveCleaningCalibration(ctx, c); err != nil {
-		return err
+		return nil, err
 	}
 	s.changed(c.DeviceID)
-	return nil
+	c.Revision++
+	return &c, nil
 }
 func (s *Service) History(ctx context.Context, id, before string, limit int) ([]Task, error) {
 	if _, err := s.Snapshot(ctx, id); err != nil {

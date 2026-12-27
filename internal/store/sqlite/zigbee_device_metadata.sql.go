@@ -162,7 +162,7 @@ func (q *Queries) ListZigbeeFirmwareCandidates(ctx context.Context) ([]ZigbeeDev
 	return items, nil
 }
 
-const mergeZigbeeBridgeInfo = `-- name: MergeZigbeeBridgeInfo :one
+const mergeZigbeeBridgeInfo = `-- name: MergeZigbeeBridgeInfo :execrows
 INSERT INTO zigbee_device_metadata (
     device_id, bridge_adapter_type, bridge_firmware_version, bridge_channel,
     bridge_pan_id, bridge_extended_pan_id, bridge_zigbee2mqtt_version,
@@ -189,7 +189,6 @@ ON CONFLICT(device_id) DO UPDATE SET
     bridge_info_fingerprint = excluded.bridge_info_fingerprint,
     updated_at = CURRENT_TIMESTAMP
 WHERE zigbee_device_metadata.bridge_info_fingerprint != excluded.bridge_info_fingerprint
-RETURNING device_id
 `
 
 type MergeZigbeeBridgeInfoParams struct {
@@ -206,8 +205,8 @@ type MergeZigbeeBridgeInfoParams struct {
 	BridgeInfoFingerprint    string
 }
 
-func (q *Queries) MergeZigbeeBridgeInfo(ctx context.Context, arg MergeZigbeeBridgeInfoParams) (device.DeviceID, error) {
-	row := q.db.QueryRowContext(ctx, mergeZigbeeBridgeInfo,
+func (q *Queries) MergeZigbeeBridgeInfo(ctx context.Context, arg MergeZigbeeBridgeInfoParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, mergeZigbeeBridgeInfo,
 		arg.DeviceID,
 		arg.BridgeAdapterType,
 		arg.BridgeFirmwareVersion,
@@ -220,12 +219,13 @@ func (q *Queries) MergeZigbeeBridgeInfo(ctx context.Context, arg MergeZigbeeBrid
 		arg.BridgeConvertersVersion,
 		arg.BridgeInfoFingerprint,
 	)
-	var device_id device.DeviceID
-	err := row.Scan(&device_id)
-	return device_id, err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
-const mergeZigbeeOTAStatus = `-- name: MergeZigbeeOTAStatus :one
+const mergeZigbeeOTAStatus = `-- name: MergeZigbeeOTAStatus :execrows
 INSERT INTO zigbee_device_metadata (
     device_id, ota_state, ota_installed_version, ota_latest_version,
     ota_progress, ota_fingerprint
@@ -241,7 +241,6 @@ ON CONFLICT(device_id) DO UPDATE SET
     ota_fingerprint = excluded.ota_fingerprint,
     updated_at = CURRENT_TIMESTAMP
 WHERE zigbee_device_metadata.ota_fingerprint != excluded.ota_fingerprint
-RETURNING device_id
 `
 
 type MergeZigbeeOTAStatusParams struct {
@@ -253,8 +252,8 @@ type MergeZigbeeOTAStatusParams struct {
 	OtaFingerprint      string
 }
 
-func (q *Queries) MergeZigbeeOTAStatus(ctx context.Context, arg MergeZigbeeOTAStatusParams) (device.DeviceID, error) {
-	row := q.db.QueryRowContext(ctx, mergeZigbeeOTAStatus,
+func (q *Queries) MergeZigbeeOTAStatus(ctx context.Context, arg MergeZigbeeOTAStatusParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, mergeZigbeeOTAStatus,
 		arg.DeviceID,
 		arg.OtaState,
 		arg.OtaInstalledVersion,
@@ -262,12 +261,13 @@ func (q *Queries) MergeZigbeeOTAStatus(ctx context.Context, arg MergeZigbeeOTASt
 		arg.OtaProgress,
 		arg.OtaFingerprint,
 	)
-	var device_id device.DeviceID
-	err := row.Scan(&device_id)
-	return device_id, err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
-const upsertZigbeeBridgeMetadata = `-- name: UpsertZigbeeBridgeMetadata :one
+const upsertZigbeeBridgeMetadata = `-- name: UpsertZigbeeBridgeMetadata :execrows
 INSERT INTO zigbee_device_metadata (
     device_id, network_type, ieee_address, network_address, supported,
     interview_state, interview_completed, interviewing, description,
@@ -308,7 +308,6 @@ ON CONFLICT(device_id) DO UPDATE SET
     bridge_fingerprint = excluded.bridge_fingerprint,
     updated_at = CURRENT_TIMESTAMP
 WHERE zigbee_device_metadata.bridge_fingerprint != excluded.bridge_fingerprint
-RETURNING device_id
 `
 
 type UpsertZigbeeBridgeMetadataParams struct {
@@ -335,8 +334,8 @@ type UpsertZigbeeBridgeMetadataParams struct {
 	BridgeFingerprint     string
 }
 
-func (q *Queries) UpsertZigbeeBridgeMetadata(ctx context.Context, arg UpsertZigbeeBridgeMetadataParams) (device.DeviceID, error) {
-	row := q.db.QueryRowContext(ctx, upsertZigbeeBridgeMetadata,
+func (q *Queries) UpsertZigbeeBridgeMetadata(ctx context.Context, arg UpsertZigbeeBridgeMetadataParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, upsertZigbeeBridgeMetadata,
 		arg.DeviceID,
 		arg.NetworkType,
 		arg.IeeeAddress,
@@ -359,7 +358,8 @@ func (q *Queries) UpsertZigbeeBridgeMetadata(ctx context.Context, arg UpsertZigb
 		arg.DefinitionSupportsOta,
 		arg.BridgeFingerprint,
 	)
-	var device_id device.DeviceID
-	err := row.Scan(&device_id)
-	return device_id, err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }

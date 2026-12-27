@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "svelte-sonner";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { watchErrorToast } from "$lib/error-toast.svelte";
   import { onMount } from "svelte";
@@ -203,7 +204,8 @@
           apply(res.data.updateDreameConfig.config);
           guard.accept(res.data.updateDreameConfig.config);
           result = res.data.updateDreameConfig.application;
-          await cleaningStore.refresh(client);
+          if (result?.success === false) toast.warning(m.saved_connection_failed({}, options));
+          void cleaningStore.refresh(client).catch(() => {});
         }
       }
       for (const robot of cleaningStore.items) {
@@ -222,8 +224,8 @@
       const res = await client.mutation(TEST, { input: input() }).toPromise();
       if (res.error) throw res.error;
       result = res.data?.testDreameConnection ?? null;
-    } catch (e) {
-      error = graphqlErrorMessage(e, m.cleaning_failed({}, options));
+    } catch {
+      result = { success: false, code: "FAILED" };
     } finally {
       testing = false;
     }

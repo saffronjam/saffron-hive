@@ -27,7 +27,8 @@ func TestRunnerStart_PersistsLoopTimelineNonVolatile(t *testing.T) {
 	r := makeRunner(rec, st, newFakeReader(), nil)
 
 	target := deviceTarget("dev-1")
-	runID, err := r.Start(context.Background(), "loop", target)
+	runIDRecord, err := r.Start(context.Background(), "loop", target)
+	runID := runIDRecord.ID
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
@@ -154,7 +155,8 @@ func TestRunnerStart_UpsertCollapsesByTarget(t *testing.T) {
 	}
 	waitForActive(t, st, 1)
 
-	runB, err := r.Start(context.Background(), "b", target)
+	runBRecord, err := r.Start(context.Background(), "b", target)
+	runB := runBRecord.ID
 	if err != nil {
 		t.Fatalf("Start b: %v", err)
 	}
@@ -350,7 +352,7 @@ func TestRunnerHydrate_SkipsDeletedEffect(t *testing.T) {
 	}
 }
 
-func TestRunnerStart_ToleratesPersistenceFailure(t *testing.T) {
+func TestRunnerStartRejectsPersistenceFailure(t *testing.T) {
 	rec := newRecorder()
 	st := newFakeStore()
 	st.put(Effect{
@@ -365,18 +367,11 @@ func TestRunnerStart_ToleratesPersistenceFailure(t *testing.T) {
 	r := makeRunner(rec, st, newFakeReader(), nil)
 
 	target := deviceTarget("dev-1")
-	runID, err := r.Start(context.Background(), "e1", target)
-	if err != nil {
-		t.Fatalf("Start returned error despite persistence failure being expected to be swallowed: %v", err)
+	if _, err := r.Start(t.Context(), "e1", target); err == nil {
+		t.Fatal("expected persistence error")
 	}
-	if runID == "" {
-		t.Fatal("Start returned empty runID despite a persistence failure")
-	}
-	t.Cleanup(func() { r.Stop(target) })
-
-	waitFor(t, 1, func() int { return len(rec.commands()) }, "command published despite persistence failure")
-	if got := len(st.activeSnapshot()); got != 0 {
-		t.Errorf("persisted rows = %d, want 0 (upsert failed)", got)
+	if r.Stop(target) || len(rec.commands()) != 0 || len(st.activeSnapshot()) != 0 {
+		t.Fatal("uncommitted effect started")
 	}
 }
 

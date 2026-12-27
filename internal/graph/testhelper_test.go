@@ -2,11 +2,13 @@ package graph
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 
 	"github.com/99designs/gqlgen/graphql/handler"
@@ -17,6 +19,8 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/maintenance"
 	"github.com/saffronjam/saffron-hive/internal/output"
 	"github.com/saffronjam/saffron-hive/internal/outputowner"
+	"github.com/saffronjam/saffron-hive/internal/store"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 // testUser is the synthetic identity attached to every request from the
@@ -24,6 +28,18 @@ import (
 // successful token check, so existing resolver tests can call @auth-marked
 // fields (devices, scenes, etc.) without each test having to mint a token.
 var testUser = auth.Principal{ID: "test-user", Username: "test", Name: "Test"}
+
+var graphStoreTemplate = testdb.NewTemplate(store.Migrations, "migrations")
+
+func newGraphDatabase(t *testing.T) *sql.DB {
+	t.Helper()
+	db, err := graphStoreTemplate.Open(filepath.Join(t.TempDir(), "graph.db"), "_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	return db
+}
 
 type testEnv struct {
 	server       *httptest.Server

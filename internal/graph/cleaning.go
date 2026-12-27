@@ -115,17 +115,11 @@ func (r *Resolver) mapCleaningCalibration(ctx context.Context, c *cleaning.Calib
 	if c == nil {
 		return nil, nil
 	}
-	t, err := cleaning.Calibrate(c.Anchors)
-	if err != nil && len(c.Anchors) >= 2 {
+	result, err := cleaningCalibrationModel(c)
+	if err != nil {
 		return nil, err
 	}
-	if len(c.Anchors) < 2 {
-		t = cleaning.Transform{A: 1}
-	}
-	result := &model.CleaningCalibration{MapRotation: c.MapRotation, Enabled: c.Enabled, DeviceID: c.DeviceID, MapID: c.MapID, FloorplanID: c.FloorplanID, Revision: int(c.Revision), MapRevision: c.MapRevision, FloorplanRevision: int(c.FloorplanRevision), Anchors: []*model.CleaningAnchor{}, Transform: &model.CleaningTransform{A: t.A, B: t.B, X: t.X, Y: t.Y}}
-	for _, a := range c.Anchors {
-		result.Anchors = append(result.Anchors, &model.CleaningAnchor{Robot: &model.CleaningMapPoint{X: a.Robot.X, Y: a.Robot.Y}, Hive: &model.CleaningMapPoint{X: a.Hive.X, Y: a.Hive.Y}})
-	}
+	result.Valid = false
 	snap, err := r.Cleaning.Snapshot(ctx, c.DeviceID)
 	if err != nil {
 		return nil, err
@@ -162,4 +156,20 @@ func mapCleaningScope(scope cleaning.Scope) model.CleaningScope {
 		return model.CleaningScopeApartment
 	}
 	return model.CleaningScopeRooms
+}
+
+func cleaningCalibrationModel(c *cleaning.Calibration) (*model.CleaningCalibration, error) {
+	t, err := cleaning.Calibrate(c.Anchors)
+	if err != nil && len(c.Anchors) >= 2 {
+		return nil, err
+	}
+	if len(c.Anchors) < 2 {
+		t = cleaning.Transform{A: 1}
+	}
+	result := &model.CleaningCalibration{MapRotation: c.MapRotation, Enabled: c.Enabled, DeviceID: c.DeviceID, MapID: c.MapID, FloorplanID: c.FloorplanID, Revision: int(c.Revision), MapRevision: c.MapRevision, FloorplanRevision: int(c.FloorplanRevision), Anchors: []*model.CleaningAnchor{}, Transform: &model.CleaningTransform{A: t.A, B: t.B, X: t.X, Y: t.Y}}
+	for _, a := range c.Anchors {
+		result.Anchors = append(result.Anchors, &model.CleaningAnchor{Robot: &model.CleaningMapPoint{X: a.Robot.X, Y: a.Robot.Y}, Hive: &model.CleaningMapPoint{X: a.Hive.X, Y: a.Hive.Y}})
+	}
+	result.Valid = len(c.Anchors) >= 2
+	return result, nil
 }

@@ -225,6 +225,8 @@ type Color {
 }
 
 type Scene {
+  "Runtime outcome when a mutation requests live application."
+  application: ApplicationResult
   revision: Int!
   id: ID!
   name: String!
@@ -423,6 +425,8 @@ type ConfigurationValidation {
 }
 
 type AutomationGraph {
+  "Runtime outcome when a mutation requests live application."
+  application: ApplicationResult
   revision: Int!
   id: ID!
   name: String!
@@ -1186,13 +1190,35 @@ input ChangePasswordInput {
   newPassword: String!
 }
 
+enum MqttTransport {
+  TCP
+  TLS
+  WS
+  WSS
+}
+
+type DiscoveredMqttBroker {
+  name: String!
+  host: String!
+  address: String!
+  port: Int!
+  transport: MqttTransport!
+}
+
+type MqttBrokerDiscovery {
+  available: Boolean!
+  brokers: [DiscoveredMqttBroker!]!
+}
+
 type Zigbee2MqttConfig {
   revision: Int!
   broker: String!
+  """Advertised IP for a .local broker. Empty uses system name resolution."""
+  brokerIp: String!
   frontendUrl: String
   username: String!
   password: String!
-  useWss: Boolean!
+  transport: MqttTransport!
   enabled: Boolean!
   """
   Whether a topology scan runs automatically every day at scanHour:scanMinute.
@@ -1243,6 +1269,21 @@ enum ConnectionTestCode {
   TLS_FAILED
   UNREACHABLE
   FAILED
+}
+
+type ApplicationResult {
+  success: Boolean!
+}
+
+type AutomationDeletion {
+  count: Int!
+  application: ApplicationResult
+}
+
+type MaintenanceCompletion {
+  acceptedIds: [ID!]!
+  failedIds: [ID!]!
+  skippedIds: [ID!]!
 }
 
 type ConnectionTestResult {
@@ -1301,6 +1342,8 @@ type NetworkTopologyEvent {
 }
 
 type Setting {
+  "Runtime outcome when a mutation requests live application."
+  application: ApplicationResult
   revision: Int!
   key: String!
   value: String!
@@ -1420,10 +1463,11 @@ input RaiseAlarmInput {
 
 input Zigbee2MqttConfigInput {
   broker: String!
+  brokerIp: String! = ""
   frontendUrl: String
   username: String!
   password: String!
-  useWss: Boolean!
+  transport: MqttTransport!
   enabled: Boolean!
   """Enabling requires scanHour and scanMinute to be set."""
   scanScheduleEnabled: Boolean!
@@ -1838,13 +1882,15 @@ type Mutation {
   restoreDevice(id: ID!): Device! @auth
   batchDeleteDevices(ids: [ID!]!): Int! @auth
   batchRestoreDevices(ids: [ID!]!): Int! @auth
-  setTargetState(target: CommandTargetInput!, state: DeviceStateInput!): Boolean! @auth(allowGuest: true)
-  setDeviceConfiguration(deviceId: ID!, settings: [DeviceAttributeValueInput!]!): Boolean! @auth
+  "Operation ID of the accepted request."
+  setTargetState(target: CommandTargetInput!, state: DeviceStateInput!): ID! @auth(allowGuest: true)
+  "Operation ID of the accepted request."
+  setDeviceConfiguration(deviceId: ID!, settings: [DeviceAttributeValueInput!]!): ID! @auth
   """
   Run one write-only device command, such as identify or restart. The command
   is delivered once; the device reports nothing back.
   """
-  runDeviceCommand(deviceId: ID!, capability: String!, value: String!): Boolean! @auth
+  runDeviceCommand(deviceId: ID!, capability: String!, value: String!): ID! @auth
   """
   Simulate a device-fired action by publishing a synthetic
   EventDeviceActionFired on the in-process event bus. Automations listening
@@ -1859,7 +1905,7 @@ type Mutation {
   deleteScene(id: ID!): Boolean! @auth
   createAutomation(input: CreateAutomationInput!): AutomationGraph! @auth
   updateAutomation(id: ID!, input: UpdateAutomationInput!): AutomationGraph! @auth
-  deleteAutomation(id: ID!): Boolean! @auth
+  deleteAutomation(id: ID!): AutomationDeletion! @auth
   toggleAutomation(id: ID!, enabled: Boolean!, expectedRevision: Int!): AutomationGraph! @auth
   """
   Fires a trigger node immediately inside its enabled automation. The trigger's
@@ -1897,6 +1943,8 @@ type Mutation {
   placements with the input's sets in one transaction. Returns the saved plan.
   """
   updateFloorplan(input: UpdateFloorplanInput!): Floorplan! @auth
+  """Browse MQTT services on the Hive server's LAN without connecting."""
+  discoverMqttBrokers: MqttBrokerDiscovery! @auth
   updateZigbee2MqttConfig(input: Zigbee2MqttConfigInput!, expectedRevision: Int!): Zigbee2MqttConfigResult! @auth
   testZigbee2MqttConnection(input: Zigbee2MqttConfigInput!): ConnectionTestResult! @auth
   """
@@ -1952,7 +2000,7 @@ type Mutation {
   deleteAlarm(alarmId: ID!): Boolean! @auth
 
   batchDeleteScenes(ids: [ID!]!): Int! @auth
-  batchDeleteAutomations(ids: [ID!]!): Int! @auth
+  batchDeleteAutomations(ids: [ID!]!): AutomationDeletion! @auth
   batchDeleteGroups(ids: [ID!]!): Int! @auth
   batchDeleteRooms(ids: [ID!]!): Int! @auth
   batchDeleteEffects(ids: [ID!]!): Int! @auth
@@ -1962,7 +2010,7 @@ type Mutation {
   """
   markDevicesSeen(ids: [ID!]!): Int! @auth
   batchDeleteAlarms(alarmIds: [ID!]!): Int! @auth
-  completeMaintenanceTasks(ids: [ID!]!): [ID!]! @auth
+  completeMaintenanceTasks(ids: [ID!]!): MaintenanceCompletion! @auth
   """
   Deletes the specified users. The currently authenticated user is silently
   skipped if present in the list. Returns the number of users actually deleted.

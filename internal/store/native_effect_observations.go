@@ -59,19 +59,16 @@ func (s *DB) ListNativeEffectObservations(ctx context.Context) ([]NativeEffectOb
 
 // UpsertNativeEffectObservation records a definitive learned result and reports whether it changed.
 func (s *DB) UpsertNativeEffectObservation(ctx context.Context, params UpsertNativeEffectObservationParams) (bool, error) {
-	_, err := s.q.UpsertNativeEffectObservation(ctx, sqlite.UpsertNativeEffectObservationParams{
+	n, err := s.q.UpsertNativeEffectObservation(ctx, sqlite.UpsertNativeEffectObservationParams{
 		DeviceID:            string(params.DeviceID),
 		EffectName:          params.EffectName,
 		Result:              params.Result,
 		EvidenceFingerprint: params.EvidenceFingerprint,
 	})
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
 	if err != nil {
 		return false, fmt.Errorf("upsert native effect observation: %w", err)
 	}
-	return true, nil
+	return n > 0, nil
 }
 
 // DeleteNativeEffectObservation removes a learned result for one device and effect.

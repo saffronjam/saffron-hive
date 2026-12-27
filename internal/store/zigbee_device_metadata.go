@@ -33,7 +33,7 @@ func (s *DB) UpsertZigbeeBridgeMetadata(ctx context.Context, metadata zigbeemeta
 		definition = *metadata.Definition
 	}
 	ieeeAddress := optionalNonEmptyString(metadata.IEEEAddress)
-	_, err := s.q.UpsertZigbeeBridgeMetadata(ctx, sqlite.UpsertZigbeeBridgeMetadataParams{
+	n, err := s.q.UpsertZigbeeBridgeMetadata(ctx, sqlite.UpsertZigbeeBridgeMetadataParams{
 		DeviceID: metadata.DeviceID, NetworkType: metadata.NetworkType,
 		IeeeAddress: ieeeAddress, NetworkAddress: metadata.NetworkAddress,
 		Supported: metadata.Supported, InterviewState: metadata.InterviewState,
@@ -46,13 +46,10 @@ func (s *DB) UpsertZigbeeBridgeMetadata(ctx context.Context, metadata zigbeemeta
 		DefinitionIcon: definition.Icon, DefinitionSupportsOta: definition.SupportsOTA,
 		BridgeFingerprint: metadata.BridgeFingerprint,
 	})
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
 	if err != nil {
 		return false, fmt.Errorf("upsert zigbee bridge metadata: %w", err)
 	}
-	return true, nil
+	return n > 0, nil
 }
 
 // MergeZigbeeBridgeInfo merges coordinator and network diagnostics while
@@ -60,7 +57,7 @@ func (s *DB) UpsertZigbeeBridgeMetadata(ctx context.Context, metadata zigbeemeta
 func (s *DB) MergeZigbeeBridgeInfo(ctx context.Context, id device.DeviceID, info zigbeemetadata.BridgeInfo) (bool, error) {
 	metadata := zigbeemetadata.Normalize(zigbeemetadata.Metadata{BridgeInfo: &info})
 	info = *metadata.BridgeInfo
-	_, err := s.q.MergeZigbeeBridgeInfo(ctx, sqlite.MergeZigbeeBridgeInfoParams{
+	n, err := s.q.MergeZigbeeBridgeInfo(ctx, sqlite.MergeZigbeeBridgeInfoParams{
 		DeviceID: id, BridgeAdapterType: info.AdapterType,
 		BridgeFirmwareVersion: info.FirmwareVersion,
 		BridgeChannel:         intPtrToNullInt64(info.Channel), BridgePanID: info.PANID,
@@ -71,33 +68,27 @@ func (s *DB) MergeZigbeeBridgeInfo(ctx context.Context, id device.DeviceID, info
 		BridgeConvertersVersion:  info.ZigbeeHerdsmanConvertersVersion,
 		BridgeInfoFingerprint:    info.Fingerprint,
 	})
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
 	if err != nil {
 		return false, fmt.Errorf("merge zigbee bridge info: %w", err)
 	}
-	return true, nil
+	return n > 0, nil
 }
 
 // MergeZigbeeOTAStatus merges OTA state while retaining bridge-owned fields. It
 // reports whether the stored value changed.
 func (s *DB) MergeZigbeeOTAStatus(ctx context.Context, id device.DeviceID, status zigbeemetadata.OTAStatus) (bool, error) {
 	metadata := zigbeemetadata.Normalize(zigbeemetadata.Metadata{OTA: status})
-	_, err := s.q.MergeZigbeeOTAStatus(ctx, sqlite.MergeZigbeeOTAStatusParams{
+	n, err := s.q.MergeZigbeeOTAStatus(ctx, sqlite.MergeZigbeeOTAStatusParams{
 		DeviceID: id, OtaState: metadata.OTA.State,
 		OtaInstalledVersion: metadata.OTA.InstalledVersion,
 		OtaLatestVersion:    metadata.OTA.LatestVersion,
 		OtaProgress:         metadata.OTA.Progress,
 		OtaFingerprint:      metadata.OTAFingerprint,
 	})
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
 	if err != nil {
 		return false, fmt.Errorf("merge zigbee OTA status: %w", err)
 	}
-	return true, nil
+	return n > 0, nil
 }
 
 // ListZigbeeFirmwareCandidates returns OTA-capable devices with a concrete

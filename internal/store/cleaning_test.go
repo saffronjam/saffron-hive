@@ -123,10 +123,10 @@ func TestCleaningLinksRejectConcurrentEditsAndRollback(t *testing.T) {
 		t.Fatal(err)
 	}
 	links := cleaning.RoomLinks{MapID: "map1", MapRevision: "geometry1", Links: []cleaning.RoomLink{{RoomID: room.ID, AreaID: "1"}}}
-	if err := s.ReplaceCleaningRoomLinks(ctx, "dev-1", links); err != nil {
+	if _, err := s.ReplaceCleaningRoomLinks(ctx, "dev-1", links); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.ReplaceCleaningRoomLinks(ctx, "dev-1", links); !errors.Is(err, ErrRevisionConflict) {
+	if _, err := s.ReplaceCleaningRoomLinks(ctx, "dev-1", links); !errors.Is(err, ErrRevisionConflict) {
 		t.Fatalf("stale link edit accepted: %v", err)
 	}
 	restored, err := s.GetCleaningRoomLinks(ctx, "dev-1")
@@ -135,7 +135,7 @@ func TestCleaningLinksRejectConcurrentEditsAndRollback(t *testing.T) {
 	}
 	broken := restored[0]
 	broken.Links = []cleaning.RoomLink{{RoomID: "missing-room", AreaID: "2"}}
-	if err := s.ReplaceCleaningRoomLinks(ctx, "dev-1", broken); err == nil {
+	if _, err := s.ReplaceCleaningRoomLinks(ctx, "dev-1", broken); err == nil {
 		t.Fatal("missing room accepted")
 	}
 	restored, err = s.GetCleaningRoomLinks(ctx, "dev-1")

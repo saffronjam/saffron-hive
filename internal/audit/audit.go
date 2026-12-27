@@ -4,6 +4,7 @@ package audit
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/url"
 	"slices"
 	"strings"
@@ -221,6 +222,15 @@ func RunContext(ctx context.Context, kind, id string) context.Context {
 type RunRecorder interface {
 	BeginAudit(context.Context, string, string) (context.Context, error)
 	FinishAudit(context.Context, string) error
+}
+
+// Finish records an outcome after the operation has run. The caller must
+// preserve the operation's result because its effects can already be visible.
+func Finish(ctx context.Context, recorder RunRecorder, status string, logger *slog.Logger) {
+	if err := recorder.FinishAudit(context.WithoutCancel(ctx), status); err != nil {
+		origin := FromContext(ctx)
+		logger.Error("Failed to record audit outcome", "operation_id", origin.OperationID, "source", origin.Source, "status", status, "error", err)
+	}
 }
 
 func secretName(name string) bool {

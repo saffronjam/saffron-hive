@@ -11,7 +11,9 @@ import (
 // CreateEffect inserts a new effect (and its initial tracks + clips, if any)
 // atomically and returns the resulting row.
 func (s *DB) CreateEffect(ctx context.Context, params CreateEffectParams) (Effect, error) {
-	err := s.execTx(ctx, func(q *sqlite.Queries) error {
+	var result Effect
+	err := s.atomic(ctx, func(tx *DB) error {
+		q := tx.q
 		if err := q.CreateEffect(ctx, sqlite.CreateEffectParams{
 			ID:         params.ID,
 			Name:       params.Name,
@@ -47,12 +49,14 @@ func (s *DB) CreateEffect(ctx context.Context, params CreateEffectParams) (Effec
 				}
 			}
 		}
-		return nil
+		var readErr error
+		result, readErr = tx.GetEffect(ctx, params.ID)
+		return readErr
 	})
 	if err != nil {
 		return Effect{}, fmt.Errorf("create effect: %w", err)
 	}
-	return s.GetEffect(ctx, params.ID)
+	return result, nil
 }
 
 // GetEffect retrieves an effect by its ID, including its ordered track + clip

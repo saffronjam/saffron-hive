@@ -1,11 +1,14 @@
 package zigbee
 
 import (
+	"crypto/tls"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
-	mqtt "github.com/eclipse/paho.mqtt.golang"
+	paho "github.com/eclipse/paho.mqtt.golang"
+	"github.com/saffronjam/saffron-hive/internal/mqtt"
 )
 
 // readyTimeout bounds how long Connect will block waiting for the first
@@ -22,7 +25,7 @@ const maxReconnectInterval = 30 * time.Second
 
 // PahoClient wraps the paho MQTT client to implement MQTTClient.
 type PahoClient struct {
-	client   mqtt.Client
+	client   paho.Client
 	clientID string
 
 	mu        sync.Mutex
@@ -39,27 +42,28 @@ type pahoSub struct {
 
 // PahoConfig holds the configuration for creating a PahoClient.
 type PahoConfig struct {
-	Broker   string
-	Username string
-	Password string
-	UseWSS   bool
-	ClientID string
+	Broker    string
+	BrokerIP  string
+	Username  string
+	Password  string
+	Transport mqtt.Transport
+	ClientID  string
 }
 
 // NewPahoClient creates a new PahoClient from the given configuration.
-func NewPahoClient(cfg PahoConfig) *PahoClient {
-	scheme := "tcp"
-	if cfg.UseWSS {
-		scheme = "wss"
+func NewPahoClient(cfg PahoConfig) (*PahoClient, error) {
+	address, serverName, err := cfg.Transport.DialTarget(cfg.Broker, cfg.BrokerIP)
+	if err != nil {
+		return nil, err
 	}
-	brokerURL := fmt.Sprintf("%s://%s", scheme, cfg.Broker)
+	brokerURL := strings.ToLower(string(cfg.Transport)) + "://" + address
 
 	p := &PahoClient{
 		clientID:  cfg.ClientID,
 		connected: make(chan struct{}, 1),
 	}
 
-	opts := mqtt.NewClientOptions().
+	opts := paho.NewClientOptions().
 		AddBroker(brokerURL).
 		SetClientID(cfg.ClientID).
 		SetAutoReconnect(true).
@@ -69,6 +73,9 @@ func NewPahoClient(cfg PahoConfig) *PahoClient {
 		SetOnConnectHandler(p.onConnect).
 		SetConnectionLostHandler(p.onConnectionLost)
 
+	if cfg.Transport == mqtt.TLS && serverName != "" {
+		opts.SetTLSConfig(&tls.Config{ServerName: serverName, MinVersion: tls.VersionTLS12})
+	}
 	if cfg.Username != "" {
 		opts.SetUsername(cfg.Username)
 	}
@@ -76,8 +83,8 @@ func NewPahoClient(cfg PahoConfig) *PahoClient {
 		opts.SetPassword(cfg.Password)
 	}
 
-	p.client = mqtt.NewClient(opts)
-	return p
+	p.client = paho.NewClient(opts)
+	return p, nil
 }
 
 // onConnect runs on every successful (re)connection. It (re)subscribes all
@@ -90,14 +97,14 @@ func NewPahoClient(cfg PahoConfig) *PahoClient {
 // If a subscribe fails, the connection is considered not-yet-ready: we do
 // NOT signal p.connected and instead let paho's auto-reconnect cycle fire
 // us again on a fresh transport. Connect() bounds the wait with readyTimeout.
-func (p *PahoClient) onConnect(c mqtt.Client) {
+func (p *PahoClient) onConnect(c paho.Client) {
 	p.mu.Lock()
 	subs := append([]pahoSub(nil), p.subs...)
 	p.mu.Unlock()
 
 	for _, s := range subs {
 		cb := s.callback
-		token := c.Subscribe(s.topic, s.qos, func(_ mqtt.Client, msg mqtt.Message) {
+		token := c.Subscribe(s.topic, s.qos, func(_ paho.Client, msg paho.Message) {
 			cb(&pahoMessage{msg: msg})
 		})
 		token.Wait()
@@ -120,7 +127,7 @@ func (p *PahoClient) onConnect(c mqtt.Client) {
 // re-establish repeatedly while every publish silently succeeds, since paho
 // discards QoS 0 messages handed to it mid-reconnect. A broker evicting a
 // duplicate client ID surfaces here as a stream of losses on both processes.
-func (p *PahoClient) onConnectionLost(_ mqtt.Client, err error) {
+func (p *PahoClient) onConnectionLost(_ paho.Client, err error) {
 	logger.Warn("mqtt connection lost, reconnecting", "client_id", p.clientID, "error", err)
 	p.notifyConnectionState(false)
 }
@@ -193,7 +200,7 @@ func (p *PahoClient) Subscribe(topic string, qos byte, callback MessageHandler) 
 		return nil
 	}
 
-	token := p.client.Subscribe(topic, qos, func(_ mqtt.Client, msg mqtt.Message) {
+	token := p.client.Subscribe(topic, qos, func(_ paho.Client, msg paho.Message) {
 		callback(&pahoMessage{msg: msg})
 	})
 	token.Wait()
@@ -208,7 +215,7 @@ func (p *PahoClient) Publish(topic string, qos byte, retained bool, payload []by
 }
 
 type pahoMessage struct {
-	msg mqtt.Message
+	msg paho.Message
 }
 
 func (m *pahoMessage) Topic() string   { return m.msg.Topic() }

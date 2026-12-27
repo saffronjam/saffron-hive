@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -70,61 +71,67 @@ func (s *Service) Evaluate(ctx context.Context) error {
 	return s.evaluateLocked(ctx)
 }
 
-// Complete acknowledges active tasks and confirms supported consumable resets.
-func (s *Service) Complete(ctx context.Context, ids []string, userID string) ([]string, error) {
+type Completion struct {
+	Accepted, Failed, Skipped []string
+}
+
+// Complete accounts for each distinct task, including independent provider resets.
+func (s *Service) Complete(ctx context.Context, ids []string, userID string) Completion {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	active := make(map[string]Task, len(s.tasks))
 	for _, task := range s.tasks {
 		active[task.ID] = task
 	}
-	seen := map[string]struct{}{}
-	accepted := make([]string, 0, len(ids))
-	rows := make([]store.InsertMaintenanceAcknowledgementParams, 0, len(ids))
+	var result Completion
+	seen := map[string]bool{}
+	var rows []store.InsertMaintenanceAcknowledgementParams
+	var local []string
 	completedAt := s.now()
 	for _, id := range ids {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
 		task, ok := active[id]
 		if !ok {
+			result.Skipped = append(result.Skipped, id)
 			continue
 		}
-		if _, duplicate := seen[id]; duplicate {
-			continue
-		}
-		seen[id] = struct{}{}
 		if task.Kind == KindCleaning {
-			if !task.CanComplete || task.Device == nil || task.Context == nil || s.cleaning == nil {
-				return nil, fmt.Errorf("cleaning maintenance cannot be completed while the vacuum is unavailable")
+			if !task.CanComplete || task.Device == nil || task.Context == nil || s.cleaning == nil || ctx.Err() != nil {
+				result.Failed = append(result.Failed, id)
+				continue
 			}
 			if err := s.cleaning.ResetConsumable(ctx, string(task.Device.ID), *task.Context, device.OriginKindUser); err != nil {
-				return nil, err
+				result.Failed = append(result.Failed, id)
+			} else {
+				result.Accepted = append(result.Accepted, id)
 			}
-			accepted = append(accepted, id)
 			continue
 		}
-		accepted = append(accepted, id)
-		rows = append(rows, store.InsertMaintenanceAcknowledgementParams{
-			TaskKey: task.TaskKey, ConditionFingerprint: task.ConditionFingerprint,
-			CompletedAt: completedAt, CompletedBy: &userID,
-		})
-	}
-	if len(rows) == 0 && len(accepted) == 0 {
-		return []string{}, nil
+		local = append(local, id)
+		rows = append(rows, store.InsertMaintenanceAcknowledgementParams{TaskKey: task.TaskKey, ConditionFingerprint: task.ConditionFingerprint, CompletedAt: completedAt, CompletedBy: &userID})
 	}
 	if len(rows) > 0 {
 		if err := s.store.InsertMaintenanceAcknowledgements(ctx, rows); err != nil {
-			return nil, err
+			result.Failed = append(result.Failed, local...)
+		} else {
+			result.Accepted = append(result.Accepted, local...)
 		}
 	}
-	if err := s.evaluateLocked(ctx); err != nil {
-		remaining := s.tasks[:0]
-		for _, task := range s.tasks {
-			if _, remove := seen[task.ID]; !remove {
-				remaining = append(remaining, task)
+	if len(result.Accepted) > 0 {
+		if err := s.evaluateLocked(ctx); err != nil {
+			remaining := s.tasks[:0]
+			for _, task := range s.tasks {
+				if !slices.Contains(result.Accepted, task.ID) {
+					remaining = append(remaining, task)
+				}
 			}
+			s.setTasksLocked(remaining)
 		}
-		s.setTasksLocked(remaining)
 	}
-	return accepted, nil
+	return result
 }
 
 func (s *Service) evaluateLocked(ctx context.Context) error {

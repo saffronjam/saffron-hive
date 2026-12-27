@@ -219,17 +219,18 @@ type runnerEffectController struct {
 	stops  []effect.Target
 }
 
-func (c *runnerEffectController) Start(_ context.Context, id string, _ effect.Target) (string, error) {
+func (c *runnerEffectController) Start(_ context.Context, id string, _ effect.Target) (effect.ActiveEffectRecord, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.next++
 	runID := id + "-run-" + time.Unix(int64(c.next), 0).Format("05")
 	c.starts = append(c.starts, runID)
-	return runID, nil
+	return effect.ActiveEffectRecord{ID: runID}, nil
 }
 
 func (c *runnerEffectController) StartNative(_ context.Context, name string, target effect.Target) (string, error) {
-	return c.Start(context.Background(), name, target)
+	row, err := c.Start(context.Background(), name, target)
+	return row.ID, err
 }
 
 func (c *runnerEffectController) Stop(target effect.Target) bool {

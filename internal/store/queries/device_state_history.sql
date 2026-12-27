@@ -1,4 +1,4 @@
--- name: InsertStateSample :one
+-- name: InsertStateSample :execlastid
 INSERT INTO device_state_samples (device_id, field, numeric_value, text_value, recorded_at)
 VALUES (
     sqlc.arg('device_id'),
@@ -6,8 +6,7 @@ VALUES (
     sqlc.narg('numeric_value'),
     sqlc.narg('text_value'),
     CAST(sqlc.arg('recorded_at') AS TEXT)
-)
-RETURNING id;
+);
 
 -- name: LatestStateSample :one
 SELECT numeric_value, text_value

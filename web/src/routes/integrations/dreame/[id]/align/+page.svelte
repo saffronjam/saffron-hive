@@ -57,7 +57,7 @@
   const UPDATE = graphql(`
     mutation CleaningAlignmentSave($input: CleaningCalibrationInput!) {
       updateCleaningCalibration(input: $input) {
-        revision
+        ...CleaningCalibrationFields
       }
     }
   `);
@@ -163,6 +163,13 @@
   }
   const guard = createEditorRefresh({
     read,
+    fingerprint: (value) =>
+      JSON.stringify([
+        value?.mapId,
+        value?.floorplanRevision,
+        value?.data.cleaningCalibration?.revision,
+        value?.data.cleaningDevice.maps.map((m) => [m.id, m.revision]),
+      ]),
     apply,
     dirty: () => dirty,
     busy: () => saving || !loaded,
@@ -336,8 +343,13 @@
           },
         })
         .toPromise();
-      if (result.error) throw result.error;
-      const value = await read();
+      if (result.error || !result.data) throw result.error;
+      const saved = result.data.updateCleaningCalibration;
+      const value = {
+        data: { cleaningDevice: { maps }, cleaningCalibration: saved },
+        mapId: saved.mapId,
+        floorplanRevision: saved.floorplanRevision,
+      };
       apply(value);
       guard.accept(value);
     } catch (e) {

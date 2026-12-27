@@ -6,6 +6,9 @@
   import { getContextClient, subscriptionStore } from "@urql/svelte";
   import { toast } from "svelte-sonner";
   import { graphql } from "$lib/gql";
+  import { MqttTransport, type DiscoverMqttBrokersMutation } from "$lib/gql/graphql";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
+  import BrokerDiscovery from "./broker-discovery.svelte";
   import { onGraphQLRecovered } from "$lib/graphql/app-recovery";
   import { graphqlErrorMessage } from "$lib/graphql-error";
   import type { ConnectionResult } from "$lib/i18n/connection";
@@ -30,10 +33,11 @@
       zigbee2MqttConfig {
         revision
         broker
+        brokerIp
         frontendUrl
         username
         password
-        useWss
+        transport
         enabled
         scanScheduleEnabled
         scanHour
@@ -51,10 +55,11 @@
         config {
           revision
           broker
+          brokerIp
           frontendUrl
           username
           password
-          useWss
+          transport
           enabled
           scanScheduleEnabled
           scanHour
@@ -117,10 +122,11 @@
   type ConfigShape = {
     revision: number;
     broker: string;
+    brokerIp: string;
     frontendUrl?: string | null;
     username: string;
     password: string;
-    useWss: boolean;
+    transport: MqttTransport;
     enabled: boolean;
     scanScheduleEnabled: boolean;
     scanHour?: number | null;
@@ -139,11 +145,18 @@
   let savedRevision = $state(0);
   let testing = $state(false);
   let scanStartedAt = $state<Date | null>(null);
+  let transport = $state<MqttTransport>(MqttTransport.Tcp);
   let broker = $state("");
+  let advertised = $state<{ broker: string; ip: string } | null>(null);
+  const brokerIp = $derived(
+    advertised?.broker === broker.trim() &&
+      (transport === MqttTransport.Tcp || transport === MqttTransport.Tls)
+      ? advertised.ip
+      : "",
+  );
   let frontendUrl = $state("");
   let username = $state("");
   let password = $state("");
-  let useWss = $state(false);
   let enabled = $state(true);
   let scanScheduleEnabled = $state(false);
   let scanHour = $state<number | null>(null);
@@ -154,13 +167,44 @@
   let original = $state("");
   let storedPassword = $state(false);
   let testResult = $state<TestResult | null>(null);
+  let connectionVersion = 0;
+
+  function clearConnectionResult() {
+    connectionVersion++;
+    testResult = null;
+  }
+
+  const transportLabels = $derived({
+    [MqttTransport.Tcp]: m.zigbee_transport_tcp({}, messageOptions),
+    [MqttTransport.Tls]: m.zigbee_transport_tls({}, messageOptions),
+    [MqttTransport.Ws]: m.zigbee_transport_ws({}, messageOptions),
+    [MqttTransport.Wss]: m.zigbee_transport_wss({}, messageOptions),
+  });
+  let savedEndpoint = $state("");
+  const endpoint = $derived(JSON.stringify([broker.trim(), brokerIp, transport]));
+  const canKeepPassword = $derived(storedPassword && endpoint === savedEndpoint);
+  let usernameInput = $state<HTMLInputElement | null>(null);
+  function chooseBroker(
+    item: DiscoverMqttBrokersMutation["discoverMqttBrokers"]["brokers"][number],
+  ) {
+    broker = `${item.host}:${item.port}`;
+    advertised = item.host.endsWith(".local") ? { broker, ip: item.address } : null;
+    transport = item.transport;
+    username = "";
+    password = "";
+    storedPassword = false;
+    clearConnectionResult();
+    usernameInput?.focus();
+  }
 
   function snapshot(): string {
     return JSON.stringify({
+      storedPassword,
       broker,
+      brokerIp,
       frontendUrl,
       username,
-      useWss,
+      transport,
       enabled,
       scanScheduleEnabled,
       scanHour,
@@ -212,10 +256,11 @@
   function mutationInput() {
     return {
       broker: broker.trim(),
+      brokerIp,
       frontendUrl: frontendUrl.trim() || null,
       username: username.trim(),
-      password: secretToSend(password, storedPassword),
-      useWss,
+      password: secretToSend(password, canKeepPassword),
+      transport,
       enabled,
       scanScheduleEnabled,
       scanHour,
@@ -226,11 +271,14 @@
   }
 
   function applyConfig(config: ConfigShape | null | undefined) {
+    clearConnectionResult();
     savedRevision = config?.revision ?? 0;
     broker = config?.broker ?? "";
+    advertised = config?.brokerIp ? { broker, ip: config.brokerIp } : null;
     frontendUrl = config?.frontendUrl ?? "";
     username = config?.username ?? "";
-    useWss = config?.useWss ?? false;
+    transport = config?.transport ?? MqttTransport.Tcp;
+    savedEndpoint = endpoint;
     enabled = config?.enabled ?? true;
     scanScheduleEnabled = config?.scanScheduleEnabled ?? false;
     scanHour = config?.scanHour ?? null;
@@ -244,6 +292,7 @@
   }
 
   const refreshGuard = createEditorRefresh({
+    fingerprint: (value) => String(value?.revision ?? 0),
     read: async () => {
       const result = await client
         .query(ZIGBEE2MQTT_CONFIG_QUERY, {}, { requestPolicy: "network-only" })
@@ -276,7 +325,7 @@
   }
 
   async function saveConfig() {
-    if (refreshGuard.conflict) return;
+    if (refreshGuard.conflict || testing || saving) return;
     saving = true;
     try {
       const result = await client
@@ -289,6 +338,8 @@
       applyConfig(result.data?.updateZigbee2MqttConfig.config ?? null);
       refreshGuard.accept(result.data?.updateZigbee2MqttConfig.config ?? null);
       testResult = result.data?.updateZigbee2MqttConfig.application ?? null;
+      if (testResult?.success === false)
+        toast.warning(m.saved_connection_failed({}, messageOptions));
     } catch (e) {
       toast.error(graphqlErrorMessage(e, m.zigbee_config_save_failed({}, messageOptions)));
     } finally {
@@ -297,22 +348,24 @@
   }
 
   async function testConnection() {
+    if (testing || saving) return;
+    const version = connectionVersion;
     testing = true;
+    let outcome: TestResult | null;
     try {
       const result = await client
         .mutation(TEST_ZIGBEE2MQTT_CONNECTION, {
           input: mutationInput(),
-          expectedRevision: savedRevision,
         })
         .toPromise();
       if (result.error) throw result.error;
-      testResult = result.data?.testZigbee2MqttConnection ?? null;
-    } catch (e) {
-      console.error(e);
-      testResult = { success: false, code: "FAILED", diagnostic: null };
+      outcome = result.data?.testZigbee2MqttConnection ?? null;
+    } catch {
+      outcome = { success: false, code: "FAILED" };
     } finally {
       testing = false;
     }
+    if (version === connectionVersion) testResult = outcome;
   }
 
   async function scanNetwork() {
@@ -357,6 +410,7 @@
         disabled:
           refreshGuard.conflict ||
           !isDirty ||
+          testing ||
           saving ||
           !hasBroker ||
           scheduleIncomplete ||
@@ -389,7 +443,7 @@
   />{/if}
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-  <section class="rounded-lg shadow-card bg-card p-6">
+  <section class="min-w-0 rounded-lg shadow-card bg-card p-6" inert={saving}>
     <div class="mb-6 flex items-center gap-3">
       <meta.icon class="size-10" />
       <div>
@@ -406,16 +460,85 @@
         >
       </div>
 
-      <div class="grid gap-1.5">
-        <label for="z2m-broker" class="text-sm font-medium"
-          >{m.zigbee_broker_address({}, messageOptions)}</label
-        >
+      <div class="grid min-w-0 gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <label for="z2m-broker" class="text-sm font-medium"
+            >{m.zigbee_broker_address({}, messageOptions)}</label
+          >
+          <BrokerDiscovery disabled={!loaded} {transportLabels} onchoose={chooseBroker} />
+        </div>
         <Input
           id="z2m-broker"
           bind:value={broker}
           disabled={!loaded}
           autocomplete="off"
           placeholder="mqtt.example.com:1883"
+          oninput={clearConnectionResult}
+        />
+        {#if brokerIp}
+          <p class="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            {m.zigbee_broker_ip({ address: brokerIp }, messageOptions)}
+          </p>
+        {/if}
+      </div>
+
+      <div class="grid min-w-0 gap-1.5">
+        <label for="z2m-transport" class="text-sm font-medium"
+          >{m.zigbee_transport({}, messageOptions)}</label
+        >
+        <Select
+          type="single"
+          bind:value={transport}
+          disabled={!loaded}
+          onValueChange={clearConnectionResult}
+        >
+          <SelectTrigger id="z2m-transport" class="w-full"
+            >{transportLabels[transport]}</SelectTrigger
+          >
+          <SelectContent>
+            {#each Object.values(MqttTransport) as value (value)}
+              <SelectItem {value} label={transportLabels[value]} />
+            {/each}
+          </SelectContent>
+        </Select>
+        {#if hasBroker && (transport === MqttTransport.Tcp || transport === MqttTransport.Ws)}
+          <p class="text-xs text-muted-foreground">
+            {m.zigbee_plain_credentials({}, messageOptions)}
+          </p>
+        {/if}
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="z2m-username" class="text-sm font-medium"
+          >{m.zigbee_username({}, messageOptions)}</label
+        >
+        <Input
+          id="z2m-username"
+          bind:ref={usernameInput}
+          bind:value={username}
+          oninput={clearConnectionResult}
+          disabled={!loaded}
+          autocomplete="off"
+          placeholder={m.zigbee_optional({}, messageOptions)}
+        />
+      </div>
+
+      <div class="grid gap-1.5">
+        <label for="z2m-password" class="text-sm font-medium"
+          >{m.zigbee_password({}, messageOptions)}</label
+        >
+        <Input
+          id="z2m-password"
+          type="password"
+          bind:value={password}
+          oninput={clearConnectionResult}
+          disabled={!loaded}
+          autocomplete="new-password"
+          data-1p-ignore
+          data-lpignore="true"
+          placeholder={canKeepPassword
+            ? m.zigbee_password_keep({}, messageOptions)
+            : m.zigbee_optional({}, messageOptions)}
         />
       </div>
 
@@ -441,48 +564,10 @@
         {/if}
       </div>
 
-      <div class="grid gap-1.5">
-        <label for="z2m-username" class="text-sm font-medium"
-          >{m.zigbee_username({}, messageOptions)}</label
-        >
-        <Input
-          id="z2m-username"
-          bind:value={username}
-          disabled={!loaded}
-          autocomplete="off"
-          placeholder={m.zigbee_optional({}, messageOptions)}
-        />
-      </div>
-
-      <div class="grid gap-1.5">
-        <label for="z2m-password" class="text-sm font-medium"
-          >{m.zigbee_password({}, messageOptions)}</label
-        >
-        <Input
-          id="z2m-password"
-          type="password"
-          bind:value={password}
-          disabled={!loaded}
-          autocomplete="new-password"
-          data-1p-ignore
-          data-lpignore="true"
-          placeholder={storedPassword
-            ? m.zigbee_password_keep({}, messageOptions)
-            : m.zigbee_optional({}, messageOptions)}
-        />
-      </div>
-
-      <div class="flex items-center gap-3 min-h-9">
-        <Switch id="z2m-use-wss" bind:checked={useWss} disabled={!loaded} />
-        <label for="z2m-use-wss" class="text-sm font-medium"
-          >{m.zigbee_use_wss({}, messageOptions)}</label
-        >
-      </div>
-
       <ConnectionTest
         label={m.zigbee_check_connection({}, messageOptions)}
         {testing}
-        disabled={!loaded || !hasBroker || frontendUrlError !== ""}
+        disabled={!loaded || saving || !hasBroker || frontendUrlError !== ""}
         result={testResult}
         ontest={testConnection}
       />

@@ -228,3 +228,16 @@ func TestAssistantCreateIncludesIdentityForNarrowSelections(t *testing.T) {
 		t.Fatalf("missing created identity: %+v", view.Actions[0].Targets)
 	}
 }
+
+func TestAssistantSeesApplicationFailureWithNarrowSelection(t *testing.T) {
+	g, env, ctx := testAssistantGateway(t)
+	env.resolver.AutomationClock = unavailableRuntime{}
+	result, err := g.Execute(ctx, assistant.Operation{
+		Field:     "updateSetting",
+		Arguments: json.RawMessage(`{"key":"timezone","value":"UTC","expectedRevision":0}`),
+		Selection: "revision",
+	}, nil)
+	if err != nil || !strings.Contains(result.Public, `"revision":1`) || !strings.Contains(result.Public, `"success":false`) {
+		t.Fatalf("time zone update: %+v %v", result, err)
+	}
+}

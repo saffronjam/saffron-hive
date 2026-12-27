@@ -42,7 +42,7 @@ type AlarmRaiser interface {
 // EffectRunner is the narrow surface the automation action executor needs to
 // start and stop effect runs. *effect.Runner satisfies it implicitly.
 type EffectRunner interface {
-	Start(ctx context.Context, effectID string, target effect.Target) (string, error)
+	Start(ctx context.Context, effectID string, target effect.Target) (effect.ActiveEffectRecord, error)
 	StartNative(ctx context.Context, nativeName string, target effect.Target) (string, error)
 	Stop(target effect.Target) bool
 }

@@ -42,3 +42,30 @@ func TestRegistryChangesRetainIntegrationAttribution(t *testing.T) {
 		t.Fatalf("registry snapshots are incomplete: %+v", rows)
 	}
 }
+
+func TestRegistrySyncReportsCommittedDeviceOnAuditFinishError(t *testing.T) {
+	db, err := registryAuditTemplate.Open(filepath.Join(t.TempDir(), "registry.db"), "_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if _, err := db.Exec(`CREATE TRIGGER reject_finish BEFORE UPDATE OF status ON audit_operations
+		BEGIN SELECT RAISE(ABORT, 'cannot finish audit'); END`); err != nil {
+		t.Fatal(err)
+	}
+	s := store.New(db)
+	dev := device.Device{ID: "lamp", FriendlyName: "Lamp", Source: device.SourceZigbee2MQTT, Type: device.Light}
+	if err := persistDeviceRegistryEvent(t.Context(), eventbus.Event{Type: eventbus.EventDeviceSynced, Payload: dev}, s); err != nil {
+		t.Errorf("device sync: %v", err)
+	}
+	if saved, err := s.GetDevice(t.Context(), dev.ID); err != nil || saved.FriendlyName != dev.FriendlyName {
+		t.Fatalf("saved device = %+v, %v", saved, err)
+	}
+	if err := s.RecoverAudit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	var pending int
+	if err := db.QueryRow("SELECT count(*) FROM audit_pending_outcomes WHERE status='succeeded'").Scan(&pending); err != nil || pending != 1 {
+		t.Fatalf("pending outcomes %d, %v", pending, err)
+	}
+}

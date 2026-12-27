@@ -104,10 +104,16 @@ func StartApp(ctx context.Context, brokerURL string) (*App, error) {
 	)
 	go zigbeemetadata.RunPersister(appCtx, bus, zigbeeMetadataCh, sqlStore)
 
-	mqttClient := zigbee.NewPahoClient(zigbee.PahoConfig{
-		Broker:   brokerURL,
-		ClientID: "saffron-hive-e2e",
+	mqttClient, err := zigbee.NewPahoClient(zigbee.PahoConfig{
+		Broker:    brokerURL,
+		Transport: "TCP",
+		ClientID:  "saffron-hive-e2e",
 	})
+	if err != nil {
+		cancel()
+		_ = db.Close()
+		return nil, err
+	}
 
 	adapter := zigbee.NewZigbeeAdapter(mqttClient, bus, memStore, memStore)
 

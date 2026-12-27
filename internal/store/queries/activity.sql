@@ -12,15 +12,14 @@
 --   - IIF(lim > 0, lim, -1): single-query optional LIMIT; SQLite treats -1 as
 --     unbounded.
 
--- name: InsertActivityEvent :one
+-- name: InsertActivityEvent :execlastid
 INSERT INTO activity_events (
     type, timestamp, payload_json,
     device_id, device_name, device_type, room_id, room_name,
     scene_id, scene_name,
     automation_id, automation_name,
     webhook_id, webhook_name
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-RETURNING id;
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: QueryActivityEvents :many
 SELECT id, type, timestamp, payload_json,

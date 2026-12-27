@@ -119,15 +119,15 @@ func (s *DB) UpdateWebhookEndpoint(ctx context.Context, params UpdateWebhookEndp
 }
 
 // UpdateWebhookEndpointSecretHash rotates an endpoint credential.
-func (s *DB) UpdateWebhookEndpointSecretHash(ctx context.Context, id, secretHash string) error {
-	return s.atomic(ctx, func(s *DB) error {
+func (s *DB) UpdateWebhookEndpointSecretHash(ctx context.Context, id, secretHash string) (WebhookEndpoint, error) {
+	return writeTx(s, ctx, func(s *DB) (WebhookEndpoint, error) {
 		if err := s.q.UpdateWebhookEndpointSecretHash(ctx, sqlite.UpdateWebhookEndpointSecretHashParams{
 			SecretHash: secretHash,
 			ID:         id,
 		}); err != nil {
-			return fmt.Errorf("rotate webhook endpoint secret: %w", err)
+			return WebhookEndpoint{}, fmt.Errorf("rotate webhook endpoint secret: %w", err)
 		}
-		return nil
+		return s.GetWebhookEndpoint(ctx, id)
 	})
 }
 

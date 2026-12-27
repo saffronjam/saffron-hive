@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/saffronjam/saffron-hive/internal/graph/model"
 	"strconv"
 	"strings"
 	"time"
@@ -12,6 +11,7 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/saffronjam/saffron-hive/internal/audit"
 	"github.com/saffronjam/saffron-hive/internal/auth"
+	"github.com/saffronjam/saffron-hive/internal/graph/model"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/vektah/gqlparser/v2/ast"
 	"github.com/vektah/gqlparser/v2/parser"
@@ -33,35 +33,42 @@ func (r *Resolver) auditMutation(ctx context.Context, next graphql.Resolver) (an
 		return next(ctx)
 	}
 	o := audit.FromContext(ctx)
-	if o.OperationID != "" {
+	if o.OperationID != "" && o.Source != "assistant" {
 		return next(ctx)
 	}
-	if p, ok := auth.PrincipalFromContext(ctx); ok {
-		o.ActorID = p.ID
-		o.ActorName = p.Name
-		if o.ActorName == "" {
-			o.ActorName = p.Username
+	if o.OperationID == "" {
+		if p, ok := auth.PrincipalFromContext(ctx); ok {
+			o.ActorID = p.ID
+			o.ActorName = p.Name
+			if o.ActorName == "" {
+				o.ActorName = p.Username
+			}
+			o.Source = "human"
+		} else {
+			o.Source = "anonymous"
+			o.ActorName = "Unauthenticated"
 		}
-		o.Source = "human"
-	} else {
-		o.Source = "anonymous"
-		o.ActorName = "Unauthenticated"
-	}
-	ctx = audit.WithOrigin(ctx, o)
-	proposal := "{}"
-	if !strings.Contains(fc.Field.Name, "Passkey") {
-		args, err := json.Marshal(fc.Field.ArgumentMap(graphql.GetOperationContext(ctx).Variables))
+		ctx = audit.WithOrigin(ctx, o)
+		proposal := "{}"
+		if !strings.Contains(fc.Field.Name, "Passkey") {
+			args, err := json.Marshal(fc.Field.ArgumentMap(graphql.GetOperationContext(ctx).Variables))
+			if err != nil {
+				return nil, err
+			}
+			proposal = string(audit.Sanitize(args))
+		}
+		var err error
+		ctx, err = r.Audit.BeginAudit(ctx, fc.Field.Name, proposal)
 		if err != nil {
 			return nil, err
 		}
-		proposal = string(audit.Sanitize(args))
 	}
-	ctx, err := r.Audit.BeginAudit(ctx, fc.Field.Name, proposal)
+	result, err := next(ctx)
 	if err != nil {
-		return nil, err
+		audit.Finish(ctx, r.Audit, "failed", graphLogger)
+		return result, err
 	}
-	result, callErr := next(ctx)
-	if payload, ok := result.(*model.AuthPayload); ok && callErr == nil && payload.User != nil {
+	if payload, ok := result.(*model.AuthPayload); ok && payload != nil && payload.User != nil {
 		verified := audit.FromContext(ctx)
 		verified.ActorID = payload.User.ID
 		verified.ActorName = payload.User.Name
@@ -73,27 +80,45 @@ func (r *Resolver) auditMutation(ctx context.Context, next graphql.Resolver) (an
 	case "startCleaning", "controlCleaning", "setTargetState", "setDeviceConfiguration", "runDeviceCommand", "applyScene", "runEffect", "runNativeEffect":
 		status = "accepted"
 	}
-	if callErr != nil {
-		status = "failed"
-	}
 	switch result := result.(type) {
+	case *model.MaintenanceCompletion:
+		if result != nil && len(result.FailedIds) > 0 {
+			status = "failed"
+			if len(result.AcceptedIds) > 0 {
+				status = "partial"
+			}
+		}
+	case *model.Setting:
+		if result != nil && result.Application != nil && !result.Application.Success {
+			status = "partial"
+		}
+	case *model.AutomationGraph:
+		if result != nil && result.Application != nil && !result.Application.Success {
+			status = "partial"
+		}
+	case *model.AutomationDeletion:
+		if result != nil && result.Application != nil && !result.Application.Success {
+			status = "partial"
+		}
+	case *model.Scene:
+		if result != nil && result.Application != nil && !result.Application.Success {
+			status = "partial"
+		}
 	case *model.Zigbee2MqttConfigResult:
-		if result.Application != nil && !result.Application.Success {
+		if result != nil && result.Application != nil && !result.Application.Success {
 			status = "partial"
 		}
 	case *model.DreameConfigResult:
-		if result.Application != nil && !result.Application.Success {
+		if result != nil && result.Application != nil && !result.Application.Success {
 			status = "partial"
 		}
 	case *model.TuyaConfigResult:
-		if result.Application != nil && !result.Application.Success {
+		if result != nil && result.Application != nil && !result.Application.Success {
 			status = "partial"
 		}
 	}
-	if err := r.Audit.FinishAudit(context.WithoutCancel(ctx), status); err != nil {
-		return nil, err
-	}
-	return result, callErr
+	audit.Finish(ctx, r.Audit, status, graphLogger)
+	return result, nil
 }
 
 func auditSequence(cursor *string) (int64, error) {
@@ -258,12 +283,11 @@ func (r *Resolver) AuditRejectedResponses(schema *ast.Schema) graphql.ResponseMi
 				origin.ActorName = p.Name
 			}
 			attempt, err := r.Audit.BeginAudit(audit.WithOrigin(ctx, origin), field.Name, "{}")
-			if err == nil {
-				err = r.Audit.FinishAudit(context.WithoutCancel(attempt), "denied")
-			}
 			if err != nil {
 				graphLogger.Error("Rejected operation audit failed", "error", err)
+				continue
 			}
+			audit.Finish(attempt, r.Audit, "denied", graphLogger)
 		}
 		return response
 	}

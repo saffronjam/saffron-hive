@@ -49,7 +49,7 @@ func (q *Queries) ClearUserAvatar(ctx context.Context, id string) error {
 const completeFirstPasswordChange = `-- name: CompleteFirstPasswordChange :execrows
 UPDATE users
 SET password_hash = ?1,
-    must_change_password = false
+    must_change_password = false, token_version = token_version + 1
 WHERE id = ?2 AND must_change_password = true
 `
 

@@ -42,7 +42,7 @@ type RunnerStore interface {
 
 // EffectController starts and stops explicit effect overrides.
 type EffectController interface {
-	Start(context.Context, string, effect.Target) (string, error)
+	Start(context.Context, string, effect.Target) (effect.ActiveEffectRecord, error)
 	StartNative(context.Context, string, effect.Target) (string, error)
 	Stop(effect.Target) bool
 }
@@ -157,9 +157,7 @@ func (r *Runner) Apply(ctx context.Context, sceneID string) (result store.Scene,
 		}
 		defer func() {
 			if returnErr != nil {
-				if err := r.audit.FinishAudit(context.WithoutCancel(ctx), "failed"); err != nil {
-					returnErr = err
-				}
+				audit.Finish(ctx, r.audit, "failed", logger)
 			}
 		}()
 	}
@@ -320,7 +318,7 @@ func (r *Runner) discardHydratedRun(ctx context.Context, sceneID string) error {
 		return err
 	}
 	if r.audit != nil {
-		return r.audit.FinishAudit(ctx, "interrupted")
+		audit.Finish(ctx, r.audit, "interrupted", logger)
 	}
 	return nil
 }
@@ -477,7 +475,9 @@ func (r *Runner) startEffects(ctx context.Context, active *activeScene, effects 
 		if override.NativeName != "" {
 			runID, err = r.effects.StartNative(ctx, override.NativeName, target)
 		} else {
-			runID, err = r.effects.Start(ctx, override.EffectID, target)
+			var record effect.ActiveEffectRecord
+			record, err = r.effects.Start(ctx, override.EffectID, target)
+			runID = record.ID
 		}
 		if err != nil {
 			return err
@@ -925,9 +925,7 @@ func (r *Runner) publishActivated(active *activeScene) {
 func (r *Runner) publishDeactivated(active *activeScene) {
 	if r.audit != nil {
 		ctx := audit.RunContext(audit.WithOrigin(context.Background(), active.auditOrigin), "scene", active.run.RunID)
-		if err := r.audit.FinishAudit(ctx, "stopped"); err != nil {
-			logger.Error("Scene audit completion failed", "error", err)
-		}
+		audit.Finish(ctx, r.audit, "stopped", logger)
 	}
 
 	r.bus.Publish(eventbus.Event{Type: eventbus.EventSceneDeactivated, Timestamp: r.now(), Payload: RunEvent{SceneID: active.run.SceneID, RunID: active.run.RunID}})

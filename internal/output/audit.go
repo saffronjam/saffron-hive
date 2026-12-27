@@ -12,7 +12,7 @@ import (
 
 // AuditRecorder persists intent before scheduling and lifecycle outcomes.
 type AuditRecorder interface {
-	BeginAudit(context.Context, string, string) (context.Context, error)
+	audit.RunRecorder
 	RecordAuditDelivery(context.Context, string, device.OutputDelivery) error
 	RecordAuditState(context.Context, string, device.DeviceID, device.DeviceState, device.DeviceState, device.OutputClass) error
 }
@@ -98,8 +98,18 @@ func (c *Controller) auditSuperseded(origin device.CommandOrigin, id device.Devi
 	}
 }
 
-func (c *Controller) auditRejected(origin device.CommandOrigin, id device.DeviceID, failure error) {
-	if failure == nil || c.audit == nil || origin.AuditID == "" {
+func (c *Controller) auditAcceptance(ctx context.Context, origin device.CommandOrigin, id device.DeviceID, failure error) {
+	if c.audit == nil || origin.AuditID == "" {
+		return
+	}
+	if audit.FromContext(ctx).OperationID == "" && origin.Kind != device.OriginKindScene && origin.Kind != device.OriginKindEffect {
+		status := "accepted"
+		if failure != nil {
+			status = "failed"
+		}
+		audit.Finish(audit.WithOrigin(ctx, audit.Origin{OperationID: origin.AuditID}), c.audit, status, logger)
+	}
+	if failure == nil {
 		return
 	}
 	event := device.OutputDelivery{DeviceID: id, Origin: origin, Class: classFor(origin), Error: "request_rejected"}

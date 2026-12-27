@@ -22,7 +22,7 @@ Changing your own password keeps your passkeys. A password reset from **Users** 
 
 Open **System → Integrations → Add integration**. Choose the provider for your devices.
 
-- **Zigbee2MQTT** — Enter the address of the MQTT broker that Zigbee2MQTT publishes to, such as `mqtt.example.com:1883`. Enter any required credentials and select **Check connection**. Hive discovers paired devices through the broker.
+- **Zigbee2MQTT** — Select **Find brokers** to search the Hive server’s network, or enter a broker address such as `mqtt.example.com:1883` and choose the transport. Pick the broker that Zigbee2MQTT publishes to and verify its address and transport. Enter any required credentials, then select **Check connection** or **Save**.
 - **Tuya** — Link your Tuya app account to a Tuya cloud project. Enter the project's access ID, secret and region in Hive.
 - **Dreame** — Enter your Dreamehome credentials and select the same cloud server as the app. Open **Cleaning** to control your vacuum.
 

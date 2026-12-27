@@ -33,7 +33,7 @@ func (c *Controller) SubmitCleaning(ctx context.Context, request cleaning.Operat
 	if err := auditRequest(c, ctx, &origin, "cleaning", request); err != nil {
 		return err
 	}
-	defer func() { c.auditRejected(origin, id, returnErr) }()
+	defer func() { c.auditAcceptance(ctx, origin, id, returnErr) }()
 	dev, ok := c.reader.GetDevice(id)
 	if !ok || dev.RuntimeDisabled() || dev.Removed || !dev.Available {
 		return errors.New("vacuum is unavailable")

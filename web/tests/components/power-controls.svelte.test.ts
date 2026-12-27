@@ -141,7 +141,7 @@ describe("optimistic card power controls", () => {
     "holds %s off through staggered device reports",
     async (surface) => {
       const view = render(surface);
-      view.queueMutationResult({ data: { setTargetState: true } });
+      view.queueMutationResult({ data: { setTargetState: "op-1" } });
       view.toggle().click();
       flushSync();
       expect(view.toggle().getAttribute("aria-checked")).toBe("false");
@@ -188,7 +188,7 @@ describe("optimistic card power controls", () => {
       new MouseEvent("pointermove", { clientX: 120, clientY: 10, bubbles: true }),
     );
     flushSync();
-    view.queueMutationResult({ data: { setTargetState: true } });
+    view.queueMutationResult({ data: { setTargetState: "op-1" } });
     view.toggle().click();
     flushSync();
     expect(view.slider().getAttribute("aria-valuenow")).toBe("0");
@@ -201,7 +201,7 @@ describe("optimistic card power controls", () => {
 
   it("lets a brightness adjustment supersede a pending off command", async () => {
     const view = render("device card");
-    view.queueMutationResult({ data: { setTargetState: true } });
+    view.queueMutationResult({ data: { setTargetState: "op-1" } });
     view.toggle().click();
     flushSync();
     await vi.advanceTimersByTimeAsync(0);

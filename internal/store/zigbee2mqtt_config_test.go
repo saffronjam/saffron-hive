@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"testing"
+
+	"github.com/saffronjam/saffron-hive/internal/mqtt"
 )
 
 func TestZigbee2MQTTConfigRoundTrip(t *testing.T) {
@@ -18,11 +20,11 @@ func TestZigbee2MQTTConfigRoundTrip(t *testing.T) {
 	}
 
 	want := Zigbee2MQTTConfig{
-		Broker:   "mqtt.example.com:8883",
-		Username: "hive",
-		Password: "s3cret",
-		UseWSS:   true,
-		Enabled:  true,
+		Broker:    "mqtt.example.com:8883",
+		Username:  "hive",
+		Password:  "s3cret",
+		Transport: mqtt.WSS,
+		Enabled:   true,
 	}
 	if err := s.UpsertZigbee2MQTTConfig(ctx, want); err != nil {
 		t.Fatalf("upsert: %v", err)
@@ -42,7 +44,7 @@ func TestZigbee2MQTTConfigFrontendURLRoundTrip(t *testing.T) {
 	ctx := context.Background()
 	s := newTestStore(t)
 	frontendURL := "https://z2m.example.com"
-	want := Zigbee2MQTTConfig{Broker: "mqtt.example.com:1883", FrontendURL: &frontendURL, Enabled: false}
+	want := Zigbee2MQTTConfig{Transport: mqtt.TLS, Broker: "mqtt.example.com:1883", FrontendURL: &frontendURL, Enabled: false}
 	if err := s.UpsertZigbee2MQTTConfig(ctx, want); err != nil {
 		t.Fatal(err)
 	}
@@ -69,18 +71,19 @@ func TestZigbee2MQTTConfigUpsertReplaces(t *testing.T) {
 	s := newTestStore(t)
 
 	if err := s.UpsertZigbee2MQTTConfig(ctx, Zigbee2MQTTConfig{
-		Broker:  "first.example.com:1883",
-		Enabled: true,
+		Transport: mqtt.TCP,
+		Broker:    "first.example.com:1883",
+		Enabled:   true,
 	}); err != nil {
 		t.Fatalf("first upsert: %v", err)
 	}
 
 	second := Zigbee2MQTTConfig{Revision: 1,
-		Broker:   "second.example.com:1883",
-		Username: "u",
-		Password: "p",
-		UseWSS:   false,
-		Enabled:  false,
+		Broker:    "second.example.com:1883",
+		Username:  "u",
+		Password:  "p",
+		Transport: mqtt.TCP,
+		Enabled:   false,
 	}
 	if err := s.UpsertZigbee2MQTTConfig(ctx, second); err != nil {
 		t.Fatalf("second upsert: %v", err)
@@ -101,8 +104,9 @@ func TestZigbee2MQTTConfigDelete(t *testing.T) {
 	s := newTestStore(t)
 
 	if err := s.UpsertZigbee2MQTTConfig(ctx, Zigbee2MQTTConfig{
-		Broker:  "mqtt.example.com:1883",
-		Enabled: true,
+		Transport: mqtt.TCP,
+		Broker:    "mqtt.example.com:1883",
+		Enabled:   true,
 	}); err != nil {
 		t.Fatalf("upsert: %v", err)
 	}
@@ -132,6 +136,7 @@ func TestZigbee2MQTTConfigScanSchedule(t *testing.T) {
 
 	hour, minute := int64(4), int64(30)
 	if err := s.UpsertZigbee2MQTTConfig(ctx, Zigbee2MQTTConfig{
+		Transport:           mqtt.TCP,
 		Broker:              "mqtt.example.com:1883",
 		Enabled:             true,
 		ScanScheduleEnabled: true,

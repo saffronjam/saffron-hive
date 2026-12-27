@@ -2,7 +2,7 @@
 
 These are GraphQL input and result types. Use discover for operation arguments and selection sets. Configuration objects contain exactly one matching variant.
 
-<!-- source: api/schema.graphql sha256: 201b48df55a1b327650bee48b4caa6121164e1c30e7f2eb3989304fe3caddbdd -->
+<!-- source: api/schema.graphql sha256: b43645d83c8eb76da0ee5154f0527f5abf4b6cc39dff805728fefc91358065fb -->
 <!-- source: api/authoring.graphql sha256: 1f1afd06be8ae7796e17dc3408fdb440171483d99b71948e39e5e39c577b4f3c -->
 
 ```graphql

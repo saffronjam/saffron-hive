@@ -166,7 +166,7 @@ export function createWebhooksStore() {
       const result = await client.mutation(BATCH_DELETE_WEBHOOK_ENDPOINTS, { ids }).toPromise();
       if (result.error || !result.data)
         throw result.error ?? new Error("batchDeleteWebhookEndpoints failed");
-      await base.refresh(client);
+      void base.refresh(client).catch(() => {});
       return result.data.batchDeleteWebhookEndpoints;
     },
   };

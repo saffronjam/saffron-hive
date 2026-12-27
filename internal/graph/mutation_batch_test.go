@@ -122,8 +122,8 @@ func TestBatchDeleteAutomationsReloadsWhenDeleted(t *testing.T) {
 	if err != nil {
 		t.Fatalf("batch delete automations: %v", err)
 	}
-	if n != 1 {
-		t.Errorf("count = %d, want 1", n)
+	if n.Count != 1 {
+		t.Errorf("count = %d, want 1", n.Count)
 	}
 	if !env.reloader.wasCalled() {
 		t.Error("AutomationReloader.Reload was not called after batch delete")
@@ -137,8 +137,8 @@ func TestBatchDeleteAutomationsNoReloadWhenEmpty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("batch delete automations empty: %v", err)
 	}
-	if n != 0 {
-		t.Errorf("count = %d, want 0", n)
+	if n.Count != 0 {
+		t.Errorf("count = %d, want 0", n.Count)
 	}
 	if env.reloader.wasCalled() {
 		t.Error("AutomationReloader.Reload was called on empty batch; should have been skipped")

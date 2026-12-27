@@ -15,12 +15,17 @@ type auditRecorderFixture struct {
 	stages        []string
 	before, after device.DeviceState
 	operation     string
+	outcome       string
 }
 
 func (a *auditRecorderFixture) BeginAudit(ctx context.Context, _, _ string) (context.Context, error) {
 	o := audit.FromContext(ctx)
 	o.OperationID = "intent"
 	return audit.WithOrigin(ctx, o), a.failure
+}
+func (a *auditRecorderFixture) FinishAudit(_ context.Context, status string) error {
+	a.outcome = status
+	return nil
 }
 func (a *auditRecorderFixture) RecordAuditDelivery(_ context.Context, stage string, _ device.OutputDelivery) error {
 	a.stages = append(a.stages, stage)
@@ -48,6 +53,9 @@ func TestAuditRecordsOnlyConfirmedCommandFields(t *testing.T) {
 	c.SetAudit(recorder)
 	if err := c.CommandTarget(t.Context(), device.TargetCommand{TargetType: device.TargetDeviceSet, DeviceIDs: []device.DeviceID{"lamp"}, State: device.Command{Brightness: device.Ptr(42)}}); err != nil {
 		t.Fatal(err)
+	}
+	if recorder.outcome != "accepted" {
+		t.Fatal("missing standalone command acceptance")
 	}
 	if recorder.operation != "" {
 		t.Fatal("accepted intent became confirmed state")

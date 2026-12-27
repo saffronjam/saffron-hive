@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"testing"
 
 	"github.com/99designs/gqlgen/graphql/handler"
@@ -17,25 +16,14 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/store"
-	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
-
-var graphAlarmStoreTemplate = testdb.NewTemplate(store.Migrations, "migrations")
 
 // newAlarmTestEnv wires a resolver backed by a real SQLite-backed alarm
 // service. The mutation tests exercise end-to-end: POST → resolver → service
 // → store → response.
 func newAlarmTestEnv(t *testing.T) (*testEnv, *alarms.Service) {
 	t.Helper()
-	db, err := graphAlarmStoreTemplate.Open(
-		filepath.Join(t.TempDir(), "alarm.db"),
-		"_pragma=foreign_keys(1)",
-	)
-	if err != nil {
-		t.Fatalf("open db: %v", err)
-	}
-	t.Cleanup(func() { _ = db.Close() })
-	sqlStore := store.New(db)
+	sqlStore := store.New(newGraphDatabase(t))
 
 	sr := newMockStateReader()
 	st := newMockStore()

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -13,6 +14,8 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
+
+var auditLogger = slog.Default().With("pkg", "store.audit")
 
 // AuditFilter selects retained events visible to a registered user.
 type AuditFilter struct {
@@ -105,50 +108,84 @@ func (s *DB) BeginAudit(ctx context.Context, field string, proposed string) (con
 	})
 	return audit.WithOrigin(ctx, o), err
 }
+
+// FinishAudit persists terminal outcomes before publishing their events. A
+// worker can finish a queued outcome without executing the operation again.
 func (s *DB) FinishAudit(ctx context.Context, status string) error {
 	o := audit.FromContext(ctx)
 	if o.OperationID == "" {
 		return nil
 	}
-	return s.atomic(ctx, func(tx *DB) error {
+	if status == "pending" || status == "running" {
+		return s.atomic(ctx, func(tx *DB) error { return tx.applyAuditStatus(ctx, o, status, nil) })
+	}
+	err := s.atomic(ctx, func(tx *DB) error {
 		if o.Source == "human" && o.ActorID != "" {
 			if err := tx.q.IdentifyAuditActor(ctx, sqlite.IdentifyAuditActorParams{ActorID: o.ActorID, ActorName: o.ActorName, ID: o.OperationID}); err != nil {
 				return err
 			}
 		}
-		if status == "failed" {
-			changed, err := tx.q.CountAuditCommittedChanges(ctx, &o.OperationID)
-			if err != nil {
-				return err
-			}
-			if changed > 0 {
-				status = "partial"
-			}
+		return tx.queueAuditOutcome(ctx, o.OperationID, status)
+	})
+	if err != nil || s.db == nil {
+		return err
+	}
+	return s.finalizeAudit(ctx, o.OperationID)
+}
+
+func (s *DB) queueAuditOutcome(ctx context.Context, id, status string) error {
+	return s.q.QueueAuditOutcome(ctx, sqlite.QueueAuditOutcomeParams{OperationID: id, Status: status, FinishedAt: time.Now().UTC().Format(time.RFC3339Nano)})
+}
+
+func (s *DB) finalizeAudit(ctx context.Context, id string) error {
+	return s.atomic(ctx, func(tx *DB) error {
+		row, err := tx.q.GetPendingAuditOutcome(ctx, id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
 		}
-		n, err := tx.q.FinishAuditOperation(ctx, sqlite.FinishAuditOperationParams{ID: o.OperationID, Status: status, FinishedAt: auditFinishedAt(status)})
 		if err != nil {
 			return err
 		}
-		if n == 0 {
-			return nil
+		if err := tx.applyAuditStatus(ctx, audit.Origin{OperationID: id, OwnerID: row.OwnerID}, row.Status, &row.FinishedAt); err != nil {
+			return err
 		}
-		if status == "stopped" || status == "completed" || status == "preempted" || status == "drift" || status == "interrupted" {
-			if err := tx.flushAuditRun(ctx, o.OperationID); err != nil {
-				return err
-			}
-		}
-		owner := o.OwnerID
-		if owner != nil {
-			shared, err := tx.q.CountAuditSharedEvents(ctx, &o.OperationID)
-			if err != nil {
-				return err
-			}
-			if shared > 0 {
-				owner = nil
-			}
-		}
-		return tx.q.AppendAuditEvent(ctx, sqlite.AppendAuditEventParams{OwnerID: owner, OperationID: &o.OperationID, EntityType: "operation", EntityID: o.OperationID, EntityName: status, Action: status, BeforeJson: "null", AfterJson: "null"})
+		return tx.q.ClearAuditOutcome(ctx, id)
 	})
+}
+
+func (s *DB) applyAuditStatus(ctx context.Context, o audit.Origin, status string, finishedAt *string) error {
+	if status == "failed" || status == "interrupted" {
+		changed, err := s.q.CountAuditCommittedChanges(ctx, &o.OperationID)
+		if err != nil {
+			return err
+		}
+		if changed > 0 {
+			status = "partial"
+		}
+	}
+	n, err := s.q.FinishAuditOperation(ctx, sqlite.FinishAuditOperationParams{ID: o.OperationID, Status: status, FinishedAt: finishedAt})
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return nil
+	}
+	if strings.HasPrefix(o.OperationID, "run:") || status == "stopped" || status == "completed" || status == "preempted" || status == "drift" || status == "interrupted" {
+		if err := s.flushAuditRun(ctx, o.OperationID); err != nil {
+			return err
+		}
+	}
+	owner := o.OwnerID
+	if owner != nil {
+		shared, err := s.q.CountAuditSharedEvents(ctx, &o.OperationID)
+		if err != nil {
+			return err
+		}
+		if shared > 0 {
+			owner = nil
+		}
+	}
+	return s.q.AppendAuditEvent(ctx, sqlite.AppendAuditEventParams{OwnerID: owner, OperationID: &o.OperationID, EntityType: "operation", EntityID: o.OperationID, EntityName: status, Action: status, BeforeJson: "null", AfterJson: "null"})
 }
 func stringPointer(s string) *string { return &s }
 func (s *DB) AuditEvents(ctx context.Context, f AuditFilter) ([]AuditEvent, error) {
@@ -255,26 +292,60 @@ func (s *DB) RecordAuditDelivery(ctx context.Context, stage string, delivery dev
 	})
 }
 
-func auditFinishedAt(status string) *string {
-	if status == "pending" || status == "running" {
-		return nil
-	}
-	return stringPointer(time.Now().UTC().Format(time.RFC3339Nano))
-}
 func (s *DB) RecoverAudit(ctx context.Context) error {
-	return s.atomic(ctx, func(tx *DB) error {
+	err := s.atomic(ctx, func(tx *DB) error {
 		rows, err := tx.q.InterruptedAuditOperations(ctx)
 		if err != nil {
 			return err
 		}
 		for _, row := range rows {
-			o := audit.Origin{OperationID: row.ID, OwnerID: row.OwnerID}
-			if err := tx.FinishAudit(audit.WithOrigin(ctx, o), "interrupted"); err != nil {
+			if err := tx.queueAuditOutcome(ctx, row.ID, "interrupted"); err != nil {
 				return err
 			}
 		}
 		return nil
 	})
+	if err != nil {
+		return err
+	}
+	if err := s.drainAudit(ctx); err != nil {
+		auditLogger.Warn("audit outcomes awaiting retry", "error", err)
+	}
+	return nil
+}
+
+func (s *DB) drainAudit(ctx context.Context) error {
+	ids, err := s.q.PendingAuditIDs(ctx)
+	if err != nil {
+		return err
+	}
+	var first error
+	for _, id := range ids {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if err := s.finalizeAudit(ctx, id); err != nil && first == nil {
+			first = err
+		}
+	}
+	return first
+}
+
+func (s *DB) RunAuditRetries(ctx context.Context) {
+	delay := time.Second
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(delay):
+			if err := s.drainAudit(ctx); err != nil && ctx.Err() == nil {
+				auditLogger.Warn("retry audit outcomes", "error", err)
+				delay = min(2*delay, time.Minute)
+			} else {
+				delay = time.Second
+			}
+		}
+	}
 }
 
 // RecordAuditState preserves only device fields owned by a confirmed command.

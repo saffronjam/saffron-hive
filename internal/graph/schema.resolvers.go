@@ -149,10 +149,7 @@ func (r *mutationResolver) UpdateCleaningRoomLinks(ctx context.Context, input mo
 	for _, l := range input.Links {
 		links.Links = append(links.Links, cleaning.RoomLink{RoomID: l.RoomID, AreaID: l.AreaID})
 	}
-	if err := r.Cleaning.SaveLinks(ctx, input.DeviceID, links); err != nil {
-		return nil, err
-	}
-	result, err := r.Cleaning.Links(ctx, input.DeviceID)
+	result, err := r.Cleaning.SaveLinks(ctx, input.DeviceID, links)
 	return mapCleaningLinks(result), err
 }
 
@@ -165,14 +162,11 @@ func (r *mutationResolver) UpdateCleaningCalibration(ctx context.Context, input 
 	for _, a := range input.Anchors {
 		c.Anchors = append(c.Anchors, cleaning.Anchor{Robot: cleaning.Point{X: a.Robot.X, Y: a.Robot.Y}, Hive: cleaning.Point{X: a.Hive.X, Y: a.Hive.Y}})
 	}
-	if err := r.Cleaning.SaveCalibration(ctx, c); err != nil {
-		return nil, err
-	}
-	saved, err := r.Cleaning.Calibration(ctx, c.DeviceID, c.MapID, c.FloorplanID)
+	saved, err := r.Cleaning.SaveCalibration(ctx, c)
 	if err != nil {
 		return nil, err
 	}
-	return r.mapCleaningCalibration(ctx, saved)
+	return cleaningCalibrationModel(saved)
 }
 
 // ReadDreameDiagnostics is the resolver for the readDreameDiagnostics field.
@@ -309,7 +303,8 @@ func (r *mutationResolver) BatchRestoreDevices(ctx context.Context, ids []string
 }
 
 // SetTargetState is the resolver for the setTargetState field.
-func (r *mutationResolver) SetTargetState(ctx context.Context, target model.CommandTargetInput, state model.DeviceStateInput) (bool, error) {
+func (r *mutationResolver) SetTargetState(ctx context.Context, target model.CommandTargetInput, state model.DeviceStateInput) (string, error) {
+	origin := userCommandOrigin(ctx)
 	domainType := device.TargetType(strings.ToLower(string(target.Type)))
 	targetID := ""
 	if value, set := target.ID.ValueOK(); set && value != nil {
@@ -320,18 +315,18 @@ func (r *mutationResolver) SetTargetState(ctx context.Context, target model.Comm
 		targetDeviceIDs = deviceIDs(values)
 	}
 	if domainType == device.TargetDeviceSet && len(targetDeviceIDs) == 0 {
-		return false, fmt.Errorf("device-set target requires at least one device id")
+		return "", fmt.Errorf("device-set target requires at least one device id")
 	}
 	if domainType == device.TargetDevice {
 		d, ok := r.StateReader.GetDevice(device.DeviceID(targetID))
 		if !ok {
-			return false, fmt.Errorf("device %q not found", targetID)
+			return "", fmt.Errorf("device %q not found", targetID)
 		}
 		if d.RuntimeDisabled() {
-			return false, runtimeDisabledDeviceError(d)
+			return "", runtimeDisabledDeviceError(d)
 		}
 		if d.Type == device.Hub {
-			return false, fmt.Errorf("device %q is a hub and takes no commands", d.DisplayName())
+			return "", fmt.Errorf("device %q is a hub and takes no commands", d.DisplayName())
 		}
 	}
 	cmd := device.Command{
@@ -342,7 +337,7 @@ func (r *mutationResolver) SetTargetState(ctx context.Context, target model.Comm
 		HvacMode:          state.HvacMode.Value(),
 		FanMode:           state.FanMode.Value(),
 		Swing:             state.Swing.Value(),
-		Origin:            device.OriginUser(),
+		Origin:            origin,
 	}
 	if color := state.Color.Value(); color != nil {
 		cmd.Color = &device.Color{R: color.R, G: color.G, B: color.B, X: color.X, Y: color.Y}
@@ -350,7 +345,7 @@ func (r *mutationResolver) SetTargetState(ctx context.Context, target model.Comm
 		cmd.ColorTemp = state.ColorTemp.Value()
 	}
 	if r.TargetCommander == nil {
-		return false, fmt.Errorf("target commander is unavailable")
+		return "", fmt.Errorf("target commander is unavailable")
 	}
 	if err := r.TargetCommander.CommandTarget(ctx, device.TargetCommand{
 		TargetType: domainType,
@@ -358,22 +353,23 @@ func (r *mutationResolver) SetTargetState(ctx context.Context, target model.Comm
 		DeviceIDs:  targetDeviceIDs,
 		State:      cmd,
 	}); err != nil {
-		return false, err
+		return "", err
 	}
-	return true, nil
+	return origin.AuditID, nil
 }
 
 // SetDeviceConfiguration is the resolver for the setDeviceConfiguration field.
-func (r *mutationResolver) SetDeviceConfiguration(ctx context.Context, deviceID string, settings []*model.DeviceAttributeValueInput) (bool, error) {
+func (r *mutationResolver) SetDeviceConfiguration(ctx context.Context, deviceID string, settings []*model.DeviceAttributeValueInput) (string, error) {
+	origin := userCommandOrigin(ctx)
 	id := device.DeviceID(deviceID)
 	d, ok := r.StateReader.GetDevice(id)
 	if !ok {
-		return false, fmt.Errorf("device %q not found", deviceID)
+		return "", fmt.Errorf("device %q not found", deviceID)
 	}
 	values := make([]device.AttributeValue, 0, len(settings))
 	for _, setting := range settings {
 		if setting == nil {
-			return false, fmt.Errorf("configuration setting must not be null")
+			return "", fmt.Errorf("configuration setting must not be null")
 		}
 		values = append(values, device.AttributeValue{
 			Capability:   setting.Capability,
@@ -383,37 +379,38 @@ func (r *mutationResolver) SetDeviceConfiguration(ctx context.Context, deviceID 
 		})
 	}
 	if err := device.ValidateConfigurationValues(d, values); err != nil {
-		return false, err
+		return "", err
 	}
 	commander, ok := r.TargetCommander.(device.ConfigurationCommander)
 	if !ok {
-		return false, fmt.Errorf("configuration commander is unavailable")
+		return "", fmt.Errorf("configuration commander is unavailable")
 	}
-	if err := commander.CommandConfiguration(ctx, device.ConfigurationRequest{DeviceID: id, Values: values, Origin: device.OriginUser()}); err != nil {
-		return false, err
+	if err := commander.CommandConfiguration(ctx, device.ConfigurationRequest{DeviceID: id, Values: values, Origin: origin}); err != nil {
+		return "", err
 	}
-	return true, nil
+	return origin.AuditID, nil
 }
 
 // RunDeviceCommand is the resolver for the runDeviceCommand field.
-func (r *mutationResolver) RunDeviceCommand(ctx context.Context, deviceID string, capability string, value string) (bool, error) {
+func (r *mutationResolver) RunDeviceCommand(ctx context.Context, deviceID string, capability string, value string) (string, error) {
+	origin := userCommandOrigin(ctx)
 	id := device.DeviceID(deviceID)
 	d, ok := r.StateReader.GetDevice(id)
 	if !ok {
-		return false, fmt.Errorf("device %q not found", deviceID)
+		return "", fmt.Errorf("device %q not found", deviceID)
 	}
-	request := device.DeviceCommandRequest{DeviceID: id, Capability: capability, Value: value, Origin: device.OriginUser()}
+	request := device.DeviceCommandRequest{DeviceID: id, Capability: capability, Value: value, Origin: origin}
 	if err := device.ValidateDeviceCommand(d, request); err != nil {
-		return false, err
+		return "", err
 	}
 	commander, ok := r.TargetCommander.(device.DeviceCommander)
 	if !ok {
-		return false, fmt.Errorf("device commander is unavailable")
+		return "", fmt.Errorf("device commander is unavailable")
 	}
 	if err := commander.CommandDevice(ctx, request); err != nil {
-		return false, err
+		return "", err
 	}
-	return true, nil
+	return origin.AuditID, nil
 }
 
 // SimulateDeviceAction is the resolver for the simulateDeviceAction field.
@@ -457,13 +454,14 @@ func (r *mutationResolver) DeactivateScene(ctx context.Context, sceneID string) 
 	if r.SceneRunner == nil {
 		return nil, errors.New("Scene runner is unavailable")
 	}
-	if err := r.SceneRunner.Deactivate(ctx, sceneID); err != nil {
-		return nil, err
-	}
 	storedScene, err := r.Store.GetScene(ctx, sceneID)
 	if err != nil {
 		return nil, err
 	}
+	if err := r.SceneRunner.Deactivate(ctx, sceneID); err != nil {
+		return nil, err
+	}
+	storedScene.ActivatedAt = nil
 	return mapScene(ctx, r.StateReader, r.TargetResolver, r.Store, storedScene), nil
 }
 
@@ -542,13 +540,16 @@ func (r *mutationResolver) UpdateScene(ctx context.Context, id string, input mod
 	if err != nil {
 		return nil, err
 	}
+	var application *model.ApplicationResult
 	if params.Definition != nil && r.SceneRunner != nil {
-		if err := r.SceneRunner.Deactivate(ctx, id); err != nil {
-			return nil, err
+		application = applicationResult("deactivate scene", r.SceneRunner.Deactivate(ctx, id))
+		if application.Success {
+			updated.ActivatedAt = nil
 		}
-		updated.ActivatedAt = nil
 	}
-	return mapScene(ctx, r.StateReader, r.TargetResolver, r.Store, updated), nil
+	result := mapScene(ctx, r.StateReader, r.TargetResolver, r.Store, updated)
+	result.Application = application
+	return result, nil
 }
 
 // DeleteScene is the resolver for the deleteScene field.
@@ -586,29 +587,17 @@ func (r *mutationResolver) CreateAutomation(ctx context.Context, input model.Cre
 	nodeParams, edgeParams := automationGraphParams(compiledNodes, input.Edges)
 
 	autoID := uuid.New().String()
-	_, err = r.Store.CreateAutomation(ctx, store.CreateAutomationParams{
-		Nodes: nodeParams, Edges: edgeParams,
-		ID:          autoID,
-		Name:        input.Name,
-		Enabled:     input.Enabled,
-		Definitions: definitions,
-		CreatedBy:   currentUserID(ctx),
+	return r.editAutomation(ctx, autoID, func(tx store.EditStore) error {
+		_, err := tx.CreateAutomation(ctx, store.CreateAutomationParams{
+			Nodes: nodeParams, Edges: edgeParams,
+			ID:          autoID,
+			Name:        input.Name,
+			Enabled:     input.Enabled,
+			Definitions: definitions,
+			CreatedBy:   currentUserID(ctx),
+		})
+		return err
 	})
-	if err != nil {
-		return nil, err
-	}
-
-	if r.AutomationReloader != nil {
-		if err := r.AutomationReloader.Reload(); err != nil {
-			return nil, fmt.Errorf("failed to reload automations: %w", err)
-		}
-	}
-
-	graph, err := r.Store.GetAutomationGraph(ctx, autoID)
-	if err != nil {
-		return nil, err
-	}
-	return r.mapAutomationGraph(ctx, graph, r.pendingHolds(graph.Automation.ID)), nil
 }
 
 // UpdateAutomation is the resolver for the updateAutomation field.
@@ -693,45 +682,22 @@ func (r *mutationResolver) UpdateAutomation(ctx context.Context, id string, inpu
 		aParams.Edges = &edgeParams
 		updateAutomation = true
 	}
-	if updateAutomation {
-		if _, err := r.Store.UpdateAutomation(ctx, id, aParams); err != nil {
-			return nil, err
-		}
+	if !updateAutomation {
+		return r.mapAutomationGraph(ctx, existing, r.pendingHolds(id)), nil
 	}
-
-	if r.AutomationReloader != nil {
-		if err := r.AutomationReloader.Reload(); err != nil {
-			return nil, fmt.Errorf("failed to reload automations: %w", err)
-		}
-	}
-
-	graph, err := r.Store.GetAutomationGraph(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	return r.mapAutomationGraph(ctx, graph, r.pendingHolds(graph.Automation.ID)), nil
+	return r.editAutomation(ctx, id, func(tx store.EditStore) error {
+		_, err := tx.UpdateAutomation(ctx, id, aParams)
+		return err
+	})
 }
 
 // DeleteAutomation is the resolver for the deleteAutomation field.
-func (r *mutationResolver) DeleteAutomation(ctx context.Context, id string) (bool, error) {
-	err := r.Store.DeleteAutomation(ctx, id)
-	if err != nil {
-		return false, err
-	}
-	if r.AutomationReloader != nil {
-		if err := r.AutomationReloader.Reload(); err != nil {
-			return false, fmt.Errorf("failed to reload automations: %w", err)
-		}
-	}
-	return true, nil
+func (r *mutationResolver) DeleteAutomation(ctx context.Context, id string) (*model.AutomationDeletion, error) {
+	return r.BatchDeleteAutomations(ctx, []string{id})
 }
 
 // ToggleAutomation is the resolver for the toggleAutomation field.
 func (r *mutationResolver) ToggleAutomation(ctx context.Context, id string, enabled bool, expectedRevision int) (*model.AutomationGraph, error) {
-	prior, err := r.Store.GetAutomation(ctx, id)
-	if err != nil {
-		return nil, err
-	}
 	if enabled {
 		graph, err := r.Store.GetAutomationGraph(ctx, id)
 		if err != nil {
@@ -742,30 +708,10 @@ func (r *mutationResolver) ToggleAutomation(ctx context.Context, id string, enab
 		}
 	}
 
-	if _, err := r.Store.UpdateAutomation(ctx, id, store.UpdateAutomationParams{Enabled: &enabled, ExpectedRevision: int64(expectedRevision)}); err != nil {
-		return nil, err
-	}
-
-	// Reset stateful nodes (e.g. cycle_scenes index) on disabled→enabled
-	// transition so the next fire starts from a known position. Graph saves
-	// drop the state of nodes the new graph no longer contains.
-	if enabled && !prior.Enabled {
-		if err := r.Store.DeleteAutomationNodeStateByAutomation(ctx, id); err != nil {
-			return nil, fmt.Errorf("reset automation node state: %w", err)
-		}
-	}
-
-	if r.AutomationReloader != nil {
-		if err := r.AutomationReloader.Reload(); err != nil {
-			return nil, fmt.Errorf("failed to reload automations: %w", err)
-		}
-	}
-
-	graph, err := r.Store.GetAutomationGraph(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	return r.mapAutomationGraph(ctx, graph, r.pendingHolds(graph.Automation.ID)), nil
+	return r.editAutomation(ctx, id, func(tx store.EditStore) error {
+		_, err := tx.UpdateAutomation(ctx, id, store.UpdateAutomationParams{Enabled: &enabled, ExpectedRevision: int64(expectedRevision)})
+		return err
+	})
 }
 
 // FireAutomationTrigger is the resolver for the fireAutomationTrigger field.
@@ -913,18 +859,10 @@ func (r *mutationResolver) UpdateGroup(ctx context.Context, id string, input mod
 		gParams.Members = &members
 	}
 
-	g, err = r.Store.UpdateGroup(ctx, gParams)
-	if err != nil {
-		return nil, err
-	}
-	members, err := r.Store.ListGroupMembers(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if gParams.Members != nil {
-		r.publishGroupMembershipChanged()
-	}
-	return mapGroup(ctx, r.StateReader, r.Store, g, members), nil
+	return r.editGroup(ctx, id, gParams.Members != nil, func(tx store.EditStore) error {
+		_, err := tx.UpdateGroup(ctx, gParams)
+		return err
+	})
 }
 
 // DeleteGroup is the resolver for the deleteGroup field.
@@ -970,16 +908,15 @@ func (r *mutationResolver) AddGroupMember(ctx context.Context, input model.AddGr
 	}
 
 	memberID := uuid.New().String()
-	if _, err := r.Store.AddGroupMember(ctx, store.AddGroupMemberParams{
-		ID:         memberID,
-		GroupID:    input.GroupID,
-		MemberType: memberType,
-		MemberID:   input.MemberID,
-	}); err != nil {
-		return nil, err
-	}
-	r.publishGroupMembershipChanged()
-	return r.loadGroup(ctx, input.GroupID)
+	return r.editGroup(ctx, input.GroupID, true, func(tx store.EditStore) error {
+		_, err := tx.AddGroupMember(ctx, store.AddGroupMemberParams{
+			ID:         memberID,
+			GroupID:    input.GroupID,
+			MemberType: memberType,
+			MemberID:   input.MemberID,
+		})
+		return err
+	})
 }
 
 // RemoveGroupMember is the resolver for the removeGroupMember field.
@@ -991,11 +928,9 @@ func (r *mutationResolver) RemoveGroupMember(ctx context.Context, id string) (*m
 	if _, err := requireHiveGroup(ctx, r.Store, groupID); err != nil {
 		return nil, err
 	}
-	if err := r.Store.RemoveGroupMember(ctx, id); err != nil {
-		return nil, err
-	}
-	r.publishGroupMembershipChanged()
-	return r.loadGroup(ctx, groupID)
+	return r.editGroup(ctx, groupID, true, func(tx store.EditStore) error {
+		return tx.RemoveGroupMember(ctx, id)
+	})
 }
 
 // CreateRoom is the resolver for the createRoom field.
@@ -1060,14 +995,10 @@ func (r *mutationResolver) UpdateRoom(ctx context.Context, id string, input mode
 		rParams.Members = &members
 	}
 
-	rm, err = r.Store.UpdateRoom(ctx, rParams)
-	if err != nil {
-		return nil, err
-	}
-	if rParams.Members != nil {
-		r.publishRoomMembershipChanged()
-	}
-	return mapRoom(ctx, r.StateReader, r.Store, rm), nil
+	return r.editRoom(ctx, id, rParams.Members != nil, func(tx store.EditStore) error {
+		_, err := tx.UpdateRoom(ctx, rParams)
+		return err
+	})
 }
 
 // DeleteRoom is the resolver for the deleteRoom field.
@@ -1101,16 +1032,15 @@ func (r *mutationResolver) AddRoomMember(ctx context.Context, input model.AddRoo
 	}
 
 	memberID := uuid.New().String()
-	if _, err := r.Store.AddRoomMember(ctx, store.AddRoomMemberParams{
-		ID:         memberID,
-		RoomID:     input.RoomID,
-		MemberType: memberType,
-		MemberID:   input.MemberID,
-	}); err != nil {
-		return nil, err
-	}
-	r.publishRoomMembershipChanged()
-	return r.loadRoom(ctx, input.RoomID)
+	return r.editRoom(ctx, input.RoomID, true, func(tx store.EditStore) error {
+		_, err := tx.AddRoomMember(ctx, store.AddRoomMemberParams{
+			ID:         memberID,
+			RoomID:     input.RoomID,
+			MemberType: memberType,
+			MemberID:   input.MemberID,
+		})
+		return err
+	})
 }
 
 // RemoveRoomMember is the resolver for the removeRoomMember field.
@@ -1119,11 +1049,9 @@ func (r *mutationResolver) RemoveRoomMember(ctx context.Context, id string) (*mo
 	if err != nil {
 		return nil, fmt.Errorf("room member %q not found: %w", id, err)
 	}
-	if err := r.Store.RemoveRoomMember(ctx, id); err != nil {
-		return nil, err
-	}
-	r.publishRoomMembershipChanged()
-	return r.loadRoom(ctx, roomID)
+	return r.editRoom(ctx, roomID, true, func(tx store.EditStore) error {
+		return tx.RemoveRoomMember(ctx, id)
+	})
 }
 
 // UpdateFloorplan is the resolver for the updateFloorplan field.
@@ -1202,19 +1130,45 @@ func (r *mutationResolver) UpdateFloorplan(ctx context.Context, input model.Upda
 			Occluder: f.Occluder,
 		}
 	}
-	if err := r.Store.ReplaceFloorplan(ctx, params); err != nil {
-		return nil, err
-	}
-	r.publishFloorplanUpdated()
-
-	fp, err := r.Store.GetFloorplanGraph(ctx)
+	var fp *store.Floorplan
+	err := r.Store.Edit(ctx, func(tx store.EditStore) error {
+		if err := tx.ReplaceFloorplan(ctx, params); err != nil {
+			return err
+		}
+		var err error
+		fp, err = tx.GetFloorplanGraph(ctx)
+		if err != nil {
+			return err
+		}
+		if fp == nil {
+			return fmt.Errorf("missing floorplan %q", input.ID)
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	if fp == nil {
-		return nil, fmt.Errorf("floorplan %q not found after save", input.ID)
-	}
+	r.publishFloorplanUpdated()
 	return mapFloorplan(fp), nil
+}
+
+// DiscoverMqttBrokers is the resolver for the discoverMqttBrokers field.
+func (r *mutationResolver) DiscoverMqttBrokers(ctx context.Context) (*model.MqttBrokerDiscovery, error) {
+	result := &model.MqttBrokerDiscovery{Brokers: []*model.DiscoveredMqttBroker{}}
+	if r.DiscoverMQTT == nil {
+		return result, nil
+	}
+	brokers, err := r.DiscoverMQTT(ctx)
+	if err != nil {
+		return result, ctx.Err()
+	}
+	result.Available = true
+	for _, b := range brokers {
+		result.Brokers = append(result.Brokers, &model.DiscoveredMqttBroker{
+			Name: b.Name, Host: b.Host, Address: b.Address, Port: b.Port, Transport: model.MqttTransport(b.Transport),
+		})
+	}
+	return result, nil
 }
 
 // UpdateZigbee2MqttConfig is the resolver for the updateZigbee2MqttConfig field.
@@ -1235,42 +1189,31 @@ func (r *mutationResolver) UpdateZigbee2MqttConfig(ctx context.Context, input mo
 	if err != nil {
 		return nil, err
 	}
-	password, err := zigbee2MQTTPassword(ctx, r.Store, input.Password)
+	cfg, err := zigbee2MQTTConnection(existing, input)
 	if err != nil {
 		return nil, err
 	}
-	frontendURL, err := zigbee2MQTTFrontendURL(ctx, r.Store, input)
+	cfg.ScanHour, cfg.ScanMinute, err = zigbee2MQTTScanSchedule(existing, input)
 	if err != nil {
 		return nil, err
 	}
-	scanHour, scanMinute, err := zigbee2MQTTScanSchedule(ctx, r.Store, input)
-	if err != nil {
-		return nil, err
-	}
-	cfg := store.Zigbee2MQTTConfig{
-		Revision: int64(expectedRevision), Broker: strings.TrimSpace(input.Broker),
-		FrontendURL:                  frontendURL,
-		Username:                     strings.TrimSpace(input.Username),
-		Password:                     password,
-		UseWSS:                       input.UseWss,
-		Enabled:                      input.Enabled,
-		ScanScheduleEnabled:          input.ScanScheduleEnabled,
-		ScanHour:                     scanHour,
-		ScanMinute:                   scanMinute,
-		InteractiveCommandsPerSecond: int64(input.InteractiveCommandsPerSecond),
-		ContinuousCommandsPerSecond:  int64(input.ContinuousCommandsPerSecond),
-	}
+	cfg.Revision = int64(expectedRevision)
+	cfg.ScanScheduleEnabled = input.ScanScheduleEnabled
+	cfg.InteractiveCommandsPerSecond = int64(input.InteractiveCommandsPerSecond)
+	cfg.ContinuousCommandsPerSecond = int64(input.ContinuousCommandsPerSecond)
 	if err := r.Store.UpsertZigbee2MQTTConfig(ctx, cfg); err != nil {
 		return nil, err
 	}
 	cfg.Revision++
 	application := &model.ConnectionTestResult{Success: true, Code: model.ConnectionTestCodeConnected}
 	if r.Zigbee2MQTT != nil {
-		if existing != nil && zigbee2MQTTConnectionUnchanged(*existing, cfg) {
-			r.Zigbee2MQTT.UpdateZigbee2MQTTCommandRates(input.InteractiveCommandsPerSecond, input.ContinuousCommandsPerSecond)
-		} else if err := r.Zigbee2MQTT.ReconnectZigbee2MQTT(ctx); err != nil {
-			diagnostic := err.Error()
-			application = &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}
+		updatedRates := existing != nil && zigbee2MQTTConnectionUnchanged(*existing, cfg) &&
+			r.Zigbee2MQTT.UpdateZigbee2MQTTCommandRates(cfg.Revision, input.InteractiveCommandsPerSecond, input.ContinuousCommandsPerSecond)
+		if !updatedRates {
+			if err := r.Zigbee2MQTT.ReconnectZigbee2MQTT(ctx); err != nil {
+				diagnostic := err.Error()
+				application = &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}
+			}
 		}
 	}
 	return &model.Zigbee2MqttConfigResult{Config: mapZigbee2MQTTConfig(cfg, r.zigbee2MQTTScanStartedAt(ctx), r.activeContinuousDeviceIDs(device.SourceZigbee2MQTT)), Application: application}, nil
@@ -1281,19 +1224,13 @@ func (r *mutationResolver) TestZigbee2MqttConnection(ctx context.Context, input 
 	if r.Zigbee2MQTT == nil {
 		return &model.ConnectionTestResult{Success: false, Code: model.ConnectionTestCodeUnavailable}, nil
 	}
-	password, err := zigbee2MQTTPassword(ctx, r.Store, input.Password)
+	existing, err := r.Store.GetZigbee2MQTTConfig(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := zigbee2MQTTFrontendURL(ctx, r.Store, input); err != nil {
+	cfg, err := zigbee2MQTTConnection(existing, input)
+	if err != nil {
 		return nil, err
-	}
-	cfg := store.Zigbee2MQTTConfig{
-		Broker:   strings.TrimSpace(input.Broker),
-		Username: strings.TrimSpace(input.Username),
-		Password: password,
-		UseWSS:   input.UseWss,
-		Enabled:  input.Enabled,
 	}
 	if err := r.Zigbee2MQTT.TestZigbee2MQTT(ctx, cfg); err != nil {
 		diagnostic := err.Error()
@@ -1445,10 +1382,9 @@ func (r *mutationResolver) UpdateSetting(ctx context.Context, key string, value 
 		return nil, err
 	}
 
+	var application *model.ApplicationResult
 	if key == automation.TimeZoneSettingKey && r.AutomationClock != nil {
-		if err := r.AutomationClock.SetTimeZone(location); err != nil {
-			return nil, fmt.Errorf("apply time zone: %w", err)
-		}
+		application = applicationResult("apply time zone", r.AutomationClock.SetTimeZone(location))
 	}
 
 	if key == auth.SettingTokenTTLHours && r.Auth != nil {
@@ -1462,7 +1398,7 @@ func (r *mutationResolver) UpdateSetting(ctx context.Context, key string, value 
 		}
 	}
 
-	return &model.Setting{Key: setting.Key, Value: setting.Value, Revision: int(setting.Revision)}, nil
+	return &model.Setting{Application: application, Key: setting.Key, Value: setting.Value, Revision: int(setting.Revision)}, nil
 }
 
 // Login is the resolver for the login field. Every attempt passes through the
@@ -1876,11 +1812,8 @@ func (r *mutationResolver) ChangePassword(ctx context.Context, input model.Chang
 	if err != nil {
 		return false, fmt.Errorf("hash password: %w", err)
 	}
-	if err := r.Store.UpdateUserPasswordHash(ctx, cu.ID, hash); err != nil {
+	if err := r.Store.ChangeUserPassword(ctx, cu.ID, hash); err != nil {
 		return false, err
-	}
-	if err := r.Store.BumpUserTokenVersion(ctx, cu.ID); err != nil {
-		return false, fmt.Errorf("invalidate prior sessions: %w", err)
 	}
 	return true, nil
 }
@@ -1903,11 +1836,6 @@ func (r *mutationResolver) CompleteFirstPasswordChange(ctx context.Context, newP
 	n, err := r.Store.CompleteFirstPasswordChange(ctx, cu.ID, hash)
 	if err != nil {
 		return false, err
-	}
-	if n > 0 {
-		if err := r.Store.BumpUserTokenVersion(ctx, cu.ID); err != nil {
-			return false, fmt.Errorf("invalidate prior sessions: %w", err)
-		}
 	}
 	return n > 0, nil
 }
@@ -2034,17 +1962,16 @@ func (r *mutationResolver) BatchDeleteScenes(ctx context.Context, ids []string) 
 }
 
 // BatchDeleteAutomations is the resolver for the batchDeleteAutomations field.
-func (r *mutationResolver) BatchDeleteAutomations(ctx context.Context, ids []string) (int, error) {
+func (r *mutationResolver) BatchDeleteAutomations(ctx context.Context, ids []string) (*model.AutomationDeletion, error) {
 	n, err := r.Store.BatchDeleteAutomations(ctx, ids)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	if n > 0 && r.AutomationReloader != nil {
-		if err := r.AutomationReloader.Reload(); err != nil {
-			return 0, fmt.Errorf("failed to reload automations: %w", err)
-		}
+	result := &model.AutomationDeletion{Count: int(n)}
+	if n > 0 {
+		result.Application = r.reloadAutomations()
 	}
-	return int(n), nil
+	return result, nil
 }
 
 // BatchDeleteGroups is the resolver for the batchDeleteGroups field.
@@ -2122,12 +2049,13 @@ func (r *mutationResolver) BatchDeleteAlarms(ctx context.Context, alarmIds []str
 }
 
 // CompleteMaintenanceTasks is the resolver for the completeMaintenanceTasks field.
-func (r *mutationResolver) CompleteMaintenanceTasks(ctx context.Context, ids []string) ([]string, error) {
+func (r *mutationResolver) CompleteMaintenanceTasks(ctx context.Context, ids []string) (*model.MaintenanceCompletion, error) {
 	cu, ok := auth.PrincipalFromContext(ctx)
 	if !ok {
 		return nil, fmt.Errorf("authentication required")
 	}
-	return r.Maintenance.Complete(ctx, ids, cu.ID)
+	result := r.Maintenance.Complete(ctx, ids, cu.ID)
+	return &model.MaintenanceCompletion{AcceptedIds: result.Accepted, FailedIds: result.Failed, SkippedIds: result.Skipped}, nil
 }
 
 // BatchDeleteUsers is the resolver for the batchDeleteUsers field. The
@@ -2196,15 +2124,10 @@ func (r *mutationResolver) BatchAddRoomMembers(ctx context.Context, roomID strin
 			MemberID:   m.MemberID,
 		})
 	}
-	if _, err := r.Store.BatchAddRoomMembers(ctx, roomID, inputs); err != nil {
-		return nil, err
-	}
-	r.publishRoomMembershipChanged()
-	rm, err := r.Store.GetRoom(ctx, roomID)
-	if err != nil {
-		return nil, err
-	}
-	return mapRoom(ctx, r.StateReader, r.Store, rm), nil
+	return r.editRoom(ctx, roomID, true, func(tx store.EditStore) error {
+		_, err := tx.BatchAddRoomMembers(ctx, roomID, inputs)
+		return err
+	})
 }
 
 // BatchAddGroupDevices is the resolver for the batchAddGroupDevices field.
@@ -2219,18 +2142,10 @@ func (r *mutationResolver) BatchAddGroupDevices(ctx context.Context, groupID str
 			return nil, err
 		}
 	}
-	if _, err := r.Store.BatchAddGroupDevices(ctx, groupID, deviceIds); err != nil {
-		return nil, err
-	}
-	g, err := r.Store.GetGroup(ctx, groupID)
-	if err != nil {
-		return nil, err
-	}
-	members, err := r.Store.ListGroupMembers(ctx, groupID)
-	if err != nil {
-		return nil, err
-	}
-	return mapGroup(ctx, r.StateReader, r.Store, g, members), nil
+	return r.editGroup(ctx, groupID, true, func(tx store.EditStore) error {
+		_, err := tx.BatchAddGroupDevices(ctx, groupID, deviceIds)
+		return err
+	})
 }
 
 // CreateEffect is the resolver for the createEffect field.
@@ -2250,7 +2165,7 @@ func (r *mutationResolver) CreateEffect(ctx context.Context, input model.CreateE
 	}
 
 	effectID := uuid.New().String()
-	if _, err := r.Store.CreateEffect(ctx, store.CreateEffectParams{
+	row, err := r.Store.CreateEffect(ctx, store.CreateEffectParams{
 		ID:         effectID,
 		Name:       input.Name,
 		Icon:       input.Icon.Value(),
@@ -2260,11 +2175,7 @@ func (r *mutationResolver) CreateEffect(ctx context.Context, input model.CreateE
 		DurationMs: input.DurationMs,
 		CreatedBy:  currentUserID(ctx),
 		Tracks:     tracks,
-	}); err != nil {
-		return nil, err
-	}
-
-	row, err := r.Store.GetEffect(ctx, effectID)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -2353,11 +2264,7 @@ func (r *mutationResolver) UpdateEffect(ctx context.Context, input model.UpdateE
 		}
 		params.Tracks = &tracks
 	}
-	if _, err := r.Store.UpdateEffect(ctx, input.ID, params); err != nil {
-		return nil, err
-	}
-
-	row, err := r.Store.GetEffect(ctx, input.ID)
+	row, err := r.Store.UpdateEffect(ctx, input.ID, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2390,24 +2297,15 @@ func (r *mutationResolver) RunEffect(ctx context.Context, effectID string, targe
 	}
 
 	target := effect.Target{Type: tt, ID: targetID}
-	if _, err := r.EffectRunner.Start(ctx, effectID, target); err != nil {
+	eff, err := r.Store.GetEffect(ctx, effectID)
+	if err != nil {
 		return nil, err
 	}
-
-	rows, err := r.Store.ListActiveEffects(ctx)
+	row, err := r.EffectRunner.Start(ctx, effectID, target)
 	if err != nil {
-		return nil, fmt.Errorf("list active effects after start: %w", err)
+		return nil, err
 	}
-	for _, row := range rows {
-		if row.TargetType == string(tt) && row.TargetID == targetID {
-			eff, err := r.Store.GetEffect(ctx, row.EffectID)
-			if err != nil {
-				return nil, fmt.Errorf("load effect %q: %w", row.EffectID, err)
-			}
-			return mapActiveEffect(row, eff), nil
-		}
-	}
-	return nil, fmt.Errorf("effect run started but no active row found for target %s/%s", targetType, targetID)
+	return mapActiveEffect(row, eff), nil
 }
 
 // RunNativeEffect is the resolver for the runNativeEffect field.
@@ -2459,7 +2357,7 @@ func (r *mutationResolver) RunNativeEffect(ctx context.Context, nativeName strin
 		for len(pending) > 0 {
 			select {
 			case <-ctx.Done():
-				return nil, ctx.Err()
+				pending = nil
 			case <-timer.C:
 				for id := range pending {
 					results[id] = model.NativeEffectRunStatusUnconfirmed

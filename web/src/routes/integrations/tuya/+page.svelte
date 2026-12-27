@@ -168,6 +168,8 @@
       applyConfig(result.data?.updateTuyaConfig.config ?? null);
       refreshGuard.accept(result.data?.updateTuyaConfig.config ?? null);
       testResult = result.data?.updateTuyaConfig.application ?? null;
+      if (testResult?.success === false)
+        toast.warning(m.saved_connection_failed({}, messageOptions));
     } catch (e) {
       console.error(e);
       toast.error(graphqlErrorMessage(e, m.tuya_save_failed({}, messageOptions)));

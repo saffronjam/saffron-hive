@@ -275,6 +275,15 @@ func (q *Queries) BeginAuditOperation(ctx context.Context, arg BeginAuditOperati
 	return result.RowsAffected()
 }
 
+const clearAuditOutcome = `-- name: ClearAuditOutcome :exec
+DELETE FROM audit_pending_outcomes WHERE operation_id=?
+`
+
+func (q *Queries) ClearAuditOutcome(ctx context.Context, operationID string) error {
+	_, err := q.db.ExecContext(ctx, clearAuditOutcome, operationID)
+	return err
+}
+
 const countAuditCommittedChanges = `-- name: CountAuditCommittedChanges :one
 SELECT CAST(COUNT(*) AS INTEGER) FROM audit_events WHERE operation_id=? AND action IN ('created','updated','deleted','confirmed') AND entity_type<>'delivery'
 `
@@ -298,7 +307,7 @@ func (q *Queries) CountAuditSharedEvents(ctx context.Context, operationID *strin
 }
 
 const finishAuditOperation = `-- name: FinishAuditOperation :execrows
-UPDATE audit_operations SET status=?1, finished_at=?2, error_code=?3 WHERE id=?4 AND status<>?1
+UPDATE audit_operations SET status=?1, finished_at=?2, error_code=?3 WHERE id=?4 AND finished_at IS NULL AND status<>?1
 `
 
 type FinishAuditOperationParams struct {
@@ -348,6 +357,30 @@ func (q *Queries) GetAuditOrigin(ctx context.Context, id string) (AuditOperation
 	return i, err
 }
 
+const getPendingAuditOutcome = `-- name: GetPendingAuditOutcome :one
+SELECT p.operation_id, p.status, p.finished_at,o.owner_id FROM audit_pending_outcomes p JOIN audit_operations o ON p.operation_id=o.id
+WHERE operation_id=?
+`
+
+type GetPendingAuditOutcomeRow struct {
+	OperationID string
+	Status      string
+	FinishedAt  string
+	OwnerID     *string
+}
+
+func (q *Queries) GetPendingAuditOutcome(ctx context.Context, operationID string) (GetPendingAuditOutcomeRow, error) {
+	row := q.db.QueryRowContext(ctx, getPendingAuditOutcome, operationID)
+	var i GetPendingAuditOutcomeRow
+	err := row.Scan(
+		&i.OperationID,
+		&i.Status,
+		&i.FinishedAt,
+		&i.OwnerID,
+	)
+	return i, err
+}
+
 const identifyAuditActor = `-- name: IdentifyAuditActor :exec
 UPDATE audit_operations SET actor_id=?,actor_name=?,source='human' WHERE id=? AND source='anonymous'
 `
@@ -364,7 +397,7 @@ func (q *Queries) IdentifyAuditActor(ctx context.Context, arg IdentifyAuditActor
 }
 
 const interruptedAuditOperations = `-- name: InterruptedAuditOperations :many
-SELECT id, started_at, finished_at, actor_id, actor_name, source, field, status, proposed, owner_id, conversation_id, run_id, action_id, parent_id, error_code FROM audit_operations o WHERE status='running' AND (
+SELECT id, started_at, finished_at, actor_id, actor_name, source, field, status, proposed, owner_id, conversation_id, run_id, action_id, parent_id, error_code FROM audit_operations o WHERE status='running' AND NOT EXISTS(SELECT 1 FROM audit_pending_outcomes p WHERE p.operation_id=o.id) AND (
  id NOT LIKE 'run:%' OR (
  NOT EXISTS(SELECT 1 FROM active_scene_runs s WHERE o.id='run:scene:'||s.run_id)
  AND NOT EXISTS(SELECT 1 FROM active_effects e WHERE o.id='run:effect:'||e.id AND e.volatile=0)
@@ -410,6 +443,33 @@ func (q *Queries) InterruptedAuditOperations(ctx context.Context) ([]AuditOperat
 	return items, nil
 }
 
+const pendingAuditIDs = `-- name: PendingAuditIDs :many
+SELECT operation_id FROM audit_pending_outcomes ORDER BY finished_at
+`
+
+func (q *Queries) PendingAuditIDs(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, pendingAuditIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var operation_id string
+		if err := rows.Scan(&operation_id); err != nil {
+			return nil, err
+		}
+		items = append(items, operation_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const pruneAuditEvents = `-- name: PruneAuditEvents :exec
 DELETE FROM audit_events WHERE recorded_at < ?
 `
@@ -425,6 +485,24 @@ DELETE FROM audit_operations WHERE finished_at IS NOT NULL AND finished_at < ? A
 
 func (q *Queries) PruneAuditOperations(ctx context.Context, finishedAt *string) error {
 	_, err := q.db.ExecContext(ctx, pruneAuditOperations, finishedAt)
+	return err
+}
+
+const queueAuditOutcome = `-- name: QueueAuditOutcome :exec
+INSERT INTO audit_pending_outcomes(operation_id,status,finished_at)
+SELECT id,?1,?2 FROM audit_operations
+WHERE id=?3 AND finished_at IS NULL
+ON CONFLICT(operation_id) DO NOTHING
+`
+
+type QueueAuditOutcomeParams struct {
+	Status      string
+	FinishedAt  string
+	OperationID string
+}
+
+func (q *Queries) QueueAuditOutcome(ctx context.Context, arg QueueAuditOutcomeParams) error {
+	_, err := q.db.ExecContext(ctx, queueAuditOutcome, arg.Status, arg.FinishedAt, arg.OperationID)
 	return err
 }
 

@@ -36,13 +36,17 @@ func printMQTT(ctx context.Context, topic string) error {
 		return fmt.Errorf("the Zigbee2MQTT integration is not configured; add it from the Integrations page first")
 	}
 
-	client := zigbee.NewPahoClient(zigbee.PahoConfig{
-		Broker:   cfg.Broker,
-		Username: cfg.Username,
-		Password: cfg.Password,
-		UseWSS:   cfg.UseWSS,
-		ClientID: config.SubClientID(appCfg.MQTTClientID, "mqttprint"),
+	client, err := zigbee.NewPahoClient(zigbee.PahoConfig{
+		Broker:    cfg.Broker,
+		BrokerIP:  cfg.BrokerIP,
+		Username:  cfg.Username,
+		Password:  cfg.Password,
+		Transport: cfg.Transport,
+		ClientID:  config.SubClientID(appCfg.MQTTClientID, "mqttprint"),
 	})
+	if err != nil {
+		return err
+	}
 
 	// Subscriptions must be registered before Connect so they are issued from
 	// inside paho's post-CONNACK callback.

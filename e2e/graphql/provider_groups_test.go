@@ -248,7 +248,7 @@ multicastDone:
 		t.Fatalf("decode provider automation: %v", err)
 	}
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": providerAutomation.CreateAutomation.ID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": providerAutomation.CreateAutomation.ID})
 	})
 	automationCommands, err := publisher.SubscribeCommands()
 	if err != nil {

@@ -86,7 +86,7 @@ func TestAutomations_CreateAndQuery(t *testing.T) {
 
 	autoID := result.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 }
 
@@ -131,7 +131,7 @@ func TestAutomations_TriggerViaEvent(t *testing.T) {
 	_ = json.Unmarshal(data, &ar)
 	autoID := ar.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	cmdCh, err := publisher.SubscribeCommands()
@@ -215,8 +215,8 @@ func TestAutomations_QueryAll(t *testing.T) {
 	_ = json.Unmarshal(data2, &rb)
 
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": ra.CreateAutomation.ID})
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": rb.CreateAutomation.ID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": ra.CreateAutomation.ID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": rb.CreateAutomation.ID})
 	})
 
 	data, err := graphqlQuery(`{ automations { id name } }`, nil)
@@ -293,7 +293,7 @@ func TestAutomations_UpdateAutomation(t *testing.T) {
 	_ = json.Unmarshal(data, &cr)
 	autoID := cr.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	newActionConfig, _ := json.Marshal(map[string]string{
@@ -424,7 +424,7 @@ func TestAutomations_TriggerWithGroupTargetAction(t *testing.T) {
 	autoID := ar.CreateAutomation.ID
 
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 		_, _ = graphqlMutation(`mutation($id: ID!) { deleteGroup(id: $id) }`, map[string]any{"id": groupID})
 	})
 
@@ -494,7 +494,7 @@ func TestAutomations_DisableStopsFiring(t *testing.T) {
 	_ = json.Unmarshal(data, &ar)
 	autoID := ar.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	_, err = graphqlMutation(`mutation($id: ID!, $enabled: Boolean!, $revision: Int!) {
@@ -583,7 +583,7 @@ func TestAutomations_TriggerViaButtonAction(t *testing.T) {
 	_ = json.Unmarshal(data, &ar)
 	autoID := ar.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	cmdCh, err := publisher.SubscribeCommands()
@@ -687,7 +687,7 @@ func TestAutomations_TriggerCooldownSubSecond(t *testing.T) {
 	_ = json.Unmarshal(data, &ar)
 	autoID := ar.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	cmdCh, err := publisher.SubscribeCommands()
@@ -792,7 +792,7 @@ func TestAutomations_ToggleAction_Device(t *testing.T) {
 	_ = json.Unmarshal(data, &ar)
 	autoID := ar.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	cmdCh, err := publisher.SubscribeCommands()
@@ -902,7 +902,7 @@ func TestAutomations_ActivateScene(t *testing.T) {
 	}
 	automationID := automationResult.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": automationID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": automationID})
 	})
 
 	var persistedAction map[string]any
@@ -1028,7 +1028,7 @@ func TestAutomations_CycleScenes_AdvancesAndWraps(t *testing.T) {
 	_ = json.Unmarshal(data, &ar)
 	autoID := ar.CreateAutomation.ID
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": autoID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": autoID})
 	})
 
 	cmdCh, err := publisher.SubscribeCommands()

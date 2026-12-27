@@ -12,7 +12,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/device"
 )
 
-const insertStateSample = `-- name: InsertStateSample :one
+const insertStateSample = `-- name: InsertStateSample :execlastid
 INSERT INTO device_state_samples (device_id, field, numeric_value, text_value, recorded_at)
 VALUES (
     ?1,
@@ -21,7 +21,6 @@ VALUES (
     ?4,
     CAST(?5 AS TEXT)
 )
-RETURNING id
 `
 
 type InsertStateSampleParams struct {
@@ -33,16 +32,17 @@ type InsertStateSampleParams struct {
 }
 
 func (q *Queries) InsertStateSample(ctx context.Context, arg InsertStateSampleParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, insertStateSample,
+	result, err := q.db.ExecContext(ctx, insertStateSample,
 		arg.DeviceID,
 		arg.Field,
 		arg.NumericValue,
 		arg.TextValue,
 		arg.RecordedAt,
 	)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
 }
 
 const latestStateSample = `-- name: LatestStateSample :one

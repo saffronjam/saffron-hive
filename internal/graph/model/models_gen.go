@@ -120,6 +120,10 @@ type AlarmFilter struct {
 	Since      graphql.Omittable[*time.Time]      `json:"since,omitempty"`
 }
 
+type ApplicationResult struct {
+	Success bool `json:"success"`
+}
+
 type AssistantAction struct {
 	ID                string                   `json:"id"`
 	RunID             string                   `json:"runId"`
@@ -309,6 +313,11 @@ type AuthPayload struct {
 	User  *User  `json:"user"`
 }
 
+type AutomationDeletion struct {
+	Count       int                `json:"count"`
+	Application *ApplicationResult `json:"application,omitempty"`
+}
+
 type AutomationEdge struct {
 	FromNodeID string `json:"fromNodeId"`
 	ToNodeID   string `json:"toNodeId"`
@@ -320,11 +329,13 @@ type AutomationEdgeInput struct {
 }
 
 type AutomationGraph struct {
-	Revision int     `json:"revision"`
-	ID       string  `json:"id"`
-	Name     string  `json:"name"`
-	Icon     *string `json:"icon,omitempty"`
-	Enabled  bool    `json:"enabled"`
+	// Runtime outcome when a mutation requests live application.
+	Application *ApplicationResult `json:"application,omitempty"`
+	Revision    int                `json:"revision"`
+	ID          string             `json:"id"`
+	Name        string             `json:"name"`
+	Icon        *string            `json:"icon,omitempty"`
+	Enabled     bool               `json:"enabled"`
 	// Validation of the complete stored configuration, including references.
 	Validation *ConfigurationValidation `json:"validation"`
 	// JSON object of the automation's named macros, keyed by name. Nodes refer to
@@ -894,6 +905,14 @@ type DeviceStateInput struct {
 	Swing             graphql.Omittable[*string]     `json:"swing,omitempty"`
 }
 
+type DiscoveredMqttBroker struct {
+	Name      string        `json:"name"`
+	Host      string        `json:"host"`
+	Address   string        `json:"address"`
+	Port      int           `json:"port"`
+	Transport MqttTransport `json:"transport"`
+}
+
 type DreameConfig struct {
 	Revision int    `json:"revision"`
 	Email    string `json:"email"`
@@ -1318,6 +1337,12 @@ type LoginInput struct {
 	Password string `json:"password"`
 }
 
+type MaintenanceCompletion struct {
+	AcceptedIds []string `json:"acceptedIds"`
+	FailedIds   []string `json:"failedIds"`
+	SkippedIds  []string `json:"skippedIds"`
+}
+
 type MaintenanceTask struct {
 	ID           string          `json:"id"`
 	Kind         MaintenanceKind `json:"kind"`
@@ -1328,6 +1353,11 @@ type MaintenanceTask struct {
 	Context      *string         `json:"context,omitempty"`
 	ActionURL    *string         `json:"actionUrl,omitempty"`
 	CanComplete  bool            `json:"canComplete"`
+}
+
+type MqttBrokerDiscovery struct {
+	Available bool                    `json:"available"`
+	Brokers   []*DiscoveredMqttBroker `json:"brokers"`
 }
 
 type Mutation struct {
@@ -1483,6 +1513,8 @@ type RoomMemberInput struct {
 }
 
 type Scene struct {
+	// Runtime outcome when a mutation requests live application.
+	Application      *ApplicationResult      `json:"application,omitempty"`
 	Revision         int                     `json:"revision"`
 	ID               string                  `json:"id"`
 	Name             string                  `json:"name"`
@@ -1586,9 +1618,11 @@ type SceneTargetInput struct {
 }
 
 type Setting struct {
-	Revision int    `json:"revision"`
-	Key      string `json:"key"`
-	Value    string `json:"value"`
+	// Runtime outcome when a mutation requests live application.
+	Application *ApplicationResult `json:"application,omitempty"`
+	Revision    int                `json:"revision"`
+	Key         string             `json:"key"`
+	Value       string             `json:"value"`
 }
 
 type SetupStatus struct {
@@ -1916,13 +1950,15 @@ type Zigbee2MqttBridgeInfo struct {
 }
 
 type Zigbee2MqttConfig struct {
-	Revision    int     `json:"revision"`
-	Broker      string  `json:"broker"`
-	FrontendURL *string `json:"frontendUrl,omitempty"`
-	Username    string  `json:"username"`
-	Password    string  `json:"password"`
-	UseWss      bool    `json:"useWss"`
-	Enabled     bool    `json:"enabled"`
+	Revision int    `json:"revision"`
+	Broker   string `json:"broker"`
+	// Advertised IP for a .local broker. Empty uses system name resolution.
+	BrokerIP    string        `json:"brokerIp"`
+	FrontendURL *string       `json:"frontendUrl,omitempty"`
+	Username    string        `json:"username"`
+	Password    string        `json:"password"`
+	Transport   MqttTransport `json:"transport"`
+	Enabled     bool          `json:"enabled"`
 	// Whether a topology scan runs automatically every day at scanHour:scanMinute.
 	ScanScheduleEnabled bool `json:"scanScheduleEnabled"`
 	// Daily scan time. Kept while the schedule is off so re-enabling restores the
@@ -1941,10 +1977,11 @@ type Zigbee2MqttConfig struct {
 
 type Zigbee2MqttConfigInput struct {
 	Broker      string                     `json:"broker"`
+	BrokerIP    string                     `json:"brokerIp"`
 	FrontendURL graphql.Omittable[*string] `json:"frontendUrl,omitempty"`
 	Username    string                     `json:"username"`
 	Password    string                     `json:"password"`
-	UseWss      bool                       `json:"useWss"`
+	Transport   MqttTransport              `json:"transport"`
 	Enabled     bool                       `json:"enabled"`
 	// Enabling requires scanHour and scanMinute to be set.
 	ScanScheduleEnabled bool `json:"scanScheduleEnabled"`
@@ -3419,6 +3456,65 @@ func (e *MaintenanceKind) UnmarshalJSON(b []byte) error {
 }
 
 func (e MaintenanceKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type MqttTransport string
+
+const (
+	MqttTransportTCP MqttTransport = "TCP"
+	MqttTransportTLS MqttTransport = "TLS"
+	MqttTransportWs  MqttTransport = "WS"
+	MqttTransportWss MqttTransport = "WSS"
+)
+
+var AllMqttTransport = []MqttTransport{
+	MqttTransportTCP,
+	MqttTransportTLS,
+	MqttTransportWs,
+	MqttTransportWss,
+}
+
+func (e MqttTransport) IsValid() bool {
+	switch e {
+	case MqttTransportTCP, MqttTransportTLS, MqttTransportWs, MqttTransportWss:
+		return true
+	}
+	return false
+}
+
+func (e MqttTransport) String() string {
+	return string(e)
+}
+
+func (e *MqttTransport) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = MqttTransport(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid MqttTransport", str)
+	}
+	return nil
+}
+
+func (e MqttTransport) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *MqttTransport) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e MqttTransport) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

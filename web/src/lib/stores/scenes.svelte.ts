@@ -1,3 +1,6 @@
+import { m } from "$lib/i18n/messages";
+import { locale } from "$lib/i18n/locale.svelte";
+import { toast } from "svelte-sonner";
 import type { Client } from "@urql/svelte";
 import { graphql } from "$lib/gql";
 import type { ScenesStoreQuery, UpdateSceneInput } from "$lib/gql/graphql";
@@ -148,6 +151,9 @@ const CREATE_SCENE = graphql(`
 const UPDATE_SCENE = graphql(`
   mutation ScenesStoreUpdate($id: ID!, $input: UpdateSceneInput!) {
     updateScene(id: $id, input: $input) {
+      application {
+        success
+      }
       ...SceneFields
     }
   }
@@ -317,6 +323,8 @@ export function createScenesStore() {
       const result = await client.mutation(UPDATE_SCENE, { id, input }).toPromise();
       if (result.error || !result.data) throw result.error ?? new Error("updateScene failed");
       base.upsert(result.data.updateScene);
+      if (result.data?.updateScene.application?.success === false)
+        toast.warning(m.saved_scene_deactivation_failed({}, locale.messageOptions()));
       return result.data.updateScene;
     },
 

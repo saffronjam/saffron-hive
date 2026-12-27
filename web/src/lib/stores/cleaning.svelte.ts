@@ -235,6 +235,10 @@ export const cleaningStore = {
     return pending;
   },
   refresh,
+  acceptRoomLinks(id: string, roomLinks: CleaningRobot["roomLinks"]) {
+    const robot = base.byId.get(id);
+    if (robot) base.upsert({ ...robot, roomLinks });
+  },
   async start(client: Client) {
     if (unsubscribe) return;
     const current = ++generation;
@@ -264,7 +268,7 @@ export const cleaningStore = {
     try {
       const result = await client.mutation(CONTROL, { deviceId: id, action }).toPromise();
       if (result.error) throw result.error;
-      await refresh(client);
+      void refresh(client).catch(() => {});
     } finally {
       const next = { ...pending };
       delete next[id];
@@ -297,7 +301,7 @@ export const cleaningStore = {
         })
         .toPromise();
       if (result.error) throw result.error;
-      await refresh(client);
+      void refresh(client).catch(() => {});
       return result.data?.startCleaning;
     } finally {
       const next = { ...pending };
@@ -306,6 +310,36 @@ export const cleaningStore = {
     }
   },
 };
+
+graphql(`
+  fragment CleaningCalibrationFields on CleaningCalibration {
+    mapRotation
+    enabled
+    revision
+    valid
+    mapRevision
+    floorplanRevision
+    deviceId
+    mapId
+    floorplanId
+    anchors {
+      robot {
+        x
+        y
+      }
+      hive {
+        x
+        y
+      }
+    }
+    transform {
+      a
+      b
+      x
+      y
+    }
+  }
+`);
 
 export const CLEANING_MAP = graphql(`
   query CleaningMapView($id: ID!, $mapId: ID!, $floorplanId: ID!) {
@@ -318,31 +352,7 @@ export const CLEANING_MAP = graphql(`
       }
     }
     cleaningCalibration(deviceId: $id, mapId: $mapId, floorplanId: $floorplanId) {
-      mapRotation
-      enabled
-      revision
-      valid
-      mapRevision
-      floorplanRevision
-      deviceId
-      mapId
-      floorplanId
-      anchors {
-        robot {
-          x
-          y
-        }
-        hive {
-          x
-          y
-        }
-      }
-      transform {
-        a
-        b
-        x
-        y
-      }
+      ...CleaningCalibrationFields
     }
   }
 `);

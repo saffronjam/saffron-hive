@@ -28,8 +28,9 @@ func (m *mockIntegrationController) ReconnectZigbee2MQTT(context.Context) error 
 	return nil
 }
 
-func (m *mockIntegrationController) UpdateZigbee2MQTTCommandRates(interactive, continuous int) {
+func (m *mockIntegrationController) UpdateZigbee2MQTTCommandRates(_ int64, interactive, continuous int) bool {
 	m.rateUpdates = append(m.rateUpdates, [2]int{interactive, continuous})
+	return true
 }
 
 func (m *mockIntegrationController) TestZigbee2MQTT(context.Context, store.Zigbee2MQTTConfig) error {

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -16,10 +15,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/store"
-	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
-
-var cleaningTemplate = testdb.NewTemplate(store.Migrations, "migrations")
 
 type cleaningTestOutput struct {
 	count int
@@ -42,27 +38,22 @@ func (o *cleaningTestOutput) SubmitCleaning(ctx context.Context, op cleaning.Ope
 func cleaningEnvironment(t *testing.T) (*testEnv, *store.DB, *cleaningTestOutput) {
 	t.Helper()
 	env := newTestEnv(t)
-	db, err := cleaningTemplate.Open(filepath.Join(t.TempDir(), "cleaning.db"), "_pragma=foreign_keys(1)")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = db.Close() })
-	storage := store.New(db)
+	storage := store.New(newGraphDatabase(t))
 	d := device.Device{ID: "robot", Source: device.SourceDreame, Type: device.Vacuum, Available: true, Capabilities: []device.Capability{{Name: device.CapCleaning}}}
 	env.stateReader.addDevice(d)
-	if err = storage.UpsertDevice(t.Context(), store.CreateDeviceParams{ID: d.ID, FriendlyName: "Vacuum", Source: d.Source, Type: d.Type, Capabilities: d.Capabilities}); err != nil {
+	if err := storage.UpsertDevice(t.Context(), store.CreateDeviceParams{ID: d.ID, FriendlyName: "Vacuum", Source: d.Source, Type: d.Type, Capabilities: d.Capabilities}); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"kitchen", "living"} {
-		if _, err = storage.CreateRoom(t.Context(), store.CreateRoomParams{ID: id, Name: id}); err != nil {
+		if _, err := storage.CreateRoom(t.Context(), store.CreateRoomParams{ID: id, Name: id}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	snapshot := cleaning.Snapshot{DeviceID: "robot", Supported: true, Status: cleaning.StatusDocked, ActiveMapID: 7, UpdatedAt: time.Now(), Maps: []cleaning.MapSnapshot{{ID: 7, Revision: "geometry", Rooms: []cleaning.MapRoom{{ID: 1}}}}}
-	if err = storage.SaveCleaningSnapshot(t.Context(), snapshot); err != nil {
+	if err := storage.SaveCleaningSnapshot(t.Context(), snapshot); err != nil {
 		t.Fatal(err)
 	}
-	if err = storage.ReplaceCleaningRoomLinks(t.Context(), "robot", cleaning.RoomLinks{MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}, {RoomID: "living", AreaID: "1"}}}); err != nil {
+	if _, err := storage.ReplaceCleaningRoomLinks(t.Context(), "robot", cleaning.RoomLinks{MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}, {RoomID: "living", AreaID: "1"}}}); err != nil {
 		t.Fatal(err)
 	}
 	output := &cleaningTestOutput{store: storage}
@@ -117,7 +108,7 @@ func TestCleaningAPIExpandsRoomsAndDeduplicatesStart(t *testing.T) {
 func TestCleaningAPIRejectsChangedLinks(t *testing.T) {
 	env, storage, output := cleaningEnvironment(t)
 	revision := preparedRevision(t, env)
-	if err := storage.ReplaceCleaningRoomLinks(t.Context(), "robot", cleaning.RoomLinks{Revision: 1, MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}}}); err != nil {
+	if _, err := storage.ReplaceCleaningRoomLinks(t.Context(), "robot", cleaning.RoomLinks{Revision: 1, MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}}}); err != nil {
 		t.Fatal(err)
 	}
 	result := env.query(t, startCleaningQuery, map[string]any{"input": map[string]any{"selection": cleaningSelection(), "expectedRevision": revision, "requestId": "request"}})
@@ -404,7 +395,7 @@ func TestCleaningCalibrationAndLinkEditsSurviveScanRefinement(t *testing.T) {
 	}
 	calibration := cleaning.Calibration{DeviceID: "robot", MapID: "7", MapRevision: "geometry", FloorplanID: "floor", FloorplanRevision: 1, Enabled: true, MapRotation: 90,
 		Anchors: []cleaning.Anchor{{Robot: cleaning.Point{X: 0, Y: 0}, Hive: cleaning.Point{X: 2, Y: 3}}, {Robot: cleaning.Point{X: 1, Y: 0}, Hive: cleaning.Point{X: 3, Y: 3}}}}
-	if err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err != nil {
+	if _, err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err != nil {
 		t.Fatal(err)
 	}
 	calibration.Revision = 1
@@ -436,17 +427,17 @@ func TestCleaningCalibrationAndLinkEditsSurviveScanRefinement(t *testing.T) {
 	if !data.Calibration.Valid || !data.Calibration.Enabled || data.Calibration.MapRotation != 90 || data.Calibration.Transform.A != 1 || data.Calibration.Transform.X != 2 || data.Calibration.Transform.Y != 3 {
 		t.Fatalf("scan changed saved calibration: %+v", data.Calibration)
 	}
-	if err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err != nil {
+	if _, err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err != nil {
 		t.Fatalf("scan blocked an open alignment editor: %v", err)
 	}
-	if err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err == nil {
+	if _, err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err == nil {
 		t.Fatal("concurrent alignment edit was accepted")
 	}
 	links := cleaning.RoomLinks{Revision: 1, MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}, {RoomID: "living", AreaID: "1"}}}
-	if err := env.resolver.Cleaning.SaveLinks(ctx, "robot", links); err != nil {
+	if _, err := env.resolver.Cleaning.SaveLinks(ctx, "robot", links); err != nil {
 		t.Fatalf("scan blocked an open links editor: %v", err)
 	}
-	if err := env.resolver.Cleaning.SaveLinks(ctx, "robot", links); err == nil {
+	if _, err := env.resolver.Cleaning.SaveLinks(ctx, "robot", links); err == nil {
 		t.Fatal("concurrent room-link edit was accepted")
 	}
 	snapshots[0].Maps[0].ID = 8
@@ -460,7 +451,7 @@ func TestCleaningCalibrationAndLinkEditsSurviveScanRefinement(t *testing.T) {
 	if data.Calibration.Valid {
 		t.Fatal("missing map retained a valid alignment")
 	}
-	if err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err == nil {
+	if _, err := env.resolver.Cleaning.SaveCalibration(ctx, calibration); err == nil {
 		t.Fatal("saved alignment to a missing map")
 	}
 }
@@ -480,7 +471,7 @@ func TestCleaningMissingRoomDestinationsStillRequireReview(t *testing.T) {
 	if len(result.Errors) == 0 || output.count != 0 {
 		t.Fatal("missing destination was sent to the vacuum")
 	}
-	if err := env.resolver.Cleaning.SaveLinks(t.Context(), "robot", cleaning.RoomLinks{Revision: 1, MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}}}); err == nil {
+	if _, err := env.resolver.Cleaning.SaveLinks(t.Context(), "robot", cleaning.RoomLinks{Revision: 1, MapID: "7", MapRevision: "geometry", Links: []cleaning.RoomLink{{RoomID: "kitchen", AreaID: "1"}}}); err == nil {
 		t.Fatal("linked a missing cleaning area")
 	}
 }

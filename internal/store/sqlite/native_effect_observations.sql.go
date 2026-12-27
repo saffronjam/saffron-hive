@@ -83,7 +83,7 @@ func (q *Queries) ListNativeEffectObservations(ctx context.Context) ([]NativeEff
 	return items, nil
 }
 
-const upsertNativeEffectObservation = `-- name: UpsertNativeEffectObservation :one
+const upsertNativeEffectObservation = `-- name: UpsertNativeEffectObservation :execrows
 INSERT INTO native_effect_observations (
     device_id, effect_name, result, evidence_fingerprint
 ) VALUES (?, ?, ?, ?)
@@ -93,7 +93,6 @@ ON CONFLICT(device_id, effect_name) DO UPDATE SET
     observed_at = CURRENT_TIMESTAMP
 WHERE native_effect_observations.result != excluded.result
    OR native_effect_observations.evidence_fingerprint != excluded.evidence_fingerprint
-RETURNING device_id, effect_name, result, evidence_fingerprint, observed_at
 `
 
 type UpsertNativeEffectObservationParams struct {
@@ -103,20 +102,15 @@ type UpsertNativeEffectObservationParams struct {
 	EvidenceFingerprint string
 }
 
-func (q *Queries) UpsertNativeEffectObservation(ctx context.Context, arg UpsertNativeEffectObservationParams) (NativeEffectObservation, error) {
-	row := q.db.QueryRowContext(ctx, upsertNativeEffectObservation,
+func (q *Queries) UpsertNativeEffectObservation(ctx context.Context, arg UpsertNativeEffectObservationParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, upsertNativeEffectObservation,
 		arg.DeviceID,
 		arg.EffectName,
 		arg.Result,
 		arg.EvidenceFingerprint,
 	)
-	var i NativeEffectObservation
-	err := row.Scan(
-		&i.DeviceID,
-		&i.EffectName,
-		&i.Result,
-		&i.EvidenceFingerprint,
-		&i.ObservedAt,
-	)
-	return i, err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }

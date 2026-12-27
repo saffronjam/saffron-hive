@@ -52,7 +52,7 @@ var assistantPolicies = map[string]operationPolicy{
 var assistantExcludedMutations = map[string]bool{
 	"beginPasskeyLogin": true, "finishPasskeyLogin": true, "beginPasskeyVerification": true,
 	"beginPasskeyRegistration": true, "finishPasskeyRegistration": true, "renamePasskey": true, "removePasskey": true,
-	"readDreameDiagnostics": true, "discoverClaudeModels": true, "login": true, "guestLogin": true, "createInitialUser": true, "completeFirstPasswordChange": true, "updateCurrentGuestLanguage": true, "updateAssistantField": true, "createAssistantConversation": true, "renameAssistantConversation": true, "deleteAssistantConversation": true, "sendAssistantMessage": true, "stopAssistantRun": true, "respondToAssistantAction": true}
+	"discoverMqttBrokers": true, "readDreameDiagnostics": true, "discoverClaudeModels": true, "login": true, "guestLogin": true, "createInitialUser": true, "completeFirstPasswordChange": true, "updateCurrentGuestLanguage": true, "updateAssistantField": true, "createAssistantConversation": true, "renameAssistantConversation": true, "deleteAssistantConversation": true, "sendAssistantMessage": true, "stopAssistantRun": true, "respondToAssistantAction": true}
 
 type assistantAttachments interface {
 	GetAssistantAttachment(context.Context, string, string) (store.AssistantAttachment, error)
@@ -273,6 +273,12 @@ func (g *AssistantGateway) mutation(op assistant.Operation, args map[string]json
 	selection := op.Selection
 	if selection == "" {
 		selection = g.selection(f.Type.Name(), 3, false)
+	}
+	if def := g.schema.Types[f.Type.Name()]; def != nil && def.Fields.ForName("application") != nil {
+		selection += " application { success }"
+	}
+	if op.Field == "completeMaintenanceTasks" {
+		selection += " acceptedIds failedIds skippedIds"
 	}
 	if strings.HasPrefix(op.Field, "create") && assistantTargetHref(assistantPolicies[op.Field].Resource, "entity") != "" {
 		for _, name := range []string{"id", "name"} {

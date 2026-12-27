@@ -22,11 +22,11 @@ type effectStart struct {
 	Target     effect.Target
 }
 
-func (r *recordingRunner) Start(_ context.Context, effectID string, target effect.Target) (string, error) {
+func (r *recordingRunner) Start(_ context.Context, effectID string, target effect.Target) (effect.ActiveEffectRecord, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.starts = append(r.starts, effectStart{EffectID: effectID, Target: target})
-	return "run-1", nil
+	return effect.ActiveEffectRecord{ID: "run-1"}, nil
 }
 
 func (r *recordingRunner) StartNative(_ context.Context, nativeName string, target effect.Target) (string, error) {

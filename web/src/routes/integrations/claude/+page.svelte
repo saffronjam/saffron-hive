@@ -161,7 +161,7 @@
         model,
       });
       testResult = null;
-      await assistantAvailability.refresh(client);
+      void assistantAvailability.refresh(client).catch(() => {});
     } catch (e) {
       toast.error(graphqlErrorMessage(e, m.assistant_error({}, messageOptions)));
     } finally {

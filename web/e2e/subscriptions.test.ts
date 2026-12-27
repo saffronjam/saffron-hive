@@ -98,7 +98,9 @@ const CREATE_AUTOMATION = graphql(`
 `);
 const DELETE_AUTOMATION = graphql(`
   mutation E2ESubscriptionsDeleteAutomation($id: ID!) {
-    deleteAutomation(id: $id)
+    deleteAutomation(id: $id) {
+      count
+    }
   }
 `);
 interface BridgeDevice {

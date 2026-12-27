@@ -60,7 +60,9 @@ const DELETE_SEARCH_FIXTURES = graphql(`
     deleteRoom(id: $roomId)
     deleteGroup(id: $groupId)
     deleteScene(id: $sceneId)
-    deleteAutomation(id: $automationId)
+    deleteAutomation(id: $automationId) {
+      count
+    }
     deleteEffect(id: $effectId)
     deleteAlarm(alarmId: $alarmId)
   }

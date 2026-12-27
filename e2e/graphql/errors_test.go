@@ -75,7 +75,7 @@ func TestErrors_DeleteScene_InvalidID(t *testing.T) {
 }
 
 func TestErrors_DeleteAutomation_InvalidID(t *testing.T) {
-	gqlResp, err := graphqlPostRaw(`mutation($id: ID!) { deleteAutomation(id: $id) }`,
+	gqlResp, err := graphqlPostRaw(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`,
 		map[string]any{"id": "nonexistent-automation-id"})
 	if err != nil {
 		t.Fatalf("request failed: %v", err)

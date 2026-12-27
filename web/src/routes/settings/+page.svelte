@@ -38,6 +38,10 @@
   const UPDATE_SETTING = graphql(`
     mutation UpdateSetting($key: String!, $value: String!, $expectedRevision: Int!) {
       updateSetting(key: $key, value: $value, expectedRevision: $expectedRevision) {
+        revision
+        application {
+          success
+        }
         key
         value
       }
@@ -78,7 +82,7 @@
 
   let saving = $state(false);
   let loaded = $state(false);
-  let revisions = $state<Record<string, number>>({});
+  let savedSettings: SettingValues = [];
 
   // Nothing counts as edited until the server values are in hand. Without this
   // the field defaults differ from the empty originals, so the page would arm
@@ -102,7 +106,7 @@
 
   type SettingValues = { key: string; value: string; revision: number }[];
   function applySettings(values: SettingValues) {
-    revisions = Object.fromEntries(values.map((s) => [s.key, s.revision]));
+    savedSettings = values;
 
     for (const s of values) {
       if (s.key === "log_level") {
@@ -141,6 +145,8 @@
   }
   const refreshGuard = createEditorRefresh({
     read: readSettings,
+    fingerprint: (values) =>
+      JSON.stringify(values.map(({ key, revision }) => [key, revision]).sort()),
     apply: applySettings,
     dirty: () => isDirty,
     busy: () => saving || !loaded,
@@ -166,77 +172,52 @@
     )
       retentionError = null;
   });
+  async function saveSetting(key: string, value: string) {
+    const result = await client
+      .mutation(UPDATE_SETTING, {
+        key,
+        value,
+        expectedRevision: savedSettings.find((s) => s.key === key)?.revision ?? 0,
+      })
+      .toPromise();
+    if (result.error || !result.data) throw result.error;
+    const saved = result.data.updateSetting;
+    savedSettings = [...savedSettings.filter((s) => s.key !== key), saved];
+    refreshGuard.accept(savedSettings);
+    if (saved.application?.success === false)
+      toast.warning(m.saved_timezone_failed({}, locale.messageOptions()));
+    return saved.value;
+  }
+
   async function save() {
-    if (refreshGuard.conflict) return;
+    if (saving || refreshGuard.conflict) return;
+    const days = historyRetentionDays;
+    if (days === null || !Number.isSafeInteger(days) || days <= 0) {
+      retentionError = m.settings_retention_invalid({}, locale.messageOptions());
+      return;
+    }
     saving = true;
     try {
-      if (logLevel !== origLogLevel) {
-        const result = await client
-          .mutation(UPDATE_SETTING, {
-            key: "log_level",
-            expectedRevision: revisions["log_level"] ?? 0,
-            value: logLevel,
-          })
-          .toPromise();
-        if (result.error) {
-          throw result.error;
-        }
-        origLogLevel = logLevel;
-      }
-      if (historyRetentionDays !== origHistoryRetentionDays) {
-        const parsed = historyRetentionDays;
-        if (parsed === null || !Number.isFinite(parsed) || parsed <= 0) {
-          retentionError = m.settings_retention_invalid({}, locale.messageOptions());
-          return;
-        }
-        const result = await client
-          .mutation(UPDATE_SETTING, {
-            key: "history.retention_days",
-            expectedRevision: revisions["history.retention_days"] ?? 0,
-            value: String(parsed),
-          })
-          .toPromise();
-        if (result.error) {
-          throw result.error;
-        }
-        origHistoryRetentionDays = parsed;
-      }
+      if (logLevel !== origLogLevel) origLogLevel = await saveSetting("log_level", logLevel);
+      if (days !== origHistoryRetentionDays)
+        origHistoryRetentionDays = Number(
+          await saveSetting("history.retention_days", String(days)),
+        );
       if (defaultContentLanguage !== origDefaultContentLanguage) {
-        const result = await client
-          .mutation(UPDATE_SETTING, {
-            key: "i18n.default_content_language",
-            expectedRevision: revisions["i18n.default_content_language"] ?? 0,
-            value: defaultContentLanguage,
-          })
-          .toPromise();
-        if (result.error) throw result.error;
-        origDefaultContentLanguage = defaultContentLanguage;
-        localizedNamesStore.setDefaultContentLanguage(defaultContentLanguage);
+        const language = defaultContentLanguage;
+        await saveSetting("i18n.default_content_language", language);
+        origDefaultContentLanguage = language;
+        localizedNamesStore.setDefaultContentLanguage(language);
       }
       if (translateStandardRoomNames !== origTranslateStandardRoomNames) {
-        const result = await client
-          .mutation(UPDATE_SETTING, {
-            key: "i18n.translate_standard_room_names",
-            expectedRevision: revisions["i18n.translate_standard_room_names"] ?? 0,
-            value: String(translateStandardRoomNames),
-          })
-          .toPromise();
-        if (result.error) throw result.error;
-        origTranslateStandardRoomNames = translateStandardRoomNames;
-        localizedNamesStore.setTranslateStandardRoomNames(translateStandardRoomNames);
+        origTranslateStandardRoomNames =
+          (await saveSetting(
+            "i18n.translate_standard_room_names",
+            String(translateStandardRoomNames),
+          )) === "true";
+        localizedNamesStore.setTranslateStandardRoomNames(origTranslateStandardRoomNames);
       }
-      if (timeZone !== origTimeZone) {
-        const result = await client
-          .mutation(UPDATE_SETTING, {
-            key: "timezone",
-            expectedRevision: revisions["timezone"] ?? 0,
-            value: timeZone,
-          })
-          .toPromise();
-        if (result.error) throw result.error;
-        origTimeZone = timeZone;
-      }
-      await loadData();
+      if (timeZone !== origTimeZone) origTimeZone = await saveSetting("timezone", timeZone);
     } catch (error) {
       toast.error(graphqlErrorMessage(error, m.settings_save_failed({}, locale.messageOptions())));
     } finally {

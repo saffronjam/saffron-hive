@@ -19,6 +19,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/localization"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/maintenance"
+	"github.com/saffronjam/saffron-hive/internal/mqtt"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/saffronjam/saffron-hive/internal/webhook"
 	"github.com/saffronjam/saffron-hive/internal/zigbeedocs"
@@ -51,11 +52,9 @@ type AutomationHoldReader interface {
 // Zigbee2MQTTController manages the Zigbee2MQTT integration: the MQTT broker
 // connection and the Zigbee adapter that rides on it.
 type Zigbee2MQTTController interface {
-	// ReconnectZigbee2MQTT applies the persisted configuration, stopping any
-	// running adapter first. An unconfigured or disabled integration is not an
-	// error; the adapter simply stays down.
+	// ReconnectZigbee2MQTT applies a saved configuration or disables the adapter.
 	ReconnectZigbee2MQTT(ctx context.Context) error
-	UpdateZigbee2MQTTCommandRates(interactive, continuous int)
+	UpdateZigbee2MQTTCommandRates(revision int64, interactive, continuous int) bool
 	// TestZigbee2MQTT opens a throwaway broker connection with the given
 	// credentials without disturbing the running adapter.
 	TestZigbee2MQTT(ctx context.Context, cfg store.Zigbee2MQTTConfig) error
@@ -105,7 +104,7 @@ type BootstrapTokenChecker interface {
 // EffectRunner is the narrow interface the GraphQL layer uses to start and
 // stop effect runs. *effect.Runner satisfies it implicitly.
 type EffectRunner interface {
-	Start(ctx context.Context, effectID string, target effect.Target) (string, error)
+	Start(ctx context.Context, effectID string, target effect.Target) (effect.ActiveEffectRecord, error)
 	StartNative(ctx context.Context, nativeName string, target effect.Target) (string, error)
 	Stop(target effect.Target) bool
 }
@@ -125,6 +124,8 @@ type OutputStatusReader interface {
 // invoked by a resolver, mutation, or helper in this package; *store.DB
 // satisfies it implicitly.
 type GraphStore interface {
+	store.EditStore
+	Edit(context.Context, func(store.EditStore) error) error
 	GetDreameConfig(context.Context) (*store.DreameConfig, error)
 	UpsertDreameConfig(context.Context, store.DreameConfig) error
 	UpdateDeviceMetadata(context.Context, store.UpdateDeviceMetadataParams) (device.Device, error)
@@ -155,16 +156,11 @@ type GraphStore interface {
 	BatchDeleteScenes(ctx context.Context, ids []string) (int64, error)
 
 	// Automations
-	CreateAutomation(ctx context.Context, params store.CreateAutomationParams) (store.Automation, error)
 	GetAutomation(ctx context.Context, id string) (store.Automation, error)
 	ListAutomations(ctx context.Context) ([]store.Automation, error)
-	UpdateAutomation(ctx context.Context, id string, params store.UpdateAutomationParams) (store.Automation, error)
-	DeleteAutomation(ctx context.Context, id string) error
 	BatchDeleteAutomations(ctx context.Context, ids []string) (int64, error)
 	ListAutomationNodes(ctx context.Context, automationID string) ([]store.AutomationNode, error)
 	ListAutomationEdges(ctx context.Context, automationID string) ([]store.AutomationEdge, error)
-	GetAutomationGraph(ctx context.Context, automationID string) (store.AutomationGraph, error)
-	DeleteAutomationNodeStateByAutomation(ctx context.Context, automationID string) error
 	GetWebhookEndpoint(ctx context.Context, id string) (store.WebhookEndpoint, error)
 	ListWebhookEndpoints(ctx context.Context) ([]store.WebhookEndpoint, error)
 	UpdateWebhookEndpoint(ctx context.Context, params store.UpdateWebhookEndpointParams) (store.WebhookEndpoint, error)
@@ -174,35 +170,19 @@ type GraphStore interface {
 
 	// Groups
 	CreateGroup(ctx context.Context, params store.CreateGroupParams) (store.Group, error)
-	GetGroup(ctx context.Context, id string) (store.Group, error)
 	ListGroups(ctx context.Context) ([]store.Group, error)
-	UpdateGroup(ctx context.Context, params store.UpdateGroupParams) (store.Group, error)
 	DeleteGroup(ctx context.Context, id string) error
 	BatchDeleteGroups(ctx context.Context, ids []string) (int64, error)
-	AddGroupMember(ctx context.Context, params store.AddGroupMemberParams) (store.GroupMember, error)
-	BatchAddGroupDevices(ctx context.Context, groupID string, deviceIDs []string) (int64, error)
-	ListGroupMembers(ctx context.Context, groupID string) ([]store.GroupMember, error)
 	GetGroupMemberGroupID(ctx context.Context, id string) (string, error)
-	RemoveGroupMember(ctx context.Context, id string) error
 	ListGroupsContainingMember(ctx context.Context, memberType device.GroupMemberType, memberID string) ([]store.Group, error)
 
 	// Rooms
 	CreateRoom(ctx context.Context, params store.CreateRoomParams) (store.Room, error)
-	GetRoom(ctx context.Context, id string) (store.Room, error)
 	ListRooms(ctx context.Context) ([]store.Room, error)
-	UpdateRoom(ctx context.Context, params store.UpdateRoomParams) (store.Room, error)
 	DeleteRoom(ctx context.Context, id string) error
 	BatchDeleteRooms(ctx context.Context, ids []string) (int64, error)
-	AddRoomMember(ctx context.Context, params store.AddRoomMemberParams) (store.RoomMember, error)
-	BatchAddRoomMembers(ctx context.Context, roomID string, members []store.RoomMemberInput) (int64, error)
-	ListRoomMembers(ctx context.Context, roomID string) ([]store.RoomMember, error)
 	GetRoomMemberRoomID(ctx context.Context, id string) (string, error)
-	RemoveRoomMember(ctx context.Context, id string) error
 	ListRoomsContainingMember(ctx context.Context, memberType device.RoomMemberType, memberID string) ([]store.Room, error)
-
-	// Floorplan
-	GetFloorplanGraph(ctx context.Context) (*store.Floorplan, error)
-	ReplaceFloorplan(ctx context.Context, params store.ReplaceFloorplanParams) error
 
 	// Effects
 	CreateEffect(ctx context.Context, params store.CreateEffectParams) (store.Effect, error)
@@ -238,6 +218,7 @@ type GraphStore interface {
 	CountUsers(ctx context.Context) (int, error)
 	UpdateUserProfile(ctx context.Context, params store.UpdateUserProfileParams) (store.User, error)
 	ClearUserAvatar(ctx context.Context, id string) error
+	ChangeUserPassword(ctx context.Context, id, hash string) error
 	UpdateUserPasswordHash(ctx context.Context, id, hash string) error
 	CompleteFirstPasswordChange(ctx context.Context, id, hash string) (int64, error)
 	ResetUserPassword(ctx context.Context, id, hash string) error
@@ -291,6 +272,7 @@ type Resolver struct {
 	MaintenanceBuffer   *maintenance.Buffer
 	LevelVar            *slog.LevelVar
 	Zigbee2MQTT         Zigbee2MQTTController
+	DiscoverMQTT        func(context.Context) ([]mqtt.Broker, error)
 	Tuya                TuyaController
 	Dreame              DreameDiagnostics
 	DreameIntegration   DreameController

@@ -23,18 +23,25 @@ func (s *DB) CreateScene(ctx context.Context, params CreateSceneParams) (Scene, 
 	if err := ValidateSceneDefinition(params.Definition); err != nil {
 		return Scene{}, err
 	}
-	err := s.execTx(ctx, func(q *sqlite.Queries) error {
+	var result Scene
+	err := s.atomic(ctx, func(tx *DB) error {
+		q := tx.q
 		if err := q.CreateScene(ctx, sqlite.CreateSceneParams{
 			ID: params.ID, Name: params.Name, CreatedBy: params.CreatedBy,
 		}); err != nil {
 			return fmt.Errorf("create scene: %w", err)
 		}
-		return replaceSceneDefinition(ctx, q, params.ID, params.Definition)
+		if err := replaceSceneDefinition(ctx, q, params.ID, params.Definition); err != nil {
+			return err
+		}
+		var readErr error
+		result, readErr = tx.GetScene(ctx, params.ID)
+		return readErr
 	})
 	if err != nil {
 		return Scene{}, err
 	}
-	return s.GetScene(ctx, params.ID)
+	return result, nil
 }
 
 // GetScene retrieves Scene metadata and its complete typed definition.
@@ -95,7 +102,9 @@ func (s *DB) UpdateScene(ctx context.Context, id string, params UpdateSceneParam
 			return Scene{}, err
 		}
 	}
-	err := s.execTx(ctx, func(q *sqlite.Queries) error {
+	var result Scene
+	err := s.atomic(ctx, func(tx *DB) error {
+		q := tx.q
 		changed, err := q.ClaimSceneRevision(ctx, sqlite.ClaimSceneRevisionParams{ID: id, ExpectedRevision: params.ExpectedRevision})
 		if err != nil {
 			return err
@@ -125,12 +134,14 @@ func (s *DB) UpdateScene(ctx context.Context, id string, params UpdateSceneParam
 				return err
 			}
 		}
-		return nil
+		var readErr error
+		result, readErr = tx.GetScene(ctx, id)
+		return readErr
 	})
 	if err != nil {
 		return Scene{}, err
 	}
-	return s.GetScene(ctx, id)
+	return result, nil
 }
 
 // DeleteScene deletes a Scene and every composition row through cascades.

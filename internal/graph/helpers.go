@@ -13,6 +13,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/saffronjam/saffron-hive/internal/alarms"
+	"github.com/saffronjam/saffron-hive/internal/audit"
 	"github.com/saffronjam/saffron-hive/internal/auth"
 	"github.com/saffronjam/saffron-hive/internal/automation"
 	"github.com/saffronjam/saffron-hive/internal/device"
@@ -20,6 +21,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
 	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/logging"
+	"github.com/saffronjam/saffron-hive/internal/mqtt"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"golang.org/x/text/unicode/norm"
 )
@@ -289,31 +291,6 @@ func (r *Resolver) publishFloorplanUpdated() {
 	})
 }
 
-// loadRoom reads a room and its members and maps it for the API. Mutations that
-// change membership return this so the caller receives the recomputed
-// `resolvedDevices` rather than having to derive it.
-func (r *Resolver) loadRoom(ctx context.Context, id string) (*model.Room, error) {
-	rm, err := r.Store.GetRoom(ctx, id)
-	if err != nil {
-		return nil, fmt.Errorf("room %q not found: %w", id, err)
-	}
-	return mapRoom(ctx, r.StateReader, r.Store, rm), nil
-}
-
-// loadGroup reads a group and its members and maps it for the API. Serves the
-// same purpose as loadRoom for group membership mutations.
-func (r *Resolver) loadGroup(ctx context.Context, id string) (*model.Group, error) {
-	g, err := r.Store.GetGroup(ctx, id)
-	if err != nil {
-		return nil, fmt.Errorf("group %q not found: %w", id, err)
-	}
-	members, err := r.Store.ListGroupMembers(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	return mapGroup(ctx, r.StateReader, r.Store, g, members), nil
-}
-
 func currentUserID(ctx context.Context) *string {
 	u, ok := auth.PrincipalFromContext(ctx)
 	if !ok || u.Guest {
@@ -498,29 +475,32 @@ func deviceRolesFromModel(roles *model.UpdateDeviceRolesInput) device.DeviceRole
 	return out
 }
 
-// zigbee2MQTTPassword substitutes the stored broker password when the caller
-// echoes back the redaction sentinel instead of a real value.
-func zigbee2MQTTPassword(ctx context.Context, s GraphStore, input string) (string, error) {
-	if input != redactedPasswordSentinel {
-		return input, nil
+func zigbee2MQTTConnection(existing *store.Zigbee2MQTTConfig, input model.Zigbee2MqttConfigInput) (store.Zigbee2MQTTConfig, error) {
+	cfg := store.Zigbee2MQTTConfig{
+		Broker:    strings.TrimSpace(input.Broker),
+		BrokerIP:  input.BrokerIP,
+		Transport: mqtt.Transport(input.Transport),
+		Username:  strings.TrimSpace(input.Username),
+		Password:  input.Password,
+		Enabled:   input.Enabled,
 	}
-	existing, err := s.GetZigbee2MQTTConfig(ctx)
-	if err != nil {
-		return "", err
+	if _, _, err := cfg.Transport.DialTarget(cfg.Broker, cfg.BrokerIP); err != nil {
+		return store.Zigbee2MQTTConfig{}, err
 	}
-	if existing == nil {
-		return "", nil
+	if cfg.Password == redactedPasswordSentinel {
+		if existing == nil || existing.Broker != cfg.Broker || existing.BrokerIP != cfg.BrokerIP || existing.Transport != cfg.Transport {
+			return store.Zigbee2MQTTConfig{}, fmt.Errorf("enter the password for this broker")
+		}
+		cfg.Password = existing.Password
 	}
-	return existing.Password, nil
+	var err error
+	cfg.FrontendURL, err = zigbee2MQTTFrontendURL(existing, input)
+	return cfg, err
 }
 
-func zigbee2MQTTFrontendURL(ctx context.Context, s GraphStore, input model.Zigbee2MqttConfigInput) (*string, error) {
+func zigbee2MQTTFrontendURL(existing *store.Zigbee2MQTTConfig, input model.Zigbee2MqttConfigInput) (*string, error) {
 	raw, set := input.FrontendURL.ValueOK()
-	if !set {
-		existing, err := s.GetZigbee2MQTTConfig(ctx)
-		if err != nil || existing == nil {
-			return nil, err
-		}
+	if !set && existing != nil {
 		return existing.FrontendURL, nil
 	}
 	if raw == nil || strings.TrimSpace(*raw) == "" {
@@ -551,7 +531,7 @@ func (r *Resolver) zigbee2MQTTScanStartedAt(ctx context.Context) *time.Time {
 // absent hour or minute falls back to the stored value, so disabling the
 // schedule (whose form no longer submits a time) never erases the chosen
 // time. Enabling demands a complete, in-range time.
-func zigbee2MQTTScanSchedule(ctx context.Context, s GraphStore, input model.Zigbee2MqttConfigInput) (hour, minute *int64, err error) {
+func zigbee2MQTTScanSchedule(stored *store.Zigbee2MQTTConfig, input model.Zigbee2MqttConfigInput) (hour, minute *int64, err error) {
 	if h, ok := input.ScanHour.ValueOK(); ok && h != nil {
 		v := int64(*h)
 		hour = &v
@@ -560,18 +540,12 @@ func zigbee2MQTTScanSchedule(ctx context.Context, s GraphStore, input model.Zigb
 		v := int64(*m)
 		minute = &v
 	}
-	if hour == nil || minute == nil {
-		stored, err := s.GetZigbee2MQTTConfig(ctx)
-		if err != nil {
-			return nil, nil, err
+	if stored != nil {
+		if hour == nil {
+			hour = stored.ScanHour
 		}
-		if stored != nil {
-			if hour == nil {
-				hour = stored.ScanHour
-			}
-			if minute == nil {
-				minute = stored.ScanMinute
-			}
+		if minute == nil {
+			minute = stored.ScanMinute
 		}
 	}
 	if hour != nil && (*hour < 0 || *hour > 23) {
@@ -598,10 +572,11 @@ func mapZigbee2MQTTConfig(cfg store.Zigbee2MQTTConfig, scanStartedAt *time.Time,
 	return &model.Zigbee2MqttConfig{
 		Revision:                     int(cfg.Revision),
 		Broker:                       cfg.Broker,
+		BrokerIP:                     cfg.BrokerIP,
 		FrontendURL:                  cfg.FrontendURL,
 		Username:                     cfg.Username,
 		Password:                     password,
-		UseWss:                       cfg.UseWSS,
+		Transport:                    model.MqttTransport(cfg.Transport),
 		Enabled:                      cfg.Enabled,
 		ScanScheduleEnabled:          cfg.ScanScheduleEnabled,
 		ScanHour:                     intPtrFromInt64(cfg.ScanHour),
@@ -621,10 +596,10 @@ func (r *Resolver) activeContinuousDeviceIDs(provider device.Source) []device.De
 }
 
 func zigbee2MQTTConnectionUnchanged(left, right store.Zigbee2MQTTConfig) bool {
-	return left.Broker == right.Broker &&
+	return left.Broker == right.Broker && left.BrokerIP == right.BrokerIP &&
 		left.Username == right.Username &&
 		left.Password == right.Password &&
-		left.UseWSS == right.UseWSS &&
+		left.Transport == right.Transport &&
 		left.Enabled == right.Enabled &&
 		left.ScanScheduleEnabled == right.ScanScheduleEnabled &&
 		pointerEqual(left.ScanHour, right.ScanHour) &&
@@ -1698,18 +1673,16 @@ func computeScenePresentRooms(ctx context.Context, sr device.StateReader, tr dev
 }
 
 func mapRoom(ctx context.Context, sr device.StateReader, s GraphStore, r store.Room) *model.Room {
+	members, _ := s.ListRoomMembers(ctx, r.ID)
+	return mapRoomMembers(ctx, sr, s, r, members)
+}
+func mapRoomMembers(ctx context.Context, sr device.StateReader, s GraphStore, r store.Room, members []store.RoomMember) *model.Room {
 	mr := &model.Room{
 		Revision:  int(r.Revision),
 		ID:        r.ID,
 		Name:      r.Name,
 		Icon:      r.Icon,
 		CreatedBy: mapUserRef(r.CreatedBy),
-	}
-	members, err := s.ListRoomMembers(ctx, r.ID)
-	if err != nil {
-		mr.Members = []*model.RoomMember{}
-		mr.ResolvedDevices = []*model.Device{}
-		return mr
 	}
 	mr.Members = make([]*model.RoomMember, len(members))
 	for i, m := range members {
@@ -2256,4 +2229,13 @@ func nodeAuthoring(kind automation.NodeType, config string) *automation.Authorin
 		return nil
 	}
 	return &value
+}
+
+func userCommandOrigin(ctx context.Context) device.CommandOrigin {
+	origin := device.OriginUser()
+	origin.AuditID = audit.FromContext(ctx).OperationID
+	if origin.AuditID == "" {
+		origin.AuditID = uuid.NewString()
+	}
+	return origin
 }

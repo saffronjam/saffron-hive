@@ -114,10 +114,7 @@ func (r *Resolver) AnnounceMutation(ctx context.Context, next graphql.Resolver) 
 	result, err := r.auditMutation(ctx, next)
 	fc := graphql.GetFieldContext(ctx)
 	if err == nil && fc != nil && fc.Object == "Mutation" && !strings.Contains(strings.ToLower(fc.Field.Name), "assistant") && structuralMutation(fc.Field.Name) {
-		r.ApplicationRevision.Add(1)
-		if r.ApplicationChanges != nil {
-			r.ApplicationChanges.Publish(int(r.ApplicationRevision.Load()))
-		}
+		r.announceChange()
 	}
 	return result, err
 }
@@ -162,8 +159,15 @@ func structuralMutation(field string) bool {
 	switch field {
 	case "beginPasskeyLogin", "finishPasskeyLogin", "beginPasskeyRegistration", "beginPasskeyVerification":
 		return false
-	case "prepareCleaning", "startCleaning", "controlCleaning", "testDreameConnection", "discoverClaudeModels", "setTargetState", "setDeviceConfiguration", "runDeviceCommand", "simulateDeviceAction", "applyScene", "deactivateScene", "fireAutomationTrigger", "runEffect", "runNativeEffect", "stopEffect", "markDevicesSeen", "testClaudeConnection", "testTuyaConnection", "testZigbee2MqttConnection", "scanZigbee2MqttNetwork", "login", "guestLogin":
+	case "discoverMqttBrokers", "prepareCleaning", "startCleaning", "controlCleaning", "testDreameConnection", "discoverClaudeModels", "setTargetState", "setDeviceConfiguration", "runDeviceCommand", "simulateDeviceAction", "applyScene", "deactivateScene", "fireAutomationTrigger", "runEffect", "runNativeEffect", "stopEffect", "markDevicesSeen", "testClaudeConnection", "testTuyaConnection", "testZigbee2MqttConnection", "scanZigbee2MqttNetwork", "login", "guestLogin":
 		return false
 	}
 	return true
+}
+
+func (r *Resolver) announceChange() {
+	revision := r.ApplicationRevision.Add(1)
+	if r.ApplicationChanges != nil {
+		r.ApplicationChanges.Publish(int(revision))
+	}
 }

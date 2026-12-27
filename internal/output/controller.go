@@ -229,7 +229,7 @@ func (c *Controller) CommandTarget(ctx context.Context, request device.TargetCom
 	if err := auditRequest(c, ctx, &request.State.Origin, "command", request); err != nil {
 		return err
 	}
-	defer func() { c.auditRejected(request.State.Origin, "", returnErr) }()
+	defer func() { c.auditAcceptance(ctx, request.State.Origin, "", returnErr) }()
 	if err := device.ValidateCommand(request.State); err != nil {
 		return err
 	}
@@ -294,7 +294,7 @@ func (c *Controller) CommandConfiguration(ctx context.Context, request device.Co
 	if err := auditRequest(c, ctx, &request.Origin, "configuration", request); err != nil {
 		return err
 	}
-	defer func() { c.auditRejected(request.Origin, request.DeviceID, returnErr) }()
+	defer func() { c.auditAcceptance(ctx, request.Origin, request.DeviceID, returnErr) }()
 	dev, ok := c.reader.GetDevice(request.DeviceID)
 	if !ok || dev.RuntimeDisabled() || dev.Removed {
 		return ErrNoControllableDevices
@@ -324,7 +324,7 @@ func (c *Controller) CommandDevice(ctx context.Context, request device.DeviceCom
 	if err := auditRequest(c, ctx, &request.Origin, "deviceCommand", request); err != nil {
 		return err
 	}
-	defer func() { c.auditRejected(request.Origin, request.DeviceID, returnErr) }()
+	defer func() { c.auditAcceptance(ctx, request.Origin, request.DeviceID, returnErr) }()
 	dev, ok := c.reader.GetDevice(request.DeviceID)
 	if !ok || dev.RuntimeDisabled() || dev.Removed {
 		return ErrNoControllableDevices

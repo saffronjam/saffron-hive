@@ -1,3 +1,5 @@
+import { m } from "$lib/i18n/messages";
+import { locale } from "$lib/i18n/locale.svelte";
 import { toast } from "svelte-sonner";
 import { graphqlErrorMessage } from "$lib/graphql-error";
 import type { Client } from "@urql/svelte";
@@ -59,7 +61,11 @@ const MAINTENANCE_QUERY = graphql(`
 
 const COMPLETE_MAINTENANCE = graphql(`
   mutation CompleteMaintenanceTasks($ids: [ID!]!) {
-    completeMaintenanceTasks(ids: $ids)
+    completeMaintenanceTasks(ids: $ids) {
+      acceptedIds
+      skippedIds
+      failedIds
+    }
   }
 `);
 
@@ -116,9 +122,19 @@ export function createMaintenanceStore() {
     save();
     try {
       const result = await client.mutation(COMPLETE_MAINTENANCE, { ids: selected }).toPromise();
-      if (result.error) throw result.error;
-      await refresh();
-      return true;
+      if (result.error || !result.data) throw result.error;
+      const { failedIds } = result.data.completeMaintenanceTasks;
+      if (failedIds.length) {
+        const current = new Set(items.map((item) => item.id));
+        items = [
+          ...items,
+          ...before.filter((item) => failedIds.includes(item.id) && !current.has(item.id)),
+        ];
+        save();
+        toast.error(m.maintenance_completion_failed({}, locale.messageOptions()));
+      }
+      await refresh().catch(() => {});
+      return !failedIds.length;
     } catch (error) {
       const currentIDs = new Set(items.map((item) => item.id));
       items = [

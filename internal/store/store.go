@@ -10,6 +10,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/effect"
 	"github.com/saffronjam/saffron-hive/internal/lightfield"
+	"github.com/saffronjam/saffron-hive/internal/mqtt"
 )
 
 // CreateDeviceParams holds the parameters for creating a new device. Every
@@ -477,10 +478,11 @@ type StateHistoryPoint struct {
 type Zigbee2MQTTConfig struct {
 	Revision                     int64
 	Broker                       string
+	BrokerIP                     string
 	FrontendURL                  *string
 	Username                     string
 	Password                     string
-	UseWSS                       bool
+	Transport                    mqtt.Transport
 	Enabled                      bool
 	ScanScheduleEnabled          bool
 	ScanHour                     *int64

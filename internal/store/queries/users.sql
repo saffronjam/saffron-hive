@@ -47,7 +47,7 @@ UPDATE users SET password_hash = ? WHERE id = ?;
 -- flow: only rows where the flag is currently set will be updated.
 UPDATE users
 SET password_hash = sqlc.arg('password_hash'),
-    must_change_password = false
+    must_change_password = false, token_version = token_version + 1
 WHERE id = sqlc.arg('id') AND must_change_password = true;
 
 -- name: ResetUserPassword :execrows

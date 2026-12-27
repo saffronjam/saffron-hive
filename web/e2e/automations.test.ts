@@ -90,7 +90,9 @@ const TOGGLE_AUTOMATION = graphql(`
 `);
 const DELETE_AUTOMATION = graphql(`
   mutation E2EDeleteAutomation($id: ID!) {
-    deleteAutomation(id: $id)
+    deleteAutomation(id: $id) {
+      count
+    }
   }
 `);
 const CREATE_GROUP = graphql(`
@@ -378,7 +380,7 @@ describe("automations", () => {
     const deleted = await graphqlClient.mutation(DELETE_AUTOMATION, { id }).toPromise();
     expect(deleted.error).toBeUndefined();
     expect(deleted.data).toBeDefined();
-    expect(deleted.data!.deleteAutomation).toBe(true);
+    expect(deleted.data!.deleteAutomation.count).toBe(1);
     const queryResult = await graphqlClient.query(AUTOMATION_QUERY, { id }).toPromise();
     expect(queryResult.data?.automation === null || queryResult.error !== undefined).toBe(true);
   });

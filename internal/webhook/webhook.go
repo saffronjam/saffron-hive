@@ -51,7 +51,7 @@ type EndpointStore interface {
 	GetWebhookEndpoint(ctx context.Context, id string) (store.WebhookEndpoint, error)
 	ListWebhookEndpoints(ctx context.Context) ([]store.WebhookEndpoint, error)
 	UpdateWebhookEndpoint(ctx context.Context, params store.UpdateWebhookEndpointParams) (store.WebhookEndpoint, error)
-	UpdateWebhookEndpointSecretHash(ctx context.Context, id, secretHash string) error
+	UpdateWebhookEndpointSecretHash(ctx context.Context, id, secretHash string) (store.WebhookEndpoint, error)
 	DeleteWebhookEndpoint(ctx context.Context, id string) error
 	ListWebhookEndpointAutomationReferences(ctx context.Context, id string) ([]store.WebhookAutomationReference, error)
 	ListWebhookDeliveries(ctx context.Context, endpointID string, before *time.Time, limit int) ([]store.WebhookDelivery, error)
@@ -185,18 +185,11 @@ func (s *Service) CreateEndpoint(ctx context.Context, params store.CreateWebhook
 
 // RotateEndpointSecret invalidates the current credential immediately.
 func (s *Service) RotateEndpointSecret(ctx context.Context, id string) (SecretResult, error) {
-	endpoint, err := s.endpoints.GetWebhookEndpoint(ctx, id)
-	if err != nil {
-		return SecretResult{}, err
-	}
 	token, hash, err := newSecret()
 	if err != nil {
 		return SecretResult{}, err
 	}
-	if err := s.endpoints.UpdateWebhookEndpointSecretHash(ctx, id, hash); err != nil {
-		return SecretResult{}, err
-	}
-	endpoint, err = s.endpoints.GetWebhookEndpoint(ctx, id)
+	endpoint, err := s.endpoints.UpdateWebhookEndpointSecretHash(ctx, id, hash)
 	if err != nil {
 		return SecretResult{}, err
 	}

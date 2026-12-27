@@ -19,7 +19,7 @@ func (q *Queries) DeleteZigbee2MQTTConfig(ctx context.Context) error {
 }
 
 const getZigbee2MQTTConfig = `-- name: GetZigbee2MQTTConfig :one
-SELECT revision, broker, username, password, use_wss, enabled, scan_schedule_enabled, scan_hour, scan_minute, frontend_url,
+SELECT revision, broker, broker_ip, username, password, transport, enabled, scan_schedule_enabled, scan_hour, scan_minute, frontend_url,
        interactive_commands_per_second, continuous_commands_per_second
 FROM zigbee2mqtt_config
 WHERE id = 1
@@ -28,9 +28,10 @@ WHERE id = 1
 type GetZigbee2MQTTConfigRow struct {
 	Revision                     int64
 	Broker                       string
+	BrokerIp                     string
 	Username                     string
 	Password                     string
-	UseWss                       bool
+	Transport                    string
 	Enabled                      bool
 	ScanScheduleEnabled          bool
 	ScanHour                     *int64
@@ -46,9 +47,10 @@ func (q *Queries) GetZigbee2MQTTConfig(ctx context.Context) (GetZigbee2MQTTConfi
 	err := row.Scan(
 		&i.Revision,
 		&i.Broker,
+		&i.BrokerIp,
 		&i.Username,
 		&i.Password,
-		&i.UseWss,
+		&i.Transport,
 		&i.Enabled,
 		&i.ScanScheduleEnabled,
 		&i.ScanHour,
@@ -61,13 +63,14 @@ func (q *Queries) GetZigbee2MQTTConfig(ctx context.Context) (GetZigbee2MQTTConfi
 }
 
 const upsertZigbee2MQTTConfig = `-- name: UpsertZigbee2MQTTConfig :execrows
-INSERT INTO zigbee2mqtt_config (revision, id, broker, username, password, use_wss, enabled, scan_schedule_enabled, scan_hour, scan_minute, frontend_url, interactive_commands_per_second, continuous_commands_per_second)
-SELECT CAST(?1 AS INTEGER)+1, 1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM zigbee2mqtt_config WHERE id=1 AND revision=?1)
+INSERT INTO zigbee2mqtt_config (revision, id, broker, broker_ip, username, password, transport, enabled, scan_schedule_enabled, scan_hour, scan_minute, frontend_url, interactive_commands_per_second, continuous_commands_per_second)
+SELECT CAST(?1 AS INTEGER)+1, 1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM zigbee2mqtt_config WHERE id=1 AND revision=?1)
 ON CONFLICT(id) DO UPDATE SET
     broker                = excluded.broker,
+    broker_ip             = excluded.broker_ip,
     username              = excluded.username,
     password              = excluded.password,
-    use_wss               = excluded.use_wss,
+    transport             = excluded.transport,
     enabled               = excluded.enabled,
     scan_schedule_enabled = excluded.scan_schedule_enabled,
     scan_hour             = excluded.scan_hour,
@@ -80,9 +83,10 @@ ON CONFLICT(id) DO UPDATE SET
 type UpsertZigbee2MQTTConfigParams struct {
 	ExpectedRevision             int64
 	Broker                       string
+	BrokerIp                     string
 	Username                     string
 	Password                     string
-	UseWss                       bool
+	Transport                    string
 	Enabled                      bool
 	ScanScheduleEnabled          bool
 	ScanHour                     *int64
@@ -96,9 +100,10 @@ func (q *Queries) UpsertZigbee2MQTTConfig(ctx context.Context, arg UpsertZigbee2
 	result, err := q.db.ExecContext(ctx, upsertZigbee2MQTTConfig,
 		arg.ExpectedRevision,
 		arg.Broker,
+		arg.BrokerIp,
 		arg.Username,
 		arg.Password,
-		arg.UseWss,
+		arg.Transport,
 		arg.Enabled,
 		arg.ScanScheduleEnabled,
 		arg.ScanHour,

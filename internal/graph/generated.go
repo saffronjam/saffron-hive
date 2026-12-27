@@ -98,6 +98,10 @@ type ComplexityRoot struct {
 		Kind           func(childComplexity int) int
 	}
 
+	ApplicationResult struct {
+		Success func(childComplexity int) int
+	}
+
 	AssistantAction struct {
 		ButtonLabel       func(childComplexity int) int
 		Description       func(childComplexity int) int
@@ -322,12 +326,18 @@ type ComplexityRoot struct {
 		Trigger   func(childComplexity int) int
 	}
 
+	AutomationDeletion struct {
+		Application func(childComplexity int) int
+		Count       func(childComplexity int) int
+	}
+
 	AutomationEdge struct {
 		FromNodeID func(childComplexity int) int
 		ToNodeID   func(childComplexity int) int
 	}
 
 	AutomationGraph struct {
+		Application func(childComplexity int) int
 		CreatedBy   func(childComplexity int) int
 		Definitions func(childComplexity int) int
 		Edges       func(childComplexity int) int
@@ -729,6 +739,14 @@ type ComplexityRoot struct {
 		State    func(childComplexity int) int
 	}
 
+	DiscoveredMqttBroker struct {
+		Address   func(childComplexity int) int
+		Host      func(childComplexity int) int
+		Name      func(childComplexity int) int
+		Port      func(childComplexity int) int
+		Transport func(childComplexity int) int
+	}
+
 	DreameConfig struct {
 		Email    func(childComplexity int) int
 		Enabled  func(childComplexity int) int
@@ -1015,6 +1033,12 @@ type ComplexityRoot struct {
 		Timestamp func(childComplexity int) int
 	}
 
+	MaintenanceCompletion struct {
+		AcceptedIds func(childComplexity int) int
+		FailedIds   func(childComplexity int) int
+		SkippedIds  func(childComplexity int) int
+	}
+
 	MaintenanceTask struct {
 		ActionURL    func(childComplexity int) int
 		CanComplete  func(childComplexity int) int
@@ -1025,6 +1049,11 @@ type ComplexityRoot struct {
 		Kind         func(childComplexity int) int
 		TargetValue  func(childComplexity int) int
 		Value        func(childComplexity int) int
+	}
+
+	MqttBrokerDiscovery struct {
+		Available func(childComplexity int) int
+		Brokers   func(childComplexity int) int
 	}
 
 	Mutation struct {
@@ -1075,6 +1104,7 @@ type ComplexityRoot struct {
 		DeleteUser                  func(childComplexity int, id string) int
 		DeleteWebhookEndpoint       func(childComplexity int, id string) int
 		DiscoverClaudeModels        func(childComplexity int, token string) int
+		DiscoverMqttBrokers         func(childComplexity int) int
 		ExtendGuest                 func(childComplexity int, id string, durationMinutes int) int
 		FinishPasskeyLogin          func(childComplexity int, response model.PasskeyResponseInput) int
 		FinishPasskeyRegistration   func(childComplexity int, response model.PasskeyResponseInput, name *string) int
@@ -1290,6 +1320,7 @@ type ComplexityRoot struct {
 
 	Scene struct {
 		ActivatedAt      func(childComplexity int) int
+		Application      func(childComplexity int) int
 		CreatedBy        func(childComplexity int) int
 		ID               func(childComplexity int) int
 		Icon             func(childComplexity int) int
@@ -1348,9 +1379,10 @@ type ComplexityRoot struct {
 	}
 
 	Setting struct {
-		Key      func(childComplexity int) int
-		Revision func(childComplexity int) int
-		Value    func(childComplexity int) int
+		Application func(childComplexity int) int
+		Key         func(childComplexity int) int
+		Revision    func(childComplexity int) int
+		Value       func(childComplexity int) int
 	}
 
 	SetupStatus struct {
@@ -1534,6 +1566,7 @@ type ComplexityRoot struct {
 	Zigbee2MqttConfig struct {
 		ActiveContinuousDeviceIds    func(childComplexity int) int
 		Broker                       func(childComplexity int) int
+		BrokerIP                     func(childComplexity int) int
 		ContinuousCommandsPerSecond  func(childComplexity int) int
 		Enabled                      func(childComplexity int) int
 		FrontendURL                  func(childComplexity int) int
@@ -1544,7 +1577,7 @@ type ComplexityRoot struct {
 		ScanMinute                   func(childComplexity int) int
 		ScanScheduleEnabled          func(childComplexity int) int
 		ScanStartedAt                func(childComplexity int) int
-		UseWss                       func(childComplexity int) int
+		Transport                    func(childComplexity int) int
 		Username                     func(childComplexity int) int
 	}
 
@@ -1624,9 +1657,9 @@ type MutationResolver interface {
 	RestoreDevice(ctx context.Context, id string) (*model.Device, error)
 	BatchDeleteDevices(ctx context.Context, ids []string) (int, error)
 	BatchRestoreDevices(ctx context.Context, ids []string) (int, error)
-	SetTargetState(ctx context.Context, target model.CommandTargetInput, state model.DeviceStateInput) (bool, error)
-	SetDeviceConfiguration(ctx context.Context, deviceID string, settings []*model.DeviceAttributeValueInput) (bool, error)
-	RunDeviceCommand(ctx context.Context, deviceID string, capability string, value string) (bool, error)
+	SetTargetState(ctx context.Context, target model.CommandTargetInput, state model.DeviceStateInput) (string, error)
+	SetDeviceConfiguration(ctx context.Context, deviceID string, settings []*model.DeviceAttributeValueInput) (string, error)
+	RunDeviceCommand(ctx context.Context, deviceID string, capability string, value string) (string, error)
 	SimulateDeviceAction(ctx context.Context, deviceID string, action string) (bool, error)
 	ApplyScene(ctx context.Context, sceneID string) (*model.Scene, error)
 	DeactivateScene(ctx context.Context, sceneID string) (*model.Scene, error)
@@ -1635,7 +1668,7 @@ type MutationResolver interface {
 	DeleteScene(ctx context.Context, id string) (bool, error)
 	CreateAutomation(ctx context.Context, input model.CreateAutomationInput) (*model.AutomationGraph, error)
 	UpdateAutomation(ctx context.Context, id string, input model.UpdateAutomationInput) (*model.AutomationGraph, error)
-	DeleteAutomation(ctx context.Context, id string) (bool, error)
+	DeleteAutomation(ctx context.Context, id string) (*model.AutomationDeletion, error)
 	ToggleAutomation(ctx context.Context, id string, enabled bool, expectedRevision int) (*model.AutomationGraph, error)
 	FireAutomationTrigger(ctx context.Context, automationID string, nodeID string) (bool, error)
 	CreateWebhookEndpoint(ctx context.Context, input model.CreateWebhookEndpointInput) (*model.WebhookSecretResult, error)
@@ -1654,6 +1687,7 @@ type MutationResolver interface {
 	AddRoomMember(ctx context.Context, input model.AddRoomMemberInput) (*model.Room, error)
 	RemoveRoomMember(ctx context.Context, id string) (*model.Room, error)
 	UpdateFloorplan(ctx context.Context, input model.UpdateFloorplanInput) (*model.Floorplan, error)
+	DiscoverMqttBrokers(ctx context.Context) (*model.MqttBrokerDiscovery, error)
 	UpdateZigbee2MqttConfig(ctx context.Context, input model.Zigbee2MqttConfigInput, expectedRevision int) (*model.Zigbee2MqttConfigResult, error)
 	TestZigbee2MqttConnection(ctx context.Context, input model.Zigbee2MqttConfigInput) (*model.ConnectionTestResult, error)
 	ScanZigbee2MqttNetwork(ctx context.Context) (bool, error)
@@ -1687,13 +1721,13 @@ type MutationResolver interface {
 	RaiseAlarm(ctx context.Context, input model.RaiseAlarmInput) (*model.Alarm, error)
 	DeleteAlarm(ctx context.Context, alarmID string) (bool, error)
 	BatchDeleteScenes(ctx context.Context, ids []string) (int, error)
-	BatchDeleteAutomations(ctx context.Context, ids []string) (int, error)
+	BatchDeleteAutomations(ctx context.Context, ids []string) (*model.AutomationDeletion, error)
 	BatchDeleteGroups(ctx context.Context, ids []string) (int, error)
 	BatchDeleteRooms(ctx context.Context, ids []string) (int, error)
 	BatchDeleteEffects(ctx context.Context, ids []string) (int, error)
 	MarkDevicesSeen(ctx context.Context, ids []string) (int, error)
 	BatchDeleteAlarms(ctx context.Context, alarmIds []string) (int, error)
-	CompleteMaintenanceTasks(ctx context.Context, ids []string) ([]string, error)
+	CompleteMaintenanceTasks(ctx context.Context, ids []string) (*model.MaintenanceCompletion, error)
 	BatchDeleteUsers(ctx context.Context, ids []string) (int, error)
 	BatchAddRoomMembers(ctx context.Context, roomID string, members []*model.RoomMemberInput) (*model.Room, error)
 	BatchAddGroupDevices(ctx context.Context, groupID string, deviceIds []string) (*model.Group, error)
@@ -2022,6 +2056,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AlarmEvent.Kind(childComplexity), true
+
+	case "ApplicationResult.success":
+		if e.ComplexityRoot.ApplicationResult.Success == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ApplicationResult.Success(childComplexity), true
 
 	case "AssistantAction.buttonLabel":
 		if e.ComplexityRoot.AssistantAction.ButtonLabel == nil {
@@ -2993,6 +3034,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AutomationConfig.Trigger(childComplexity), true
 
+	case "AutomationDeletion.application":
+		if e.ComplexityRoot.AutomationDeletion.Application == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AutomationDeletion.Application(childComplexity), true
+	case "AutomationDeletion.count":
+		if e.ComplexityRoot.AutomationDeletion.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AutomationDeletion.Count(childComplexity), true
+
 	case "AutomationEdge.fromNodeId":
 		if e.ComplexityRoot.AutomationEdge.FromNodeID == nil {
 			break
@@ -3006,6 +3060,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AutomationEdge.ToNodeID(childComplexity), true
 
+	case "AutomationGraph.application":
+		if e.ComplexityRoot.AutomationGraph.Application == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AutomationGraph.Application(childComplexity), true
 	case "AutomationGraph.createdBy":
 		if e.ComplexityRoot.AutomationGraph.CreatedBy == nil {
 			break
@@ -4670,6 +4730,37 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.DeviceStateEvent.State(childComplexity), true
 
+	case "DiscoveredMqttBroker.address":
+		if e.ComplexityRoot.DiscoveredMqttBroker.Address == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DiscoveredMqttBroker.Address(childComplexity), true
+	case "DiscoveredMqttBroker.host":
+		if e.ComplexityRoot.DiscoveredMqttBroker.Host == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DiscoveredMqttBroker.Host(childComplexity), true
+	case "DiscoveredMqttBroker.name":
+		if e.ComplexityRoot.DiscoveredMqttBroker.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DiscoveredMqttBroker.Name(childComplexity), true
+	case "DiscoveredMqttBroker.port":
+		if e.ComplexityRoot.DiscoveredMqttBroker.Port == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DiscoveredMqttBroker.Port(childComplexity), true
+	case "DiscoveredMqttBroker.transport":
+		if e.ComplexityRoot.DiscoveredMqttBroker.Transport == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DiscoveredMqttBroker.Transport(childComplexity), true
+
 	case "DreameConfig.email":
 		if e.ComplexityRoot.DreameConfig.Email == nil {
 			break
@@ -5757,6 +5848,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.LogEntry.Timestamp(childComplexity), true
 
+	case "MaintenanceCompletion.acceptedIds":
+		if e.ComplexityRoot.MaintenanceCompletion.AcceptedIds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MaintenanceCompletion.AcceptedIds(childComplexity), true
+	case "MaintenanceCompletion.failedIds":
+		if e.ComplexityRoot.MaintenanceCompletion.FailedIds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MaintenanceCompletion.FailedIds(childComplexity), true
+	case "MaintenanceCompletion.skippedIds":
+		if e.ComplexityRoot.MaintenanceCompletion.SkippedIds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MaintenanceCompletion.SkippedIds(childComplexity), true
+
 	case "MaintenanceTask.actionUrl":
 		if e.ComplexityRoot.MaintenanceTask.ActionURL == nil {
 			break
@@ -5811,6 +5921,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.MaintenanceTask.Value(childComplexity), true
+
+	case "MqttBrokerDiscovery.available":
+		if e.ComplexityRoot.MqttBrokerDiscovery.Available == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MqttBrokerDiscovery.Available(childComplexity), true
+	case "MqttBrokerDiscovery.brokers":
+		if e.ComplexityRoot.MqttBrokerDiscovery.Brokers == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MqttBrokerDiscovery.Brokers(childComplexity), true
 
 	case "Mutation.addGroupMember":
 		if e.ComplexityRoot.Mutation.AddGroupMember == nil {
@@ -6319,6 +6442,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DiscoverClaudeModels(childComplexity, args["token"].(string)), true
+	case "Mutation.discoverMqttBrokers":
+		if e.ComplexityRoot.Mutation.DiscoverMqttBrokers == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.DiscoverMqttBrokers(childComplexity), true
 	case "Mutation.extendGuest":
 		if e.ComplexityRoot.Mutation.ExtendGuest == nil {
 			break
@@ -7733,6 +7862,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Scene.ActivatedAt(childComplexity), true
+	case "Scene.application":
+		if e.ComplexityRoot.Scene.Application == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Scene.Application(childComplexity), true
 	case "Scene.createdBy":
 		if e.ComplexityRoot.Scene.CreatedBy == nil {
 			break
@@ -7945,6 +8080,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.SceneTargetEntry.TargetType(childComplexity), true
 
+	case "Setting.application":
+		if e.ComplexityRoot.Setting.Application == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Setting.Application(childComplexity), true
 	case "Setting.key":
 		if e.ComplexityRoot.Setting.Key == nil {
 			break
@@ -8788,6 +8929,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Zigbee2MqttConfig.Broker(childComplexity), true
+	case "Zigbee2MqttConfig.brokerIp":
+		if e.ComplexityRoot.Zigbee2MqttConfig.BrokerIP == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Zigbee2MqttConfig.BrokerIP(childComplexity), true
 	case "Zigbee2MqttConfig.continuousCommandsPerSecond":
 		if e.ComplexityRoot.Zigbee2MqttConfig.ContinuousCommandsPerSecond == nil {
 			break
@@ -8848,12 +8995,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Zigbee2MqttConfig.ScanStartedAt(childComplexity), true
-	case "Zigbee2MqttConfig.useWss":
-		if e.ComplexityRoot.Zigbee2MqttConfig.UseWss == nil {
+	case "Zigbee2MqttConfig.transport":
+		if e.ComplexityRoot.Zigbee2MqttConfig.Transport == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Zigbee2MqttConfig.UseWss(childComplexity), true
+		return e.ComplexityRoot.Zigbee2MqttConfig.Transport(childComplexity), true
 	case "Zigbee2MqttConfig.username":
 		if e.ComplexityRoot.Zigbee2MqttConfig.Username == nil {
 			break
@@ -9523,6 +9670,8 @@ type Color {
 }
 
 type Scene {
+  "Runtime outcome when a mutation requests live application."
+  application: ApplicationResult
   revision: Int!
   id: ID!
   name: String!
@@ -9721,6 +9870,8 @@ type ConfigurationValidation {
 }
 
 type AutomationGraph {
+  "Runtime outcome when a mutation requests live application."
+  application: ApplicationResult
   revision: Int!
   id: ID!
   name: String!
@@ -10484,13 +10635,35 @@ input ChangePasswordInput {
   newPassword: String!
 }
 
+enum MqttTransport {
+  TCP
+  TLS
+  WS
+  WSS
+}
+
+type DiscoveredMqttBroker {
+  name: String!
+  host: String!
+  address: String!
+  port: Int!
+  transport: MqttTransport!
+}
+
+type MqttBrokerDiscovery {
+  available: Boolean!
+  brokers: [DiscoveredMqttBroker!]!
+}
+
 type Zigbee2MqttConfig {
   revision: Int!
   broker: String!
+  """Advertised IP for a .local broker. Empty uses system name resolution."""
+  brokerIp: String!
   frontendUrl: String
   username: String!
   password: String!
-  useWss: Boolean!
+  transport: MqttTransport!
   enabled: Boolean!
   """
   Whether a topology scan runs automatically every day at scanHour:scanMinute.
@@ -10541,6 +10714,21 @@ enum ConnectionTestCode {
   TLS_FAILED
   UNREACHABLE
   FAILED
+}
+
+type ApplicationResult {
+  success: Boolean!
+}
+
+type AutomationDeletion {
+  count: Int!
+  application: ApplicationResult
+}
+
+type MaintenanceCompletion {
+  acceptedIds: [ID!]!
+  failedIds: [ID!]!
+  skippedIds: [ID!]!
 }
 
 type ConnectionTestResult {
@@ -10599,6 +10787,8 @@ type NetworkTopologyEvent {
 }
 
 type Setting {
+  "Runtime outcome when a mutation requests live application."
+  application: ApplicationResult
   revision: Int!
   key: String!
   value: String!
@@ -10718,10 +10908,11 @@ input RaiseAlarmInput {
 
 input Zigbee2MqttConfigInput {
   broker: String!
+  brokerIp: String! = ""
   frontendUrl: String
   username: String!
   password: String!
-  useWss: Boolean!
+  transport: MqttTransport!
   enabled: Boolean!
   """Enabling requires scanHour and scanMinute to be set."""
   scanScheduleEnabled: Boolean!
@@ -11136,13 +11327,15 @@ type Mutation {
   restoreDevice(id: ID!): Device! @auth
   batchDeleteDevices(ids: [ID!]!): Int! @auth
   batchRestoreDevices(ids: [ID!]!): Int! @auth
-  setTargetState(target: CommandTargetInput!, state: DeviceStateInput!): Boolean! @auth(allowGuest: true)
-  setDeviceConfiguration(deviceId: ID!, settings: [DeviceAttributeValueInput!]!): Boolean! @auth
+  "Operation ID of the accepted request."
+  setTargetState(target: CommandTargetInput!, state: DeviceStateInput!): ID! @auth(allowGuest: true)
+  "Operation ID of the accepted request."
+  setDeviceConfiguration(deviceId: ID!, settings: [DeviceAttributeValueInput!]!): ID! @auth
   """
   Run one write-only device command, such as identify or restart. The command
   is delivered once; the device reports nothing back.
   """
-  runDeviceCommand(deviceId: ID!, capability: String!, value: String!): Boolean! @auth
+  runDeviceCommand(deviceId: ID!, capability: String!, value: String!): ID! @auth
   """
   Simulate a device-fired action by publishing a synthetic
   EventDeviceActionFired on the in-process event bus. Automations listening
@@ -11157,7 +11350,7 @@ type Mutation {
   deleteScene(id: ID!): Boolean! @auth
   createAutomation(input: CreateAutomationInput!): AutomationGraph! @auth
   updateAutomation(id: ID!, input: UpdateAutomationInput!): AutomationGraph! @auth
-  deleteAutomation(id: ID!): Boolean! @auth
+  deleteAutomation(id: ID!): AutomationDeletion! @auth
   toggleAutomation(id: ID!, enabled: Boolean!, expectedRevision: Int!): AutomationGraph! @auth
   """
   Fires a trigger node immediately inside its enabled automation. The trigger's
@@ -11195,6 +11388,8 @@ type Mutation {
   placements with the input's sets in one transaction. Returns the saved plan.
   """
   updateFloorplan(input: UpdateFloorplanInput!): Floorplan! @auth
+  """Browse MQTT services on the Hive server's LAN without connecting."""
+  discoverMqttBrokers: MqttBrokerDiscovery! @auth
   updateZigbee2MqttConfig(input: Zigbee2MqttConfigInput!, expectedRevision: Int!): Zigbee2MqttConfigResult! @auth
   testZigbee2MqttConnection(input: Zigbee2MqttConfigInput!): ConnectionTestResult! @auth
   """
@@ -11250,7 +11445,7 @@ type Mutation {
   deleteAlarm(alarmId: ID!): Boolean! @auth
 
   batchDeleteScenes(ids: [ID!]!): Int! @auth
-  batchDeleteAutomations(ids: [ID!]!): Int! @auth
+  batchDeleteAutomations(ids: [ID!]!): AutomationDeletion! @auth
   batchDeleteGroups(ids: [ID!]!): Int! @auth
   batchDeleteRooms(ids: [ID!]!): Int! @auth
   batchDeleteEffects(ids: [ID!]!): Int! @auth
@@ -11260,7 +11455,7 @@ type Mutation {
   """
   markDevicesSeen(ids: [ID!]!): Int! @auth
   batchDeleteAlarms(alarmIds: [ID!]!): Int! @auth
-  completeMaintenanceTasks(ids: [ID!]!): [ID!]! @auth
+  completeMaintenanceTasks(ids: [ID!]!): MaintenanceCompletion! @auth
   """
   Deletes the specified users. The currently authenticated user is silently
   skipped if present in the list. Returns the number of users actually deleted.
@@ -14906,6 +15101,35 @@ func (ec *executionContext) fieldContext_AlarmEvent_clearedAlarmId(_ context.Con
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ApplicationResult_success(ctx context.Context, field graphql.CollectedField, obj *model.ApplicationResult) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ApplicationResult_success,
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ApplicationResult_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ApplicationResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -19893,6 +20117,68 @@ func (ec *executionContext) fieldContext_AutomationConfig_macro(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _AutomationDeletion_count(ctx context.Context, field graphql.CollectedField, obj *model.AutomationDeletion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_AutomationDeletion_count,
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_AutomationDeletion_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AutomationDeletion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AutomationDeletion_application(ctx context.Context, field graphql.CollectedField, obj *model.AutomationDeletion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_AutomationDeletion_application,
+		func(ctx context.Context) (any, error) {
+			return obj.Application, nil
+		},
+		nil,
+		ec.marshalOApplicationResult2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐApplicationResult,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_AutomationDeletion_application(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AutomationDeletion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "success":
+				return ec.fieldContext_ApplicationResult_success(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ApplicationResult", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _AutomationEdge_fromNodeId(ctx context.Context, field graphql.CollectedField, obj *model.AutomationEdge) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -19946,6 +20232,39 @@ func (ec *executionContext) fieldContext_AutomationEdge_toNodeId(_ context.Conte
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AutomationGraph_application(ctx context.Context, field graphql.CollectedField, obj *model.AutomationGraph) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_AutomationGraph_application,
+		func(ctx context.Context) (any, error) {
+			return obj.Application, nil
+		},
+		nil,
+		ec.marshalOApplicationResult2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐApplicationResult,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_AutomationGraph_application(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AutomationGraph",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "success":
+				return ec.fieldContext_ApplicationResult_success(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ApplicationResult", field.Name)
 		},
 	}
 	return fc, nil
@@ -28331,6 +28650,151 @@ func (ec *executionContext) fieldContext_DeviceStateEvent_state(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _DiscoveredMqttBroker_name(ctx context.Context, field graphql.CollectedField, obj *model.DiscoveredMqttBroker) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DiscoveredMqttBroker_name,
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_DiscoveredMqttBroker_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiscoveredMqttBroker",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DiscoveredMqttBroker_host(ctx context.Context, field graphql.CollectedField, obj *model.DiscoveredMqttBroker) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DiscoveredMqttBroker_host,
+		func(ctx context.Context) (any, error) {
+			return obj.Host, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_DiscoveredMqttBroker_host(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiscoveredMqttBroker",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DiscoveredMqttBroker_address(ctx context.Context, field graphql.CollectedField, obj *model.DiscoveredMqttBroker) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DiscoveredMqttBroker_address,
+		func(ctx context.Context) (any, error) {
+			return obj.Address, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_DiscoveredMqttBroker_address(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiscoveredMqttBroker",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DiscoveredMqttBroker_port(ctx context.Context, field graphql.CollectedField, obj *model.DiscoveredMqttBroker) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DiscoveredMqttBroker_port,
+		func(ctx context.Context) (any, error) {
+			return obj.Port, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_DiscoveredMqttBroker_port(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiscoveredMqttBroker",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DiscoveredMqttBroker_transport(ctx context.Context, field graphql.CollectedField, obj *model.DiscoveredMqttBroker) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DiscoveredMqttBroker_transport,
+		func(ctx context.Context) (any, error) {
+			return obj.Transport, nil
+		},
+		nil,
+		ec.marshalNMqttTransport2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttTransport,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_DiscoveredMqttBroker_transport(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiscoveredMqttBroker",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type MqttTransport does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _DreameConfig_revision(ctx context.Context, field graphql.CollectedField, obj *model.DreameConfig) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -33862,6 +34326,93 @@ func (ec *executionContext) fieldContext_LogEntry_attrs(_ context.Context, field
 	return fc, nil
 }
 
+func (ec *executionContext) _MaintenanceCompletion_acceptedIds(ctx context.Context, field graphql.CollectedField, obj *model.MaintenanceCompletion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_MaintenanceCompletion_acceptedIds,
+		func(ctx context.Context) (any, error) {
+			return obj.AcceptedIds, nil
+		},
+		nil,
+		ec.marshalNID2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_MaintenanceCompletion_acceptedIds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MaintenanceCompletion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MaintenanceCompletion_failedIds(ctx context.Context, field graphql.CollectedField, obj *model.MaintenanceCompletion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_MaintenanceCompletion_failedIds,
+		func(ctx context.Context) (any, error) {
+			return obj.FailedIds, nil
+		},
+		nil,
+		ec.marshalNID2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_MaintenanceCompletion_failedIds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MaintenanceCompletion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MaintenanceCompletion_skippedIds(ctx context.Context, field graphql.CollectedField, obj *model.MaintenanceCompletion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_MaintenanceCompletion_skippedIds,
+		func(ctx context.Context) (any, error) {
+			return obj.SkippedIds, nil
+		},
+		nil,
+		ec.marshalNID2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_MaintenanceCompletion_skippedIds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MaintenanceCompletion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _MaintenanceTask_id(ctx context.Context, field graphql.CollectedField, obj *model.MaintenanceTask) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -34160,6 +34711,76 @@ func (ec *executionContext) fieldContext_MaintenanceTask_canComplete(_ context.C
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MqttBrokerDiscovery_available(ctx context.Context, field graphql.CollectedField, obj *model.MqttBrokerDiscovery) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_MqttBrokerDiscovery_available,
+		func(ctx context.Context) (any, error) {
+			return obj.Available, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_MqttBrokerDiscovery_available(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MqttBrokerDiscovery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MqttBrokerDiscovery_brokers(ctx context.Context, field graphql.CollectedField, obj *model.MqttBrokerDiscovery) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_MqttBrokerDiscovery_brokers,
+		func(ctx context.Context) (any, error) {
+			return obj.Brokers, nil
+		},
+		nil,
+		ec.marshalNDiscoveredMqttBroker2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDiscoveredMqttBrokerᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_MqttBrokerDiscovery_brokers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MqttBrokerDiscovery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_DiscoveredMqttBroker_name(ctx, field)
+			case "host":
+				return ec.fieldContext_DiscoveredMqttBroker_host(ctx, field)
+			case "address":
+				return ec.fieldContext_DiscoveredMqttBroker_address(ctx, field)
+			case "port":
+				return ec.fieldContext_DiscoveredMqttBroker_port(ctx, field)
+			case "transport":
+				return ec.fieldContext_DiscoveredMqttBroker_transport(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type DiscoveredMqttBroker", field.Name)
 		},
 	}
 	return fc, nil
@@ -35235,11 +35856,11 @@ func (ec *executionContext) _Mutation_setTargetState(ctx context.Context, field 
 			directive1 := func(ctx context.Context) (any, error) {
 				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, true)
 				if err != nil {
-					var zeroVal bool
+					var zeroVal string
 					return zeroVal, err
 				}
 				if ec.Directives.Auth == nil {
-					var zeroVal bool
+					var zeroVal string
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
@@ -35248,7 +35869,7 @@ func (ec *executionContext) _Mutation_setTargetState(ctx context.Context, field 
 			next = directive1
 			return next
 		},
-		ec.marshalNBoolean2bool,
+		ec.marshalNID2string,
 		true,
 		true,
 	)
@@ -35261,7 +35882,7 @@ func (ec *executionContext) fieldContext_Mutation_setTargetState(ctx context.Con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	defer func() {
@@ -35294,11 +35915,11 @@ func (ec *executionContext) _Mutation_setDeviceConfiguration(ctx context.Context
 			directive1 := func(ctx context.Context) (any, error) {
 				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
 				if err != nil {
-					var zeroVal bool
+					var zeroVal string
 					return zeroVal, err
 				}
 				if ec.Directives.Auth == nil {
-					var zeroVal bool
+					var zeroVal string
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
@@ -35307,7 +35928,7 @@ func (ec *executionContext) _Mutation_setDeviceConfiguration(ctx context.Context
 			next = directive1
 			return next
 		},
-		ec.marshalNBoolean2bool,
+		ec.marshalNID2string,
 		true,
 		true,
 	)
@@ -35320,7 +35941,7 @@ func (ec *executionContext) fieldContext_Mutation_setDeviceConfiguration(ctx con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	defer func() {
@@ -35353,11 +35974,11 @@ func (ec *executionContext) _Mutation_runDeviceCommand(ctx context.Context, fiel
 			directive1 := func(ctx context.Context) (any, error) {
 				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
 				if err != nil {
-					var zeroVal bool
+					var zeroVal string
 					return zeroVal, err
 				}
 				if ec.Directives.Auth == nil {
-					var zeroVal bool
+					var zeroVal string
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
@@ -35366,7 +35987,7 @@ func (ec *executionContext) _Mutation_runDeviceCommand(ctx context.Context, fiel
 			next = directive1
 			return next
 		},
-		ec.marshalNBoolean2bool,
+		ec.marshalNID2string,
 		true,
 		true,
 	)
@@ -35379,7 +36000,7 @@ func (ec *executionContext) fieldContext_Mutation_runDeviceCommand(ctx context.C
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	defer func() {
@@ -35498,6 +36119,8 @@ func (ec *executionContext) fieldContext_Mutation_applyScene(ctx context.Context
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Scene_revision(ctx, field)
 			case "id":
@@ -35581,6 +36204,8 @@ func (ec *executionContext) fieldContext_Mutation_deactivateScene(ctx context.Co
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Scene_revision(ctx, field)
 			case "id":
@@ -35664,6 +36289,8 @@ func (ec *executionContext) fieldContext_Mutation_createScene(ctx context.Contex
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Scene_revision(ctx, field)
 			case "id":
@@ -35747,6 +36374,8 @@ func (ec *executionContext) fieldContext_Mutation_updateScene(ctx context.Contex
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Scene_revision(ctx, field)
 			case "id":
@@ -35889,6 +36518,8 @@ func (ec *executionContext) fieldContext_Mutation_createAutomation(ctx context.C
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_AutomationGraph_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_AutomationGraph_revision(ctx, field)
 			case "id":
@@ -35972,6 +36603,8 @@ func (ec *executionContext) fieldContext_Mutation_updateAutomation(ctx context.C
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_AutomationGraph_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_AutomationGraph_revision(ctx, field)
 			case "id":
@@ -36028,11 +36661,11 @@ func (ec *executionContext) _Mutation_deleteAutomation(ctx context.Context, fiel
 			directive1 := func(ctx context.Context) (any, error) {
 				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
 				if err != nil {
-					var zeroVal bool
+					var zeroVal *model.AutomationDeletion
 					return zeroVal, err
 				}
 				if ec.Directives.Auth == nil {
-					var zeroVal bool
+					var zeroVal *model.AutomationDeletion
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
@@ -36041,7 +36674,7 @@ func (ec *executionContext) _Mutation_deleteAutomation(ctx context.Context, fiel
 			next = directive1
 			return next
 		},
-		ec.marshalNBoolean2bool,
+		ec.marshalNAutomationDeletion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAutomationDeletion,
 		true,
 		true,
 	)
@@ -36054,7 +36687,13 @@ func (ec *executionContext) fieldContext_Mutation_deleteAutomation(ctx context.C
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			switch field.Name {
+			case "count":
+				return ec.fieldContext_AutomationDeletion_count(ctx, field)
+			case "application":
+				return ec.fieldContext_AutomationDeletion_application(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type AutomationDeletion", field.Name)
 		},
 	}
 	defer func() {
@@ -36114,6 +36753,8 @@ func (ec *executionContext) fieldContext_Mutation_toggleAutomation(ctx context.C
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_AutomationGraph_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_AutomationGraph_revision(ctx, field)
 			case "id":
@@ -37373,6 +38014,59 @@ func (ec *executionContext) fieldContext_Mutation_updateFloorplan(ctx context.Co
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_discoverMqttBrokers(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_discoverMqttBrokers,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().DiscoverMqttBrokers(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.MqttBrokerDiscovery
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.MqttBrokerDiscovery
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNMqttBrokerDiscovery2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttBrokerDiscovery,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_discoverMqttBrokers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "available":
+				return ec.fieldContext_MqttBrokerDiscovery_available(ctx, field)
+			case "brokers":
+				return ec.fieldContext_MqttBrokerDiscovery_brokers(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type MqttBrokerDiscovery", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_updateZigbee2MqttConfig(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -37875,6 +38569,8 @@ func (ec *executionContext) fieldContext_Mutation_updateSetting(ctx context.Cont
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Setting_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Setting_revision(ctx, field)
 			case "key":
@@ -39470,11 +40166,11 @@ func (ec *executionContext) _Mutation_batchDeleteAutomations(ctx context.Context
 			directive1 := func(ctx context.Context) (any, error) {
 				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
 				if err != nil {
-					var zeroVal int
+					var zeroVal *model.AutomationDeletion
 					return zeroVal, err
 				}
 				if ec.Directives.Auth == nil {
-					var zeroVal int
+					var zeroVal *model.AutomationDeletion
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
@@ -39483,7 +40179,7 @@ func (ec *executionContext) _Mutation_batchDeleteAutomations(ctx context.Context
 			next = directive1
 			return next
 		},
-		ec.marshalNInt2int,
+		ec.marshalNAutomationDeletion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAutomationDeletion,
 		true,
 		true,
 	)
@@ -39496,7 +40192,13 @@ func (ec *executionContext) fieldContext_Mutation_batchDeleteAutomations(ctx con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
+			switch field.Name {
+			case "count":
+				return ec.fieldContext_AutomationDeletion_count(ctx, field)
+			case "application":
+				return ec.fieldContext_AutomationDeletion_application(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type AutomationDeletion", field.Name)
 		},
 	}
 	defer func() {
@@ -39824,11 +40526,11 @@ func (ec *executionContext) _Mutation_completeMaintenanceTasks(ctx context.Conte
 			directive1 := func(ctx context.Context) (any, error) {
 				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
 				if err != nil {
-					var zeroVal []string
+					var zeroVal *model.MaintenanceCompletion
 					return zeroVal, err
 				}
 				if ec.Directives.Auth == nil {
-					var zeroVal []string
+					var zeroVal *model.MaintenanceCompletion
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
@@ -39837,7 +40539,7 @@ func (ec *executionContext) _Mutation_completeMaintenanceTasks(ctx context.Conte
 			next = directive1
 			return next
 		},
-		ec.marshalNID2ᚕstringᚄ,
+		ec.marshalNMaintenanceCompletion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMaintenanceCompletion,
 		true,
 		true,
 	)
@@ -39850,7 +40552,15 @@ func (ec *executionContext) fieldContext_Mutation_completeMaintenanceTasks(ctx c
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type ID does not have child fields")
+			switch field.Name {
+			case "acceptedIds":
+				return ec.fieldContext_MaintenanceCompletion_acceptedIds(ctx, field)
+			case "failedIds":
+				return ec.fieldContext_MaintenanceCompletion_failedIds(ctx, field)
+			case "skippedIds":
+				return ec.fieldContext_MaintenanceCompletion_skippedIds(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type MaintenanceCompletion", field.Name)
 		},
 	}
 	defer func() {
@@ -43272,6 +43982,8 @@ func (ec *executionContext) fieldContext_Query_scenes(_ context.Context, field g
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Scene_revision(ctx, field)
 			case "id":
@@ -43344,6 +44056,8 @@ func (ec *executionContext) fieldContext_Query_scene(ctx context.Context, field 
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Scene_revision(ctx, field)
 			case "id":
@@ -43637,6 +44351,8 @@ func (ec *executionContext) fieldContext_Query_automations(_ context.Context, fi
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_AutomationGraph_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_AutomationGraph_revision(ctx, field)
 			case "id":
@@ -43709,6 +44425,8 @@ func (ec *executionContext) fieldContext_Query_automation(ctx context.Context, f
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_AutomationGraph_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_AutomationGraph_revision(ctx, field)
 			case "id":
@@ -44706,14 +45424,16 @@ func (ec *executionContext) fieldContext_Query_zigbee2MqttConfig(_ context.Conte
 				return ec.fieldContext_Zigbee2MqttConfig_revision(ctx, field)
 			case "broker":
 				return ec.fieldContext_Zigbee2MqttConfig_broker(ctx, field)
+			case "brokerIp":
+				return ec.fieldContext_Zigbee2MqttConfig_brokerIp(ctx, field)
 			case "frontendUrl":
 				return ec.fieldContext_Zigbee2MqttConfig_frontendUrl(ctx, field)
 			case "username":
 				return ec.fieldContext_Zigbee2MqttConfig_username(ctx, field)
 			case "password":
 				return ec.fieldContext_Zigbee2MqttConfig_password(ctx, field)
-			case "useWss":
-				return ec.fieldContext_Zigbee2MqttConfig_useWss(ctx, field)
+			case "transport":
+				return ec.fieldContext_Zigbee2MqttConfig_transport(ctx, field)
 			case "enabled":
 				return ec.fieldContext_Zigbee2MqttConfig_enabled(ctx, field)
 			case "scanScheduleEnabled":
@@ -44895,6 +45615,8 @@ func (ec *executionContext) fieldContext_Query_settings(_ context.Context, field
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "application":
+				return ec.fieldContext_Setting_application(ctx, field)
 			case "revision":
 				return ec.fieldContext_Setting_revision(ctx, field)
 			case "key":
@@ -47060,6 +47782,39 @@ func (ec *executionContext) fieldContext_RoomMember_group(_ context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _Scene_application(ctx context.Context, field graphql.CollectedField, obj *model.Scene) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Scene_application,
+		func(ctx context.Context) (any, error) {
+			return obj.Application, nil
+		},
+		nil,
+		ec.marshalOApplicationResult2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐApplicationResult,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_Scene_application(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Scene",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "success":
+				return ec.fieldContext_ApplicationResult_success(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ApplicationResult", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Scene_revision(ctx context.Context, field graphql.CollectedField, obj *model.Scene) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -48252,6 +49007,39 @@ func (ec *executionContext) fieldContext_SceneTargetEntry_name(_ context.Context
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Setting_application(ctx context.Context, field graphql.CollectedField, obj *model.Setting) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Setting_application,
+		func(ctx context.Context) (any, error) {
+			return obj.Application, nil
+		},
+		nil,
+		ec.marshalOApplicationResult2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐApplicationResult,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_Setting_application(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Setting",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "success":
+				return ec.fieldContext_ApplicationResult_success(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ApplicationResult", field.Name)
 		},
 	}
 	return fc, nil
@@ -52856,6 +53644,35 @@ func (ec *executionContext) fieldContext_Zigbee2MqttConfig_broker(_ context.Cont
 	return fc, nil
 }
 
+func (ec *executionContext) _Zigbee2MqttConfig_brokerIp(ctx context.Context, field graphql.CollectedField, obj *model.Zigbee2MqttConfig) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Zigbee2MqttConfig_brokerIp,
+		func(ctx context.Context) (any, error) {
+			return obj.BrokerIP, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Zigbee2MqttConfig_brokerIp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Zigbee2MqttConfig",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Zigbee2MqttConfig_frontendUrl(ctx context.Context, field graphql.CollectedField, obj *model.Zigbee2MqttConfig) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -52943,30 +53760,30 @@ func (ec *executionContext) fieldContext_Zigbee2MqttConfig_password(_ context.Co
 	return fc, nil
 }
 
-func (ec *executionContext) _Zigbee2MqttConfig_useWss(ctx context.Context, field graphql.CollectedField, obj *model.Zigbee2MqttConfig) (ret graphql.Marshaler) {
+func (ec *executionContext) _Zigbee2MqttConfig_transport(ctx context.Context, field graphql.CollectedField, obj *model.Zigbee2MqttConfig) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Zigbee2MqttConfig_useWss,
+		ec.fieldContext_Zigbee2MqttConfig_transport,
 		func(ctx context.Context) (any, error) {
-			return obj.UseWss, nil
+			return obj.Transport, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		ec.marshalNMqttTransport2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttTransport,
 		true,
 		true,
 	)
 }
 
-func (ec *executionContext) fieldContext_Zigbee2MqttConfig_useWss(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Zigbee2MqttConfig_transport(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Zigbee2MqttConfig",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return nil, errors.New("field of type MqttTransport does not have child fields")
 		},
 	}
 	return fc, nil
@@ -53232,14 +54049,16 @@ func (ec *executionContext) fieldContext_Zigbee2MqttConfigResult_config(_ contex
 				return ec.fieldContext_Zigbee2MqttConfig_revision(ctx, field)
 			case "broker":
 				return ec.fieldContext_Zigbee2MqttConfig_broker(ctx, field)
+			case "brokerIp":
+				return ec.fieldContext_Zigbee2MqttConfig_brokerIp(ctx, field)
 			case "frontendUrl":
 				return ec.fieldContext_Zigbee2MqttConfig_frontendUrl(ctx, field)
 			case "username":
 				return ec.fieldContext_Zigbee2MqttConfig_username(ctx, field)
 			case "password":
 				return ec.fieldContext_Zigbee2MqttConfig_password(ctx, field)
-			case "useWss":
-				return ec.fieldContext_Zigbee2MqttConfig_useWss(ctx, field)
+			case "transport":
+				return ec.fieldContext_Zigbee2MqttConfig_transport(ctx, field)
 			case "enabled":
 				return ec.fieldContext_Zigbee2MqttConfig_enabled(ctx, field)
 			case "scanScheduleEnabled":
@@ -61393,6 +62212,9 @@ func (ec *executionContext) unmarshalInputZigbee2MqttConfigInput(ctx context.Con
 		asMap[k] = v
 	}
 
+	if _, present := asMap["brokerIp"]; !present {
+		asMap["brokerIp"] = ""
+	}
 	if _, present := asMap["interactiveCommandsPerSecond"]; !present {
 		asMap["interactiveCommandsPerSecond"] = 10
 	}
@@ -61400,7 +62222,7 @@ func (ec *executionContext) unmarshalInputZigbee2MqttConfigInput(ctx context.Con
 		asMap["continuousCommandsPerSecond"] = 2
 	}
 
-	fieldsInOrder := [...]string{"broker", "frontendUrl", "username", "password", "useWss", "enabled", "scanScheduleEnabled", "scanHour", "scanMinute", "interactiveCommandsPerSecond", "continuousCommandsPerSecond"}
+	fieldsInOrder := [...]string{"broker", "brokerIp", "frontendUrl", "username", "password", "transport", "enabled", "scanScheduleEnabled", "scanHour", "scanMinute", "interactiveCommandsPerSecond", "continuousCommandsPerSecond"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -61414,6 +62236,13 @@ func (ec *executionContext) unmarshalInputZigbee2MqttConfigInput(ctx context.Con
 				return it, err
 			}
 			it.Broker = data
+		case "brokerIp":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("brokerIp"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.BrokerIP = data
 		case "frontendUrl":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("frontendUrl"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
@@ -61435,13 +62264,13 @@ func (ec *executionContext) unmarshalInputZigbee2MqttConfigInput(ctx context.Con
 				return it, err
 			}
 			it.Password = data
-		case "useWss":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("useWss"))
-			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+		case "transport":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("transport"))
+			data, err := ec.unmarshalNMqttTransport2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttTransport(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.UseWss = data
+			it.Transport = data
 		case "enabled":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("enabled"))
 			data, err := ec.unmarshalNBoolean2bool(ctx, v)
@@ -61850,6 +62679,45 @@ func (ec *executionContext) _AlarmEvent(ctx context.Context, sel ast.SelectionSe
 			out.Values[i] = ec._AlarmEvent_alarm(ctx, field, obj)
 		case "clearedAlarmId":
 			out.Values[i] = ec._AlarmEvent_clearedAlarmId(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var applicationResultImplementors = []string{"ApplicationResult"}
+
+func (ec *executionContext) _ApplicationResult(ctx context.Context, sel ast.SelectionSet, obj *model.ApplicationResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, applicationResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ApplicationResult")
+		case "success":
+			out.Values[i] = ec._ApplicationResult_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -63298,6 +64166,47 @@ func (ec *executionContext) _AutomationConfig(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var automationDeletionImplementors = []string{"AutomationDeletion"}
+
+func (ec *executionContext) _AutomationDeletion(ctx context.Context, sel ast.SelectionSet, obj *model.AutomationDeletion) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, automationDeletionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AutomationDeletion")
+		case "count":
+			out.Values[i] = ec._AutomationDeletion_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "application":
+			out.Values[i] = ec._AutomationDeletion_application(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var automationEdgeImplementors = []string{"AutomationEdge"}
 
 func (ec *executionContext) _AutomationEdge(ctx context.Context, sel ast.SelectionSet, obj *model.AutomationEdge) graphql.Marshaler {
@@ -63353,6 +64262,8 @@ func (ec *executionContext) _AutomationGraph(ctx context.Context, sel ast.Select
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("AutomationGraph")
+		case "application":
+			out.Values[i] = ec._AutomationGraph_application(ctx, field, obj)
 		case "revision":
 			out.Values[i] = ec._AutomationGraph_revision(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -65980,6 +66891,65 @@ func (ec *executionContext) _DeviceStateEvent(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var discoveredMqttBrokerImplementors = []string{"DiscoveredMqttBroker"}
+
+func (ec *executionContext) _DiscoveredMqttBroker(ctx context.Context, sel ast.SelectionSet, obj *model.DiscoveredMqttBroker) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, discoveredMqttBrokerImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DiscoveredMqttBroker")
+		case "name":
+			out.Values[i] = ec._DiscoveredMqttBroker_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "host":
+			out.Values[i] = ec._DiscoveredMqttBroker_host(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "address":
+			out.Values[i] = ec._DiscoveredMqttBroker_address(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "port":
+			out.Values[i] = ec._DiscoveredMqttBroker_port(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "transport":
+			out.Values[i] = ec._DiscoveredMqttBroker_transport(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var dreameConfigImplementors = []string{"DreameConfig"}
 
 func (ec *executionContext) _DreameConfig(ctx context.Context, sel ast.SelectionSet, obj *model.DreameConfig) graphql.Marshaler {
@@ -68044,6 +69014,55 @@ func (ec *executionContext) _LogEntry(ctx context.Context, sel ast.SelectionSet,
 	return out
 }
 
+var maintenanceCompletionImplementors = []string{"MaintenanceCompletion"}
+
+func (ec *executionContext) _MaintenanceCompletion(ctx context.Context, sel ast.SelectionSet, obj *model.MaintenanceCompletion) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, maintenanceCompletionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MaintenanceCompletion")
+		case "acceptedIds":
+			out.Values[i] = ec._MaintenanceCompletion_acceptedIds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "failedIds":
+			out.Values[i] = ec._MaintenanceCompletion_failedIds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "skippedIds":
+			out.Values[i] = ec._MaintenanceCompletion_skippedIds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var maintenanceTaskImplementors = []string{"MaintenanceTask"}
 
 func (ec *executionContext) _MaintenanceTask(ctx context.Context, sel ast.SelectionSet, obj *model.MaintenanceTask) graphql.Marshaler {
@@ -68079,6 +69098,50 @@ func (ec *executionContext) _MaintenanceTask(ctx context.Context, sel ast.Select
 			out.Values[i] = ec._MaintenanceTask_actionUrl(ctx, field, obj)
 		case "canComplete":
 			out.Values[i] = ec._MaintenanceTask_canComplete(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var mqttBrokerDiscoveryImplementors = []string{"MqttBrokerDiscovery"}
+
+func (ec *executionContext) _MqttBrokerDiscovery(ctx context.Context, sel ast.SelectionSet, obj *model.MqttBrokerDiscovery) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, mqttBrokerDiscoveryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MqttBrokerDiscovery")
+		case "available":
+			out.Values[i] = ec._MqttBrokerDiscovery_available(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "brokers":
+			out.Values[i] = ec._MqttBrokerDiscovery_brokers(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -68428,6 +69491,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "updateFloorplan":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_updateFloorplan(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "discoverMqttBrokers":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_discoverMqttBrokers(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -70841,6 +71911,8 @@ func (ec *executionContext) _Scene(ctx context.Context, sel ast.SelectionSet, ob
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Scene")
+		case "application":
+			out.Values[i] = ec._Scene_application(ctx, field, obj)
 		case "revision":
 			out.Values[i] = ec._Scene_revision(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -71261,6 +72333,8 @@ func (ec *executionContext) _Setting(ctx context.Context, sel ast.SelectionSet, 
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Setting")
+		case "application":
+			out.Values[i] = ec._Setting_application(ctx, field, obj)
 		case "revision":
 			out.Values[i] = ec._Setting_revision(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -72374,6 +73448,11 @@ func (ec *executionContext) _Zigbee2MqttConfig(ctx context.Context, sel ast.Sele
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "brokerIp":
+			out.Values[i] = ec._Zigbee2MqttConfig_brokerIp(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "frontendUrl":
 			out.Values[i] = ec._Zigbee2MqttConfig_frontendUrl(ctx, field, obj)
 		case "username":
@@ -72386,8 +73465,8 @@ func (ec *executionContext) _Zigbee2MqttConfig(ctx context.Context, sel ast.Sele
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "useWss":
-			out.Values[i] = ec._Zigbee2MqttConfig_useWss(ctx, field, obj)
+		case "transport":
+			out.Values[i] = ec._Zigbee2MqttConfig_transport(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -73804,6 +74883,20 @@ func (ec *executionContext) unmarshalNAutomationConfigInput2ᚖgithubᚗcomᚋsa
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNAutomationDeletion2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAutomationDeletion(ctx context.Context, sel ast.SelectionSet, v model.AutomationDeletion) graphql.Marshaler {
+	return ec._AutomationDeletion(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNAutomationDeletion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAutomationDeletion(ctx context.Context, sel ast.SelectionSet, v *model.AutomationDeletion) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AutomationDeletion(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNAutomationEdge2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAutomationEdgeᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.AutomationEdge) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -74897,6 +75990,32 @@ func (ec *executionContext) marshalNDeviceStateEvent2ᚖgithubᚗcomᚋsaffronja
 func (ec *executionContext) unmarshalNDeviceStateInput2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDeviceStateInput(ctx context.Context, v any) (model.DeviceStateInput, error) {
 	res, err := ec.unmarshalInputDeviceStateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNDiscoveredMqttBroker2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDiscoveredMqttBrokerᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.DiscoveredMqttBroker) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDiscoveredMqttBroker2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDiscoveredMqttBroker(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNDiscoveredMqttBroker2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDiscoveredMqttBroker(ctx context.Context, sel ast.SelectionSet, v *model.DiscoveredMqttBroker) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._DiscoveredMqttBroker(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNDreameConfig2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDreameConfig(ctx context.Context, sel ast.SelectionSet, v *model.DreameConfig) graphql.Marshaler {
@@ -76097,6 +77216,20 @@ func (ec *executionContext) unmarshalNLoginInput2githubᚗcomᚋsaffronjamᚋsaf
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNMaintenanceCompletion2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMaintenanceCompletion(ctx context.Context, sel ast.SelectionSet, v model.MaintenanceCompletion) graphql.Marshaler {
+	return ec._MaintenanceCompletion(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNMaintenanceCompletion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMaintenanceCompletion(ctx context.Context, sel ast.SelectionSet, v *model.MaintenanceCompletion) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MaintenanceCompletion(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNMaintenanceKind2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMaintenanceKind(ctx context.Context, v any) (model.MaintenanceKind, error) {
 	var res model.MaintenanceKind
 	err := res.UnmarshalGQL(v)
@@ -76131,6 +77264,30 @@ func (ec *executionContext) marshalNMaintenanceTask2ᚖgithubᚗcomᚋsaffronjam
 		return graphql.Null
 	}
 	return ec._MaintenanceTask(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNMqttBrokerDiscovery2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttBrokerDiscovery(ctx context.Context, sel ast.SelectionSet, v model.MqttBrokerDiscovery) graphql.Marshaler {
+	return ec._MqttBrokerDiscovery(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNMqttBrokerDiscovery2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttBrokerDiscovery(ctx context.Context, sel ast.SelectionSet, v *model.MqttBrokerDiscovery) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MqttBrokerDiscovery(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNMqttTransport2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttTransport(ctx context.Context, v any) (model.MqttTransport, error) {
+	var res model.MqttTransport
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNMqttTransport2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttTransport(ctx context.Context, sel ast.SelectionSet, v model.MqttTransport) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalNNativeEffectDeviceRunResult2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐNativeEffectDeviceRunResultᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.NativeEffectDeviceRunResult) graphql.Marshaler {
@@ -77609,6 +78766,13 @@ func (ec *executionContext) marshalOAlarmSeverity2ᚕgithubᚗcomᚋsaffronjam�
 	}
 
 	return ret
+}
+
+func (ec *executionContext) marshalOApplicationResult2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐApplicationResult(ctx context.Context, sel ast.SelectionSet, v *model.ApplicationResult) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._ApplicationResult(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOAuditFilter2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAuditFilter(ctx context.Context, v any) (*model.AuditFilter, error) {

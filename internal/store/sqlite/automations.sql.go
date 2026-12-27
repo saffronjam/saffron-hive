@@ -119,15 +119,6 @@ func (q *Queries) CreateAutomationNode(ctx context.Context, arg CreateAutomation
 	return err
 }
 
-const deleteAutomation = `-- name: DeleteAutomation :exec
-DELETE FROM automations WHERE id = ?
-`
-
-func (q *Queries) DeleteAutomation(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, deleteAutomation, id)
-	return err
-}
-
 const deleteAutomationEdgesByAutomation = `-- name: DeleteAutomationEdgesByAutomation :exec
 DELETE FROM automation_edges WHERE automation_id = ?
 `

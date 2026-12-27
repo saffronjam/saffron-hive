@@ -298,10 +298,15 @@ func copyPayload(p []byte) []byte {
 // Stop disconnects from MQTT and stops the command and dispatch loops.
 // Waits up to a short deadline for the dispatch goroutine to drain in-flight
 // messages so observers don't see a truncated event stream during shutdown.
-func (a *ZigbeeAdapter) Stop() {
+func (a *ZigbeeAdapter) Stop() { a.stop(true) }
+
+// Retire closes a replaced session while its successor owns availability.
+func (a *ZigbeeAdapter) Retire() { a.stop(false) }
+
+func (a *ZigbeeAdapter) stop(offline bool) {
 	a.cancelNativeEffectVerifications()
 	a.mqtt.SetConnectionStateHandler(nil)
-	if a.dispatchLive.Load() {
+	if offline && a.dispatchLive.Load() {
 		a.enqueueReliable(incomingMsg{kind: dispatchConnectionState, ready: false})
 		a.WaitForDispatchIdle()
 	}

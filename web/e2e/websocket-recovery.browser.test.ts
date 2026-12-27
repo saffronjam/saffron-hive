@@ -399,7 +399,7 @@ describe("browser WebSocket recovery", () => {
     );
     await apartment.click();
     const command = await (await commandResponse).json();
-    expect(command.data?.setTargetState).toBe(true);
+    expect(command.data?.setTargetState).toBeTruthy();
     await expect.poll(fill).toBe(0);
     const observed = await apartment.evaluateHandle((node) => {
       const samples: number[] = [];

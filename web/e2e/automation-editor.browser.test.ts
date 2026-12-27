@@ -27,7 +27,9 @@ const AUTOMATION_CONFIG = graphql(`
 `);
 const DELETE_AUTOMATION = graphql(`
   mutation BrowserAutomationEditorDelete($id: ID!) {
-    deleteAutomation(id: $id)
+    deleteAutomation(id: $id) {
+      count
+    }
   }
 `);
 const SET_LANGUAGE = graphql(`

@@ -158,21 +158,21 @@ func (r *Runner) Run(ctx context.Context) {
 
 // Start launches an effect against a target. Group and room targets are
 // resolved per-iteration; device targets resolve to themselves. Start preempts
-// any run currently registered for the same target, returning the new run's
-// id. For a preempted native run, the appropriate terminator is published per
+// any run currently registered for the same target, returning its accepted
+// record. For a preempted native run, the appropriate terminator is published per
 // device in the preempted run's resolved set before the new run begins.
-func (r *Runner) Start(ctx context.Context, effectID string, target Target) (string, error) {
+func (r *Runner) Start(ctx context.Context, effectID string, target Target) (ActiveEffectRecord, error) {
 	if target.ID == "" {
-		return "", errors.New("effect runner: target id is empty")
+		return ActiveEffectRecord{}, errors.New("effect runner: target id is empty")
 	}
 
 	eff, err := r.store.LoadEffect(ctx, effectID)
 	if err != nil {
-		return "", fmt.Errorf("effect runner: load effect %q: %w", effectID, err)
+		return ActiveEffectRecord{}, fmt.Errorf("effect runner: load effect %q: %w", effectID, err)
 	}
 
 	if err := Validate(eff); err != nil {
-		return "", fmt.Errorf("invalid effect: %w", err)
+		return ActiveEffectRecord{}, fmt.Errorf("invalid effect: %w", err)
 	}
 
 	return r.startRun(ctx, eff, target, uuid.NewString(), true)
@@ -193,7 +193,8 @@ func (r *Runner) StartNative(ctx context.Context, nativeName string, target Targ
 		NativeName: nativeName,
 	}
 
-	return r.startRun(ctx, eff, target, uuid.NewString(), false)
+	record, err := r.startRun(ctx, eff, target, uuid.NewString(), false)
+	return record.ID, err
 }
 
 // Stop cancels any active run for the given target. Returns true if a run
@@ -274,7 +275,7 @@ func (r *Runner) discardHydratedRun(ctx context.Context, runID string, target Ta
 		if err != nil {
 			return err
 		}
-		return r.audit.FinishAudit(ctx, "interrupted")
+		audit.Finish(ctx, r.audit, "interrupted", logger)
 	}
 	return nil
 }
@@ -732,9 +733,7 @@ func (r *Runner) publishCommand(ctx context.Context, run *activeRun, cmd device.
 func (r *Runner) publishEnded(run *activeRun, reason eventbus.EffectEndReason) {
 	if r.audit != nil {
 		ctx := audit.WithOrigin(context.Background(), run.auditOrigin)
-		if err := r.audit.FinishAudit(ctx, string(reason)); err != nil {
-			logger.Error("Effect audit completion failed", "error", err)
-		}
+		audit.Finish(ctx, r.audit, string(reason), logger)
 	}
 
 	deviceID := ""
@@ -817,34 +816,29 @@ func applyClipToCommand(cmd *device.Command, c Clip) {
 
 func (r *Runner) SetAudit(recorder audit.RunRecorder) { r.audit = recorder }
 
-func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID string, persist bool) (string, error) {
+func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID string, persist bool) (ActiveEffectRecord, error) {
 	if r.audit != nil {
 		proposal, err := json.Marshal(struct {
 			Effect Effect `json:"effect"`
 			Target Target `json:"target"`
 		}{eff, target})
 		if err != nil {
-			return "", err
+			return ActiveEffectRecord{}, err
 		}
 		ctx, err = r.audit.BeginAudit(audit.RunContext(ctx, "effect", runID), "effectRun", string(proposal))
 		if err != nil {
-			return "", err
+			return ActiveEffectRecord{}, err
 		}
 	}
 
+	record := ActiveEffectRecord{ID: runID, EffectID: eff.ID, TargetType: string(target.Type), TargetID: target.ID, StartedAt: time.Now(), Volatile: !(eff.Loop && eff.Kind == KindTimeline)}
 	if persist {
-		volatile := !(eff.Loop && eff.Kind == KindTimeline)
-		if err := r.store.UpsertActiveEffect(ctx, UpsertActiveEffectParams{
-			ID:         runID,
-			EffectID:   eff.ID,
-			TargetType: string(target.Type),
-			TargetID:   target.ID,
-			StartedAt:  time.Now(),
-			Volatile:   volatile,
-		}); err != nil {
-			logger.Error("persist active effect failed", "run_id", runID, "effect_id", eff.ID, "error", err)
+		if err := r.store.UpsertActiveEffect(ctx, UpsertActiveEffectParams(record)); err != nil {
+			if r.audit != nil {
+				audit.Finish(ctx, r.audit, "failed", logger)
+			}
+			return ActiveEffectRecord{}, fmt.Errorf("persist active effect: %w", err)
 		}
-
 	}
 	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	run := &activeRun{
@@ -872,5 +866,5 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 
 	go r.run(runCtx, run, eff)
 
-	return runID, nil
+	return record, nil
 }

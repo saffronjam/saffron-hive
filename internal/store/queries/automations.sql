@@ -56,9 +56,6 @@ UPDATE automations SET icon = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?;
 -- NOT touched so the "last edited" semantics stay distinct from "last fired".
 UPDATE automations SET last_fired_at = ? WHERE id = ?;
 
--- name: DeleteAutomation :exec
-DELETE FROM automations WHERE id = ?;
-
 -- name: BatchDeleteAutomations :execrows
 DELETE FROM automations
 WHERE id IN (SELECT value FROM json_each(CAST(sqlc.arg('ids_json') AS TEXT)));

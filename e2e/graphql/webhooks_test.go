@@ -204,7 +204,7 @@ func TestIncomingWebhookCannotBeDeletedWhileUsedByAutomation(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) }`, map[string]any{"id": automation.CreateAutomation.ID})
+		_, _ = graphqlMutation(`mutation($id: ID!) { deleteAutomation(id: $id) { count } }`, map[string]any{"id": automation.CreateAutomation.ID})
 	})
 
 	if err := graphqlMutationExpectError(`mutation($id: ID!) { deleteWebhookEndpoint(id: $id) }`, map[string]any{"id": endpointID}); err != nil {
