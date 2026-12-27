@@ -32,7 +32,7 @@ type Config struct {
 // per-IP login limiter.
 //
 // HIVE_ALLOWED_ORIGINS is a comma-separated allowlist of Origin headers
-// accepted for WebSocket upgrades. Defaults to https://hive.saffronbun.com.
+// accepted for WebSocket upgrades and WebAuthn. Defaults to https://hive.saffronbun.com.
 //
 // HIVE_MQTT_CLIENT_ID is the identity presented to the MQTT broker; it defaults
 // to a per-host value. Set it only when a broker ACL needs a fixed name, and

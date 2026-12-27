@@ -240,7 +240,7 @@ type GraphStore interface {
 	ClearUserAvatar(ctx context.Context, id string) error
 	UpdateUserPasswordHash(ctx context.Context, id, hash string) error
 	CompleteFirstPasswordChange(ctx context.Context, id, hash string) (int64, error)
-	SetUserMustChangePassword(ctx context.Context, id string, flag bool) error
+	ResetUserPassword(ctx context.Context, id, hash string) error
 	DeleteUser(ctx context.Context, id string) error
 	BatchDeleteUsers(ctx context.Context, ids []string) (int64, error)
 	GetUserAvatarPath(ctx context.Context, id string) (*string, error)
@@ -302,6 +302,7 @@ type Resolver struct {
 	NativeEffectSupport device.NativeEffectSupportReader
 	Auth                *auth.Service
 	LoginLimiter        *auth.LoginLimiter
+	Passkeys            *auth.Passkeys
 	BootstrapToken      BootstrapTokenChecker
 	AddressVendors      AddressVendorResolver
 	ZigbeeDocumentation ZigbeeDeviceDocumentationResolver

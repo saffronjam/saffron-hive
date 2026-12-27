@@ -50,8 +50,10 @@ SET password_hash = sqlc.arg('password_hash'),
     must_change_password = false
 WHERE id = sqlc.arg('id') AND must_change_password = true;
 
--- name: SetUserMustChangePassword :exec
-UPDATE users SET must_change_password = sqlc.arg('must_change_password') WHERE id = sqlc.arg('id');
+-- name: ResetUserPassword :execrows
+UPDATE users SET password_hash = sqlc.arg(password_hash), must_change_password = true,
+    token_version = token_version + 1
+WHERE id = sqlc.arg(id);
 
 -- name: DeleteUser :exec
 DELETE FROM users WHERE id = ?;

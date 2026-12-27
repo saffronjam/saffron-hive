@@ -8,6 +8,16 @@ Start with [Docker](self-hosting.md#docker) or [run from source](development.md)
 Open the dashboard. On first launch, Hive asks for your name, username, password and the bootstrap token from the server log.
 With Docker, run `docker logs hive` or read the token with `docker exec hive cat /data/bootstrap.token`.
 
+## Add a passkey
+
+Open **Profile → Passkeys → Add passkey**. Give it a name if you like, confirm your current password and follow your device’s prompts.
+Next time, select **Sign in with Passkey** and choose your account. You can also keep signing in with your username and password.
+
+In **Profile**, you can rename a passkey or clear its name. To add another passkey or remove one, confirm with your password or an existing passkey.
+Removing a passkey revokes its access to Hive. You can delete the saved copy from your password manager separately.
+
+Changing your own password keeps your passkeys. A password reset from **Users** removes them all and signs you out everywhere.
+
 ## Connect devices
 
 Open **System → Integrations → Add integration**. Choose the provider for your devices.

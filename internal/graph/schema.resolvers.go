@@ -1548,6 +1548,67 @@ func (r *mutationResolver) Login(ctx context.Context, input model.LoginInput) (*
 	return payload, nil
 }
 
+// BeginPasskeyLogin is the resolver for the beginPasskeyLogin field.
+func (r *mutationResolver) BeginPasskeyLogin(ctx context.Context) (*model.PasskeyChallenge, error) {
+	return mapPasskeyChallenge(r.Passkeys.BeginLogin(ctx))
+}
+
+// FinishPasskeyLogin is the resolver for the finishPasskeyLogin field.
+func (r *mutationResolver) FinishPasskeyLogin(ctx context.Context, response model.PasskeyResponseInput) (*model.AuthPayload, error) {
+	u, err := r.Passkeys.FinishLogin(ctx, passkeyResponse(response))
+	if err != nil {
+		return nil, err
+	}
+	return signAuthPayload(r.Auth, u)
+}
+
+// BeginPasskeyVerification is the resolver for the beginPasskeyVerification field.
+func (r *mutationResolver) BeginPasskeyVerification(ctx context.Context, removeID *string) (*model.PasskeyChallenge, error) {
+	user, _ := auth.PrincipalFromContext(ctx)
+	var id string
+	if removeID != nil {
+		id = *removeID
+	}
+	return mapPasskeyChallenge(r.Passkeys.BeginVerification(ctx, user, id))
+}
+
+// BeginPasskeyRegistration is the resolver for the beginPasskeyRegistration field.
+func (r *mutationResolver) BeginPasskeyRegistration(ctx context.Context, proof model.PasskeyProofInput) (*model.PasskeyChallenge, error) {
+	user, _ := auth.PrincipalFromContext(ctx)
+	return mapPasskeyChallenge(r.Passkeys.BeginRegistration(ctx, user, passkeyProof(proof)))
+}
+
+// FinishPasskeyRegistration is the resolver for the finishPasskeyRegistration field.
+func (r *mutationResolver) FinishPasskeyRegistration(ctx context.Context, response model.PasskeyResponseInput, name *string) (*model.Passkey, error) {
+	user, _ := auth.PrincipalFromContext(ctx)
+	var label string
+	if name != nil {
+		label = *name
+	}
+	key, err := r.Passkeys.FinishRegistration(ctx, user, passkeyResponse(response), label)
+	if err != nil {
+		return nil, err
+	}
+	return mapPasskey(key), nil
+}
+
+// RenamePasskey is the resolver for the renamePasskey field.
+func (r *mutationResolver) RenamePasskey(ctx context.Context, id string, expectedRevision int, name string) (*model.Passkey, error) {
+	user, _ := auth.PrincipalFromContext(ctx)
+	key, err := r.Passkeys.Rename(ctx, user, id, int64(expectedRevision), name)
+	if err != nil {
+		return nil, err
+	}
+	return mapPasskey(key), nil
+}
+
+// RemovePasskey is the resolver for the removePasskey field.
+func (r *mutationResolver) RemovePasskey(ctx context.Context, id string, expectedRevision int, proof model.PasskeyProofInput) (bool, error) {
+	user, _ := auth.PrincipalFromContext(ctx)
+	err := r.Passkeys.Remove(ctx, user, id, int64(expectedRevision), passkeyProof(proof))
+	return err == nil, err
+}
+
 // CreateInitialUser is the resolver for the createInitialUser field. It is
 // allowed only when the users table is empty and the caller presents the
 // bootstrap token that was generated on first boot. Without the token the
@@ -1871,14 +1932,8 @@ func (r *mutationResolver) ResetUserPassword(ctx context.Context, id string, new
 	if err != nil {
 		return false, fmt.Errorf("hash password: %w", err)
 	}
-	if err := r.Store.UpdateUserPasswordHash(ctx, id, hash); err != nil {
+	if err := r.Store.ResetUserPassword(ctx, id, hash); err != nil {
 		return false, err
-	}
-	if err := r.Store.SetUserMustChangePassword(ctx, id, true); err != nil {
-		return false, err
-	}
-	if err := r.Store.BumpUserTokenVersion(ctx, id); err != nil {
-		return false, fmt.Errorf("invalidate prior sessions: %w", err)
 	}
 	return true, nil
 }
@@ -3345,6 +3400,20 @@ func (r *queryResolver) Me(ctx context.Context) (*model.User, error) {
 		return nil, fmt.Errorf("load current user: %w", err)
 	}
 	return mapUser(u), nil
+}
+
+// MyPasskeys is the resolver for the myPasskeys field.
+func (r *queryResolver) MyPasskeys(ctx context.Context) ([]*model.Passkey, error) {
+	user, _ := auth.PrincipalFromContext(ctx)
+	keys, err := r.Passkeys.List(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.Passkey, len(keys))
+	for i, key := range keys {
+		result[i] = mapPasskey(key)
+	}
+	return result, nil
 }
 
 // Users is the resolver for the users field.

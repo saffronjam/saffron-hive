@@ -49,7 +49,10 @@ var assistantPolicies = map[string]operationPolicy{
 	"raiseAlarm": {Resource: "alarms"}, "deleteAlarm": {Resource: "alarms", Destructive: true}, "batchDeleteAlarms": {Resource: "alarms", Destructive: true}, "completeMaintenanceTasks": {Resource: "maintenanceTasks"}, "markDevicesSeen": {Resource: "devices"},
 	"createEffect": {Resource: "effects"}, "updateEffect": {Resource: "effects"}, "deleteEffect": {Resource: "effects", Destructive: true}, "batchDeleteEffects": {Resource: "effects", Destructive: true}, "runEffect": {Resource: "effects"}, "runNativeEffect": {}, "stopEffect": {},
 }
-var assistantExcludedMutations = map[string]bool{"readDreameDiagnostics": true, "discoverClaudeModels": true, "login": true, "guestLogin": true, "createInitialUser": true, "completeFirstPasswordChange": true, "updateCurrentGuestLanguage": true, "updateAssistantField": true, "createAssistantConversation": true, "renameAssistantConversation": true, "deleteAssistantConversation": true, "sendAssistantMessage": true, "stopAssistantRun": true, "respondToAssistantAction": true}
+var assistantExcludedMutations = map[string]bool{
+	"beginPasskeyLogin": true, "finishPasskeyLogin": true, "beginPasskeyVerification": true,
+	"beginPasskeyRegistration": true, "finishPasskeyRegistration": true, "renamePasskey": true, "removePasskey": true,
+	"readDreameDiagnostics": true, "discoverClaudeModels": true, "login": true, "guestLogin": true, "createInitialUser": true, "completeFirstPasswordChange": true, "updateCurrentGuestLanguage": true, "updateAssistantField": true, "createAssistantConversation": true, "renameAssistantConversation": true, "deleteAssistantConversation": true, "sendAssistantMessage": true, "stopAssistantRun": true, "respondToAssistantAction": true}
 
 type assistantAttachments interface {
 	GetAssistantAttachment(context.Context, string, string) (store.AssistantAttachment, error)
@@ -98,7 +101,7 @@ func (g *AssistantGateway) Discover(_ context.Context, topic string) (string, er
 }
 
 func assistantReadable(field string) bool {
-	return field != "setupStatus" && field != "currentGuest" && !strings.HasPrefix(field, "assistant")
+	return field != "myPasskeys" && field != "setupStatus" && field != "currentGuest" && !strings.HasPrefix(field, "assistant")
 }
 
 func rootFields(doc *ast.QueryDocument, set ast.SelectionSet) []*ast.Field {

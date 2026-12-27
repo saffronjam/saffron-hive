@@ -1330,14 +1330,16 @@ func (m *mockStore) CompleteFirstPasswordChange(_ context.Context, id, hash stri
 	return 1, nil
 }
 
-func (m *mockStore) SetUserMustChangePassword(_ context.Context, id string, flag bool) error {
+func (m *mockStore) ResetUserPassword(_ context.Context, id, hash string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	u, ok := m.users[id]
 	if !ok {
 		return fmt.Errorf("user %q not found", id)
 	}
-	u.MustChangePassword = flag
+	u.PasswordHash = hash
+	u.MustChangePassword = true
+	u.TokenVersion++
 	m.users[id] = u
 	return nil
 }

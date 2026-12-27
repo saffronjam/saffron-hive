@@ -151,6 +151,9 @@ type Documents = {
     "\n    subscription EffectsPageNativeSupportChanged {\n      nativeEffectSupportChanged\n    }\n  ": typeof types.EffectsPageNativeSupportChangedDocument,
     "\n    query GuestSessionCurrent {\n      currentGuest {\n        id\n        expiresAt\n      }\n    }\n  ": typeof types.GuestSessionCurrentDocument,
     "\n    subscription GuestSessionChanged {\n      guestChanged {\n        kind\n        guest {\n          id\n          expiresAt\n        }\n      }\n    }\n  ": typeof types.GuestSessionChangedDocument,
+    "\n    query MyPasskeys {\n      myPasskeys {\n        id\n        revision\n        name\n        rpId\n        createdAt\n        lastUsedAt\n      }\n    }\n  ": typeof types.MyPasskeysDocument,
+    "\n    mutation RenamePasskey($id: ID!, $expectedRevision: Int!, $name: String!) {\n      renamePasskey(id: $id, expectedRevision: $expectedRevision, name: $name) {\n        id\n        revision\n        name\n      }\n    }\n  ": typeof types.RenamePasskeyDocument,
+    "\n    mutation RemovePasskey($id: ID!, $expectedRevision: Int!, $proof: PasskeyProofInput!) {\n      removePasskey(id: $id, expectedRevision: $expectedRevision, proof: $proof)\n    }\n  ": typeof types.RemovePasskeyDocument,
     "\n    query SceneCreateVibePreview($input: PreviewVibeInput!) {\n      previewVibe(input: $input) {\n        preview {\n          width\n          height\n          pixels {\n            r\n            g\n            b\n          }\n          swatches {\n            x\n            y\n            color {\n              r\n              g\n              b\n            }\n          }\n        }\n        domain\n        seed\n        brightness\n        movement\n        cycleSeconds\n        minimumLightness\n        maximumLightness\n      }\n    }\n  ": typeof types.SceneCreateVibePreviewDocument,
     "\n    query SceneOutputRate {\n      zigbee2MqttConfig {\n        continuousCommandsPerSecond\n        activeContinuousDeviceIds\n      }\n    }\n  ": typeof types.SceneOutputRateDocument,
     "\n    query GuidedVibeChoices($input: GuidedVibeRoundInput!) {\n      guidedVibeRound(input: $input) {\n        round\n        canFinish\n        complete\n        options {\n          id\n          labelId\n          preview {\n            width\n            height\n            pixels {\n              r\n              g\n              b\n            }\n            swatches {\n              x\n              y\n              color {\n                r\n                g\n                b\n              }\n            }\n          }\n        }\n      }\n    }\n  ": typeof types.GuidedVibeChoicesDocument,
@@ -168,6 +171,10 @@ type Documents = {
     "\n  subscription MapPageActionTx {\n    deviceActionFired {\n      deviceId\n    }\n  }\n": typeof types.MapPageActionTxDocument,
     "\n  query setupStatus {\n    setupStatus {\n      hasInitialUser\n    }\n  }\n": typeof types.SetupStatusDocument,
     "\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n": typeof types.GroupCommandsSetTargetStateDocument,
+    "\n  mutation BeginPasskeyLogin {\n    beginPasskeyLogin {\n      id\n      options\n    }\n  }\n": typeof types.BeginPasskeyLoginDocument,
+    "\n  mutation BeginPasskeyVerification($removeId: ID) {\n    beginPasskeyVerification(removeId: $removeId) {\n      id\n      options\n    }\n  }\n": typeof types.BeginPasskeyVerificationDocument,
+    "\n  mutation BeginPasskeyRegistration($proof: PasskeyProofInput!) {\n    beginPasskeyRegistration(proof: $proof) {\n      id\n      options\n    }\n  }\n": typeof types.BeginPasskeyRegistrationDocument,
+    "\n  mutation FinishPasskeyRegistration($response: PasskeyResponseInput!, $name: String) {\n    finishPasskeyRegistration(response: $response, name: $name) {\n      id\n    }\n  }\n": typeof types.FinishPasskeyRegistrationDocument,
     "\n  query ActiveAlarms {\n    alarms {\n      id\n      latestRowId\n      severity\n      kind\n      message\n      messageCode\n      messageArguments\n      source\n      count\n      firstRaisedAt\n      lastRaisedAt\n    }\n  }\n": typeof types.ActiveAlarmsDocument,
     "\n  subscription AlarmEvents {\n    alarmEvent {\n      kind\n      clearedAlarmId\n      alarm {\n        id\n        latestRowId\n        severity\n        kind\n        message\n        messageCode\n        messageArguments\n        source\n        count\n        firstRaisedAt\n        lastRaisedAt\n      }\n    }\n  }\n": typeof types.AlarmEventsDocument,
     "\n  query AssistantAvailability {\n    integrations {\n      provider\n      configured\n      enabled\n    }\n  }\n": typeof types.AssistantAvailabilityDocument,
@@ -292,7 +299,9 @@ type Documents = {
     "\n    mutation ScanZigbee2MqttNetwork {\n      scanZigbee2MqttNetwork\n    }\n  ": typeof types.ScanZigbee2MqttNetworkDocument,
     "\n    query Zigbee2MqttScanState {\n      zigbee2MqttConfig {\n        revision\n        scanStartedAt\n      }\n      networkTopologies {\n        provider\n        scannedAt\n      }\n    }\n  ": typeof types.Zigbee2MqttScanStateDocument,
     "\n    subscription Zigbee2MqttScanUpdates($provider: String) {\n      networkTopologyUpdated(provider: $provider) {\n        provider\n        scannedAt\n        nodeCount\n        linkCount\n      }\n    }\n  ": typeof types.Zigbee2MqttScanUpdatesDocument,
-    "\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        token\n        user {\n          revision\n          id\n          username\n          name\n          avatarPath\n          theme\n          timeFormat\n          temperatureUnit\n          hapticsEnabled\n          language\n          createdAt\n          mustChangePassword\n        }\n      }\n    }\n  ": typeof types.LoginDocument,
+    "\n    fragment SignedIn on AuthPayload {\n      token\n      user {\n        revision\n        id\n        username\n        name\n        avatarPath\n        theme\n        timeFormat\n        temperatureUnit\n        hapticsEnabled\n        language\n        createdAt\n        mustChangePassword\n      }\n    }\n  ": typeof types.SignedInFragmentDoc,
+    "\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        ...SignedIn\n      }\n    }\n  ": typeof types.LoginDocument,
+    "\n    mutation FinishPasskeyLogin($response: PasskeyResponseInput!) {\n      finishPasskeyLogin(response: $response) {\n        ...SignedIn\n      }\n    }\n  ": typeof types.FinishPasskeyLoginDocument,
     "\n    mutation GuestLogin($name: String!) {\n      guestLogin(name: $name) {\n        token\n        guest {\n          id\n          name\n          language\n          expiresAt\n        }\n      }\n    }\n  ": typeof types.GuestLoginDocument,
     "\n    query Logs($limit: Int) {\n      logs(limit: $limit) {\n        timestamp\n        level\n        message\n        attrs\n      }\n    }\n  ": typeof types.LogsDocument,
     "\n    subscription LogStream {\n      logStream {\n        timestamp\n        level\n        message\n        attrs\n      }\n    }\n  ": typeof types.LogStreamDocument,
@@ -453,6 +462,9 @@ const documents: Documents = {
     "\n    subscription EffectsPageNativeSupportChanged {\n      nativeEffectSupportChanged\n    }\n  ": types.EffectsPageNativeSupportChangedDocument,
     "\n    query GuestSessionCurrent {\n      currentGuest {\n        id\n        expiresAt\n      }\n    }\n  ": types.GuestSessionCurrentDocument,
     "\n    subscription GuestSessionChanged {\n      guestChanged {\n        kind\n        guest {\n          id\n          expiresAt\n        }\n      }\n    }\n  ": types.GuestSessionChangedDocument,
+    "\n    query MyPasskeys {\n      myPasskeys {\n        id\n        revision\n        name\n        rpId\n        createdAt\n        lastUsedAt\n      }\n    }\n  ": types.MyPasskeysDocument,
+    "\n    mutation RenamePasskey($id: ID!, $expectedRevision: Int!, $name: String!) {\n      renamePasskey(id: $id, expectedRevision: $expectedRevision, name: $name) {\n        id\n        revision\n        name\n      }\n    }\n  ": types.RenamePasskeyDocument,
+    "\n    mutation RemovePasskey($id: ID!, $expectedRevision: Int!, $proof: PasskeyProofInput!) {\n      removePasskey(id: $id, expectedRevision: $expectedRevision, proof: $proof)\n    }\n  ": types.RemovePasskeyDocument,
     "\n    query SceneCreateVibePreview($input: PreviewVibeInput!) {\n      previewVibe(input: $input) {\n        preview {\n          width\n          height\n          pixels {\n            r\n            g\n            b\n          }\n          swatches {\n            x\n            y\n            color {\n              r\n              g\n              b\n            }\n          }\n        }\n        domain\n        seed\n        brightness\n        movement\n        cycleSeconds\n        minimumLightness\n        maximumLightness\n      }\n    }\n  ": types.SceneCreateVibePreviewDocument,
     "\n    query SceneOutputRate {\n      zigbee2MqttConfig {\n        continuousCommandsPerSecond\n        activeContinuousDeviceIds\n      }\n    }\n  ": types.SceneOutputRateDocument,
     "\n    query GuidedVibeChoices($input: GuidedVibeRoundInput!) {\n      guidedVibeRound(input: $input) {\n        round\n        canFinish\n        complete\n        options {\n          id\n          labelId\n          preview {\n            width\n            height\n            pixels {\n              r\n              g\n              b\n            }\n            swatches {\n              x\n              y\n              color {\n                r\n                g\n                b\n              }\n            }\n          }\n        }\n      }\n    }\n  ": types.GuidedVibeChoicesDocument,
@@ -470,6 +482,10 @@ const documents: Documents = {
     "\n  subscription MapPageActionTx {\n    deviceActionFired {\n      deviceId\n    }\n  }\n": types.MapPageActionTxDocument,
     "\n  query setupStatus {\n    setupStatus {\n      hasInitialUser\n    }\n  }\n": types.SetupStatusDocument,
     "\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n": types.GroupCommandsSetTargetStateDocument,
+    "\n  mutation BeginPasskeyLogin {\n    beginPasskeyLogin {\n      id\n      options\n    }\n  }\n": types.BeginPasskeyLoginDocument,
+    "\n  mutation BeginPasskeyVerification($removeId: ID) {\n    beginPasskeyVerification(removeId: $removeId) {\n      id\n      options\n    }\n  }\n": types.BeginPasskeyVerificationDocument,
+    "\n  mutation BeginPasskeyRegistration($proof: PasskeyProofInput!) {\n    beginPasskeyRegistration(proof: $proof) {\n      id\n      options\n    }\n  }\n": types.BeginPasskeyRegistrationDocument,
+    "\n  mutation FinishPasskeyRegistration($response: PasskeyResponseInput!, $name: String) {\n    finishPasskeyRegistration(response: $response, name: $name) {\n      id\n    }\n  }\n": types.FinishPasskeyRegistrationDocument,
     "\n  query ActiveAlarms {\n    alarms {\n      id\n      latestRowId\n      severity\n      kind\n      message\n      messageCode\n      messageArguments\n      source\n      count\n      firstRaisedAt\n      lastRaisedAt\n    }\n  }\n": types.ActiveAlarmsDocument,
     "\n  subscription AlarmEvents {\n    alarmEvent {\n      kind\n      clearedAlarmId\n      alarm {\n        id\n        latestRowId\n        severity\n        kind\n        message\n        messageCode\n        messageArguments\n        source\n        count\n        firstRaisedAt\n        lastRaisedAt\n      }\n    }\n  }\n": types.AlarmEventsDocument,
     "\n  query AssistantAvailability {\n    integrations {\n      provider\n      configured\n      enabled\n    }\n  }\n": types.AssistantAvailabilityDocument,
@@ -594,7 +610,9 @@ const documents: Documents = {
     "\n    mutation ScanZigbee2MqttNetwork {\n      scanZigbee2MqttNetwork\n    }\n  ": types.ScanZigbee2MqttNetworkDocument,
     "\n    query Zigbee2MqttScanState {\n      zigbee2MqttConfig {\n        revision\n        scanStartedAt\n      }\n      networkTopologies {\n        provider\n        scannedAt\n      }\n    }\n  ": types.Zigbee2MqttScanStateDocument,
     "\n    subscription Zigbee2MqttScanUpdates($provider: String) {\n      networkTopologyUpdated(provider: $provider) {\n        provider\n        scannedAt\n        nodeCount\n        linkCount\n      }\n    }\n  ": types.Zigbee2MqttScanUpdatesDocument,
-    "\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        token\n        user {\n          revision\n          id\n          username\n          name\n          avatarPath\n          theme\n          timeFormat\n          temperatureUnit\n          hapticsEnabled\n          language\n          createdAt\n          mustChangePassword\n        }\n      }\n    }\n  ": types.LoginDocument,
+    "\n    fragment SignedIn on AuthPayload {\n      token\n      user {\n        revision\n        id\n        username\n        name\n        avatarPath\n        theme\n        timeFormat\n        temperatureUnit\n        hapticsEnabled\n        language\n        createdAt\n        mustChangePassword\n      }\n    }\n  ": types.SignedInFragmentDoc,
+    "\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        ...SignedIn\n      }\n    }\n  ": types.LoginDocument,
+    "\n    mutation FinishPasskeyLogin($response: PasskeyResponseInput!) {\n      finishPasskeyLogin(response: $response) {\n        ...SignedIn\n      }\n    }\n  ": types.FinishPasskeyLoginDocument,
     "\n    mutation GuestLogin($name: String!) {\n      guestLogin(name: $name) {\n        token\n        guest {\n          id\n          name\n          language\n          expiresAt\n        }\n      }\n    }\n  ": types.GuestLoginDocument,
     "\n    query Logs($limit: Int) {\n      logs(limit: $limit) {\n        timestamp\n        level\n        message\n        attrs\n      }\n    }\n  ": types.LogsDocument,
     "\n    subscription LogStream {\n      logStream {\n        timestamp\n        level\n        message\n        attrs\n      }\n    }\n  ": types.LogStreamDocument,
@@ -1183,6 +1201,18 @@ export function graphql(source: "\n    subscription GuestSessionChanged {\n     
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n    query MyPasskeys {\n      myPasskeys {\n        id\n        revision\n        name\n        rpId\n        createdAt\n        lastUsedAt\n      }\n    }\n  "): (typeof documents)["\n    query MyPasskeys {\n      myPasskeys {\n        id\n        revision\n        name\n        rpId\n        createdAt\n        lastUsedAt\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation RenamePasskey($id: ID!, $expectedRevision: Int!, $name: String!) {\n      renamePasskey(id: $id, expectedRevision: $expectedRevision, name: $name) {\n        id\n        revision\n        name\n      }\n    }\n  "): (typeof documents)["\n    mutation RenamePasskey($id: ID!, $expectedRevision: Int!, $name: String!) {\n      renamePasskey(id: $id, expectedRevision: $expectedRevision, name: $name) {\n        id\n        revision\n        name\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation RemovePasskey($id: ID!, $expectedRevision: Int!, $proof: PasskeyProofInput!) {\n      removePasskey(id: $id, expectedRevision: $expectedRevision, proof: $proof)\n    }\n  "): (typeof documents)["\n    mutation RemovePasskey($id: ID!, $expectedRevision: Int!, $proof: PasskeyProofInput!) {\n      removePasskey(id: $id, expectedRevision: $expectedRevision, proof: $proof)\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n    query SceneCreateVibePreview($input: PreviewVibeInput!) {\n      previewVibe(input: $input) {\n        preview {\n          width\n          height\n          pixels {\n            r\n            g\n            b\n          }\n          swatches {\n            x\n            y\n            color {\n              r\n              g\n              b\n            }\n          }\n        }\n        domain\n        seed\n        brightness\n        movement\n        cycleSeconds\n        minimumLightness\n        maximumLightness\n      }\n    }\n  "): (typeof documents)["\n    query SceneCreateVibePreview($input: PreviewVibeInput!) {\n      previewVibe(input: $input) {\n        preview {\n          width\n          height\n          pixels {\n            r\n            g\n            b\n          }\n          swatches {\n            x\n            y\n            color {\n              r\n              g\n              b\n            }\n          }\n        }\n        domain\n        seed\n        brightness\n        movement\n        cycleSeconds\n        minimumLightness\n        maximumLightness\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -1248,6 +1278,22 @@ export function graphql(source: "\n  query setupStatus {\n    setupStatus {\n   
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n"): (typeof documents)["\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation BeginPasskeyLogin {\n    beginPasskeyLogin {\n      id\n      options\n    }\n  }\n"): (typeof documents)["\n  mutation BeginPasskeyLogin {\n    beginPasskeyLogin {\n      id\n      options\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation BeginPasskeyVerification($removeId: ID) {\n    beginPasskeyVerification(removeId: $removeId) {\n      id\n      options\n    }\n  }\n"): (typeof documents)["\n  mutation BeginPasskeyVerification($removeId: ID) {\n    beginPasskeyVerification(removeId: $removeId) {\n      id\n      options\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation BeginPasskeyRegistration($proof: PasskeyProofInput!) {\n    beginPasskeyRegistration(proof: $proof) {\n      id\n      options\n    }\n  }\n"): (typeof documents)["\n  mutation BeginPasskeyRegistration($proof: PasskeyProofInput!) {\n    beginPasskeyRegistration(proof: $proof) {\n      id\n      options\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation FinishPasskeyRegistration($response: PasskeyResponseInput!, $name: String) {\n    finishPasskeyRegistration(response: $response, name: $name) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation FinishPasskeyRegistration($response: PasskeyResponseInput!, $name: String) {\n    finishPasskeyRegistration(response: $response, name: $name) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1747,7 +1793,15 @@ export function graphql(source: "\n    subscription Zigbee2MqttScanUpdates($prov
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        token\n        user {\n          revision\n          id\n          username\n          name\n          avatarPath\n          theme\n          timeFormat\n          temperatureUnit\n          hapticsEnabled\n          language\n          createdAt\n          mustChangePassword\n        }\n      }\n    }\n  "): (typeof documents)["\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        token\n        user {\n          revision\n          id\n          username\n          name\n          avatarPath\n          theme\n          timeFormat\n          temperatureUnit\n          hapticsEnabled\n          language\n          createdAt\n          mustChangePassword\n        }\n      }\n    }\n  "];
+export function graphql(source: "\n    fragment SignedIn on AuthPayload {\n      token\n      user {\n        revision\n        id\n        username\n        name\n        avatarPath\n        theme\n        timeFormat\n        temperatureUnit\n        hapticsEnabled\n        language\n        createdAt\n        mustChangePassword\n      }\n    }\n  "): (typeof documents)["\n    fragment SignedIn on AuthPayload {\n      token\n      user {\n        revision\n        id\n        username\n        name\n        avatarPath\n        theme\n        timeFormat\n        temperatureUnit\n        hapticsEnabled\n        language\n        createdAt\n        mustChangePassword\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        ...SignedIn\n      }\n    }\n  "): (typeof documents)["\n    mutation login($input: LoginInput!) {\n      login(input: $input) {\n        ...SignedIn\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation FinishPasskeyLogin($response: PasskeyResponseInput!) {\n      finishPasskeyLogin(response: $response) {\n        ...SignedIn\n      }\n    }\n  "): (typeof documents)["\n    mutation FinishPasskeyLogin($response: PasskeyResponseInput!) {\n      finishPasskeyLogin(response: $response) {\n        ...SignedIn\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

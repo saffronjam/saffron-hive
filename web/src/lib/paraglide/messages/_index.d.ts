@@ -2579,6 +2579,48 @@ export const audit_action_noun_operation: ((inputs?: Audit_Action_Noun_Operation
 /**
 * | output |
 * | --- |
+* | "passkey" |
+*
+* @param {Audit_Action_Noun_PasskeyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_passkey: ((inputs?: Audit_Action_Noun_PasskeyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_PasskeyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "passkey sign-in" |
+*
+* @param {Audit_Action_Noun_Passkey_Sign_InInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_passkey_sign_in: ((inputs?: Audit_Action_Noun_Passkey_Sign_InInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Passkey_Sign_InInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "passkey verification" |
+*
+* @param {Audit_Action_Noun_Passkey_VerificationInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_passkey_verification: ((inputs?: Audit_Action_Noun_Passkey_VerificationInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Passkey_VerificationInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "password" |
 *
 * @param {Audit_Action_Noun_PasswordInputs} inputs
@@ -20272,6 +20314,370 @@ export const nav_webhooks: ((inputs?: Nav_WebhooksInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Add passkey" |
+*
+* @param {Passkey_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_add: ((inputs?: Passkey_AddInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_AddInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Confirm your identity, then choose where to save your passkey." |
+*
+* @param {Passkey_Add_HelpInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_add_help: ((inputs?: Passkey_Add_HelpInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Add_HelpInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Added {date}" |
+*
+* @param {Passkey_AddedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_added: ((inputs: Passkey_AddedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_AddedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "This passkey is already registered." |
+*
+* @param {Passkey_Already_AddedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_already_added: ((inputs?: Passkey_Already_AddedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Already_AddedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t confirm your identity. Try again." |
+*
+* @param {Passkey_Confirmation_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_confirmation_failed: ((inputs?: Passkey_Confirmation_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Confirmation_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Use your fingerprint, face or device PIN to sign in without a password." |
+*
+* @param {Passkey_EmptyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_empty: ((inputs?: Passkey_EmptyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_EmptyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t verify this passkey. Try again." |
+*
+* @param {Passkey_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_failed: ((inputs?: Passkey_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Passkey" |
+*
+* @param {Passkey_FallbackInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_fallback: ((inputs?: Passkey_FallbackInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_FallbackInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t load your passkeys." |
+*
+* @param {Passkey_Load_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_load_failed: ((inputs?: Passkey_Load_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Load_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Sign in with Passkey" |
+*
+* @param {Passkey_LoginInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_login: ((inputs?: Passkey_LoginInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_LoginInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Name (optional)" |
+*
+* @param {Passkey_NameInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_name: ((inputs?: Passkey_NameInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_NameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "or" |
+*
+* @param {Passkey_OrInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_or: ((inputs?: Passkey_OrInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_OrInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Use password instead" |
+*
+* @param {Passkey_Password_InsteadInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_password_instead: ((inputs?: Passkey_Password_InsteadInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Password_InsteadInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove passkey" |
+*
+* @param {Passkey_RemoveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_remove: ((inputs?: Passkey_RemoveInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_RemoveInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "You won’t be able to sign in to Hive with “{name}”. You can also delete it from your password manager." |
+*
+* @param {Passkey_Remove_HelpInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_remove_help: ((inputs: Passkey_Remove_HelpInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Remove_HelpInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove {name}" |
+*
+* @param {Passkey_Remove_LabelInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_remove_label: ((inputs: Passkey_Remove_LabelInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Remove_LabelInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Rename passkey" |
+*
+* @param {Passkey_RenameInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_rename: ((inputs?: Passkey_RenameInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_RenameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "This name is only visible in your Hive profile." |
+*
+* @param {Passkey_Rename_HelpInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_rename_help: ((inputs?: Passkey_Rename_HelpInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Rename_HelpInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Rename {name}" |
+*
+* @param {Passkey_Rename_LabelInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_rename_label: ((inputs: Passkey_Rename_LabelInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Rename_LabelInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t save the passkey. Try again." |
+*
+* @param {Passkey_Save_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_save_failed: ((inputs?: Passkey_Save_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Save_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Passkeys" |
+*
+* @param {Passkey_TitleInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_title: ((inputs?: Passkey_TitleInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_TitleInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Passkeys require a supported browser and a trusted Hive address over HTTPS or localhost." |
+*
+* @param {Passkey_UnavailableInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_unavailable: ((inputs?: Passkey_UnavailableInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_UnavailableInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Not used yet" |
+*
+* @param {Passkey_UnusedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_unused: ((inputs?: Passkey_UnusedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_UnusedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Last used {date}" |
+*
+* @param {Passkey_UsedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_used: ((inputs: Passkey_UsedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_UsedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Confirm with an existing passkey." |
+*
+* @param {Passkey_VerifyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_verify: ((inputs?: Passkey_VerifyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_VerifyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Use a passkey instead" |
+*
+* @param {Passkey_Verify_InsteadInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const passkey_verify_instead: ((inputs?: Passkey_Verify_InsteadInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Verify_InsteadInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Account" |
 *
 * @param {Profile_AccountInputs} inputs
@@ -26815,7 +27221,7 @@ export const users_password_reset: ((inputs: Users_Password_ResetInputs, options
 /**
 * | output |
 * | --- |
-* | "Set a new password for {name}." |
+* | "Set a temporary password for {name}. This signs them out everywhere and removes all their passkeys." |
 *
 * @param {Users_Reset_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -30554,6 +30960,9 @@ export type Audit_Action_Noun_Maintenance_TaskInputs = {};
 export type Audit_Action_Noun_Maintenance_TasksInputs = {};
 export type Audit_Action_Noun_Network_ScanInputs = {};
 export type Audit_Action_Noun_OperationInputs = {};
+export type Audit_Action_Noun_PasskeyInputs = {};
+export type Audit_Action_Noun_Passkey_Sign_InInputs = {};
+export type Audit_Action_Noun_Passkey_VerificationInputs = {};
 export type Audit_Action_Noun_PasswordInputs = {};
 export type Audit_Action_Noun_ProfileInputs = {};
 export type Audit_Action_Noun_RoomInputs = {};
@@ -32112,6 +32521,42 @@ export type Nav_SystemInputs = {};
 export type Nav_ThingsInputs = {};
 export type Nav_UsersInputs = {};
 export type Nav_WebhooksInputs = {};
+export type Passkey_AddInputs = {};
+export type Passkey_Add_HelpInputs = {};
+export type Passkey_AddedInputs = {
+    date: NonNullable<unknown>;
+};
+export type Passkey_Already_AddedInputs = {};
+export type Passkey_Confirmation_FailedInputs = {};
+export type Passkey_EmptyInputs = {};
+export type Passkey_FailedInputs = {};
+export type Passkey_FallbackInputs = {};
+export type Passkey_Load_FailedInputs = {};
+export type Passkey_LoginInputs = {};
+export type Passkey_NameInputs = {};
+export type Passkey_OrInputs = {};
+export type Passkey_Password_InsteadInputs = {};
+export type Passkey_RemoveInputs = {};
+export type Passkey_Remove_HelpInputs = {
+    name: NonNullable<unknown>;
+};
+export type Passkey_Remove_LabelInputs = {
+    name: NonNullable<unknown>;
+};
+export type Passkey_RenameInputs = {};
+export type Passkey_Rename_HelpInputs = {};
+export type Passkey_Rename_LabelInputs = {
+    name: NonNullable<unknown>;
+};
+export type Passkey_Save_FailedInputs = {};
+export type Passkey_TitleInputs = {};
+export type Passkey_UnavailableInputs = {};
+export type Passkey_UnusedInputs = {};
+export type Passkey_UsedInputs = {
+    date: NonNullable<unknown>;
+};
+export type Passkey_VerifyInputs = {};
+export type Passkey_Verify_InsteadInputs = {};
 export type Profile_AccountInputs = {};
 export type Profile_Avatar_Clear_FailedInputs = {};
 export type Profile_Avatar_HelpInputs = {

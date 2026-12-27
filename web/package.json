@@ -27,6 +27,7 @@
     "@codemirror/view": "^6.41.0",
     "@dagrejs/dagre": "^3.0.0",
     "@mdi/js": "^7.4.47",
+    "@simplewebauthn/browser": "^14.2.0",
     "@tanstack/svelte-virtual": "^3.13.24",
     "@urql/svelte": "^5.0.0",
     "@xyflow/svelte": "^1.5.2",

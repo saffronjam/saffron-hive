@@ -17,6 +17,7 @@
     DialogHeader,
     DialogTitle,
   } from "$lib/components/ui/dialog/index.js";
+  import PasskeysCard from "$lib/components/passkeys-card.svelte";
   import Avatar from "$lib/components/avatar.svelte";
   import LanguageSelect from "$lib/components/language-select.svelte";
   import SaveButton from "$lib/components/save-button.svelte";
@@ -405,116 +406,119 @@
         }
       }}
     />{/if}
-  <Card>
-    <CardHeader>
-      <CardTitle>{m.profile_account({}, locale.messageOptions())}</CardTitle>
-    </CardHeader>
-    <CardContent class="space-y-6">
-      {#if me.user}
-        <div class="flex items-center gap-4">
-          <Avatar user={me.user} size="lg" />
-          <div class="space-y-2">
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              class="hidden"
-              bind:this={fileInput}
-              onchange={onFilePicked}
-            />
-            <div class="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={uploading || clearing}
-                onclick={() => fileInput?.click()}
-              >
-                <Upload class="size-4" />
-                {uploading
-                  ? m.common_uploading({}, locale.messageOptions())
-                  : m.profile_change_avatar({}, locale.messageOptions())}
-              </Button>
-              {#if me.user.avatarPath}
+  <div class="flex min-w-0 flex-col gap-6">
+    <Card>
+      <CardHeader>
+        <CardTitle>{m.profile_account({}, locale.messageOptions())}</CardTitle>
+      </CardHeader>
+      <CardContent class="space-y-6">
+        {#if me.user}
+          <div class="flex items-center gap-4">
+            <Avatar user={me.user} size="lg" />
+            <div class="space-y-2">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="hidden"
+                bind:this={fileInput}
+                onchange={onFilePicked}
+              />
+              <div class="flex flex-wrap gap-2">
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   disabled={uploading || clearing}
-                  onclick={clearAvatar}
+                  onclick={() => fileInput?.click()}
                 >
-                  <X class="size-4" />
-                  {clearing
-                    ? m.profile_removing({}, locale.messageOptions())
-                    : m.common_remove({}, locale.messageOptions())}
+                  <Upload class="size-4" />
+                  {uploading
+                    ? m.common_uploading({}, locale.messageOptions())
+                    : m.profile_change_avatar({}, locale.messageOptions())}
                 </Button>
-              {/if}
+                {#if me.user.avatarPath}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={uploading || clearing}
+                    onclick={clearAvatar}
+                  >
+                    <X class="size-4" />
+                    {clearing
+                      ? m.profile_removing({}, locale.messageOptions())
+                      : m.common_remove({}, locale.messageOptions())}
+                  </Button>
+                {/if}
+              </div>
+              <p class="text-xs text-muted-foreground">
+                {m.profile_avatar_help({ size: 10 }, locale.messageOptions())}
+              </p>
             </div>
-            <p class="text-xs text-muted-foreground">
-              {m.profile_avatar_help({ size: 10 }, locale.messageOptions())}
-            </p>
           </div>
-        </div>
 
-        <div class="space-y-2">
-          <label for="profile-name" class="text-sm font-medium">
-            {m.profile_display_name({}, locale.messageOptions())}
-          </label>
-          <div class="flex items-start gap-2">
-            <div class="min-w-0 flex-1">
-              <Input
-                id="profile-name"
-                bind:value={nameDraft}
-                disabled={nameSaving}
-                aria-invalid={!!nameError}
-                aria-describedby={nameError ? "profile-name-error" : undefined}
-                oninput={() => (nameError = null)}
+          <div class="space-y-2">
+            <label for="profile-name" class="text-sm font-medium">
+              {m.profile_display_name({}, locale.messageOptions())}
+            </label>
+            <div class="flex items-start gap-2">
+              <div class="min-w-0 flex-1">
+                <Input
+                  id="profile-name"
+                  bind:value={nameDraft}
+                  disabled={nameSaving}
+                  aria-invalid={!!nameError}
+                  aria-describedby={nameError ? "profile-name-error" : undefined}
+                  oninput={() => (nameError = null)}
+                />
+                <FieldError id="profile-name-error" message={nameError} />
+              </div>
+              <SaveButton
+                saving={nameSaving}
+                disabled={!nameDirty || nameSaving}
+                onclick={saveName}
               />
-              <FieldError id="profile-name-error" message={nameError} />
             </div>
-            <SaveButton
-              saving={nameSaving}
-              disabled={!nameDirty || nameSaving}
-              onclick={saveName}
-            />
           </div>
-        </div>
 
-        <div class="space-y-2">
-          <p class="text-sm font-medium text-muted-foreground">
-            {m.profile_username({}, locale.messageOptions())}
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-muted-foreground">
+              {m.profile_username({}, locale.messageOptions())}
+            </p>
+            <p class="font-mono text-sm">@{me.user.username}</p>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-muted-foreground">
+              {m.profile_member_since({}, locale.messageOptions())}
+            </p>
+            <p class="text-sm">{createdLabel}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <Button variant="outline" onclick={openPasswordDialog}>
+              {m.profile_change_password({}, locale.messageOptions())}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={signingOutAll}
+              onclick={forceLogoutAll}
+              title={m.profile_sign_out_description({}, locale.messageOptions())}
+            >
+              {signingOutAll
+                ? m.profile_signing_out({}, locale.messageOptions())
+                : m.profile_sign_out_everywhere({}, locale.messageOptions())}
+            </Button>
+          </div>
+        {:else if loader.visible}
+          <p class="text-sm text-muted-foreground">
+            {m.common_loading({}, locale.messageOptions())}
           </p>
-          <p class="font-mono text-sm">@{me.user.username}</p>
-        </div>
+        {/if}
+      </CardContent>
+    </Card>
+    <PasskeysCard />
+  </div>
 
-        <div class="space-y-2">
-          <p class="text-sm font-medium text-muted-foreground">
-            {m.profile_member_since({}, locale.messageOptions())}
-          </p>
-          <p class="text-sm">{createdLabel}</p>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <Button variant="outline" onclick={openPasswordDialog}>
-            {m.profile_change_password({}, locale.messageOptions())}
-          </Button>
-          <Button
-            variant="outline"
-            disabled={signingOutAll}
-            onclick={forceLogoutAll}
-            title={m.profile_sign_out_description({}, locale.messageOptions())}
-          >
-            {signingOutAll
-              ? m.profile_signing_out({}, locale.messageOptions())
-              : m.profile_sign_out_everywhere({}, locale.messageOptions())}
-          </Button>
-        </div>
-      {:else if loader.visible}
-        <p class="text-sm text-muted-foreground">
-          {m.common_loading({}, locale.messageOptions())}
-        </p>
-      {/if}
-    </CardContent>
-  </Card>
-
-  <Card>
+  <Card class="self-start">
     <CardHeader>
       <CardTitle>{m.profile_preferences({}, locale.messageOptions())}</CardTitle>
     </CardHeader>

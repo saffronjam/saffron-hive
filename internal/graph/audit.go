@@ -48,11 +48,15 @@ func (r *Resolver) auditMutation(ctx context.Context, next graphql.Resolver) (an
 		o.ActorName = "Unauthenticated"
 	}
 	ctx = audit.WithOrigin(ctx, o)
-	args, err := json.Marshal(fc.Field.ArgumentMap(graphql.GetOperationContext(ctx).Variables))
-	if err != nil {
-		return nil, err
+	proposal := "{}"
+	if !strings.Contains(fc.Field.Name, "Passkey") {
+		args, err := json.Marshal(fc.Field.ArgumentMap(graphql.GetOperationContext(ctx).Variables))
+		if err != nil {
+			return nil, err
+		}
+		proposal = string(audit.Sanitize(args))
 	}
-	ctx, err = r.Audit.BeginAudit(ctx, fc.Field.Name, string(audit.Sanitize(args)))
+	ctx, err := r.Audit.BeginAudit(ctx, fc.Field.Name, proposal)
 	if err != nil {
 		return nil, err
 	}

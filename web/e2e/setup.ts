@@ -1,4 +1,4 @@
-import { GenericContainer, Network, Wait } from "testcontainers";
+import { GenericContainer, Network, RandomPortGenerator, Wait } from "testcontainers";
 import type { StartedTestContainer } from "testcontainers";
 import { connectAsync } from "mqtt";
 import type { MqttClient } from "mqtt";
@@ -261,11 +261,13 @@ export async function setupE2E(): Promise<void> {
   const mosquittoHost = mosquitto.getHost();
   const mosquittoPort = mosquitto.getMappedPort(1883);
 
+  // WebAuthn verifies the browser's full origin, including the mapped port.
+  const port = await new RandomPortGenerator().generatePort();
   const app = await new GenericContainer("saffron-hive-test")
     .withName(`hive-e2e-ts-app-${suffix}`)
     .withNetwork(network)
     .withNetworkAliases("saffron-hive")
-    .withExposedPorts(8080)
+    .withExposedPorts({ container: 8080, host: port })
     .withEntrypoint(["/bin/sh", "-c"])
     .withCommand(["saffron-hive migrate up && saffron-hive serve"])
     .withEnvironment({
@@ -273,7 +275,7 @@ export async function setupE2E(): Promise<void> {
       HIVE_DB_PATH: "/tmp/test.db",
       HIVE_INIT_USER: "e2e",
       HIVE_INIT_PASSWORD: "e2e-password",
-      HIVE_ALLOWED_ORIGINS: E2E_ORIGIN,
+      HIVE_ALLOWED_ORIGINS: `${E2E_ORIGIN},${E2E_ORIGIN}:${port}`,
     })
     .withWaitStrategy(Wait.forListeningPorts())
     .withStartupTimeout(30_000)

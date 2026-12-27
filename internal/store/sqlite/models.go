@@ -473,6 +473,18 @@ type NetworkTopologySnapshot struct {
 	ScannedAt time.Time
 }
 
+type Passkey struct {
+	ID           string
+	UserID       string
+	RpID         string
+	CredentialID []byte
+	Credential   []byte
+	Name         *string
+	Revision     int64
+	CreatedAt    time.Time
+	LastUsedAt   *time.Time
+}
+
 type Room struct {
 	ID        string
 	Name      string

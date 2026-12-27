@@ -6,7 +6,7 @@
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
-  import { Loader2, Users } from "@lucide/svelte";
+  import { KeyRound, Loader2, Users } from "@lucide/svelte";
   import HiveLogo from "$lib/components/icons/hive-logo.svelte";
   import { auth } from "$lib/stores/auth.svelte";
   import { me } from "$lib/stores/me.svelte";
@@ -17,25 +17,43 @@
   import { prepareGuestDashboard } from "$lib/guest-dashboard";
   import { languageFromGraphQL } from "$lib/i18n/graphql-language";
   import { page } from "$app/state";
+  import { signInAssertion, passkeysSupported, passkeyError } from "$lib/passkeys";
+  import type { SignedInFragment } from "$lib/gql/graphql";
+  import { onDestroy } from "svelte";
+  import { WebAuthnAbortService } from "@simplewebauthn/browser";
+
+  graphql(`
+    fragment SignedIn on AuthPayload {
+      token
+      user {
+        revision
+        id
+        username
+        name
+        avatarPath
+        theme
+        timeFormat
+        temperatureUnit
+        hapticsEnabled
+        language
+        createdAt
+        mustChangePassword
+      }
+    }
+  `);
 
   const LOGIN = graphql(`
     mutation login($input: LoginInput!) {
       login(input: $input) {
-        token
-        user {
-          revision
-          id
-          username
-          name
-          avatarPath
-          theme
-          timeFormat
-          temperatureUnit
-          hapticsEnabled
-          language
-          createdAt
-          mustChangePassword
-        }
+        ...SignedIn
+      }
+    }
+  `);
+
+  const PASSKEY_LOGIN = graphql(`
+    mutation FinishPasskeyLogin($response: PasskeyResponseInput!) {
+      finishPasskeyLogin(response: $response) {
+        ...SignedIn
       }
     }
   `);
@@ -61,6 +79,12 @@
   let password = $state("");
   let guestName = $state(page.url.searchParams.get("name")?.trim() ?? "");
   let submitting = $state(false);
+  let usingPasskey = $state(false);
+  let disposed = false;
+  onDestroy(() => {
+    disposed = true;
+    if (usingPasskey) WebAuthnAbortService.cancelCeremony();
+  });
   const submittingIndicator = delayedLoading(() => submitting, 300);
   let error = $state<string | null>(null);
   const unavailable = page.url.searchParams.get("reason") === "unavailable";
@@ -88,8 +112,33 @@
     await goto("/", { replaceState: true });
   }
 
+  async function signedIn({ token, user }: SignedInFragment) {
+    auth.setToken(token);
+    me.apply(user);
+    await localizedNamesStore.refresh(client);
+    await goto(user.mustChangePassword ? "/change-password-required" : "/", { replaceState: true });
+  }
+
+  async function loginWithPasskey() {
+    if (submitting) return;
+    error = null;
+    submitting = usingPasskey = true;
+    try {
+      const response = await signInAssertion(client);
+      if (disposed) return;
+      const result = await client.mutation(PASSKEY_LOGIN, { response }).toPromise();
+      if (result.error || !result.data) throw result.error;
+      if (!disposed) await signedIn(result.data.finishPasskeyLogin);
+    } catch (e) {
+      error = passkeyError(e, m.passkey_failed({}, locale.messageOptions()));
+    } finally {
+      submitting = usingPasskey = false;
+    }
+  }
+
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (submitting) return;
     error = null;
     submitting = true;
     try {
@@ -103,11 +152,7 @@
         error = m.auth_login_failed({}, locale.messageOptions());
         return;
       }
-      auth.setToken(result.data.login.token);
-      me.apply(result.data.login.user);
-      await localizedNamesStore.refresh(client);
-      const dest = result.data.login.user.mustChangePassword ? "/change-password-required" : "/";
-      await goto(dest, { replaceState: true });
+      await signedIn(result.data.login);
     } finally {
       submitting = false;
     }
@@ -193,9 +238,9 @@
         type="submit"
         class="mt-1 h-12 text-base"
         disabled={submitting || (mode === "guest" ? !guestName.trim() : !username || !password)}
-        aria-busy={submitting}
+        aria-busy={submitting && !usingPasskey}
       >
-        {#if submittingIndicator.visible}
+        {#if submittingIndicator.visible && !usingPasskey}
           <Loader2 class="mr-1.5 size-4 animate-spin" />
         {/if}
         {mode === "guest"
@@ -203,6 +248,28 @@
           : m.auth_sign_in({}, locale.messageOptions())}
       </Button>
     </form>
+    {#if mode === "user" && passkeysSupported()}
+      <div class="my-5 flex items-center gap-3 text-sm text-muted-foreground">
+        <span class="h-px flex-1 bg-border"></span>
+        {m.passkey_or({}, locale.messageOptions())}
+        <span class="h-px flex-1 bg-border"></span>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        class="h-12 w-full gap-2 text-base"
+        disabled={submitting}
+        aria-busy={usingPasskey}
+        onclick={loginWithPasskey}
+      >
+        {#if usingPasskey && submittingIndicator.visible}
+          <Loader2 class="size-4 animate-spin" aria-hidden="true" />
+        {:else}
+          <KeyRound class="size-4" aria-hidden="true" />
+        {/if}
+        {m.passkey_login({}, locale.messageOptions())}
+      </Button>
+    {/if}
   </div>
 </div>
 

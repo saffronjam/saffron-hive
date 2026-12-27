@@ -141,6 +141,9 @@ type AuditNoun =
   | "guest_access"
   | "guest_language"
   | "webhook_secret"
+  | "passkey"
+  | "passkey_sign_in"
+  | "passkey_verification"
   | "sign_in"
   | "guest_sign_in"
   | "network_scan"
@@ -261,6 +264,9 @@ const nounMessages: Readonly<Record<AuditNoun, typeof m.audit_action_noun_device
   guest_access: m.audit_action_noun_guest_access,
   guest_language: m.audit_action_noun_guest_language,
   webhook_secret: m.audit_action_noun_webhook_secret,
+  passkey: m.audit_action_noun_passkey,
+  passkey_sign_in: m.audit_action_noun_passkey_sign_in,
+  passkey_verification: m.audit_action_noun_passkey_verification,
   sign_in: m.audit_action_noun_sign_in,
   guest_sign_in: m.audit_action_noun_guest_sign_in,
   network_scan: m.audit_action_noun_network_scan,
@@ -284,6 +290,13 @@ interface AuditActionDescription {
 
 const operationActions: Readonly<Record<string, AuditActionDescription>> = {
   login: { verb: "requested", noun: "sign_in" },
+  beginPasskeyLogin: { verb: "started", noun: "passkey_sign_in" },
+  finishPasskeyLogin: { verb: "requested", noun: "passkey_sign_in" },
+  beginPasskeyVerification: { verb: "requested", noun: "passkey_verification" },
+  beginPasskeyRegistration: { verb: "requested", noun: "passkey" },
+  finishPasskeyRegistration: { verb: "added", noun: "passkey" },
+  renamePasskey: { verb: "updated", noun: "passkey" },
+  removePasskey: { verb: "removed", noun: "passkey" },
   guestLogin: { verb: "requested", noun: "guest_sign_in" },
   createInitialUser: { verb: "created", noun: "user" },
   updateCurrentUser: { verb: "updated", noun: "profile" },

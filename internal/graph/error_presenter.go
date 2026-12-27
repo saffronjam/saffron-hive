@@ -3,12 +3,13 @@ package graph
 import (
 	"context"
 	"errors"
-	"github.com/saffronjam/saffron-hive/internal/store"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/saffronjam/saffron-hive/internal/auth"
+	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
 
@@ -22,6 +23,12 @@ func ErrorPresenter(ctx context.Context, err error) *gqlerror.Error {
 	if code == "" {
 		message := strings.ToLower(presented.Message)
 		switch {
+		case errors.Is(err, auth.ErrPasskeyUnavailable):
+			code = "PASSKEY_UNAVAILABLE"
+		case errors.Is(err, auth.ErrInvalidProof):
+			code = "CONFIRMATION_FAILED"
+		case errors.Is(err, auth.ErrPasskeyFailed):
+			code = "PASSKEY_FAILED"
 		case errors.Is(err, store.ErrRevisionConflict):
 			code = "REVISION_CONFLICT"
 		case strings.Contains(message, "too many login attempts"):

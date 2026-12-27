@@ -105,6 +105,7 @@ func Run(ctx context.Context) error {
 	}
 	authSvc := auth.NewService(secret, auth.LoadTTL(ctx, sqlStore))
 	loginLimiter := auth.NewLoginLimiter(auth.LoginLimiterConfig{})
+	passkeys := auth.NewPasskeys(sqlStore, cfg.AllowedOrigins, loginLimiter)
 	addressVendors := oui.New(cfg.DataDir)
 	if err := addressVendors.Load(); err != nil {
 		serveLogger.Warn("load IEEE address registry failed", "error", err)
@@ -338,6 +339,7 @@ func Run(ctx context.Context) error {
 		NativeEffectSupport: nativeEffectSupport,
 		Auth:                authSvc,
 		LoginLimiter:        loginLimiter,
+		Passkeys:            passkeys,
 		BootstrapToken:      bootstrapTokenStore,
 		AddressVendors:      addressVendors,
 		ZigbeeDocumentation: zigbeeDocumentationCache,
@@ -400,7 +402,7 @@ func Run(ctx context.Context) error {
 	mux.Handle("/graphql", GzipGraphQL(
 		auth.ClientIPMiddleware(cfg.TrustProxyHeaders)(
 			auth.RequestGuard(auth.MaxGraphQLRequestBytes)(
-				auth.Middleware(authSvc, sqlStore)(gqlSrv),
+				auth.Middleware(authSvc, sqlStore)(passkeys.Middleware(gqlSrv)),
 			),
 		),
 	))

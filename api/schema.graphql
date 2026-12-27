@@ -1081,6 +1081,31 @@ type User {
   mustChangePassword: Boolean
 }
 
+type Passkey {
+  id: ID!
+  revision: Int!
+  name: String
+  rpId: String!
+  createdAt: DateTime!
+  lastUsedAt: DateTime
+}
+
+type PasskeyChallenge {
+  id: ID!
+  options: JSON!
+}
+
+input PasskeyResponseInput {
+  id: ID!
+  credential: JSON!
+}
+
+"Confirm an account change with exactly one of the two methods."
+input PasskeyProofInput {
+  password: String
+  assertion: PasskeyResponseInput
+}
+
 type AuthPayload {
   token: String!
   user: User!
@@ -1784,6 +1809,7 @@ type Query {
   maintenanceTasks: [MaintenanceTask!]! @auth
   setupStatus: SetupStatus!
   me: User
+  myPasskeys: [Passkey!]! @auth
   users: [User!]! @auth
   guests: [Guest!]! @auth
   currentGuest: Guest @auth(allowGuest: true)
@@ -1885,6 +1911,14 @@ type Mutation {
   deleteIntegration(provider: String!): Int! @auth
   updateSetting(key: String!, value: String!, expectedRevision: Int!): Setting! @auth
   login(input: LoginInput!): AuthPayload!
+  beginPasskeyLogin: PasskeyChallenge!
+  finishPasskeyLogin(response: PasskeyResponseInput!): AuthPayload!
+  "Omit removeId to confirm enrollment. Supply the passkey ID to confirm removal."
+  beginPasskeyVerification(removeId: ID): PasskeyChallenge! @auth
+  beginPasskeyRegistration(proof: PasskeyProofInput!): PasskeyChallenge! @auth
+  finishPasskeyRegistration(response: PasskeyResponseInput!, name: String): Passkey! @auth
+  renamePasskey(id: ID!, expectedRevision: Int!, name: String!): Passkey! @auth
+  removePasskey(id: ID!, expectedRevision: Int!, proof: PasskeyProofInput!): Boolean! @auth
   createInitialUser(input: CreateInitialUserInput!): AuthPayload!
   createUser(input: CreateUserInput!): User! @auth
   guestLogin(name: String!): GuestAuthPayload!

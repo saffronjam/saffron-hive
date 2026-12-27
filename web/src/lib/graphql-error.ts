@@ -36,6 +36,12 @@ export function graphqlErrorMessage(error: unknown, requestedFallback?: string):
       return m.error_bad_request({}, options);
     case "RATE_LIMITED":
       return m.error_rate_limited({ seconds }, options);
+    case "PASSKEY_UNAVAILABLE":
+      return m.passkey_unavailable({}, options);
+    case "PASSKEY_FAILED":
+      return m.passkey_failed({}, options);
+    case "CONFIRMATION_FAILED":
+      return m.passkey_confirmation_failed({}, options);
     case "AUTHENTICATION_FAILED":
       return m.error_authentication_failed({}, options);
     case "INVALID_BOOTSTRAP_TOKEN":

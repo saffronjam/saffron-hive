@@ -308,6 +308,25 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 	return items, nil
 }
 
+const resetUserPassword = `-- name: ResetUserPassword :execrows
+UPDATE users SET password_hash = ?1, must_change_password = true,
+    token_version = token_version + 1
+WHERE id = ?2
+`
+
+type ResetUserPasswordParams struct {
+	PasswordHash string
+	ID           string
+}
+
+func (q *Queries) ResetUserPassword(ctx context.Context, arg ResetUserPasswordParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, resetUserPassword, arg.PasswordHash, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const setUserAvatar = `-- name: SetUserAvatar :exec
 UPDATE users SET avatar_path=?, revision=revision+1 WHERE id=?
 `
@@ -319,20 +338,6 @@ type SetUserAvatarParams struct {
 
 func (q *Queries) SetUserAvatar(ctx context.Context, arg SetUserAvatarParams) error {
 	_, err := q.db.ExecContext(ctx, setUserAvatar, arg.AvatarPath, arg.ID)
-	return err
-}
-
-const setUserMustChangePassword = `-- name: SetUserMustChangePassword :exec
-UPDATE users SET must_change_password = ?1 WHERE id = ?2
-`
-
-type SetUserMustChangePasswordParams struct {
-	MustChangePassword bool
-	ID                 string
-}
-
-func (q *Queries) SetUserMustChangePassword(ctx context.Context, arg SetUserMustChangePasswordParams) error {
-	_, err := q.db.ExecContext(ctx, setUserMustChangePassword, arg.MustChangePassword, arg.ID)
 	return err
 }
 

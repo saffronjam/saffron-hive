@@ -6,6 +6,8 @@ Integrations are opt-in. Zigbee2MQTT removal preserves stable device rows and re
 
 Passwords, integration tokens and newly issued webhook secrets are private. Omit secret values from action arguments; Hive renders its own private fields and binds values to that operation. Never paste secrets into ordinary chat. A masked secret sentinel means keep the stored value. Password resets, credential rotations, account deletion and forced logout require confirmation.
 
+People can sign in with a password or a passkey. Direct them to Profile → Passkeys to add, rename or remove their own passkeys. The first passkey requires their current password. Adding another or removing one requires the current password or an existing passkey. An administrator password reset revokes all of that user's passkeys. Changing one's own password keeps them. Passkey operations are only available through Hive's UI.
+
 Read settings before editing and preserve unrelated keys. Settings under internal authentication namespaces are unavailable through the normal API. Use the schema to discover profile, localization, webhook, maintenance, alarms and diagnostic operations. Single-item cleanup is ordinarily direct; bulk removal or disable requires a fixed Hive confirmation card.
 
 Dreamehome account diagnostics are available to registered users at `/dreame`. The page reads device information using credentials entered there; it does not register or command devices. This probe is unavailable through assistant actions.

@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
@@ -185,16 +186,17 @@ func (s *DB) CompleteFirstPasswordChange(ctx context.Context, id, hash string) (
 	})
 }
 
-// SetUserMustChangePassword sets or clears the must_change_password flag.
-func (s *DB) SetUserMustChangePassword(ctx context.Context, id string, flag bool) error {
+// ResetUserPassword revokes every sign-in method issued before an administrative reset.
+func (s *DB) ResetUserPassword(ctx context.Context, id, hash string) error {
 	return s.atomic(ctx, func(s *DB) error {
-		if err := s.q.SetUserMustChangePassword(ctx, sqlite.SetUserMustChangePasswordParams{
-			MustChangePassword: flag,
-			ID:                 id,
-		}); err != nil {
-			return fmt.Errorf("set user must change password: %w", err)
+		n, err := s.q.ResetUserPassword(ctx, sqlite.ResetUserPasswordParams{ID: id, PasswordHash: hash})
+		if err != nil {
+			return err
 		}
-		return nil
+		if n == 0 {
+			return sql.ErrNoRows
+		}
+		return s.q.RevokeUserPasskeys(ctx, id)
 	})
 }
 

@@ -162,4 +162,10 @@ func TestAuditMutationAttemptsAndSubmittedFields(t *testing.T) {
 	if len(fixture.fields) != 3 || fixture.outcomes[2] != "denied" {
 		t.Fatalf("cyclic fragment attempt missing: %+v", fixture)
 	}
+	env.resolver.Passkeys = auth.NewPasskeys(nil, nil, auth.NewLoginLimiter(auth.LoginLimiterConfig{}))
+	call(`mutation { finishPasskeyLogin(response:{id:"private-challenge",credential:{signature:"private-value"}}){token} }`)
+	call(`mutation { beginPasskeyRegistration(proof:{password:"private-password"}){id} }`)
+	if len(fixture.proposals) != 5 || fixture.proposals[3] != "{}" || fixture.proposals[4] != "{}" {
+		t.Fatal("passkey audit proposals must omit credentials and passwords")
+	}
 }

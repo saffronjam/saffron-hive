@@ -93,6 +93,7 @@ type Querier interface {
 	// Same join shape as rooms; member table is group_members with typed member_type.
 	CreateGroup(ctx context.Context, arg CreateGroupParams) error
 	CreateGuest(ctx context.Context, arg CreateGuestParams) error
+	CreatePasskey(ctx context.Context, arg CreatePasskeyParams) (Passkey, error)
 	// Rooms share the same read-shape with scenes/groups/automations: the row is
 	// joined against users to attach optional creator attribution, so each :one /
 	// :many SELECT returns the room columns plus three nullable creator columns.
@@ -144,6 +145,7 @@ type Querier interface {
 	DeleteMaintenanceAcknowledgementsByTaskKey(ctx context.Context, taskKey string) (int64, error)
 	DeleteNativeEffectObservation(ctx context.Context, arg DeleteNativeEffectObservationParams) error
 	DeleteNetworkTopology(ctx context.Context, provider device.Source) error
+	DeletePasskey(ctx context.Context, arg DeletePasskeyParams) (int64, error)
 	DeleteProviderGroupMembers(ctx context.Context, groupID string) error
 	DeleteRoom(ctx context.Context, id string) error
 	DeleteScene(ctx context.Context, id string) error
@@ -283,6 +285,7 @@ type Querier interface {
 	ListMaintenanceAcknowledgements(ctx context.Context) ([]MaintenanceAcknowledgement, error)
 	ListNativeEffectObservations(ctx context.Context) ([]NativeEffectObservation, error)
 	ListNetworkTopologies(ctx context.Context) ([]NetworkTopologySnapshot, error)
+	ListPasskeys(ctx context.Context, userID string) ([]Passkey, error)
 	ListProviderGroupMembers(ctx context.Context, provider string) ([]GroupMember, error)
 	ListProviderGroups(ctx context.Context, provider string) ([]ListProviderGroupsRow, error)
 	ListRoomMembers(ctx context.Context, roomID string) ([]RoomMember, error)
@@ -321,6 +324,7 @@ type Querier interface {
 	QueryStateHistoryNumericBucketed(ctx context.Context, arg QueryStateHistoryNumericBucketedParams) ([]QueryStateHistoryNumericBucketedRow, error)
 	QueryStateHistoryRaw(ctx context.Context, arg QueryStateHistoryRawParams) ([]QueryStateHistoryRawRow, error)
 	QueryStateHistoryStatefulBucketed(ctx context.Context, arg QueryStateHistoryStatefulBucketedParams) ([]QueryStateHistoryStatefulBucketedRow, error)
+	RecordPasskeyUse(ctx context.Context, arg RecordPasskeyUseParams) (int64, error)
 	RemoveGroupMember(ctx context.Context, id string) error
 	// Cleanup of dangling polymorphic room references when a room is deleted.
 	// group_members.member_id is polymorphic so no FK; mirror the same intent.
@@ -330,12 +334,15 @@ type Querier interface {
 	// Mirrors group_members FK cascade for room-as-group-member; no FK because
 	// member_id is polymorphic.
 	RemoveRoomMembersByGroup(ctx context.Context, memberID string) error
+	RenamePasskey(ctx context.Context, arg RenamePasskeyParams) (Passkey, error)
 	ReplayActivityEvents(ctx context.Context, arg ReplayActivityEventsParams) ([]ActivityEvent, error)
 	ReplayAuditEvents(ctx context.Context, arg ReplayAuditEventsParams) ([]ReplayAuditEventsRow, error)
+	ResetUserPassword(ctx context.Context, arg ResetUserPasswordParams) (int64, error)
 	ResolveGroupIDByName(ctx context.Context, name *string) (string, error)
 	ResolveRoomIDByName(ctx context.Context, name string) (string, error)
 	ResolveSceneIDByName(ctx context.Context, name string) (string, error)
 	RestoreDevices(ctx context.Context, idsJson string) ([]device.DeviceID, error)
+	RevokeUserPasskeys(ctx context.Context, userID string) error
 	SaveAssistantConversation(ctx context.Context, arg SaveAssistantConversationParams) (int64, error)
 	SaveClaudeConfig(ctx context.Context, arg SaveClaudeConfigParams) (int64, error)
 	SaveCleaningSnapshot(ctx context.Context, arg SaveCleaningSnapshotParams) error
@@ -354,7 +361,6 @@ type Querier interface {
 	SetDeviceName(ctx context.Context, arg SetDeviceNameParams) error
 	SetDeviceRoles(ctx context.Context, arg SetDeviceRolesParams) error
 	SetUserAvatar(ctx context.Context, arg SetUserAvatarParams) error
-	SetUserMustChangePassword(ctx context.Context, arg SetUserMustChangePasswordParams) error
 	// UnlinkFloorplanRoomsByRoom clears the Hive-room link on the faces that point
 	// at a room being deleted. COALESCE copies the room's name into faces that have
 	// no loose label yet, so the label survives the deletion; runs inside the

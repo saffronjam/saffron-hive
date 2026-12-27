@@ -31,7 +31,10 @@ For an upgrade, stop Hive and back up the volume. Run `migrate up` with the targ
 
 Set `HIVE_ALLOWED_ORIGINS` to the address you open in the browser, including the scheme and any nonstandard port.
 For example, use `https://hive.example.com` for a dashboard served at that address.
-Hive checks this list when opening WebSocket connections for live updates. Separate multiple origins with commas.
+Hive checks this list for live updates and passkey requests. Separate multiple origins with commas and omit trailing slashes.
+
+For [passkeys](getting-started.md#add-a-passkey), use an HTTPS hostname or `http://localhost` with the appropriate port for local development.
+Each passkey works on the hostname where you registered it. If you move Hive to a different hostname, sign in with your password and add a passkey there.
 
 If you run an HTTPS reverse proxy on the same host, forward HTTP and WebSocket traffic to `127.0.0.1:8080`.
 Set `HIVE_TRUST_PROXY=true` only when the proxy controls the forwarded client IP headers and all requests reach Hive through it.

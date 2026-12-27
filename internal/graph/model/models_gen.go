@@ -4,6 +4,7 @@ package model
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strconv"
@@ -1386,6 +1387,31 @@ type ObservationResult struct {
 	Audit         []*AuditEntry    `json:"audit"`
 	Activity      []*ActivityEvent `json:"activity"`
 	Logs          []*LogEntry      `json:"logs"`
+}
+
+type Passkey struct {
+	ID         string     `json:"id"`
+	Revision   int        `json:"revision"`
+	Name       *string    `json:"name,omitempty"`
+	RpID       string     `json:"rpId"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	LastUsedAt *time.Time `json:"lastUsedAt,omitempty"`
+}
+
+type PasskeyChallenge struct {
+	ID      string          `json:"id"`
+	Options json.RawMessage `json:"options"`
+}
+
+// Confirm an account change with exactly one of the two methods.
+type PasskeyProofInput struct {
+	Password  graphql.Omittable[*string]               `json:"password,omitempty"`
+	Assertion graphql.Omittable[*PasskeyResponseInput] `json:"assertion,omitempty"`
+}
+
+type PasskeyResponseInput struct {
+	ID         string          `json:"id"`
+	Credential json.RawMessage `json:"credential"`
 }
 
 type PhotoSampleInput struct {

@@ -184,6 +184,9 @@
 /** @typedef {{}} Audit_Action_Noun_Maintenance_TasksInputs */
 /** @typedef {{}} Audit_Action_Noun_Network_ScanInputs */
 /** @typedef {{}} Audit_Action_Noun_OperationInputs */
+/** @typedef {{}} Audit_Action_Noun_PasskeyInputs */
+/** @typedef {{}} Audit_Action_Noun_Passkey_Sign_InInputs */
+/** @typedef {{}} Audit_Action_Noun_Passkey_VerificationInputs */
 /** @typedef {{}} Audit_Action_Noun_PasswordInputs */
 /** @typedef {{}} Audit_Action_Noun_ProfileInputs */
 /** @typedef {{}} Audit_Action_Noun_RoomInputs */
@@ -1444,6 +1447,32 @@
 /** @typedef {{}} Nav_ThingsInputs */
 /** @typedef {{}} Nav_UsersInputs */
 /** @typedef {{}} Nav_WebhooksInputs */
+/** @typedef {{}} Passkey_AddInputs */
+/** @typedef {{}} Passkey_Add_HelpInputs */
+/** @typedef {{ date: NonNullable<unknown> }} Passkey_AddedInputs */
+/** @typedef {{}} Passkey_Already_AddedInputs */
+/** @typedef {{}} Passkey_Confirmation_FailedInputs */
+/** @typedef {{}} Passkey_EmptyInputs */
+/** @typedef {{}} Passkey_FailedInputs */
+/** @typedef {{}} Passkey_FallbackInputs */
+/** @typedef {{}} Passkey_Load_FailedInputs */
+/** @typedef {{}} Passkey_LoginInputs */
+/** @typedef {{}} Passkey_NameInputs */
+/** @typedef {{}} Passkey_OrInputs */
+/** @typedef {{}} Passkey_Password_InsteadInputs */
+/** @typedef {{}} Passkey_RemoveInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Passkey_Remove_HelpInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Passkey_Remove_LabelInputs */
+/** @typedef {{}} Passkey_RenameInputs */
+/** @typedef {{}} Passkey_Rename_HelpInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Passkey_Rename_LabelInputs */
+/** @typedef {{}} Passkey_Save_FailedInputs */
+/** @typedef {{}} Passkey_TitleInputs */
+/** @typedef {{}} Passkey_UnavailableInputs */
+/** @typedef {{}} Passkey_UnusedInputs */
+/** @typedef {{ date: NonNullable<unknown> }} Passkey_UsedInputs */
+/** @typedef {{}} Passkey_VerifyInputs */
+/** @typedef {{}} Passkey_Verify_InsteadInputs */
 /** @typedef {{}} Profile_AccountInputs */
 /** @typedef {{}} Profile_Avatar_Clear_FailedInputs */
 /** @typedef {{ size: NonNullable<unknown> }} Profile_Avatar_HelpInputs */
@@ -2900,6 +2929,18 @@ export const audit_action_noun_network_scan = /** @type {(inputs: Audit_Action_N
 
 export const audit_action_noun_operation = /** @type {(inputs: Audit_Action_Noun_OperationInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`operation`)
+};
+
+export const audit_action_noun_passkey = /** @type {(inputs: Audit_Action_Noun_PasskeyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`passkey`)
+};
+
+export const audit_action_noun_passkey_sign_in = /** @type {(inputs: Audit_Action_Noun_Passkey_Sign_InInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`passkey sign-in`)
+};
+
+export const audit_action_noun_passkey_verification = /** @type {(inputs: Audit_Action_Noun_Passkey_VerificationInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`passkey verification`)
 };
 
 export const audit_action_noun_password = /** @type {(inputs: Audit_Action_Noun_PasswordInputs) => LocalizedString} */ () => {
@@ -8026,6 +8067,110 @@ export const nav_webhooks = /** @type {(inputs: Nav_WebhooksInputs) => Localized
 	return /** @type {LocalizedString} */ (`Webhooks`)
 };
 
+export const passkey_add = /** @type {(inputs: Passkey_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Add passkey`)
+};
+
+export const passkey_add_help = /** @type {(inputs: Passkey_Add_HelpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Confirm your identity, then choose where to save your passkey.`)
+};
+
+export const passkey_added = /** @type {(inputs: Passkey_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Added ${i?.date}`)
+};
+
+export const passkey_already_added = /** @type {(inputs: Passkey_Already_AddedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This passkey is already registered.`)
+};
+
+export const passkey_confirmation_failed = /** @type {(inputs: Passkey_Confirmation_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Couldn’t confirm your identity. Try again.`)
+};
+
+export const passkey_empty = /** @type {(inputs: Passkey_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Use your fingerprint, face or device PIN to sign in without a password.`)
+};
+
+export const passkey_failed = /** @type {(inputs: Passkey_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Couldn’t verify this passkey. Try again.`)
+};
+
+export const passkey_fallback = /** @type {(inputs: Passkey_FallbackInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Passkey`)
+};
+
+export const passkey_load_failed = /** @type {(inputs: Passkey_Load_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Couldn’t load your passkeys.`)
+};
+
+export const passkey_login = /** @type {(inputs: Passkey_LoginInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sign in with Passkey`)
+};
+
+export const passkey_name = /** @type {(inputs: Passkey_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name (optional)`)
+};
+
+export const passkey_or = /** @type {(inputs: Passkey_OrInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`or`)
+};
+
+export const passkey_password_instead = /** @type {(inputs: Passkey_Password_InsteadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Use password instead`)
+};
+
+export const passkey_remove = /** @type {(inputs: Passkey_RemoveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Remove passkey`)
+};
+
+export const passkey_remove_help = /** @type {(inputs: Passkey_Remove_HelpInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`You won’t be able to sign in to Hive with “${i?.name}”. You can also delete it from your password manager.`)
+};
+
+export const passkey_remove_label = /** @type {(inputs: Passkey_Remove_LabelInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Remove ${i?.name}`)
+};
+
+export const passkey_rename = /** @type {(inputs: Passkey_RenameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rename passkey`)
+};
+
+export const passkey_rename_help = /** @type {(inputs: Passkey_Rename_HelpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This name is only visible in your Hive profile.`)
+};
+
+export const passkey_rename_label = /** @type {(inputs: Passkey_Rename_LabelInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Rename ${i?.name}`)
+};
+
+export const passkey_save_failed = /** @type {(inputs: Passkey_Save_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Couldn’t save the passkey. Try again.`)
+};
+
+export const passkey_title = /** @type {(inputs: Passkey_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Passkeys`)
+};
+
+export const passkey_unavailable = /** @type {(inputs: Passkey_UnavailableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Passkeys require a supported browser and a trusted Hive address over HTTPS or localhost.`)
+};
+
+export const passkey_unused = /** @type {(inputs: Passkey_UnusedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Not used yet`)
+};
+
+export const passkey_used = /** @type {(inputs: Passkey_UsedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Last used ${i?.date}`)
+};
+
+export const passkey_verify = /** @type {(inputs: Passkey_VerifyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Confirm with an existing passkey.`)
+};
+
+export const passkey_verify_instead = /** @type {(inputs: Passkey_Verify_InsteadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Use a passkey instead`)
+};
+
 export const profile_account = /** @type {(inputs: Profile_AccountInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Account`)
 };
@@ -9928,7 +10073,7 @@ export const users_password_reset = /** @type {(inputs: Users_Password_ResetInpu
 };
 
 export const users_reset_description = /** @type {(inputs: Users_Reset_DescriptionInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Set a new password for ${i?.name}.`)
+	return /** @type {LocalizedString} */ (`Set a temporary password for ${i?.name}. This signs them out everywhere and removes all their passkeys.`)
 };
 
 export const users_reset_failed = /** @type {(inputs: Users_Reset_FailedInputs) => LocalizedString} */ () => {

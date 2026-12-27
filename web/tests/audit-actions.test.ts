@@ -23,6 +23,9 @@ describe("audit action descriptions", () => {
     expect(auditActionLabel(event("succeeded", "operation", "syncDevice"))).toBe("Synced device");
     expect(auditActionLabel(event("failed", "operation", "syncDevice"))).toBe("Synced device");
     expect(auditActionLabel(event("succeeded", "operation", "login"))).toBe("Requested sign-in");
+    expect(auditActionLabel(event("succeeded", "operation", "finishPasskeyRegistration"))).toBe(
+      "Added passkey",
+    );
     expect(auditActionLabel(event("succeeded", "operation", "scanZigbee2MqttNetwork"))).toBe(
       "Requested network scan",
     );
