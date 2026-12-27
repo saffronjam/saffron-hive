@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect } from "bun:test";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+import {
+  chromium,
+  type Browser,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "playwright-core";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -45,6 +51,11 @@ async function newChat() {
 async function send(text: string) {
   await page.getByRole("textbox", { name: "Ask Hive…" }).fill(text);
   await page.getByRole("button", { name: "Send message" }).click();
+}
+async function stableBounds(locator: Locator) {
+  const element = await locator.elementHandle();
+  await element.waitForElementState("stable");
+  return (await element.boundingBox())!;
 }
 beforeAll(async () => {
   const { app, appUrl, token } = getContext();
@@ -233,7 +244,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       await prompt.press("Shift+Enter");
       await prompt.press("a");
       await expect.poll(async () => (await composer.boundingBox())!.height).toBeGreaterThan(90);
-      const expanded = (await composer.boundingBox())!;
+      const expanded = await stableBounds(composer);
       const expandedInput = (await prompt.boundingBox())!;
       const expandedAttach = (await page
         .getByRole("button", { name: "Attach images", exact: true })
@@ -389,6 +400,8 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
         () => (window as typeof window & { firstChatScrollGap?: number }).firstChatScrollGap,
       ),
     ).toBeLessThanOrEqual(1);
+    const draft = page.getByRole("textbox", { name: "Ask Hive…", exact: true });
+    const composer = page.locator("form").filter({ has: draft });
     for (const [width, height] of [
       [1933, 1069],
       [1440, 900],
@@ -430,10 +443,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       expect(layout.pageHeight).toBeLessThanOrEqual(height + 1);
       expect(layout.scrollHeight).toBeGreaterThan(layout.chatHeight);
       const historyBox = (await page.getByLabel("Your chats", { exact: true }).boundingBox())!;
-      const composerBox = (await page
-        .locator("form")
-        .filter({ has: page.getByRole("textbox", { name: "Ask Hive…", exact: true }) })
-        .boundingBox())!;
+      const composerBox = await stableBounds(composer);
       const scroller = page.locator(".overflow-y-auto.scroll-smooth");
       await scroller.evaluate((element) => {
         element.scrollTop = 0;
@@ -445,15 +455,9 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       expect((await page.getByLabel("Your chats", { exact: true }).boundingBox())!.y).toBe(
         historyBox.y,
       );
-      expect(
-        (await page
-          .locator("form")
-          .filter({ has: page.getByRole("textbox", { name: "Ask Hive…", exact: true }) })
-          .boundingBox())!.y,
-      ).toBe(composerBox.y);
+      expect((await composer.boundingBox())!.y).toBe(composerBox.y);
     }
     await page.setViewportSize({ width: 320, height: 568 });
-    const draft = page.getByRole("textbox", { name: "Ask Hive…", exact: true });
     await draft.fill(Array.from({ length: 40 }, (_, i) => `Draft line ${i + 1}`).join("\n"));
     await expect
       .poll(() => draft.evaluate((element) => element.scrollHeight > element.clientHeight))
