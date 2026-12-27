@@ -176,25 +176,14 @@
   // The sources picker offers only devices the system still watches.
   const devices = $derived(Object.values($deviceStore).filter(isRuntimeEnabledDevice));
 
-  const DEVICE_GROUP_ORDER = ["sensor", "light", "plug", "speaker", "button"];
-
-  function deviceGroupLabel(type: string): string {
-    const options = locale.messageOptions();
-    switch (type) {
-      case "sensor":
-        return m.data_viewer_devices_sensors({}, options);
-      case "light":
-        return m.data_viewer_devices_lights({}, options);
-      case "plug":
-        return m.data_viewer_devices_plugs({}, options);
-      case "speaker":
-        return m.data_viewer_devices_speakers({}, options);
-      case "button":
-        return m.data_viewer_devices_buttons({}, options);
-      default:
-        return m.data_viewer_devices_other({}, options);
-    }
-  }
+  const deviceGroupLabels = {
+    sensor: m.data_viewer_devices_sensors,
+    light: m.data_viewer_devices_lights,
+    plug: m.data_viewer_devices_plugs,
+    speaker: m.data_viewer_devices_speakers,
+    button: m.data_viewer_devices_buttons,
+    other: m.data_viewer_devices_other,
+  };
 
   const drawerGroups = $derived.by<DrawerGroup<SourceItemType>[]>(() => {
     void locale.currentLanguage;
@@ -261,23 +250,19 @@
     const deviceTaken = new Set(
       sources.filter((s) => s.kind === "device").map((s) => (s as { id: string }).id),
     );
-    const availableDevices = devices.filter((d) => !deviceTaken.has(d.id));
-    const byType = new Map<string, typeof availableDevices>();
-    for (const d of availableDevices) {
-      const k = d.type || "other";
-      if (!byType.has(k)) byType.set(k, []);
-      byType.get(k)!.push(d);
+    const byType = new Map<string, typeof devices>();
+    for (const device of devices) {
+      if (deviceTaken.has(device.id)) continue;
+      const type = Object.hasOwn(deviceGroupLabels, device.type) ? device.type : "other";
+      if (!byType.has(type)) byType.set(type, []);
+      byType.get(type)!.push(device);
     }
-    const seenType = new Set<string>();
-    for (const t of [...DEVICE_GROUP_ORDER, ...byType.keys()]) {
-      if (seenType.has(t) || !byType.has(t)) continue;
-      seenType.add(t);
-      const list = byType
-        .get(t)!
-        .slice()
-        .sort((a, b) => compareLocalized(deviceDisplayName(a), deviceDisplayName(b)));
+    for (const [type, label] of Object.entries(deviceGroupLabels)) {
+      const list = byType.get(type);
+      if (!list) continue;
+      list.sort((a, b) => compareLocalized(deviceDisplayName(a), deviceDisplayName(b)));
       result.push({
-        heading: deviceGroupLabel(t),
+        heading: label({}, locale.messageOptions()),
         items: list.map((d) => ({
           type: "device" as const,
           id: d.id,
