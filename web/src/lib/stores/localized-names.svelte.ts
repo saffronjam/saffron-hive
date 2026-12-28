@@ -1,5 +1,7 @@
 import type { Client } from "@urql/svelte";
 import { graphql } from "$lib/gql";
+import { LOCALIZED_NAMES_QUERY } from "$lib/graphql/startup";
+import type { LocalizedNamesBootstrapQuery } from "$lib/gql/graphql";
 import { locale } from "$lib/i18n/locale.svelte";
 import {
   allLocalizedNames,
@@ -10,25 +12,6 @@ import {
 import type { Language } from "$lib/i18n/messages";
 import { languageToGraphQL } from "$lib/i18n/graphql-language";
 import { standardRoomName, standardRoomSearchNames } from "$lib/i18n/standard-room-names";
-
-const QUERY = graphql(`
-  query LocalizedNamesBootstrap {
-    localizedNameSets {
-      revision
-      entityType
-      entityId
-      sourceLanguage
-      translations {
-        language
-        value
-      }
-    }
-    settings {
-      key
-      value
-    }
-  }
-`);
 
 const DASHBOARD_QUERY = graphql(`
   query DashboardLocalizedNamesBootstrap {
@@ -187,11 +170,16 @@ export const localizedNamesStore = {
     ];
   },
   async refresh(client: Client): Promise<void> {
-    const result = await client.query(QUERY, {}, { requestPolicy: "network-only" }).toPromise();
+    const result = await client
+      .query(LOCALIZED_NAMES_QUERY, {}, { requestPolicy: "network-only" })
+      .toPromise();
     if (!result.data) return;
+    localizedNamesStore.apply(result.data);
+  },
+  apply(data: LocalizedNamesBootstrapQuery): void {
     let language = "en";
     let translateRooms = false;
-    for (const setting of result.data.settings) {
+    for (const setting of data.settings) {
       if (
         setting.key === "i18n.default_content_language" &&
         ["en", "sv", "ru"].includes(setting.value)
@@ -201,7 +189,7 @@ export const localizedNamesStore = {
         translateRooms = setting.value === "true";
       }
     }
-    applyBootstrap(result.data.localizedNameSets as WireNameSet[], language, translateRooms);
+    applyBootstrap(data.localizedNameSets, language, translateRooms);
   },
   async refreshDashboard(client: Client): Promise<void> {
     const result = await client

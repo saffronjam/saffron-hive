@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import type { LayoutProps } from "./$types";
   import ApplicationObserver from "$lib/components/application-observer.svelte";
   import { assistantAvailability } from "$lib/stores/assistant-availability.svelte";
   import MobileNavigation from "$lib/components/mobile-navigation.svelte";
@@ -17,7 +18,7 @@
   import { setContextClient } from "@urql/svelte";
   import { createGraphQLConnection } from "$lib/graphql/client";
   import { installAppRecovery, setGraphQLConnectionContext } from "$lib/graphql/app-recovery";
-  import { waitForSetupStatus } from "$lib/graphql/setup-status";
+  import { waitForStartup } from "$lib/graphql/startup";
   import { nextRoute } from "$lib/auth-gate";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { auth } from "$lib/stores/auth.svelte";
@@ -36,22 +37,12 @@
   import { localizedNamesStore } from "$lib/stores/localized-names.svelte";
   import { prepareGuestDashboard } from "$lib/guest-dashboard";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
-  import { prefetchIconPacks } from "$lib/components/icons/icon-utils.js";
-  import { onMount, onDestroy } from "svelte";
+  import { onMount, onDestroy, type Component } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
   import { afterNavigate, goto, onNavigate } from "$app/navigation";
-  import DevicesPage from "$lib/components/devices-page.svelte";
   import DashboardPage from "$lib/components/dashboard-page.svelte";
   import GuestSessionGuard from "$lib/components/guest-session-guard.svelte";
   import LanguageSelect from "$lib/components/language-select.svelte";
-  import RoomsPage from "$lib/components/rooms-page.svelte";
-  import GroupsPage from "$lib/components/groups-page.svelte";
-  import ScenesPage from "$lib/components/scenes-page.svelte";
-  import AutomationsPage from "$lib/components/automations-page.svelte";
-  import EffectsPage from "$lib/components/effects-page.svelte";
-  import WebhooksPage from "$lib/components/webhooks-page.svelte";
-  import MapPage from "$lib/components/map-page.svelte";
-  import AlarmsPage from "$lib/components/alarms-page.svelte";
-  import MaintenancePage from "$lib/components/maintenance-page.svelte";
   import { page } from "$app/stores";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -146,7 +137,7 @@
     void reconcileAppState();
   });
 
-  let { children } = $props();
+  let { children, data }: LayoutProps = $props();
 
   // Routes that render full-screen without the sidebar chrome. /login takes
   // credentials; /setup creates the initial user on first run;
@@ -160,34 +151,16 @@
   const loader = delayedLoading(() => !ready, 1000);
   const gateAbortController = new AbortController();
 
-  // The main pages stay mounted (hidden) after their first visit, so a
-  // return costs no rebuild. Each mounts on first visit, not at boot, so
-  // landing anywhere pays only for that page. Two pages are deliberately
-  // absent: the data-viewer writes its filters into the browser URL, which a
-  // hidden page must never do. Activity owns a mode-specific live subscription
-  // and restores its bounded event list from a tab snapshot instead.
-  const KEPT_PAGES = [
-    { path: "/", component: DashboardPage },
-    { path: "/map", component: MapPage },
-    { path: "/devices", component: DevicesPage },
-    { path: "/rooms", component: RoomsPage },
-    { path: "/groups", component: GroupsPage },
-    { path: "/scenes", component: ScenesPage },
-    { path: "/automations", component: AutomationsPage },
-    { path: "/webhooks", component: WebhooksPage },
-    { path: "/effects", component: EffectsPage },
-    { path: "/alarms", component: AlarmsPage },
-    { path: "/maintenance", component: MaintenancePage },
-  ];
+  let dashboardVisited = $state(false);
+  const visitedPages = new SvelteMap<string, Component<{ visible: boolean }>>();
   const activePath = $derived($page.url.pathname);
   let dashboardWorkstation = $state(false);
   const workstationActive = $derived(activePath === "/" && dashboardWorkstation);
   const assistantActive = $derived(activePath === "/assistant");
-  let visitedPaths = $state<Record<string, boolean>>({});
   $effect(() => {
-    if (KEPT_PAGES.some((k) => k.path === activePath)) {
-      visitedPaths[activePath] = true;
-    }
+    if (activePath === "/") dashboardVisited = true;
+    // Route data can arrive before the page store publishes the destination URL.
+    if (data.keptPage) visitedPages.set(data.keptPage.path, data.keptPage.component);
   });
 
   let menuScroll: { userId: string; x: number; y: number } | null = null;
@@ -206,18 +179,25 @@
     gateRunning = true;
     gateError = false;
     try {
-      const { hasInitialUser } = await waitForSetupStatus(client, {
-        signal: gateAbortController.signal,
-      });
       const autoGuestName = $page.url.searchParams.get("name")?.trim() ?? "";
       const wantsGuestAutoLogin =
-        hasInitialUser &&
         $page.url.pathname === "/login" &&
         $page.url.searchParams.get("mode") === "guest" &&
         $page.url.searchParams.get("auto") === "1" &&
         autoGuestName.length > 0;
+      const loadUser = auth.isAuthenticated() && !auth.isGuest() && !wantsGuestAutoLogin;
+      const { hasInitialUser, user, names } = await waitForStartup(client, {
+        loadUser,
+        signal: gateAbortController.signal,
+      });
+      if (loadUser && !user) sessionTeardown();
+      if (user && auth.isAuthenticated()) {
+        me.apply(user);
+        if (names) localizedNamesStore.apply(names);
+      }
+
       let guestBootstrapped = false;
-      if (wantsGuestAutoLogin) {
+      if (hasInitialUser && wantsGuestAutoLogin) {
         if (auth.isAuthenticated()) sessionTeardown();
         const result = await client.mutation(GUEST_AUTO_LOGIN, { name: autoGuestName }).toPromise();
         if (result.data?.guestLogin) {
@@ -238,8 +218,6 @@
       }
       const isAuthenticated = hasInitialUser && auth.isAuthenticated();
 
-      // Load `me` before deciding so a forced password change redirects before
-      // children render — the post-ready $effect only catches up later.
       if (isAuthenticated && auth.isGuest()) {
         if (!guestBootstrapped) {
           const result = await client
@@ -254,11 +232,6 @@
           locale.setLanguage(languageFromGraphQL(result.data.currentGuest.language));
           await prepareGuestDashboard(client);
         }
-      } else if (isAuthenticated && !me.user) {
-        await me.refresh(client);
-        await localizedNamesStore.refresh(client);
-      } else if (isAuthenticated) {
-        await localizedNamesStore.refresh(client);
       }
       if (isAuthenticated && !auth.isGuest()) void assistantAvailability.refresh(client);
 
@@ -289,7 +262,6 @@
         !PUBLIC_ROUTES.some((r) => $page.url.pathname.startsWith(r)),
     );
     void gate();
-    prefetchIconPacks();
   });
 
   $effect(() => {
@@ -537,22 +509,18 @@
             ? 'min-h-0 overflow-hidden'
             : ''}"
       >
-        {#each KEPT_PAGES as kept (kept.path)}
-          {#if visitedPaths[kept.path]}
-            <div
-              hidden={activePath !== kept.path}
-              class={kept.path === "/" && workstationActive ? "h-full min-h-0" : undefined}
-            >
-              {#if kept.path === "/"}
-                <DashboardPage
-                  visible={activePath === "/"}
-                  onworkstationchange={(value) => (dashboardWorkstation = value)}
-                />
-              {:else}
-                <kept.component visible={activePath === kept.path} />
-              {/if}
-            </div>
-          {/if}
+        {#if dashboardVisited}
+          <div hidden={activePath !== "/"} class={workstationActive ? "h-full min-h-0" : undefined}>
+            <DashboardPage
+              visible={activePath === "/"}
+              onworkstationchange={(value) => (dashboardWorkstation = value)}
+            />
+          </div>
+        {/if}
+        {#each visitedPages as [path, Page] (path)}
+          <div hidden={activePath !== path}>
+            <Page visible={activePath === path} />
+          </div>
         {/each}
         {@render children()}
       </main>

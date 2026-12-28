@@ -170,6 +170,8 @@ type Documents = {
     "\n  subscription MapPageDeviceTx {\n    deviceStateChanged {\n      deviceId\n    }\n  }\n": typeof types.MapPageDeviceTxDocument,
     "\n  subscription MapPageActionTx {\n    deviceActionFired {\n      deviceId\n    }\n  }\n": typeof types.MapPageActionTxDocument,
     "\n  query setupStatus {\n    setupStatus {\n      hasInitialUser\n    }\n  }\n": typeof types.SetupStatusDocument,
+    "\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n": typeof types.MeDocument,
+    "\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n": typeof types.LocalizedNamesBootstrapDocument,
     "\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n": typeof types.GroupCommandsSetTargetStateDocument,
     "\n  mutation BeginPasskeyLogin {\n    beginPasskeyLogin {\n      id\n      options\n    }\n  }\n": typeof types.BeginPasskeyLoginDocument,
     "\n  mutation BeginPasskeyVerification($removeId: ID) {\n    beginPasskeyVerification(removeId: $removeId) {\n      id\n      options\n    }\n  }\n": typeof types.BeginPasskeyVerificationDocument,
@@ -222,13 +224,11 @@ type Documents = {
     "\n  mutation GroupsStoreBatchDelete($ids: [ID!]!) {\n    batchDeleteGroups(ids: $ids)\n  }\n": typeof types.GroupsStoreBatchDeleteDocument,
     "\n  mutation GroupsStoreAddMember($input: AddGroupMemberInput!) {\n    addGroupMember(input: $input) {\n      ...GroupFields\n    }\n  }\n": typeof types.GroupsStoreAddMemberDocument,
     "\n  mutation GroupsStoreRemoveMember($id: ID!) {\n    removeGroupMember(id: $id) {\n      ...GroupFields\n    }\n  }\n": typeof types.GroupsStoreRemoveMemberDocument,
-    "\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n": typeof types.LocalizedNamesBootstrapDocument,
     "\n  query DashboardLocalizedNamesBootstrap {\n    dashboardLocalization {\n      localizedNameSets {\n        revision\n        entityType\n        entityId\n        sourceLanguage\n        translations {\n          language\n          value\n        }\n      }\n      defaultContentLanguage\n      translateStandardRoomNames\n    }\n  }\n": typeof types.DashboardLocalizedNamesBootstrapDocument,
     "\n  mutation UpdateLocalizedNameSet($input: LocalizedNameSetInput!) {\n    updateLocalizedNameSet(input: $input) {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n  }\n": typeof types.UpdateLocalizedNameSetDocument,
     "\n  query MaintenanceTasks {\n    maintenanceTasks {\n      id\n      kind\n      currentValue\n      targetValue\n      value\n      context\n      actionUrl\n      canComplete\n      device {\n        id\n        name\n        friendlyName\n        icon\n        type\n        available\n        disabled\n        deleted\n        roles {\n          contact\n        }\n      }\n    }\n  }\n": typeof types.MaintenanceTasksDocument,
     "\n  mutation CompleteMaintenanceTasks($ids: [ID!]!) {\n    completeMaintenanceTasks(ids: $ids) {\n      acceptedIds\n      skippedIds\n      failedIds\n    }\n  }\n": typeof types.CompleteMaintenanceTasksDocument,
     "\n  subscription MaintenanceChanged {\n    maintenanceChanged\n  }\n": typeof types.MaintenanceChangedDocument,
-    "\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n": typeof types.MeDocument,
     "\n  fragment RoomFields on Room {\n    revision\n    id\n    name\n    icon\n    members {\n      id\n      memberType\n      memberId\n    }\n    resolvedDevices {\n      id\n    }\n    createdBy {\n      id\n      username\n      name\n    }\n  }\n": typeof types.RoomFieldsFragmentDoc,
     "\n  query RoomsStore {\n    rooms {\n      ...RoomFields\n    }\n  }\n": typeof types.RoomsStoreDocument,
     "\n  mutation RoomsStoreCreate($input: CreateRoomInput!) {\n    createRoom(input: $input) {\n      ...RoomFields\n    }\n  }\n": typeof types.RoomsStoreCreateDocument,
@@ -483,6 +483,8 @@ const documents: Documents = {
     "\n  subscription MapPageDeviceTx {\n    deviceStateChanged {\n      deviceId\n    }\n  }\n": types.MapPageDeviceTxDocument,
     "\n  subscription MapPageActionTx {\n    deviceActionFired {\n      deviceId\n    }\n  }\n": types.MapPageActionTxDocument,
     "\n  query setupStatus {\n    setupStatus {\n      hasInitialUser\n    }\n  }\n": types.SetupStatusDocument,
+    "\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n": types.MeDocument,
+    "\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n": types.LocalizedNamesBootstrapDocument,
     "\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n": types.GroupCommandsSetTargetStateDocument,
     "\n  mutation BeginPasskeyLogin {\n    beginPasskeyLogin {\n      id\n      options\n    }\n  }\n": types.BeginPasskeyLoginDocument,
     "\n  mutation BeginPasskeyVerification($removeId: ID) {\n    beginPasskeyVerification(removeId: $removeId) {\n      id\n      options\n    }\n  }\n": types.BeginPasskeyVerificationDocument,
@@ -535,13 +537,11 @@ const documents: Documents = {
     "\n  mutation GroupsStoreBatchDelete($ids: [ID!]!) {\n    batchDeleteGroups(ids: $ids)\n  }\n": types.GroupsStoreBatchDeleteDocument,
     "\n  mutation GroupsStoreAddMember($input: AddGroupMemberInput!) {\n    addGroupMember(input: $input) {\n      ...GroupFields\n    }\n  }\n": types.GroupsStoreAddMemberDocument,
     "\n  mutation GroupsStoreRemoveMember($id: ID!) {\n    removeGroupMember(id: $id) {\n      ...GroupFields\n    }\n  }\n": types.GroupsStoreRemoveMemberDocument,
-    "\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n": types.LocalizedNamesBootstrapDocument,
     "\n  query DashboardLocalizedNamesBootstrap {\n    dashboardLocalization {\n      localizedNameSets {\n        revision\n        entityType\n        entityId\n        sourceLanguage\n        translations {\n          language\n          value\n        }\n      }\n      defaultContentLanguage\n      translateStandardRoomNames\n    }\n  }\n": types.DashboardLocalizedNamesBootstrapDocument,
     "\n  mutation UpdateLocalizedNameSet($input: LocalizedNameSetInput!) {\n    updateLocalizedNameSet(input: $input) {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n  }\n": types.UpdateLocalizedNameSetDocument,
     "\n  query MaintenanceTasks {\n    maintenanceTasks {\n      id\n      kind\n      currentValue\n      targetValue\n      value\n      context\n      actionUrl\n      canComplete\n      device {\n        id\n        name\n        friendlyName\n        icon\n        type\n        available\n        disabled\n        deleted\n        roles {\n          contact\n        }\n      }\n    }\n  }\n": types.MaintenanceTasksDocument,
     "\n  mutation CompleteMaintenanceTasks($ids: [ID!]!) {\n    completeMaintenanceTasks(ids: $ids) {\n      acceptedIds\n      skippedIds\n      failedIds\n    }\n  }\n": types.CompleteMaintenanceTasksDocument,
     "\n  subscription MaintenanceChanged {\n    maintenanceChanged\n  }\n": types.MaintenanceChangedDocument,
-    "\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n": types.MeDocument,
     "\n  fragment RoomFields on Room {\n    revision\n    id\n    name\n    icon\n    members {\n      id\n      memberType\n      memberId\n    }\n    resolvedDevices {\n      id\n    }\n    createdBy {\n      id\n      username\n      name\n    }\n  }\n": types.RoomFieldsFragmentDoc,
     "\n  query RoomsStore {\n    rooms {\n      ...RoomFields\n    }\n  }\n": types.RoomsStoreDocument,
     "\n  mutation RoomsStoreCreate($input: CreateRoomInput!) {\n    createRoom(input: $input) {\n      ...RoomFields\n    }\n  }\n": types.RoomsStoreCreateDocument,
@@ -1281,6 +1281,14 @@ export function graphql(source: "\n  query setupStatus {\n    setupStatus {\n   
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n"): (typeof documents)["\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n"): (typeof documents)["\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n"): (typeof documents)["\n  mutation GroupCommandsSetTargetState($target: CommandTargetInput!, $state: DeviceStateInput!) {\n    setTargetState(target: $target, state: $state)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -1489,10 +1497,6 @@ export function graphql(source: "\n  mutation GroupsStoreRemoveMember($id: ID!) 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n"): (typeof documents)["\n  query LocalizedNamesBootstrap {\n    localizedNameSets {\n      revision\n      entityType\n      entityId\n      sourceLanguage\n      translations {\n        language\n        value\n      }\n    }\n    settings {\n      key\n      value\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
 export function graphql(source: "\n  query DashboardLocalizedNamesBootstrap {\n    dashboardLocalization {\n      localizedNameSets {\n        revision\n        entityType\n        entityId\n        sourceLanguage\n        translations {\n          language\n          value\n        }\n      }\n      defaultContentLanguage\n      translateStandardRoomNames\n    }\n  }\n"): (typeof documents)["\n  query DashboardLocalizedNamesBootstrap {\n    dashboardLocalization {\n      localizedNameSets {\n        revision\n        entityType\n        entityId\n        sourceLanguage\n        translations {\n          language\n          value\n        }\n      }\n      defaultContentLanguage\n      translateStandardRoomNames\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -1510,10 +1514,6 @@ export function graphql(source: "\n  mutation CompleteMaintenanceTasks($ids: [ID
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  subscription MaintenanceChanged {\n    maintenanceChanged\n  }\n"): (typeof documents)["\n  subscription MaintenanceChanged {\n    maintenanceChanged\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n"): (typeof documents)["\n  query Me {\n    me {\n      revision\n      id\n      username\n      name\n      avatarPath\n      theme\n      timeFormat\n      temperatureUnit\n      hapticsEnabled\n      language\n      createdAt\n      mustChangePassword\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

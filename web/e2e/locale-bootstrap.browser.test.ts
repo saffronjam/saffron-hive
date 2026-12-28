@@ -162,9 +162,13 @@ beforeAll(async () => {
 
   browser = await chromium.launch({ channel: "chrome", headless: true });
   browserContext = await browser.newContext({ serviceWorkers: "block" });
-  await browserContext.route("**/graphql", async (route) => {
-    const body = route.request().postDataJSON() as { operationName?: string } | null;
-    if (body?.operationName === "LocalizedNamesBootstrap") {
+  await browserContext.route(/\/graphql(?:\?|$)/, async (route) => {
+    const request = route.request();
+    const operation =
+      request.method() === "GET"
+        ? new URL(request.url()).searchParams.get("operationName")
+        : (request.postDataJSON() as { operationName?: string } | null)?.operationName;
+    if (operation === "LocalizedNamesBootstrap") {
       await new Promise((resolve) => setTimeout(resolve, 300));
     }
     await route.continue();

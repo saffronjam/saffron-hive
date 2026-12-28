@@ -40,10 +40,10 @@ Shared TypeScript modules — domain logic, mutation helpers, reactivity primiti
 - `popover-guard.ts` — module-level "popover just dismissed" stamp. `markPopoverDismissed()` / `popoverDismissedRecently()`. Required for cards with whole-card `onclick` to suppress the bubble-up of an outside-click that just closed a popover.
 - `actions/` — Svelte actions:
   - `brightness-drag.ts` — press-and-drag horizontal brightness control. Wires onto `EntityCard` via the `dragOpts` prop. Tap (no movement past threshold) falls through to the host's `onclick`; drag commits via `oncommit`.
-- Kept-alive pages: the sidebar's main pages live in `components/*-page.svelte`
-  (dashboard, map, devices, rooms, groups, scenes, automations, effects,
-  alarms), mounted once by the root layout's `KEPT_PAGES` registry and hidden
-  when not the active route, so returning to one costs no rebuild. Their
+- Kept-alive pages live in `components/*-page.svelte`. The dashboard loads
+  with the shell. The `keptPages` registry in `web/src/routes/+layout.ts` loads
+  other pages on demand. The root layout keeps visited pages mounted and
+  hides inactive ones, so returning to one costs no rebuild. Their
   `routes/**/+page.svelte` files are empty shells that only make the URL
   resolve. Each page takes a `visible` prop and must gate on it: page-header
   writes, URL-reading effects, polls, global listeners and one-shot work. A
@@ -66,7 +66,7 @@ Shared TypeScript modules — domain logic, mutation helpers, reactivity primiti
 - `gql/` — graphql-codegen output (do not edit manually — regenerate with `just codegen`).
 - `graphql/client.ts` — `createGraphQLConnection()` + `authenticatedFetch`. **Only call `createGraphQLConnection()` from `routes/+layout.svelte`.** Every other file uses `getContextClient()` from `@urql/svelte`.
 - `graphql/app-recovery.ts` — lifecycle reconnect triggers, connection context, and `onGraphQLRecovered()` for reconciling persistent page-local query data after subscriptions resume.
-- `graphql/setup-status.ts` — `SETUP_STATUS_QUERY`, shared by the routing gate and `/setup`. Operation names must be unique across the document set, so a second copy of this query only survives codegen while byte-identical — import it rather than re-declaring it.
+- `graphql/startup.ts` — `waitForStartup` loads the profile and localized names together for returning users. Public routes, guest sessions and rejected tokens use `SETUP_STATUS_QUERY`, shared with `/setup`.
 - `graphql-error.ts` — `stripErrorPrefix(message)` drops urql's `[GraphQL] ` / `[Network] ` prefix; `graphqlErrorMessage(error, fallback)` pulls the most useful message out of an urql error. Use instead of hand-rolling the regex.
 
 ## Utilities

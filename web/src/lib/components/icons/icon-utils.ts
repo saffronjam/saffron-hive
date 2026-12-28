@@ -30,7 +30,8 @@ let mdiPromise: Promise<Record<string, string>> | null = null;
 export async function loadMdiPath(name: string): Promise<string | null> {
   if (!mdiModule) {
     if (!mdiPromise) {
-      mdiPromise = import("@mdi/js").then((m) => {
+      // A separate module ID lets the bundler tree-shake the fixed icons in the app.
+      mdiPromise = import("@mdi/js/mdi.js?catalog").then((m) => {
         mdiModule = m as unknown as Record<string, string>;
         return mdiModule;
       });
@@ -57,21 +58,4 @@ export async function loadLucideData(name: string): Promise<LucideIconData | nul
   }
   const key = kebabToPascal(name);
   return lucideModule[key] ?? null;
-}
-
-/**
- * Warms both icon packs during idle time. The packs are single multi-megabyte
- * modules whose parse otherwise lands inside whichever navigation first renders
- * a custom icon; after this has run, that first render resolves from cache.
- */
-export function prefetchIconPacks(): void {
-  const warm = () => {
-    void loadMdiPath("");
-    void loadLucideData("");
-  };
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(warm, { timeout: 5000 });
-  } else {
-    setTimeout(warm, 2000);
-  }
 }

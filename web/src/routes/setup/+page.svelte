@@ -5,7 +5,7 @@
   import { goto } from "$app/navigation";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
-  import { SETUP_STATUS_QUERY } from "$lib/graphql/setup-status";
+  import { SETUP_STATUS_QUERY } from "$lib/graphql/startup";
   import type { Client } from "@urql/svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";

@@ -6,40 +6,46 @@
 import { files, version } from "$service-worker";
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
-
 const CACHE = `hive-${version}`;
-
-/**
- * The SPA shell. `adapter-static` emits `index.html` as the fallback for every
- * route, so it is absent from `build`, `files` and `prerendered` and has to be
- * named explicitly.
- */
 const SHELL = "/";
-
-/**
- * Installed up front: the shell plus `static/` (icons, manifest). Small enough
- * that a new version is ready within a second of the first navigation.
- * Everything under `IMMUTABLE_PREFIX` is cached lazily on first use instead —
- * precaching all of `build` would pull the editor-only chunks down on every
- * deploy for a payload no launch actually reads.
- */
-const PRECACHE = [SHELL, ...files];
-
-/** Content-hashed by Vite, so a URL match is an exact content match. */
 const IMMUTABLE_PREFIX = "/_app/immutable/";
 
-/** Live data and user uploads: always the network, never a cache entry. */
-const BYPASS = ["/graphql", "/api/", "/avatars/"];
+/**
+ * Keep a complete dashboard for each build. Open tabs can finish using their
+ * version while the browser installs an update for the next launch.
+ */
+async function install() {
+  const cache = await caches.open(CACHE);
+  const shell = await fetch(SHELL, { cache: "no-cache" });
+  if (!shell.ok || shell.redirected) throw new Error("Cannot cache the dashboard");
+  const html = await shell.clone().text();
+  const assets = [...html.matchAll(/href="(\/_app\/immutable\/[^"]+)"/g)].map((match) => match[1]);
+  if (!assets.length) throw new Error("Missing dashboard assets");
+  await Promise.all(
+    [...new Set(assets)].map(async (path) => {
+      const response = await fetch(path);
+      if (
+        !response.ok ||
+        response.redirected ||
+        response.headers.get("content-type")?.startsWith("text/html")
+      ) {
+        throw new Error(`Missing dashboard asset ${path}`);
+      }
+      await cache.put(path, response);
+    }),
+  );
+  await cache.put(SHELL, shell);
+}
 
 sw.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+  event.waitUntil(install());
 });
 
 sw.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
-        if (key !== CACHE) await caches.delete(key);
+        if (/^hive-\d+$/.test(key) && key !== CACHE) await caches.delete(key);
       }
       await sw.clients.claim();
     })(),
@@ -49,39 +55,33 @@ sw.addEventListener("activate", (event) => {
 sw.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== sw.location.origin) return;
-  if (BYPASS.some((prefix) => url.pathname.startsWith(prefix))) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(shellNetworkFirst(request));
+    if (/^\/(graphql|api|avatars)(\/|$)/.test(url.pathname)) return;
+    const launch = url.pathname === SHELL && !url.search && request.cache === "default";
+    event.respondWith(navigate(request, launch && !sw.registration.waiting));
     return;
   }
 
-  if (url.pathname.startsWith(IMMUTABLE_PREFIX) || PRECACHE.includes(url.pathname)) {
+  if (url.pathname.startsWith(IMMUTABLE_PREFIX) || files.includes(url.pathname)) {
     event.respondWith(cacheFirst(request, url.pathname));
   }
 });
 
-/**
- * Navigations hit the network first and fall back to the cached shell only when
- * offline. Serving the cache first would pin every visitor to the shell captured
- * on their first ever load: a deploy would never reach them, and a shell captured
- * at one URL would be replayed at another.
- */
-async function shellNetworkFirst(request: Request): Promise<Response> {
-  const cache = await caches.open(CACHE);
+async function navigate(request: Request, launch: boolean): Promise<Response> {
+  const cached = () => caches.match(SHELL, { cacheName: CACHE });
+  if (launch) {
+    const shell = await cached();
+    if (shell) return shell;
+  }
   try {
-    const response = await fetch(request);
-    if (response.ok) {
-      await cache.put(SHELL, response.clone());
-    }
-    return response;
-  } catch (err) {
-    const cached = await cache.match(SHELL);
-    if (cached) return cached;
-    throw err;
+    return await fetch(request);
+  } catch (error) {
+    const shell = await cached();
+    if (shell) return shell;
+    throw error;
   }
 }
 
@@ -91,7 +91,7 @@ async function cacheFirst(request: Request, key: string): Promise<Response> {
   if (cached) return cached;
 
   const response = await fetch(request);
-  if (response.ok) {
+  if (response.ok && !response.headers.get("content-type")?.startsWith("text/html")) {
     await cache.put(key, response.clone());
   }
   return response;

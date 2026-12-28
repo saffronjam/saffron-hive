@@ -1,30 +1,11 @@
 import type { Client } from "@urql/svelte";
-import { graphql } from "$lib/gql";
+import { ME_QUERY } from "$lib/graphql/startup";
 import { theme, type Theme } from "$lib/stores/theme";
 import { haptics } from "$lib/stores/haptics.svelte";
 import { locale } from "$lib/i18n/locale.svelte";
 import type { Language } from "$lib/i18n/messages";
 import { languageFromGraphQL } from "$lib/i18n/graphql-language";
 import type { Language as GraphQLLanguage } from "$lib/gql/graphql";
-
-const ME_QUERY = graphql(`
-  query Me {
-    me {
-      revision
-      id
-      username
-      name
-      avatarPath
-      theme
-      timeFormat
-      temperatureUnit
-      hapticsEnabled
-      language
-      createdAt
-      mustChangePassword
-    }
-  }
-`);
 
 export type TimeMode = "12h" | "24h";
 export type TempUnit = "celsius" | "fahrenheit";
@@ -43,12 +24,7 @@ export interface Me {
   mustChangePassword: boolean;
 }
 
-/**
- * The avatar path survives a reload in localStorage, mirroring how the theme is
- * persisted. `me` is fetched after the first paint, and until it lands the
- * sidebar has no idea whether the user has an avatar; without this it would
- * assert "none" and flash the initials for a frame before the image arrives.
- */
+/** Keeps the sidebar avatar visible while the profile refreshes. */
 const AVATAR_PATH_KEY = "hive.avatarPath";
 
 /** Last known avatar path, or null when there is none or none is cached. */

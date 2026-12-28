@@ -8,7 +8,6 @@
 
 <script lang="ts">
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
-  import StateHistoryChart from "$lib/components/state-history-chart.svelte";
   import type { StateHistorySource } from "$lib/state-history-source";
   import { Button } from "$lib/components/ui/button/index.js";
   import { ExternalLink } from "@lucide/svelte";
@@ -139,16 +138,24 @@
           <ExternalLink class="size-3" />
         </Button>
       </div>
-      <StateHistoryChart
-        {sources}
-        {fields}
-        {from}
-        {to}
-        enabled={open}
-        rollingSnapshot
-        height="h-48"
-        showChips={false}
-      />
+      {#await import("$lib/components/state-history-chart.svelte")}
+        <div class="h-48" aria-busy="true"></div>
+      {:then chart}
+        <chart.default
+          {sources}
+          {fields}
+          {from}
+          {to}
+          enabled={open}
+          rollingSnapshot
+          height="h-48"
+          showChips={false}
+        />
+      {:catch}
+        <p class="text-sm text-muted-foreground">
+          {m.common_error_load_data({}, locale.messageOptions())}
+        </p>
+      {/await}
     </PopoverContent>
   </Popover>
 {/if}
