@@ -1,5 +1,8 @@
 package device
 
+// DefaultLightTransitionSeconds is the fade for interactive light controls.
+const DefaultLightTransitionSeconds = 0.6
+
 // Command represents a desired state to push to a device. It is the payload
 // for eventbus.EventCommandRequested. Each field is a pointer so that only
 // explicitly set attributes are applied — unset fields leave the target's

@@ -21,6 +21,11 @@ func TestLocalStrip(t *testing.T) {
 	}
 	ep := endpoint{address: conn.LocalAddr().(*net.UDPAddr).AddrPort(), serial: [6]byte{0xd0, 0x73, 0xd5, 1, 2, 3}}
 	writes := make(chan uint16, 16)
+	type write struct {
+		ms    uint32
+		first device.Zone
+	}
+	frames := make(chan write, 16)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -70,10 +75,11 @@ func TestLocalStrip(t *testing.T) {
 				resp = 509
 				b = move
 			case 510:
-				if len(p) != 664 || le.Uint32(p) != 750 || p[4] != 1 || le.Uint16(p[5:]) != 0 || p[7] != 24 {
+				if len(p) != 664 || p[4] != 1 || le.Uint16(p[5:]) != 0 || p[7] != 24 {
 					t.Errorf("invalid extended write %x", p)
 					return
 				}
+				frames <- write{le.Uint32(p), decode(p[8:])}
 				copy(frame[5:], p[8:])
 			case 117:
 				copy(power, p[:2])
@@ -139,7 +145,7 @@ func TestLocalStrip(t *testing.T) {
 	if err := a.DispatchState(ctx, cmd); err != nil {
 		t.Fatal(err)
 	}
-	if len(writes) != 2 || <-writes != 510 || <-writes != 117 {
+	if len(writes) != 2 || <-writes != 510 || <-writes != 117 || (<-frames).ms != 750 {
 		t.Fatal("expected one frame and one power command")
 	}
 	if err := a.read(ctx, a.lamps[id]); err != nil {
@@ -154,6 +160,30 @@ func TestLocalStrip(t *testing.T) {
 	}
 	if len(writes) != 1 || <-writes != 508 || bus[len(bus)-1].Payload.(device.NativeEffectResult).Status != device.NativeEffectRunConfirmed {
 		t.Fatal("MOVE readback")
+	}
+	for _, tt := range []struct {
+		command device.Command
+		ms      uint32
+	}{
+		{device.Command{Origin: device.OriginUser(), Color: &device.Color{R: 255}}, 600},
+		{device.Command{Origin: device.OriginUser(), Brightness: device.Ptr(127)}, 600},
+		{device.Command{Origin: device.OriginUser(), ColorTemp: device.Ptr(250), Transition: device.Ptr(0.0)}, 0},
+		{device.Command{Origin: device.OriginEffect("test"), Zones: &f}, 0},
+	} {
+		tt.command.DeviceID = id
+		if err := a.DispatchState(ctx, tt.command); err != nil {
+			t.Fatal(err)
+		}
+		if len(writes) != 1 || <-writes != 510 {
+			t.Fatal("expected a single strip frame")
+		}
+		got := <-frames
+		if got.ms != tt.ms {
+			t.Errorf("%+v: duration %d ms, want %d", tt.command, got.ms, tt.ms)
+		}
+		if tt.command.Brightness != nil && (got.first.Hue != 0 || got.first.Saturation != 1) {
+			t.Errorf("brightness edit lost the requested red during its fade: %+v", got.first)
+		}
 	}
 	f = f[:23]
 	if err := a.DispatchState(ctx, cmd); err == nil {

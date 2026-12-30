@@ -88,6 +88,7 @@ type lamp struct {
 	features
 	id          device.DeviceID
 	zones       device.ZoneFrame
+	pending     device.ZoneFrame
 	readAfter   time.Time
 	power       bool
 	expected    *device.Playback
@@ -319,6 +320,7 @@ func (a *Adapter) read(ctx context.Context, l *lamp) error {
 	l.readAfter = time.Now().Add(10 * time.Second)
 	l.power = on
 	l.zones = zones
+	l.pending = nil
 	if l.expected != nil && !time.Now().Before(l.settled) && !l.expected.Matches(zones, on) {
 		l.interrupted = l.expected.RunID
 		l.expected = nil
@@ -365,10 +367,15 @@ func (a *Adapter) writable(id device.DeviceID) (*lamp, error) {
 }
 
 func (l *lamp) frame(c device.Command) device.ZoneFrame {
-	f := slices.Clone(l.zones)
-	if c.Zones != nil {
-		f = slices.Clone(*c.Zones)
+	// A partial edit during a fade needs the last acknowledged target until the next read.
+	base := l.zones
+	if c.Origin.Kind == device.OriginKindUser && l.pending != nil {
+		base = l.pending
 	}
+	if c.Zones != nil {
+		base = *c.Zones
+	}
+	f := slices.Clone(base)
 	peak := 0.0
 	for _, z := range f {
 		peak = max(peak, z.Brightness)
@@ -419,6 +426,8 @@ func (a *Adapter) DispatchState(ctx context.Context, c device.Command) error {
 	ms := uint32(0)
 	if c.Transition != nil {
 		ms = uint32(min(*c.Transition*1000, math.MaxUint32))
+	} else if c.Origin.Kind == device.OriginKindUser {
+		ms = uint32(device.DefaultLightTransitionSeconds * 1000)
 	}
 	frame, power := l.zones, l.power
 	if managed && l.expected != nil && l.expected.RunID == c.Origin.ID {
@@ -444,6 +453,7 @@ func (a *Adapter) DispatchState(ctx context.Context, c device.Command) error {
 		if err != nil {
 			return err
 		}
+		l.pending = f
 	}
 	if c.On != nil && (!managed || *c.On != power) {
 		power = *c.On
