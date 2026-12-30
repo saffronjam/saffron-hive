@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
+  import { CombinedError } from "@urql/core";
   import { getContextClient } from "@urql/svelte";
   import { KeyRound, Pencil, Plus, Trash2, Loader2 } from "@lucide/svelte";
   import { WebAuthnAbortService } from "@simplewebauthn/browser";
@@ -19,6 +20,7 @@
   import { Card, CardHeader, CardContent, CardTitle } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
+  import FieldError from "$lib/components/field-error.svelte";
   import { toast } from "svelte-sonner";
   import {
     Dialog,
@@ -69,6 +71,7 @@
   let action = $state<Action>({ mode: "add" });
   let name = $state("");
   let password = $state("");
+  let passwordError = $state<string | null>(null);
   let usePassword = $state(true);
   let saving = $state(false);
   let request = 0;
@@ -122,6 +125,7 @@
     action = next;
     name = next.mode === "rename" ? (next.key.name ?? "") : "";
     password = "";
+    passwordError = null;
     usePassword = !canVerify;
     open = true;
   }
@@ -175,6 +179,14 @@
           : m.common_error_generic({}, options),
       );
       if (error) {
+        if (
+          needsPassword &&
+          e instanceof CombinedError &&
+          e.graphQLErrors.some((issue) => issue.extensions.code === "CONFIRMATION_FAILED")
+        ) {
+          passwordError = error;
+          return;
+        }
         toast.error(error);
         void load();
       }
@@ -306,7 +318,11 @@
               autocomplete="current-password"
               required
               disabled={saving}
+              aria-invalid={!!passwordError}
+              aria-describedby={passwordError ? "passkey-password-error" : undefined}
+              oninput={() => (passwordError = null)}
             />
+            <FieldError id="passkey-password-error" message={passwordError} />
           </form>
         {:else}
           <p class="flex items-center gap-2">
@@ -322,6 +338,7 @@
             onclick={() => {
               usePassword = !usePassword;
               password = "";
+              passwordError = null;
             }}
           >
             {usePassword

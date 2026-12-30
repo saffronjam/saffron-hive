@@ -67,8 +67,11 @@ it("enrolls an unnamed key, signs in without a username, edits it and revokes it
   await password.fill("wrong");
   await password.press("Enter");
   await dialog.getByRole("alert").waitFor();
+  expect(await password.getAttribute("aria-invalid")).toBe("true");
   await name.fill("");
   await password.fill("e2e-password");
+  await dialog.getByRole("alert").waitFor({ state: "hidden" });
+  expect(await password.getAttribute("aria-invalid")).not.toBe("true");
   await submit("Add passkey");
   await button("Rename Passkey").click();
   await name.fill("Work laptop");
