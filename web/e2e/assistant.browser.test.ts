@@ -898,7 +898,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     mkdirSync(resolve("../tmp/chat-controls"), { recursive: true });
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
-      await expect.poll(async () => (await form.boundingBox())!.width).toBeLessThanOrEqual(512);
+      expect((await stableBounds(form)).width).toBeLessThanOrEqual(512);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
