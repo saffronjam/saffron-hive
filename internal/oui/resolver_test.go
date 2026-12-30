@@ -43,6 +43,10 @@ func TestParseRegistryAndLongestPrefixLookup(t *testing.T) {
 func TestRefreshSourceIsAtomicAndKeepsValidCacheOnFailure(t *testing.T) {
 	mode := "valid"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+		if !strings.HasPrefix(request.UserAgent(), "Saffron-Hive/") {
+			http.Error(w, "Request Rejected", http.StatusTeapot)
+			return
+		}
 		switch mode {
 		case "valid":
 			w.Header().Set("ETag", `"one"`)

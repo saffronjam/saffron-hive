@@ -22,6 +22,7 @@ import (
 )
 
 const (
+	registryAgent    = "Saffron-Hive/ieee-address-registry"
 	refreshAge       = 7 * 24 * time.Hour
 	maxRegistryBytes = 64 << 20
 )
@@ -158,6 +159,7 @@ func (r *Resolver) refreshSource(ctx context.Context, src source) error {
 	if err != nil {
 		return err
 	}
+	req.Header.Set("User-Agent", registryAgent)
 	stored := r.readValidators(src)
 	if stored.ETag != "" {
 		req.Header.Set("If-None-Match", stored.ETag)
