@@ -68,6 +68,7 @@ type activeRun struct {
 	auditOrigin audit.Origin
 	runID       string
 	effectID    string
+	nativeName  string
 	kind        Kind
 	startedAt   time.Time
 	target      Target
@@ -209,6 +210,22 @@ func (r *Runner) StartNative(ctx context.Context, nativeName string, target Targ
 
 	record, err := r.startRun(ctx, eff, target, uuid.NewString(), time.Now(), false)
 	return record.ID, err
+}
+
+// Playback identifies a saved or ad-hoc effect on a target.
+type Playback struct {
+	EffectID   string
+	NativeName string
+}
+
+// Playback returns the current effect, or the zero value while idle.
+func (r *Runner) Playback(target Target) Playback {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if run := r.active[keyFor(target)]; run != nil {
+		return Playback{EffectID: run.effectID, NativeName: run.nativeName}
+	}
+	return Playback{}
 }
 
 // Stop cancels any active run for the given target. Returns true if a run
@@ -896,6 +913,7 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 		auditOrigin: audit.FromContext(ctx),
 		runID:       runID,
 		effectID:    eff.ID,
+		nativeName:  eff.NativeName,
 		kind:        eff.Kind, startedAt: startedAt,
 		target:  target,
 		cancel:  cancel,
@@ -915,6 +933,7 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 		r.publishEnded(old, eventbus.EffectEndReasonPreempted)
 	}
 
+	r.bus.Publish(eventbus.Event{Type: eventbus.EventEffectStarted, Timestamp: time.Now(), Payload: target})
 	go r.run(runCtx, run, eff)
 
 	return record, nil

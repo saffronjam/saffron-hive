@@ -625,11 +625,19 @@ type ActiveEffect {
   volatile: Boolean!
 }
 
+"""The current Hive or device effect on a target. Both fields are null while idle."""
+type EffectPlayback {
+  effectId: ID
+  nativeName: String
+}
+
 """A native effect option offered by connected integrations."""
 type NativeEffectOption {
   name: String!
   displayName: String!
   source: String!
+  """Enabled devices advertising the effect, excluding known unsupported devices."""
+  eligibleDeviceIds: [ID!]!
   confirmedDeviceCount: Int!
   untestedDeviceCount: Int!
   unsupportedDeviceCount: Int!
@@ -2172,6 +2180,7 @@ type Subscription {
   """
   effectStepActivated(runId: ID): EffectStepEvent! @auth
   nativeEffectSupportChanged: DateTime! @auth
+  effectPlayback(targetType: String!, targetId: ID!): EffectPlayback! @auth
   """
   Fires after a merged topology snapshot is persisted, so a consumer that
   re-queries on it always reads the new snapshot. When provider is given,

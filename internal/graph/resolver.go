@@ -110,6 +110,7 @@ type EffectRunner interface {
 	Start(ctx context.Context, effectID string, target effect.Target) (effect.ActiveEffectRecord, error)
 	StartNative(ctx context.Context, nativeName string, target effect.Target) (string, error)
 	Stop(target effect.Target) bool
+	Playback(target effect.Target) effect.Playback
 }
 
 // SceneRunner owns activation and deactivation of Scene runtime state.

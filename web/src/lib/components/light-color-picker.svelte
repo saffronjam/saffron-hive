@@ -4,6 +4,8 @@
   import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import type { Device } from "$lib/stores/devices";
+  import { compatibleEffects, type EffectTarget } from "$lib/effect-controls";
+  import LightEffectControls from "./light-effect-controls.svelte";
   import GradientControls from "./gradient-controls.svelte";
   import SegmentedControl from "./segmented-control.svelte";
   import ColorPicker from "$lib/components/color-picker.svelte";
@@ -26,7 +28,7 @@
     hasColor: boolean;
     hasColorTemp: boolean;
     mode?: Mode;
-    zoneDevice?: Device;
+    target?: EffectTarget & { devices: Device[] };
     minColorTemp?: number;
     maxColorTemp?: number;
     hasBrightness?: boolean;
@@ -34,6 +36,7 @@
     minBrightness?: number;
     maxBrightness?: number;
     onbrightnesschange?: (val: number) => void;
+    oncommit?: () => void;
     oncolorchange: (c: ColorValue) => void;
     ontempchange: (mired: number) => void;
     onmodechange?: (mode: Mode) => void;
@@ -46,7 +49,7 @@
     colorTemp,
     hasColor,
     hasColorTemp,
-    zoneDevice,
+    target,
     mode = $bindable<Mode>("color"),
     minColorTemp = 150,
     maxColorTemp = 500,
@@ -55,6 +58,7 @@
     minBrightness = 0,
     maxBrightness = 254,
     onbrightnesschange,
+    oncommit,
     oncolorchange,
     ontempchange,
     onmodechange,
@@ -77,6 +81,8 @@
     if (mode === "temp" && !hasColorTemp && hasColor) mode = "color";
   });
 
+  const zoneDevice = $derived(target?.devices.length === 1 ? target.devices[0] : undefined);
+  const effects = $derived(target ? compatibleEffects(target.devices) : []);
   const count = $derived(
     zoneDevice?.capabilities.find((cap) => cap.name === "multizone")?.valueMax ?? 0,
   );
@@ -92,17 +98,33 @@
         z.kelvin !== first.kelvin,
     );
   });
-  let choice = $state<"solid" | "zones" | null>(null);
-  const showZones = $derived(count > 0 && (choice ? choice === "zones" : mixed));
-  const showWheelToggle = $derived(!showZones && hasColor && hasColorTemp);
+  type View = "solid" | "zones" | "effects";
+  const views = $derived.by(() => {
+    const options: { value: View; label: string }[] = [];
+    const opts = locale.messageOptions();
+    if (hasColor || hasColorTemp)
+      options.push({ value: "solid", label: m.pattern_solid({}, opts) });
+    if (count > 0) options.push({ value: "zones", label: m.pattern_positions({}, opts) });
+    if (effects.length) options.push({ value: "effects", label: m.effects_title({}, opts) });
+    return options;
+  });
+  let choice = $state<View | null>(null);
+  const view = $derived(
+    choice && views.some((v) => v.value === choice)
+      ? choice
+      : count > 0 && mixed
+        ? "zones"
+        : views[0]?.value,
+  );
+  const showWheelToggle = $derived(view === "solid" && hasColor && hasColorTemp);
   let panel: HTMLDivElement;
   let resize: Animation | undefined;
   let switching = $state(false);
   let stopMotion: ReturnType<typeof setTimeout>;
   onMount(() => () => clearTimeout(stopMotion));
 
-  async function switchView(value: "solid" | "zones") {
-    if ((value === "zones") === showZones) return;
+  async function switchView(value: View) {
+    if (value === view) return;
     const height = panel.offsetHeight;
     resize?.cancel();
     choice = value;
@@ -154,6 +176,7 @@
   }
 
   function handleBrightnessUp() {
+    if (brightnessDragging) oncommit?.();
     brightnessDragging = false;
   }
 
@@ -183,6 +206,7 @@
     r={wheelColor?.r ?? 255}
     g={wheelColor?.g ?? 255}
     b={wheelColor?.b ?? 255}
+    {oncommit}
     onchange={oncolorchange}
     showPreview={false}
     {disabled}
@@ -195,6 +219,7 @@
     value={mixed ? null : colorTemp}
     min={minColorTemp}
     max={maxColorTemp}
+    {oncommit}
     onchange={ontempchange}
     {disabled}
     {compact}
@@ -202,18 +227,19 @@
 {/snippet}
 
 <div bind:this={panel} class="flex flex-col gap-3" class:switching>
-  {#if zoneDevice && count > 0}
+  {#if views.length > 1}
     <SegmentedControl
       class="w-full [&>button]:flex-1"
-      value={showZones ? "zones" : "solid"}
+      value={view}
       onchange={switchView}
-      options={[
-        { value: "solid", label: m.pattern_solid({}, locale.messageOptions()) },
-        { value: "zones", label: m.pattern_positions({}, locale.messageOptions()) },
-      ]}
+      options={views}
     />
   {/if}
-  {#if showZones && zoneDevice}
+  {#if view === "effects" && target}
+    {#key target.type + ":" + target.id}
+      <LightEffectControls {target} {effects} />
+    {/key}
+  {:else if view === "zones" && zoneDevice}
     <GradientControls device={zoneDevice} {count} />
   {:else if hasColor && hasColorTemp}
     <div class="relative">
@@ -238,7 +264,7 @@
     {@render tempMode()}
   {/if}
 
-  {#if showWheelToggle || hasBrightness}
+  {#if showWheelToggle || (view !== "effects" && hasBrightness)}
     <div class="flex items-center gap-2">
       {#if showWheelToggle}
         <div

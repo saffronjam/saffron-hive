@@ -3492,6 +3492,7 @@ func (r *queryResolver) NativeEffectOptions(ctx context.Context) ([]*model.Nativ
 	}
 
 	type statusCounts struct {
+		eligible    []string
 		source      string
 		confirmed   int
 		untested    int
@@ -3521,6 +3522,9 @@ func (r *queryResolver) NativeEffectOptions(ctx context.Context) ([]*model.Nativ
 				}
 				count := counts[v]
 				count.source = string(d.Source)
+				if status != device.NativeEffectSupportUnsupported {
+					count.eligible = append(count.eligible, string(d.ID))
+				}
 				switch status {
 				case device.NativeEffectSupportConfirmed:
 					count.confirmed++
@@ -3536,7 +3540,9 @@ func (r *queryResolver) NativeEffectOptions(ctx context.Context) ([]*model.Nativ
 
 	out := make([]*model.NativeEffectOption, 0, len(counts))
 	for name, count := range counts {
+		sort.Strings(count.eligible)
 		out = append(out, &model.NativeEffectOption{
+			EligibleDeviceIds:      count.eligible,
 			Name:                   name,
 			DisplayName:            sentenceCase(name),
 			Source:                 count.source,
@@ -4239,7 +4245,7 @@ func (r *subscriptionResolver) EffectStepActivated(ctx context.Context, runID *s
 
 // NativeEffectSupportChanged is the resolver for the nativeEffectSupportChanged field.
 func (r *subscriptionResolver) NativeEffectSupportChanged(ctx context.Context) (<-chan *time.Time, error) {
-	ch := r.EventBus.Subscribe(eventbus.EventNativeEffectSupportChanged)
+	ch := r.EventBus.Subscribe(eventbus.EventNativeEffectSupportChanged, eventbus.EventDeviceAdded, eventbus.EventDeviceRemoved, eventbus.EventDeviceSynced, eventbus.EventDeviceUpdated)
 	out := make(chan *time.Time, 1)
 	go func() {
 		defer close(out)
@@ -4256,6 +4262,51 @@ func (r *subscriptionResolver) NativeEffectSupportChanged(ctx context.Context) (
 				select {
 				case out <- &at:
 				case <-ctx.Done():
+					return
+				}
+			}
+		}
+	}()
+	return out, nil
+}
+
+// EffectPlayback is the resolver for the effectPlayback field.
+func (r *subscriptionResolver) EffectPlayback(ctx context.Context, targetType string, targetID string) (<-chan *model.EffectPlayback, error) {
+	if r.EffectRunner == nil {
+		return nil, errors.New("effect runner is not configured")
+	}
+	target := effect.Target{Type: device.TargetType(targetType), ID: targetID}
+	if target.Type != device.TargetDevice && target.Type != device.TargetRoom && target.Type != device.TargetGroup {
+		return nil, fmt.Errorf("invalid effect target type %q", targetType)
+	}
+	ch := r.EventBus.Subscribe(eventbus.EventEffectStarted, eventbus.EventEffectEnded)
+	out := make(chan *model.EffectPlayback, 1)
+	go func() {
+		defer close(out)
+		defer r.EventBus.Unsubscribe(ch)
+		var prev *effect.Playback
+		for {
+			playback := r.EffectRunner.Playback(target)
+			if prev == nil || *prev != playback {
+				item := &model.EffectPlayback{}
+				if playback.EffectID != "" {
+					item.EffectID = &playback.EffectID
+				}
+				if playback.NativeName != "" {
+					item.NativeName = &playback.NativeName
+				}
+				select {
+				case out <- item:
+					prev = &playback
+				case <-ctx.Done():
+					return
+				}
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case _, ok := <-ch:
+				if !ok {
 					return
 				}
 			}

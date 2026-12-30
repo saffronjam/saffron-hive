@@ -1,6 +1,11 @@
 import type { Client } from "@urql/svelte";
 import { graphql } from "$lib/gql";
-import type { CreateEffectInput, EffectsStoreQuery, UpdateEffectInput } from "$lib/gql/graphql";
+import type {
+  CreateEffectInput,
+  EffectsStoreQuery,
+  UpdateEffectInput,
+  DeviceEffectOptionsQuery,
+} from "$lib/gql/graphql";
 import { createEntityStore } from "$lib/stores/entity-store.svelte";
 
 export type Effect = EffectsStoreQuery["effects"][number];
@@ -37,6 +42,11 @@ graphql(`
       id
       clips {
         id
+        config {
+          nativeEffect {
+            name
+          }
+        }
       }
     }
     createdBy {
@@ -86,18 +96,43 @@ const BATCH_DELETE_EFFECTS = graphql(`
 
 const base = createEntityStore<Effect, EffectsStoreQuery>({
   name: "effects",
-  version: 4,
+  version: 5,
   query: EFFECTS_QUERY,
   select: (data) => data.effects,
 });
 
-/**
- * Effect definitions, shared by the list and the editor.
- *
- * Holds definitions only. `nativeEffectOptions` is derived from what the
- * connected devices support rather than from anything stored, so it stays a
- * plain query.
- */
+const NATIVE_OPTIONS_QUERY = graphql(`
+  query DeviceEffectOptions {
+    nativeEffectOptions {
+      name
+      displayName
+      source
+      eligibleDeviceIds
+      confirmedDeviceCount
+      untestedDeviceCount
+      unsupportedDeviceCount
+    }
+  }
+`);
+const NATIVE_SUPPORT_CHANGED = graphql(`
+  subscription DeviceEffectSupportChanged {
+    nativeEffectSupportChanged
+  }
+`);
+
+let nativeOptions = $state.raw<DeviceEffectOptionsQuery["nativeEffectOptions"]>([]);
+let subscription: { unsubscribe(): void } | undefined;
+let request = 0;
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function refreshNative(client: Client) {
+  const token = ++request;
+  const result = await client
+    .query(NATIVE_OPTIONS_QUERY, {}, { requestPolicy: "network-only" })
+    .toPromise();
+  if (request === token && result.data) nativeOptions = result.data.nativeEffectOptions;
+}
+
 export const effectsStore = {
   get items() {
     return base.items;
@@ -111,10 +146,35 @@ export const effectsStore = {
   get error() {
     return base.error;
   },
-  start: base.start,
-  stop: base.stop,
-  clear: base.clear,
-  refresh: base.refresh,
+  get nativeOptions() {
+    return nativeOptions;
+  },
+  async start(client: Client) {
+    if (subscription) return;
+    subscription = client.subscription(NATIVE_SUPPORT_CHANGED, {}).subscribe((change) => {
+      if (!change.data || refreshTimer) return;
+      refreshTimer = setTimeout(() => {
+        refreshTimer = undefined;
+        void refreshNative(client);
+      }, 100);
+    });
+    await Promise.all([base.start(client), refreshNative(client)]);
+  },
+  stop() {
+    subscription?.unsubscribe();
+    subscription = undefined;
+    clearTimeout(refreshTimer);
+    refreshTimer = undefined;
+    request++;
+    base.stop();
+  },
+  clear() {
+    nativeOptions = [];
+    base.clear();
+  },
+  async refresh(client: Client) {
+    await Promise.all([base.refresh(client), refreshNative(client)]);
+  },
   upsert: base.upsert,
 
   async create(client: Client, input: CreateEffectInput): Promise<Effect> {

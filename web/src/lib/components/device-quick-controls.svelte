@@ -405,7 +405,7 @@
     <PopoverContent class="w-72 p-3 space-y-4" align="end">
       <div class="space-y-2">
         <LightColorPicker
-          zoneDevice={device}
+          target={{ type: "device", id: device.id, devices: [device] }}
           color={device.state?.color ?? null}
           colorTemp={device.state?.colorTemp ?? null}
           {hasColor}

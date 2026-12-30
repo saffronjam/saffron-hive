@@ -7,6 +7,7 @@
   import { isLightControlDevice, isRuntimeEnabledDevice, type Device } from "$lib/stores/devices";
   import EntityCard from "$lib/components/entity-card.svelte";
   import BulkBrightnessSlider from "$lib/components/bulk-brightness-slider.svelte";
+  import { compatibleEffects } from "$lib/effect-controls";
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
   import SensorHistoryPopover, {
     type SensorPopoverTarget,
@@ -101,7 +102,7 @@
   const hasColorTemp = $derived(
     devices.some((d) => d.capabilities.some((c) => c.name === "color_temp")),
   );
-  const hasPicker = $derived(hasColor || hasColorTemp);
+  const hasPicker = $derived(hasColor || hasColorTemp || compatibleEffects(devices).length > 0);
 
   const aggregatedColor = $derived.by((): { r: number; g: number; b: number } | null => {
     const onWithColor = devices.find((d) => d.state?.on && d.state?.color);
@@ -205,6 +206,7 @@
         </PopoverTrigger>
         <PopoverContent class="w-72 p-3" align="end">
           <LightColorPicker
+            target={{ type: entityType, id: entity.id, devices: onOffDevices }}
             color={aggregatedColor}
             colorTemp={aggregatedTemp}
             {hasColor}

@@ -898,7 +898,9 @@
               </CardContent>
             </Card>
           {:else if light}
-            <LightControls {device} lightState={light} oncommand={handleDeviceCommand} />
+            {#key device.id}
+              <LightControls {device} lightState={light} oncommand={handleDeviceCommand} />
+            {/key}
           {:else if climate}
             <ClimateControls
               deviceState={climate}

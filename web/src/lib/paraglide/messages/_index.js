@@ -1066,9 +1066,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Effects_Select_EffectInputs */
 /** @typedef {{}} Effects_SourceInputs */
 /** @typedef {{}} Effects_Start_FailedInputs */
-/** @typedef {{}} Effects_StartedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Effects_Started_DevicesInputs */
 /** @typedef {{ confirmed: NonNullable<unknown>, total: NonNullable<unknown> }} Effects_Started_PartialInputs */
+/** @typedef {{}} Effects_Stop_FailedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Effects_Stop_NamedInputs */
 /** @typedef {{ mode: NonNullable<unknown>, tracks: NonNullable<unknown>, clips: NonNullable<unknown> }} Effects_SummaryInputs */
 /** @typedef {{}} Effects_Support_ConfirmedInputs */
 /** @typedef {{}} Effects_Support_UnsupportedInputs */
@@ -1080,6 +1080,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Effects_TitleInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unconfirmed_CountInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unsupported_CountInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Effects_View_AllInputs */
 /** @typedef {{}} Effects_Zigbee_EffectInputs */
 /** @typedef {{}} Effects_Zigbee_GroupInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Entity_ActionsInputs */
@@ -18141,7 +18142,7 @@ export const effects_pattern_description = /** @type {((inputs?: Effects_Pattern
 /**
 * | output |
 * | --- |
-* | "Choose an effect to run on this device." |
+* | "Choose an effect to run." |
 *
 * @param {Effects_Picker_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -18291,37 +18292,6 @@ export const effects_start_failed = /** @type {((inputs?: Effects_Start_FailedIn
 /**
 * | output |
 * | --- |
-* | "Effect started" |
-*
-* @param {Effects_StartedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_started = /** @type {((inputs?: Effects_StartedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_StartedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effects_started(inputs)
-	if (locale === "ru") return __ru.effects_started(inputs)
-	return __en.effects_started(inputs)
-});
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "Effect started on {count} device" |
-* | * | "Effect started on {count} devices" |
-*
-* @param {Effects_Started_DevicesInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_started_devices = /** @type {((inputs: Effects_Started_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Started_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effects_started_devices(inputs)
-	if (locale === "ru") return __ru.effects_started_devices(inputs)
-	return __en.effects_started_devices(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Effect started on {confirmed} of {total} devices" |
 *
 * @param {Effects_Started_PartialInputs} inputs
@@ -18333,6 +18303,36 @@ export const effects_started_partial = /** @type {((inputs: Effects_Started_Part
 	if (locale === "sv") return __sv.effects_started_partial(inputs)
 	if (locale === "ru") return __ru.effects_started_partial(inputs)
 	return __en.effects_started_partial(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not stop the effect." |
+*
+* @param {Effects_Stop_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_stop_failed = /** @type {((inputs?: Effects_Stop_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Stop_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.effects_stop_failed(inputs)
+	if (locale === "ru") return __ru.effects_stop_failed(inputs)
+	return __en.effects_stop_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stop {name}" |
+*
+* @param {Effects_Stop_NamedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_stop_named = /** @type {((inputs: Effects_Stop_NamedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Stop_NamedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.effects_stop_named(inputs)
+	if (locale === "ru") return __ru.effects_stop_named(inputs)
+	return __en.effects_stop_named(inputs)
 });
 /**
 * | tracksPlural | clipsPlural | output |
@@ -18501,6 +18501,21 @@ export const effects_unsupported_count = /** @type {((inputs: Effects_Unsupporte
 	if (locale === "sv") return __sv.effects_unsupported_count(inputs)
 	if (locale === "ru") return __ru.effects_unsupported_count(inputs)
 	return __en.effects_unsupported_count(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "View all ({count})" |
+*
+* @param {Effects_View_AllInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_view_all = /** @type {((inputs: Effects_View_AllInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_View_AllInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.effects_view_all(inputs)
+	if (locale === "ru") return __ru.effects_view_all(inputs)
+	return __en.effects_view_all(inputs)
 });
 /**
 * | output |

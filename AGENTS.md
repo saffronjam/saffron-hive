@@ -44,6 +44,7 @@ Event types (see `internal/eventbus/eventbus.go` for the authoritative list):
 - `scene.activated` / `scene.deactivated` — scene became / stopped being the current device state (powers the dashboard's live scene-active feedback)
 - `automation.triggered` — a rule matched and produced commands
 - `automation.node_activated` — a single node inside an automation graph fired (used by the frontend graph view to show live activity)
+- `effect.started` — an effect run started on a device, group or room
 - `effect.step_activated` — an effect runner entered/exited a step (powers the effect editor live view)
 - `effect.ended` — an effect run terminated (manual stop, drift, preempt, or natural completion)
 - `room.membership_changed` / `group.membership_changed` — room/group composition changed; subscribers (activity room cache) refresh their derived views
@@ -262,6 +263,8 @@ External vendor applications may be needed for initial device setup. Supported d
 - When you find yourself copy-pasting a pattern across two files, extract it on the third occurrence — or sooner if the pattern is non-trivial. The first place to check for a third near-identical implementation is the second one.
 
 ### Design language
+- Hive is optimistic. Trust the user's next action. Reflect their choice immediately and keep other valid controls interactive while requests are pending. Scope progress to the action that triggered it. Disable a control only when a real constraint prevents that action. A late response must never undo a newer choice.
+- Reserve toasts for notifications that need attention, such as alarms and failed requests. Routine actions, device discovery and successful syncs stay silent. Show progress and results in the relevant controls or lists.
 - Never add browser-native tooltips via HTML `title` attributes. Add Hive tooltips only when the user explicitly requests them. Keep accessible names on icon-only controls with `aria-label`.
 - Stick to existing tokens: `rounded-lg shadow-card bg-card` for content cards (no `border`), `transition-colors duration-200` for state-driven properties, shadcn `Button` variants (`ghost`, `outline`, `default` with sizes like `sm`, `xs`, `icon-sm`), lucide icons for iconography.
 - Reuse the established visual and interaction vocabulary; see `web/AGENTS.md` → "Design decisions". Avoid decorative changes unrelated to the request. When the requested behavior needs a pattern without an existing example, compose the app's primitives and make routine choices independently. Ask only when the choice materially changes the product behavior or design direction and the request does not resolve it.

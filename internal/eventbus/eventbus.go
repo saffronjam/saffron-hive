@@ -45,6 +45,7 @@ const (
 	// frontend live view uses it to highlight the running step inside an
 	// effect timeline.
 	EventEffectStepActivated EventType = "effect.step_activated"
+	EventEffectStarted       EventType = "effect.started"
 	// EventEffectEnded is emitted by the effect runner when a run terminates
 	// for any reason (manual stop, drift preempt, natural completion, or a
 	// preempting Start). Subscribers such as the Scene runner use it to release any

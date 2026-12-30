@@ -14798,7 +14798,7 @@ export const effects_pattern_description: ((inputs?: Effects_Pattern_Description
 /**
 * | output |
 * | --- |
-* | "Choose an effect to run on this device." |
+* | "Choose an effect to run." |
 *
 * @param {Effects_Picker_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -14938,35 +14938,6 @@ export const effects_start_failed: ((inputs?: Effects_Start_FailedInputs, option
 /**
 * | output |
 * | --- |
-* | "Effect started" |
-*
-* @param {Effects_StartedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_started: ((inputs?: Effects_StartedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_StartedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "Effect started on {count} device" |
-* | * | "Effect started on {count} devices" |
-*
-* @param {Effects_Started_DevicesInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_started_devices: ((inputs: Effects_Started_DevicesInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Started_DevicesInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Effect started on {confirmed} of {total} devices" |
 *
 * @param {Effects_Started_PartialInputs} inputs
@@ -14976,6 +14947,34 @@ export const effects_started_devices: ((inputs: Effects_Started_DevicesInputs, o
 export const effects_started_partial: ((inputs: Effects_Started_PartialInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Started_PartialInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not stop the effect." |
+*
+* @param {Effects_Stop_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_stop_failed: ((inputs?: Effects_Stop_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Stop_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Stop {name}" |
+*
+* @param {Effects_Stop_NamedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_stop_named: ((inputs: Effects_Stop_NamedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Stop_NamedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -15133,6 +15132,20 @@ export const effects_unconfirmed_count: ((inputs: Effects_Unconfirmed_CountInput
 export const effects_unsupported_count: ((inputs: Effects_Unsupported_CountInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Unsupported_CountInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "View all ({count})" |
+*
+* @param {Effects_View_AllInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_view_all: ((inputs: Effects_View_AllInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_View_AllInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -33349,13 +33362,13 @@ export type Effects_SelectInputs = {
 export type Effects_Select_EffectInputs = {};
 export type Effects_SourceInputs = {};
 export type Effects_Start_FailedInputs = {};
-export type Effects_StartedInputs = {};
-export type Effects_Started_DevicesInputs = {
-    count: NonNullable<unknown>;
-};
 export type Effects_Started_PartialInputs = {
     confirmed: NonNullable<unknown>;
     total: NonNullable<unknown>;
+};
+export type Effects_Stop_FailedInputs = {};
+export type Effects_Stop_NamedInputs = {
+    name: NonNullable<unknown>;
 };
 export type Effects_SummaryInputs = {
     mode: NonNullable<unknown>;
@@ -33376,6 +33389,9 @@ export type Effects_Unconfirmed_CountInputs = {
     count: NonNullable<unknown>;
 };
 export type Effects_Unsupported_CountInputs = {
+    count: NonNullable<unknown>;
+};
+export type Effects_View_AllInputs = {
     count: NonNullable<unknown>;
 };
 export type Effects_Zigbee_EffectInputs = {};

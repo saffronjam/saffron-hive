@@ -7,6 +7,7 @@
     value: number | null;
     min?: number;
     max?: number;
+    oncommit?: () => void;
     onchange: (mired: number) => void;
     disabled?: boolean;
     compact?: boolean;
@@ -16,6 +17,7 @@
     value,
     min = 150,
     max = 500,
+    oncommit,
     onchange,
     disabled = false,
     compact = false,
@@ -165,6 +167,7 @@
   }
 
   function handleWindowUp() {
+    if (pointerDown) oncommit?.();
     pointerDown = false;
     dragging = false;
   }

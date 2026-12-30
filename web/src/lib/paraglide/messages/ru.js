@@ -1064,9 +1064,9 @@
 /** @typedef {{}} Effects_Select_EffectInputs */
 /** @typedef {{}} Effects_SourceInputs */
 /** @typedef {{}} Effects_Start_FailedInputs */
-/** @typedef {{}} Effects_StartedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Effects_Started_DevicesInputs */
 /** @typedef {{ confirmed: NonNullable<unknown>, total: NonNullable<unknown> }} Effects_Started_PartialInputs */
+/** @typedef {{}} Effects_Stop_FailedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Effects_Stop_NamedInputs */
 /** @typedef {{ mode: NonNullable<unknown>, tracks: NonNullable<unknown>, clips: NonNullable<unknown> }} Effects_SummaryInputs */
 /** @typedef {{}} Effects_Support_ConfirmedInputs */
 /** @typedef {{}} Effects_Support_UnsupportedInputs */
@@ -1078,6 +1078,7 @@
 /** @typedef {{}} Effects_TitleInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unconfirmed_CountInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unsupported_CountInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Effects_View_AllInputs */
 /** @typedef {{}} Effects_Zigbee_EffectInputs */
 /** @typedef {{}} Effects_Zigbee_GroupInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Entity_ActionsInputs */
@@ -6664,7 +6665,7 @@ export const effects_pattern_description = /** @type {(inputs: Effects_Pattern_D
 };
 
 export const effects_picker_description = /** @type {(inputs: Effects_Picker_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Выберите эффект для запуска на этом устройстве.`)
+	return /** @type {LocalizedString} */ (`Выберите эффект для запуска.`)
 };
 
 export const effects_picker_title = /** @type {(inputs: Effects_Picker_TitleInputs) => LocalizedString} */ () => {
@@ -6703,20 +6704,16 @@ export const effects_start_failed = /** @type {(inputs: Effects_Start_FailedInpu
 	return /** @type {LocalizedString} */ (`Не удалось запустить эффект.`)
 };
 
-export const effects_started = /** @type {(inputs: Effects_StartedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Эффект запущен`)
-};
-
-export const effects_started_devices = /** @type {(inputs: Effects_Started_DevicesInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("ru", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`Эффект запущен на ${i?.count} устройстве`);
-	if (countPlural === "few") return /** @type {LocalizedString} */ (`Эффект запущен на ${i?.count} устройствах`);
-	if (countPlural === "many") return /** @type {LocalizedString} */ (`Эффект запущен на ${i?.count} устройствах`);
-	return /** @type {LocalizedString} */ (`Эффект запущен на ${i?.count} устройствах`)
-	
-};
-
 export const effects_started_partial = /** @type {(inputs: Effects_Started_PartialInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Эффект запущен на ${i?.confirmed} из ${i?.total} устройств`)
+};
+
+export const effects_stop_failed = /** @type {(inputs: Effects_Stop_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Не удалось остановить эффект.`)
+};
+
+export const effects_stop_named = /** @type {(inputs: Effects_Stop_NamedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Остановить ${i?.name}`)
 };
 
 export const effects_summary = /** @type {(inputs: Effects_SummaryInputs) => LocalizedString} */ (i) => {const tracksPlural = registry.plural("ru", i?.tracks, {});
@@ -6778,6 +6775,10 @@ export const effects_unconfirmed_count = /** @type {(inputs: Effects_Unconfirmed
 
 export const effects_unsupported_count = /** @type {(inputs: Effects_Unsupported_CountInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.count} без поддержки`)
+};
+
+export const effects_view_all = /** @type {(inputs: Effects_View_AllInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Показать все (${i?.count})`)
 };
 
 export const effects_zigbee_effect = /** @type {(inputs: Effects_Zigbee_EffectInputs) => LocalizedString} */ () => {

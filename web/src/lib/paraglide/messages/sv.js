@@ -1064,9 +1064,9 @@
 /** @typedef {{}} Effects_Select_EffectInputs */
 /** @typedef {{}} Effects_SourceInputs */
 /** @typedef {{}} Effects_Start_FailedInputs */
-/** @typedef {{}} Effects_StartedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Effects_Started_DevicesInputs */
 /** @typedef {{ confirmed: NonNullable<unknown>, total: NonNullable<unknown> }} Effects_Started_PartialInputs */
+/** @typedef {{}} Effects_Stop_FailedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Effects_Stop_NamedInputs */
 /** @typedef {{ mode: NonNullable<unknown>, tracks: NonNullable<unknown>, clips: NonNullable<unknown> }} Effects_SummaryInputs */
 /** @typedef {{}} Effects_Support_ConfirmedInputs */
 /** @typedef {{}} Effects_Support_UnsupportedInputs */
@@ -1078,6 +1078,7 @@
 /** @typedef {{}} Effects_TitleInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unconfirmed_CountInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unsupported_CountInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Effects_View_AllInputs */
 /** @typedef {{}} Effects_Zigbee_EffectInputs */
 /** @typedef {{}} Effects_Zigbee_GroupInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Entity_ActionsInputs */
@@ -6523,7 +6524,7 @@ export const effects_error_rename = /** @type {(inputs: Effects_Error_RenameInpu
 };
 
 export const effects_hive_group = /** @type {(inputs: Effects_Hive_GroupInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Hive effekter`)
+	return /** @type {LocalizedString} */ (`Hive-effekter`)
 };
 
 export const effects_kind = /** @type {(inputs: Effects_KindInputs) => LocalizedString} */ () => {
@@ -6563,7 +6564,7 @@ export const effects_pattern_description = /** @type {(inputs: Effects_Pattern_D
 };
 
 export const effects_picker_description = /** @type {(inputs: Effects_Picker_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Välj en effekt som ska köras på den här enheten.`)
+	return /** @type {LocalizedString} */ (`Välj en effekt att köra.`)
 };
 
 export const effects_picker_title = /** @type {(inputs: Effects_Picker_TitleInputs) => LocalizedString} */ () => {
@@ -6602,18 +6603,16 @@ export const effects_start_failed = /** @type {(inputs: Effects_Start_FailedInpu
 	return /** @type {LocalizedString} */ (`Det gick inte att starta effekten.`)
 };
 
-export const effects_started = /** @type {(inputs: Effects_StartedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Effekten började`)
-};
-
-export const effects_started_devices = /** @type {(inputs: Effects_Started_DevicesInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("sv", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`Effekten började på ${i?.count} enhet`);
-	return /** @type {LocalizedString} */ (`Effekten började på ${i?.count} enheter`)
-	
-};
-
 export const effects_started_partial = /** @type {(inputs: Effects_Started_PartialInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Effekten började på ${i?.confirmed} av ${i?.total} enheter`)
+};
+
+export const effects_stop_failed = /** @type {(inputs: Effects_Stop_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att stoppa effekten.`)
+};
+
+export const effects_stop_named = /** @type {(inputs: Effects_Stop_NamedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Stoppa ${i?.name}`)
 };
 
 export const effects_summary = /** @type {(inputs: Effects_SummaryInputs) => LocalizedString} */ (i) => {const tracksPlural = registry.plural("sv", i?.tracks, {});
@@ -6665,12 +6664,16 @@ export const effects_unsupported_count = /** @type {(inputs: Effects_Unsupported
 	return /** @type {LocalizedString} */ (`${i?.count} utan stöd`)
 };
 
+export const effects_view_all = /** @type {(inputs: Effects_View_AllInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Visa alla (${i?.count})`)
+};
+
 export const effects_zigbee_effect = /** @type {(inputs: Effects_Zigbee_EffectInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zigbee effekt`)
+	return /** @type {LocalizedString} */ (`Enhetseffekt`)
 };
 
 export const effects_zigbee_group = /** @type {(inputs: Effects_Zigbee_GroupInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zigbee effekter`)
+	return /** @type {LocalizedString} */ (`Enhetseffekter`)
 };
 
 export const entity_actions = /** @type {(inputs: Entity_ActionsInputs) => LocalizedString} */ (i) => {

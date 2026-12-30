@@ -6,7 +6,6 @@ import {
   type EffectClip,
   type EffectTrack,
 } from "$lib/gql/graphql";
-import { deviceHasCapability, type Device } from "$lib/stores/devices";
 
 export type ClipKind = "set_on_off" | "set_brightness" | "set_color" | "native_effect";
 
@@ -260,13 +259,6 @@ export function computeRequiredCapabilities(tracks: readonly EditableTrack[]): s
     }
   }
   return out;
-}
-
-export function deviceSupportsCaps(device: Device, caps: readonly string[]): boolean {
-  for (const c of caps) {
-    if (!deviceHasCapability(device, c)) return false;
-  }
-  return true;
 }
 
 export interface EffectValidationError {

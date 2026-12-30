@@ -48,9 +48,8 @@
   import TargetSelectorField from "$lib/components/target-selector-field.svelte";
   import VibePreview from "$lib/components/vibe-preview.svelte";
   import VibeSourcePicker from "$lib/components/vibe-source-picker.svelte";
-  import EffectPickerDrawer, {
-    type EffectPickerSelection,
-  } from "$lib/components/effect-picker-drawer.svelte";
+  import EffectPickerDrawer from "$lib/components/effect-picker-drawer.svelte";
+  import type { EffectPickerSelection } from "$lib/effect-controls";
   import DeviceStateEditor from "$lib/components/graph/device-state-editor.svelte";
   import {
     displayedSceneState,

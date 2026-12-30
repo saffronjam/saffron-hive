@@ -7,6 +7,7 @@
     r: number;
     g: number;
     b: number;
+    oncommit?: () => void;
     onchange: (color: { r: number; g: number; b: number }) => void;
     disabled?: boolean;
     showPreview?: boolean;
@@ -17,6 +18,7 @@
     r,
     g,
     b,
+    oncommit,
     onchange,
     disabled = false,
     showPreview = true,
@@ -215,6 +217,7 @@
   }
 
   function handleWindowUp() {
+    if (pointerDown) oncommit?.();
     pointerDown = false;
     dragging = false;
   }

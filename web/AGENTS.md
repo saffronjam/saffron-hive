@@ -160,18 +160,21 @@ Dark and light mode are supported via Tailwind's `dark:` class variant. The `<ht
 - Use Tailwind's `dark:` variant only when a component needs different styling beyond what the CSS variables provide.
 - Test both themes when adding or modifying components.
 
-## Save actions don't toast
+## Optimistic interactions
 
-An edit page's Save button does not fire `toast.success`. The button's own
-state change — the dirty indicator turning off, or "Saving…" reverting to
-"Save" — is the visual ack. Toasts are reserved for errors and asynchronous
-out-of-band events (a scene drift-deactivating server-side, an alarm
-firing, etc.).
+Trust the user's next action. Reflect choices immediately and keep unrelated
+controls, search fields and alternative choices usable while a request runs.
+Keep progress local to the action. Only disable controls when a real constraint
+prevents their use. Reconcile failures with live state and preserve newer choices
+when earlier requests finish.
 
-Verified pattern: scenes, automations, settings save silently. When you
-add a new edit page, follow that pattern. Delete-and-navigate-away flows
-may toast (the page is gone before the user could read the button), but
-in-place saves do not.
+## Reserve toasts for notifications that need attention
+
+Use toasts for failed requests, alarms and unexpected events that need
+the user's attention. Keep routine saves, refreshes and successful syncs
+silent. Show progress on the button and results in the affected view.
+Device discovery stays silent even when it arrives over a subscription.
+Show discovered devices in the inventory and record them in Activity.
 
 ## Form errors belong to their field
 

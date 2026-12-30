@@ -844,6 +844,11 @@ type ComplexityRoot struct {
 		Name func(childComplexity int) int
 	}
 
+	EffectPlayback struct {
+		EffectID   func(childComplexity int) int
+		NativeName func(childComplexity int) int
+	}
+
 	EffectSetBrightnessClipConfig struct {
 		Value func(childComplexity int) int
 	}
@@ -1199,6 +1204,7 @@ type ComplexityRoot struct {
 	NativeEffectOption struct {
 		ConfirmedDeviceCount   func(childComplexity int) int
 		DisplayName            func(childComplexity int) int
+		EligibleDeviceIds      func(childComplexity int) int
 		Name                   func(childComplexity int) int
 		Source                 func(childComplexity int) int
 		UnsupportedDeviceCount func(childComplexity int) int
@@ -1486,6 +1492,7 @@ type ComplexityRoot struct {
 		DeviceRemoved                func(childComplexity int) int
 		DeviceStateChanged           func(childComplexity int, deviceID *string) int
 		DeviceUpdated                func(childComplexity int) int
+		EffectPlayback               func(childComplexity int, targetType string, targetID string) int
 		EffectStepActivated          func(childComplexity int, runID *string) int
 		GroupsChanged                func(childComplexity int) int
 		GuestChanged                 func(childComplexity int) int
@@ -1898,6 +1905,7 @@ type SubscriptionResolver interface {
 	WebhookDeliveryRecorded(ctx context.Context, endpointID *string) (<-chan *model.WebhookDelivery, error)
 	EffectStepActivated(ctx context.Context, runID *string) (<-chan *model.EffectStepEvent, error)
 	NativeEffectSupportChanged(ctx context.Context) (<-chan *time.Time, error)
+	EffectPlayback(ctx context.Context, targetType string, targetID string) (<-chan *model.EffectPlayback, error)
 	NetworkTopologyUpdated(ctx context.Context, provider *string) (<-chan *model.NetworkTopologyEvent, error)
 	AuditStream(ctx context.Context, filter *model.AuditFilter, after string) (<-chan *model.AuditPage, error)
 	AssistantConversationChanged(ctx context.Context, id string) (<-chan *model.AssistantConversation, error)
@@ -5228,6 +5236,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.EffectNativeEffectClipConfig.Name(childComplexity), true
 
+	case "EffectPlayback.effectId":
+		if e.ComplexityRoot.EffectPlayback.EffectID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EffectPlayback.EffectID(childComplexity), true
+	case "EffectPlayback.nativeName":
+		if e.ComplexityRoot.EffectPlayback.NativeName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EffectPlayback.NativeName(childComplexity), true
+
 	case "EffectSetBrightnessClipConfig.value":
 		if e.ComplexityRoot.EffectSetBrightnessClipConfig.Value == nil {
 			break
@@ -7247,6 +7268,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NativeEffectOption.DisplayName(childComplexity), true
+	case "NativeEffectOption.eligibleDeviceIds":
+		if e.ComplexityRoot.NativeEffectOption.EligibleDeviceIds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NativeEffectOption.EligibleDeviceIds(childComplexity), true
 	case "NativeEffectOption.name":
 		if e.ComplexityRoot.NativeEffectOption.Name == nil {
 			break
@@ -8635,6 +8662,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subscription.DeviceUpdated(childComplexity), true
+	case "Subscription.effectPlayback":
+		if e.ComplexityRoot.Subscription.EffectPlayback == nil {
+			break
+		}
+
+		args, err := ec.field_Subscription_effectPlayback_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Subscription.EffectPlayback(childComplexity, args["targetType"].(string), args["targetId"].(string)), true
 	case "Subscription.effectStepActivated":
 		if e.ComplexityRoot.Subscription.EffectStepActivated == nil {
 			break
@@ -10428,11 +10466,19 @@ type ActiveEffect {
   volatile: Boolean!
 }
 
+"""The current Hive or device effect on a target. Both fields are null while idle."""
+type EffectPlayback {
+  effectId: ID
+  nativeName: String
+}
+
 """A native effect option offered by connected integrations."""
 type NativeEffectOption {
   name: String!
   displayName: String!
   source: String!
+  """Enabled devices advertising the effect, excluding known unsupported devices."""
+  eligibleDeviceIds: [ID!]!
   confirmedDeviceCount: Int!
   untestedDeviceCount: Int!
   unsupportedDeviceCount: Int!
@@ -11975,6 +12021,7 @@ type Subscription {
   """
   effectStepActivated(runId: ID): EffectStepEvent! @auth
   nativeEffectSupportChanged: DateTime! @auth
+  effectPlayback(targetType: String!, targetId: ID!): EffectPlayback! @auth
   """
   Fires after a merged topology snapshot is persisted, so a consumer that
   re-queries on it always reads the new snapshot. When provider is given,
@@ -14452,6 +14499,22 @@ func (ec *executionContext) field_Subscription_deviceStateChanged_args(ctx conte
 		return nil, err
 	}
 	args["deviceId"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Subscription_effectPlayback_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "targetType", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["targetType"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "targetId", ec.unmarshalNID2string)
+	if err != nil {
+		return nil, err
+	}
+	args["targetId"] = arg1
 	return args, nil
 }
 
@@ -31318,6 +31381,64 @@ func (ec *executionContext) fieldContext_EffectNativeEffectClipConfig_name(_ con
 	return fc, nil
 }
 
+func (ec *executionContext) _EffectPlayback_effectId(ctx context.Context, field graphql.CollectedField, obj *model.EffectPlayback) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_EffectPlayback_effectId,
+		func(ctx context.Context) (any, error) {
+			return obj.EffectID, nil
+		},
+		nil,
+		ec.marshalOID2ᚖstring,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_EffectPlayback_effectId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "EffectPlayback",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _EffectPlayback_nativeName(ctx context.Context, field graphql.CollectedField, obj *model.EffectPlayback) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_EffectPlayback_nativeName,
+		func(ctx context.Context) (any, error) {
+			return obj.NativeName, nil
+		},
+		nil,
+		ec.marshalOString2ᚖstring,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_EffectPlayback_nativeName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "EffectPlayback",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _EffectSetBrightnessClipConfig_value(ctx context.Context, field graphql.CollectedField, obj *effect.SetBrightnessClipConfig) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -43018,6 +43139,35 @@ func (ec *executionContext) fieldContext_NativeEffectOption_source(_ context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _NativeEffectOption_eligibleDeviceIds(ctx context.Context, field graphql.CollectedField, obj *model.NativeEffectOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_NativeEffectOption_eligibleDeviceIds,
+		func(ctx context.Context) (any, error) {
+			return obj.EligibleDeviceIds, nil
+		},
+		nil,
+		ec.marshalNID2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_NativeEffectOption_eligibleDeviceIds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "NativeEffectOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _NativeEffectOption_confirmedDeviceCount(ctx context.Context, field graphql.CollectedField, obj *model.NativeEffectOption) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -48396,6 +48546,8 @@ func (ec *executionContext) fieldContext_Query_nativeEffectOptions(_ context.Con
 				return ec.fieldContext_NativeEffectOption_displayName(ctx, field)
 			case "source":
 				return ec.fieldContext_NativeEffectOption_source(ctx, field)
+			case "eligibleDeviceIds":
+				return ec.fieldContext_NativeEffectOption_eligibleDeviceIds(ctx, field)
 			case "confirmedDeviceCount":
 				return ec.fieldContext_NativeEffectOption_confirmedDeviceCount(ctx, field)
 			case "untestedDeviceCount":
@@ -52539,6 +52691,71 @@ func (ec *executionContext) fieldContext_Subscription_nativeEffectSupportChanged
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type DateTime does not have child fields")
 		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subscription_effectPlayback(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
+	return graphql.ResolveFieldStream(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Subscription_effectPlayback,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Subscription().EffectPlayback(ctx, fc.Args["targetType"].(string), fc.Args["targetId"].(string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.EffectPlayback
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.EffectPlayback
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNEffectPlayback2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐEffectPlayback,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Subscription_effectPlayback(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subscription",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "effectId":
+				return ec.fieldContext_EffectPlayback_effectId(ctx, field)
+			case "nativeName":
+				return ec.fieldContext_EffectPlayback_nativeName(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type EffectPlayback", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Subscription_effectPlayback_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -69834,6 +70051,44 @@ func (ec *executionContext) _EffectNativeEffectClipConfig(ctx context.Context, s
 	return out
 }
 
+var effectPlaybackImplementors = []string{"EffectPlayback"}
+
+func (ec *executionContext) _EffectPlayback(ctx context.Context, sel ast.SelectionSet, obj *model.EffectPlayback) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, effectPlaybackImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("EffectPlayback")
+		case "effectId":
+			out.Values[i] = ec._EffectPlayback_effectId(ctx, field, obj)
+		case "nativeName":
+			out.Values[i] = ec._EffectPlayback_nativeName(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var effectSetBrightnessClipConfigImplementors = []string{"EffectSetBrightnessClipConfig"}
 
 func (ec *executionContext) _EffectSetBrightnessClipConfig(ctx context.Context, sel ast.SelectionSet, obj *effect.SetBrightnessClipConfig) graphql.Marshaler {
@@ -72437,6 +72692,11 @@ func (ec *executionContext) _NativeEffectOption(ctx context.Context, sel ast.Sel
 			}
 		case "source":
 			out.Values[i] = ec._NativeEffectOption_source(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "eligibleDeviceIds":
+			out.Values[i] = ec._NativeEffectOption_eligibleDeviceIds(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -75315,6 +75575,8 @@ func (ec *executionContext) _Subscription(ctx context.Context, sel ast.Selection
 		return ec._Subscription_effectStepActivated(ctx, fields[0])
 	case "nativeEffectSupportChanged":
 		return ec._Subscription_nativeEffectSupportChanged(ctx, fields[0])
+	case "effectPlayback":
+		return ec._Subscription_effectPlayback(ctx, fields[0])
 	case "networkTopologyUpdated":
 		return ec._Subscription_networkTopologyUpdated(ctx, fields[0])
 	case "auditStream":
@@ -79018,6 +79280,20 @@ func (ec *executionContext) unmarshalNEffectKind2githubᚗcomᚋsaffronjamᚋsaf
 
 func (ec *executionContext) marshalNEffectKind2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐEffectKind(ctx context.Context, sel ast.SelectionSet, v model.EffectKind) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNEffectPlayback2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐEffectPlayback(ctx context.Context, sel ast.SelectionSet, v model.EffectPlayback) graphql.Marshaler {
+	return ec._EffectPlayback(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNEffectPlayback2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐEffectPlayback(ctx context.Context, sel ast.SelectionSet, v *model.EffectPlayback) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._EffectPlayback(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNEffectStepEvent2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐEffectStepEvent(ctx context.Context, sel ast.SelectionSet, v model.EffectStepEvent) graphql.Marshaler {

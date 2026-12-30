@@ -461,18 +461,19 @@ func TestQueryNativeEffectOptions(t *testing.T) {
 		Capabilities: []device.Capability{{Name: "temperature", Type: "numeric"}},
 	})
 
-	resp := env.query(t, `query { nativeEffectOptions { name displayName confirmedDeviceCount untestedDeviceCount unsupportedDeviceCount } }`, nil)
+	resp := env.query(t, `query { nativeEffectOptions { name displayName eligibleDeviceIds confirmedDeviceCount untestedDeviceCount unsupportedDeviceCount } }`, nil)
 	if len(resp.Errors) > 0 {
 		t.Fatalf("unexpected errors: %v", resp.Errors)
 	}
 
 	var data struct {
 		Options []struct {
-			Name                   string `json:"name"`
-			DisplayName            string `json:"displayName"`
-			ConfirmedDeviceCount   int    `json:"confirmedDeviceCount"`
-			UntestedDeviceCount    int    `json:"untestedDeviceCount"`
-			UnsupportedDeviceCount int    `json:"unsupportedDeviceCount"`
+			EligibleDeviceIDs      []string `json:"eligibleDeviceIds"`
+			Name                   string   `json:"name"`
+			DisplayName            string   `json:"displayName"`
+			ConfirmedDeviceCount   int      `json:"confirmedDeviceCount"`
+			UntestedDeviceCount    int      `json:"untestedDeviceCount"`
+			UnsupportedDeviceCount int      `json:"unsupportedDeviceCount"`
 		} `json:"nativeEffectOptions"`
 	}
 	if err := json.Unmarshal(resp.Data, &data); err != nil {
@@ -482,6 +483,9 @@ func TestQueryNativeEffectOptions(t *testing.T) {
 	byName := make(map[string]int, len(data.Options))
 	displayByName := make(map[string]string, len(data.Options))
 	for _, o := range data.Options {
+		if o.Name == "candle" && (len(o.EligibleDeviceIDs) != 1 || o.EligibleDeviceIDs[0] != "hue") {
+			t.Errorf("candle eligible devices = %v", o.EligibleDeviceIDs)
+		}
 		byName[o.Name] = o.UntestedDeviceCount
 		displayByName[o.Name] = o.DisplayName
 	}
@@ -634,4 +638,45 @@ func TestSubscriptionEffectStepActivated(t *testing.T) {
 			t.Fatalf("timed out waiting for event %d", i)
 		}
 	}
+}
+
+func TestEffectPlaybackTracksTarget(t *testing.T) {
+	runner := newMockEffectRunner(nil)
+	bus := eventbus.NewChannelBus()
+	target := effect.Target{Type: device.TargetRoom, ID: "studio"}
+	if _, err := runner.Start(t.Context(), "sunset", target); err != nil {
+		t.Fatal(err)
+	}
+	sub := &subscriptionResolver{&Resolver{EffectRunner: runner, EventBus: bus}}
+	ch, err := sub.EffectPlayback(t.Context(), "room", target.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(want effect.Playback) {
+		t.Helper()
+		select {
+		case got := <-ch:
+			var result effect.Playback
+			if got.EffectID != nil {
+				result.EffectID = *got.EffectID
+			}
+			if got.NativeName != nil {
+				result.NativeName = *got.NativeName
+			}
+			if result != want {
+				t.Fatalf("playback = %+v, want %+v", result, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("missing playback update")
+		}
+	}
+	check(effect.Playback{EffectID: "sunset"})
+	if _, err := runner.StartNative(t.Context(), "MOVE", target); err != nil {
+		t.Fatal(err)
+	}
+	bus.Publish(eventbus.Event{Type: eventbus.EventEffectStarted, Payload: target})
+	check(effect.Playback{NativeName: "MOVE"})
+	runner.Stop(target)
+	bus.Publish(eventbus.Event{Type: eventbus.EventEffectEnded})
+	check(effect.Playback{})
 }

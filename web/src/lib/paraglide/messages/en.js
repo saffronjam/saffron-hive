@@ -1064,9 +1064,9 @@
 /** @typedef {{}} Effects_Select_EffectInputs */
 /** @typedef {{}} Effects_SourceInputs */
 /** @typedef {{}} Effects_Start_FailedInputs */
-/** @typedef {{}} Effects_StartedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Effects_Started_DevicesInputs */
 /** @typedef {{ confirmed: NonNullable<unknown>, total: NonNullable<unknown> }} Effects_Started_PartialInputs */
+/** @typedef {{}} Effects_Stop_FailedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Effects_Stop_NamedInputs */
 /** @typedef {{ mode: NonNullable<unknown>, tracks: NonNullable<unknown>, clips: NonNullable<unknown> }} Effects_SummaryInputs */
 /** @typedef {{}} Effects_Support_ConfirmedInputs */
 /** @typedef {{}} Effects_Support_UnsupportedInputs */
@@ -1078,6 +1078,7 @@
 /** @typedef {{}} Effects_TitleInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unconfirmed_CountInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unsupported_CountInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Effects_View_AllInputs */
 /** @typedef {{}} Effects_Zigbee_EffectInputs */
 /** @typedef {{}} Effects_Zigbee_GroupInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Entity_ActionsInputs */
@@ -6563,7 +6564,7 @@ export const effects_pattern_description = /** @type {(inputs: Effects_Pattern_D
 };
 
 export const effects_picker_description = /** @type {(inputs: Effects_Picker_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Choose an effect to run on this device.`)
+	return /** @type {LocalizedString} */ (`Choose an effect to run.`)
 };
 
 export const effects_picker_title = /** @type {(inputs: Effects_Picker_TitleInputs) => LocalizedString} */ () => {
@@ -6602,18 +6603,16 @@ export const effects_start_failed = /** @type {(inputs: Effects_Start_FailedInpu
 	return /** @type {LocalizedString} */ (`Could not start the effect.`)
 };
 
-export const effects_started = /** @type {(inputs: Effects_StartedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Effect started`)
-};
-
-export const effects_started_devices = /** @type {(inputs: Effects_Started_DevicesInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("en", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`Effect started on ${i?.count} device`);
-	return /** @type {LocalizedString} */ (`Effect started on ${i?.count} devices`)
-	
-};
-
 export const effects_started_partial = /** @type {(inputs: Effects_Started_PartialInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Effect started on ${i?.confirmed} of ${i?.total} devices`)
+};
+
+export const effects_stop_failed = /** @type {(inputs: Effects_Stop_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Could not stop the effect.`)
+};
+
+export const effects_stop_named = /** @type {(inputs: Effects_Stop_NamedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Stop ${i?.name}`)
 };
 
 export const effects_summary = /** @type {(inputs: Effects_SummaryInputs) => LocalizedString} */ (i) => {const tracksPlural = registry.plural("en", i?.tracks, {});
@@ -6663,6 +6662,10 @@ export const effects_unconfirmed_count = /** @type {(inputs: Effects_Unconfirmed
 
 export const effects_unsupported_count = /** @type {(inputs: Effects_Unsupported_CountInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.count} unsupported`)
+};
+
+export const effects_view_all = /** @type {(inputs: Effects_View_AllInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`View all (${i?.count})`)
 };
 
 export const effects_zigbee_effect = /** @type {(inputs: Effects_Zigbee_EffectInputs) => LocalizedString} */ () => {

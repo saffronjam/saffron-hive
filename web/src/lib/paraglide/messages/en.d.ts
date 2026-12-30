@@ -1062,9 +1062,9 @@ export const effects_select: (inputs: Effects_SelectInputs) => LocalizedString;
 export const effects_select_effect: (inputs: Effects_Select_EffectInputs) => LocalizedString;
 export const effects_source: (inputs: Effects_SourceInputs) => LocalizedString;
 export const effects_start_failed: (inputs: Effects_Start_FailedInputs) => LocalizedString;
-export const effects_started: (inputs: Effects_StartedInputs) => LocalizedString;
-export const effects_started_devices: (inputs: Effects_Started_DevicesInputs) => LocalizedString;
 export const effects_started_partial: (inputs: Effects_Started_PartialInputs) => LocalizedString;
+export const effects_stop_failed: (inputs: Effects_Stop_FailedInputs) => LocalizedString;
+export const effects_stop_named: (inputs: Effects_Stop_NamedInputs) => LocalizedString;
 export const effects_summary: (inputs: Effects_SummaryInputs) => LocalizedString;
 export const effects_support_confirmed: (inputs: Effects_Support_ConfirmedInputs) => LocalizedString;
 export const effects_support_unsupported: (inputs: Effects_Support_UnsupportedInputs) => LocalizedString;
@@ -1076,6 +1076,7 @@ export const effects_timeline_description: (inputs: Effects_Timeline_Description
 export const effects_title: (inputs: Effects_TitleInputs) => LocalizedString;
 export const effects_unconfirmed_count: (inputs: Effects_Unconfirmed_CountInputs) => LocalizedString;
 export const effects_unsupported_count: (inputs: Effects_Unsupported_CountInputs) => LocalizedString;
+export const effects_view_all: (inputs: Effects_View_AllInputs) => LocalizedString;
 export const effects_zigbee_effect: (inputs: Effects_Zigbee_EffectInputs) => LocalizedString;
 export const effects_zigbee_group: (inputs: Effects_Zigbee_GroupInputs) => LocalizedString;
 export const entity_actions: (inputs: Entity_ActionsInputs) => LocalizedString;
@@ -3612,13 +3613,13 @@ export type Effects_SelectInputs = {
 export type Effects_Select_EffectInputs = {};
 export type Effects_SourceInputs = {};
 export type Effects_Start_FailedInputs = {};
-export type Effects_StartedInputs = {};
-export type Effects_Started_DevicesInputs = {
-    count: NonNullable<unknown>;
-};
 export type Effects_Started_PartialInputs = {
     confirmed: NonNullable<unknown>;
     total: NonNullable<unknown>;
+};
+export type Effects_Stop_FailedInputs = {};
+export type Effects_Stop_NamedInputs = {
+    name: NonNullable<unknown>;
 };
 export type Effects_SummaryInputs = {
     mode: NonNullable<unknown>;
@@ -3639,6 +3640,9 @@ export type Effects_Unconfirmed_CountInputs = {
     count: NonNullable<unknown>;
 };
 export type Effects_Unsupported_CountInputs = {
+    count: NonNullable<unknown>;
+};
+export type Effects_View_AllInputs = {
     count: NonNullable<unknown>;
 };
 export type Effects_Zigbee_EffectInputs = {};

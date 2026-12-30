@@ -1,6 +1,10 @@
 <script lang="ts">
   import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card/index.js";
-  import { Slider } from "$lib/components/ui/slider/index.js";
+  import { onDestroy } from "svelte";
+  import { rgbToXy } from "$lib/color";
+  import { throttle, flushThrottle, type Throttle } from "$lib/throttle";
+  import { createConfirmationHold } from "$lib/utils/confirmation-hold";
+  import BulkBrightnessSlider from "./bulk-brightness-slider.svelte";
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
   import { deviceSceneCapabilities, type Device, type DeviceState } from "$lib/stores/devices";
   import { m } from "$lib/i18n/messages";
@@ -22,78 +26,50 @@
 
   let { device, lightState, oncommand }: Props = $props();
 
-  let brightnessTimer: ReturnType<typeof setTimeout> | null = $state(null);
-  let colorTempTimer: ReturnType<typeof setTimeout> | null = $state(null);
-  let colorTimer: ReturnType<typeof setTimeout> | null = $state(null);
-
+  const brightnessHold = createConfirmationHold<number>({ matches: (a, b) => a === b });
   let localBrightness = $state(127);
-  let initialized = $state(false);
-
   $effect(() => {
-    if (!initialized) {
-      localBrightness = lightState.brightness ?? 127;
-      initialized = true;
-    }
+    const value = lightState.brightness;
+    if (value != null && !brightnessHold.shouldSuppress(value)) localBrightness = value;
   });
 
-  $effect(() => {
-    if (!brightnessTimer && lightState.brightness != null) {
-      localBrightness = lightState.brightness;
+  function send(input: CommandInput) {
+    oncommand(lightState.on ? input : { ...input, on: true });
+  }
+
+  function channel() {
+    const timer: Throttle = { lastSent: 0, trailing: null };
+    let pending: CommandInput | undefined;
+    function fire() {
+      if (pending) send(pending);
+      pending = undefined;
     }
-  });
-
-  function autoOn(): { on: true } | Record<string, never> {
-    return lightState.on ? {} : { on: true };
-  }
-
-  function handleBrightnessChange(val: number) {
-    localBrightness = val;
-    if (brightnessTimer) clearTimeout(brightnessTimer);
-    brightnessTimer = setTimeout(() => {
-      brightnessTimer = null;
-      oncommand({ ...autoOn(), brightness: val });
-    }, 200);
-  }
-
-  function handleColorTempChange(val: number) {
-    if (colorTempTimer) clearTimeout(colorTempTimer);
-    colorTempTimer = setTimeout(() => {
-      colorTempTimer = null;
-      oncommand({ ...autoOn(), colorTemp: val });
-    }, 200);
-  }
-
-  function rgbToXy(r: number, g: number, b: number): { x: number; y: number } {
-    let rn = r / 255;
-    let gn = g / 255;
-    let bn = b / 255;
-
-    rn = rn > 0.04045 ? Math.pow((rn + 0.055) / 1.055, 2.4) : rn / 12.92;
-    gn = gn > 0.04045 ? Math.pow((gn + 0.055) / 1.055, 2.4) : gn / 12.92;
-    bn = bn > 0.04045 ? Math.pow((bn + 0.055) / 1.055, 2.4) : bn / 12.92;
-
-    const X = rn * 0.4124 + gn * 0.3576 + bn * 0.1805;
-    const Y = rn * 0.2126 + gn * 0.7152 + bn * 0.0722;
-    const Z = rn * 0.0193 + gn * 0.1192 + bn * 0.9505;
-
-    const sum = X + Y + Z;
-    if (sum === 0) return { x: 0, y: 0 };
+    onDestroy(() => flushThrottle(timer));
     return {
-      x: Math.round((X / sum) * 10000) / 10000,
-      y: Math.round((Y / sum) * 10000) / 10000,
+      change(input: CommandInput) {
+        pending = input;
+        throttle(timer, fire);
+      },
+      commit() {
+        if (!pending) return;
+        flushThrottle(timer);
+        fire();
+      },
     };
   }
 
+  const wheel = channel();
+  const level = channel();
+  onDestroy(() => brightnessHold.reset());
+
+  function handleBrightnessChange(value: number) {
+    brightnessHold.hold(value);
+    localBrightness = value;
+    level.change({ brightness: value });
+  }
+
   function handleColorChange(color: { r: number; g: number; b: number }) {
-    if (colorTimer) clearTimeout(colorTimer);
-    colorTimer = setTimeout(() => {
-      colorTimer = null;
-      const xy = rgbToXy(color.r, color.g, color.b);
-      oncommand({
-        ...autoOn(),
-        color: { ...color, x: xy.x, y: xy.y },
-      });
-    }, 200);
+    wheel.change({ color: { ...color, ...rgbToXy(color.r, color.g, color.b) } });
   }
 
   const brightnessPercent = $derived(Math.round((localBrightness / 254) * 100));
@@ -112,7 +88,7 @@
         </CardHeader>
         <CardContent>
           <LightColorPicker
-            zoneDevice={device}
+            target={{ type: "device", id: device.id, devices: [device] }}
             color={lightState.color ?? null}
             colorTemp={lightState.colorTemp ?? null}
             {hasColor}
@@ -120,7 +96,11 @@
             hasBrightness={lightState.brightness != null}
             brightness={localBrightness}
             oncolorchange={handleColorChange}
-            ontempchange={handleColorTempChange}
+            ontempchange={(colorTemp) => wheel.change({ colorTemp })}
+            oncommit={() => {
+              wheel.commit();
+              level.commit();
+            }}
             onbrightnesschange={handleBrightnessChange}
           />
         </CardContent>
@@ -136,13 +116,10 @@
           </div>
         </CardHeader>
         <CardContent>
-          <Slider
-            type="single"
-            value={localBrightness}
-            min={0}
-            max={254}
-            step={1}
-            onValueChange={handleBrightnessChange}
+          <BulkBrightnessSlider
+            devices={[device]}
+            bind:value={localBrightness}
+            onbrightness={(brightness) => send({ brightness })}
           />
         </CardContent>
       </Card>

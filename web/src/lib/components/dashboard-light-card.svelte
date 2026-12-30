@@ -6,6 +6,7 @@
   import BulkBrightnessSlider from "$lib/components/bulk-brightness-slider.svelte";
   import { Switch } from "$lib/components/ui/switch/index.js";
   import AnimatedIcon from "$lib/components/icons/animated-icon.svelte";
+  import { compatibleEffects } from "$lib/effect-controls";
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
   import DashboardLightCard from "$lib/components/dashboard-light-card.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -139,7 +140,7 @@
   const hasColorTemp = $derived(
     devices.some((d) => d.capabilities.some((c) => c.name === "color_temp")),
   );
-  const hasPicker = $derived(hasColor || hasColorTemp);
+  const hasPicker = $derived(hasColor || hasColorTemp || compatibleEffects(devices).length > 0);
 
   const aggregatedColor = $derived.by((): { r: number; g: number; b: number } | null => {
     const onWithColor = devices.find((d) => d.state?.on && d.state?.color);
@@ -237,7 +238,7 @@
           </PopoverTrigger>
           <PopoverContent class="w-72 p-3" align="start">
             <LightColorPicker
-              zoneDevice={devices.length === 1 ? devices[0] : undefined}
+              target={{ type: isGroup ? "group" : "device", id: entity.id, devices }}
               color={aggregatedColor}
               colorTemp={aggregatedTemp}
               {hasColor}

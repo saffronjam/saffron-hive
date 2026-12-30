@@ -4,10 +4,9 @@
   import { onGraphQLRecovered } from "$lib/graphql/app-recovery";
   import HiveDrawer from "$lib/components/hive-drawer.svelte";
   import type { DrawerGroup } from "$lib/components/hive-drawer";
-  import { toast } from "svelte-sonner";
+  import { runEffect, supportsSavedEffect } from "$lib/effect-controls";
   import { DoorOpen, Group as GroupIcon } from "@lucide/svelte";
   import { deviceIcon, deviceDisplayName, entityDisplayName, groupDisplayName } from "$lib/utils";
-  import { deviceSupportsCaps } from "$lib/effect-editable";
   import {
     resolveTargetDevices,
     type GroupLite,
@@ -21,59 +20,24 @@
     type Device,
   } from "$lib/stores/devices";
   import { effectsStore } from "$lib/stores/effects.svelte";
-  import { isLightControlDevice } from "$lib/stores/devices";
   import { roomsStore } from "$lib/stores/rooms.svelte";
   import { groupsStore } from "$lib/stores/groups.svelte";
-  import { NativeEffectRunStatus, NativeEffectSupportStatus } from "$lib/gql/graphql";
+  import { NativeEffectSupportStatus } from "$lib/gql/graphql";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
-  import { formatList } from "$lib/i18n/format";
   import { localizedNamesStore } from "$lib/stores/localized-names.svelte";
 
   interface BaseProps {
     open: boolean;
     requiredCapabilities?: readonly string[];
     onclose: () => void;
-    onstarted?: () => void;
   }
 
   type Props =
     | (BaseProps & { mode: "timeline"; effectId: string; nativeName?: undefined })
     | (BaseProps & { mode: "native"; nativeName: string; effectId?: undefined });
 
-  let {
-    open,
-    mode,
-    effectId,
-    nativeName,
-    requiredCapabilities = [],
-    onclose,
-    onstarted,
-  }: Props = $props();
-
-  const RUN_EFFECT = graphql(`
-    mutation EffectRunTargetDrawerRunEffect($effectId: ID!, $targetType: String!, $targetId: ID!) {
-      runEffect(effectId: $effectId, targetType: $targetType, targetId: $targetId) {
-        id
-      }
-    }
-  `);
-
-  const RUN_NATIVE_EFFECT = graphql(`
-    mutation EffectRunTargetDrawerRunNativeEffect(
-      $nativeName: String!
-      $targetType: String!
-      $targetId: ID!
-    ) {
-      runNativeEffect(nativeName: $nativeName, targetType: $targetType, targetId: $targetId) {
-        runId
-        devices {
-          deviceId
-          status
-        }
-      }
-    }
-  `);
+  let { open, mode, effectId, nativeName, requiredCapabilities = [], onclose }: Props = $props();
 
   const NATIVE_EFFECT_SUPPORT = graphql(`
     query EffectRunTargetDrawerNativeSupport($name: String!) {
@@ -95,8 +59,7 @@
   const devices = $derived(Object.values($deviceStore).filter(isRuntimeEnabledDevice));
   const groups = $derived(groupsStore.items);
   const rooms = $derived(roomsStore.items);
-  let starting = $state(false);
-  let pendingTarget = $state<{ type: TargetKind; id: string } | null>(null);
+  let pendingTarget = $state.raw<{ type: TargetKind; id: string } | null>(null);
   let supportByDevice = $state<Record<string, NativeEffectSupportStatus>>({});
   let supportRequest = 0;
   const supportUpdates = subscriptionStore({ client, query: NATIVE_EFFECT_SUPPORT_CHANGED });
@@ -161,15 +124,11 @@
     if (mode === "native") {
       return deviceSupportsNativeEffect(device, nativeName!);
     }
-    if (effectId && effectsStore.byId.get(effectId)?.pattern)
-      return (
-        isLightControlDevice(device) &&
-        device.capabilities.some(
-          (c) => c.canSet && ["multizone", "color", "brightness", "color_temp"].includes(c.name),
-        )
-      );
-    if (requiredCapabilities.length === 0) return true;
-    return deviceSupportsCaps(device, requiredCapabilities);
+    return supportsSavedEffect(
+      device,
+      requiredCapabilities,
+      effectId ? effectsStore.byId.get(effectId) : undefined,
+    );
   }
 
   const eligibleDevices = $derived(devices.filter(deviceFilter));
@@ -273,82 +232,19 @@
   });
 
   async function handleSelect(type: TargetKind, id: string) {
-    if (starting) return;
-    starting = true;
-    pendingTarget = { type, id };
+    const target = { type, id };
+    pendingTarget = target;
     try {
-      if (mode === "native") {
-        const result = await client
-          .mutation(RUN_NATIVE_EFFECT, {
-            nativeName: nativeName!,
-            targetType: type,
-            targetId: id,
-          })
-          .toPromise();
-        if (result.error) {
-          console.error(result.error);
-          toast.error(m.effects_start_failed({}, locale.messageOptions()));
-          return;
-        }
-        const devices = result.data?.runNativeEffect.devices ?? [];
-        const confirmed = devices.filter(
-          (device) => device.status === NativeEffectRunStatus.Confirmed,
-        ).length;
-        const unsupported = devices.filter(
-          (device) => device.status === NativeEffectRunStatus.Unsupported,
-        ).length;
-        const unconfirmed = devices.filter(
-          (device) => device.status === NativeEffectRunStatus.Unconfirmed,
-        ).length;
-        if (confirmed === devices.length && devices.length > 0) {
-          toast.success(m.effects_started_devices({ count: confirmed }, locale.messageOptions()));
-        } else if (confirmed > 0) {
-          const details = [
-            unsupported > 0
-              ? m.effects_unsupported_count({ count: unsupported }, locale.messageOptions())
-              : "",
-            unconfirmed > 0
-              ? m.effects_unconfirmed_count({ count: unconfirmed }, locale.messageOptions())
-              : "",
-          ].filter(Boolean);
-          toast.warning(
-            m.effects_started_partial(
-              { confirmed, total: devices.length },
-              locale.messageOptions(),
-            ),
-            { description: formatList(details) },
-          );
-        } else if (unsupported === devices.length && devices.length > 0) {
-          toast.error(m.effects_target_unsupported({}, locale.messageOptions()));
-        } else {
-          toast.warning(m.effects_no_confirmation({}, locale.messageOptions()), {
-            description:
-              unsupported > 0
-                ? m.effects_unsupported_count({ count: unsupported }, locale.messageOptions())
-                : undefined,
-          });
-        }
-        void loadNativeSupport();
-      } else {
-        const result = await client
-          .mutation(RUN_EFFECT, {
-            effectId: effectId!,
-            targetType: type,
-            targetId: id,
-          })
-          .toPromise();
-        if (result.error) {
-          console.error(result.error);
-          toast.error(m.effects_start_failed({}, locale.messageOptions()));
-          return;
-        }
-        toast.success(m.effects_started({}, locale.messageOptions()));
-      }
-      drawerOpen = false;
-      onstarted?.();
+      const selection =
+        mode === "native"
+          ? { kind: "native" as const, nativeName: nativeName! }
+          : { kind: "timeline" as const, effectId: effectId! };
+      const started = await runEffect(client, target, selection);
+      if (pendingTarget !== target) return;
+      if (started) drawerOpen = false;
+      if (mode === "native" && drawerOpen) void loadNativeSupport();
     } finally {
-      starting = false;
-      pendingTarget = null;
+      if (pendingTarget === target) pendingTarget = null;
     }
   }
 </script>
@@ -358,7 +254,6 @@
   title={m.effects_run({}, locale.messageOptions())}
   description={m.effects_run_description({}, locale.messageOptions())}
   groups={drawerGroups}
-  disabled={starting}
   pendingItem={pendingTarget}
   hapticOnSelect="execute"
   onselect={handleSelect}

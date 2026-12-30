@@ -3,9 +3,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { measureMount } from "$lib/perf";
-  import { getContextClient, queryStore, subscriptionStore } from "@urql/svelte";
-  import { graphql } from "$lib/gql";
-  import { onGraphQLRecovered } from "$lib/graphql/app-recovery";
+  import { getContextClient } from "@urql/svelte";
   import { prefetchDetail } from "$lib/prefetch-detail";
   import { effectsStore, type Effect as StoredEffect } from "$lib/stores/effects.svelte";
   import { matchesEffectFilter } from "$lib/effect-search";
@@ -98,41 +96,9 @@
     nativeName: string;
   }
 
-  const NATIVE_OPTIONS_QUERY = graphql(`
-    query EffectsPageNativeOptions {
-      nativeEffectOptions {
-        name
-        displayName
-        source
-        confirmedDeviceCount
-        untestedDeviceCount
-        unsupportedDeviceCount
-      }
-    }
-  `);
-  const NATIVE_SUPPORT_CHANGED = graphql(`
-    subscription EffectsPageNativeSupportChanged {
-      nativeEffectSupportChanged
-    }
-  `);
-
   const clientRef = getContextClient();
   const effects = $derived(effectsStore.items);
-  const nativeOptionsQuery = queryStore({ client: clientRef, query: NATIVE_OPTIONS_QUERY });
-  const nativeSupportUpdates = subscriptionStore({
-    client: clientRef,
-    query: NATIVE_SUPPORT_CHANGED,
-  });
-  const nativeOptions = $derived<NativeOption[]>(
-    $nativeOptionsQuery.data?.nativeEffectOptions ?? [],
-  );
-  $effect(() => {
-    if (!$nativeSupportUpdates.data?.nativeEffectSupportChanged) return;
-    nativeOptionsQuery.reexecute({ requestPolicy: "network-only" });
-  });
-  onGraphQLRecovered(() => {
-    nativeOptionsQuery.reexecute({ requestPolicy: "network-only" });
-  });
+  const nativeOptions = $derived<NativeOption[]>(effectsStore.nativeOptions);
   let createDialogOpen = $state(false);
   import { defaultPattern, patternLabel, frame, stripBackground } from "$lib/pattern";
   let newKind = $state<EffectKind>(EffectKind.Timeline);
@@ -624,7 +590,6 @@
         nativeName={runDrawer.nativeName}
         requiredCapabilities={runDrawer.requiredCapabilities}
         onclose={() => (runDrawer = null)}
-        onstarted={() => nativeOptionsQuery.reexecute({ requestPolicy: "network-only" })}
       />
     {/if}
   {/if}

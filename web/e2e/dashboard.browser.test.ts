@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { graphql } from "$lib/gql";
-import { SceneLightOverrideKind, SceneTargetType } from "$lib/gql/graphql";
+import {
+  EffectKind,
+  EffectsStoreCreateDocument,
+  EffectsStoreDeleteDocument,
+  SceneLightOverrideKind,
+  SceneTargetType,
+} from "$lib/gql/graphql";
 import { getContext, publishDeviceState } from "./setup.js";
 
 const CREATE_ROOM = graphql(`
@@ -313,7 +319,7 @@ describe("adaptive dashboard", () => {
     await navigator().getByRole("button", { name: "Workspace room 02", exact: true }).click();
     await page.goBack();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/rooms");
-    expect(await page.locator("[data-dashboard-workstation]").count()).toBe(0);
+    await page.locator("[data-dashboard-workstation]").waitFor({ state: "detached" });
     expect(errors).toEqual([]);
   });
 
@@ -359,5 +365,80 @@ describe("adaptive dashboard", () => {
     await expect.poll(() => slider.getAttribute("aria-valuenow")).toBe("170");
     expect(await toggle.getAttribute("aria-checked")).toBe("true");
     expect(errors).toEqual([]);
+  });
+
+  it("runs a fifth effect from search and keeps its stop control visible for each target", async () => {
+    const { graphqlClient, appUrl } = getContext();
+    const ids: string[] = [];
+    try {
+      for (let index = 1; index <= 5; index++) {
+        const result = await graphqlClient
+          .mutation(EffectsStoreCreateDocument, {
+            input: {
+              name: `Dashboard pattern ${index}`,
+              kind: EffectKind.Pattern,
+              loop: false,
+              durationMs: 0,
+              tracks: [],
+              pattern: {
+                motion: "flow",
+                arrangement: "path",
+                angle: 0,
+                reverse: false,
+                mirror: false,
+                repeat: 1,
+                speed: 12,
+                width: 0.25,
+                brightness: 1,
+                stops: [
+                  { position: 0, color: "#ff3814", brightness: 1 },
+                  { position: 1, color: "#6128ff", brightness: 1 },
+                ],
+              },
+            },
+          })
+          .toPromise();
+        if (!result.data || result.error) throw result.error ?? new Error("Missing pattern");
+        ids.push(result.data.createEffect.id);
+      }
+      await page.goto(appUrl, { waitUntil: "domcontentloaded" });
+      await navigator()
+        .getByRole("button", { name: /Workspace room 01/ })
+        .click();
+      const picker = page.locator('[data-slot="popover-content"]');
+      for (const [name, type, id] of [
+        ["Adjust Living Room Light", "device", lightId],
+        ["Adjust Workspace room 01 color", "room", roomIds[0]],
+      ]) {
+        await panel().getByRole("button", { name, exact: true }).click();
+        await picker.getByRole("button", { name: "Effects", exact: true }).click();
+        await picker.getByRole("button", { name: /View all/ }).waitFor();
+        expect(await picker.getByRole("button", { name: /Dashboard pattern/ }).count()).toBe(4);
+        await picker.getByRole("button", { name: /View all/ }).click();
+        const drawer = page.getByRole("dialog");
+        await drawer.getByPlaceholder(/Search/).fill("pattern 5");
+        const run = page.waitForRequest(
+          (req) =>
+            req.method() === "POST" &&
+            req.url().endsWith("/graphql") &&
+            req.postDataJSON().operationName === "RunEffect",
+        );
+        await drawer.getByText("Dashboard pattern 5", { exact: true }).click();
+        expect((await run).postDataJSON().variables).toEqual({
+          effectId: ids[4],
+          targetType: type,
+          targetId: id,
+        });
+        const stop = picker.getByRole("button", { name: "Stop Dashboard pattern 5" });
+        await stop.click();
+        await stop.waitFor({ state: "hidden" });
+        await page.keyboard.press("Escape");
+        await picker.waitFor({ state: "hidden" });
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      for (const id of ids)
+        await graphqlClient.mutation(EffectsStoreDeleteDocument, { id }).toPromise();
+    }
   });
 });

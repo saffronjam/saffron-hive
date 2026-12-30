@@ -1723,6 +1723,7 @@ func (m *mockReloader) FireTrigger(_ context.Context, automationID, nodeID strin
 type mockEffectRunner struct {
 	mu               sync.Mutex
 	store            *mockStore
+	playback         map[effect.Target]effect.Playback
 	startCalls       []effectStartCall
 	startNativeCalls []effectStartNativeCall
 	stopCalls        []effect.Target
@@ -1741,7 +1742,7 @@ type effectStartNativeCall struct {
 }
 
 func newMockEffectRunner(st *mockStore) *mockEffectRunner {
-	return &mockEffectRunner{store: st}
+	return &mockEffectRunner{store: st, playback: make(map[effect.Target]effect.Playback)}
 }
 
 func (m *mockEffectRunner) Start(_ context.Context, effectID string, target effect.Target) (effect.ActiveEffectRecord, error) {
@@ -1752,6 +1753,7 @@ func (m *mockEffectRunner) Start(_ context.Context, effectID string, target effe
 	}
 	m.runIDSeq++
 	runID := fmt.Sprintf("run-%d", m.runIDSeq)
+	m.playback[target] = effect.Playback{EffectID: effectID}
 	m.startCalls = append(m.startCalls, effectStartCall{effectID: effectID, target: target})
 	row := effect.ActiveEffectRecord{
 		ID:         runID,
@@ -1774,13 +1776,22 @@ func (m *mockEffectRunner) StartNative(_ context.Context, nativeName string, tar
 	}
 	m.runIDSeq++
 	runID := fmt.Sprintf("run-%d", m.runIDSeq)
+	m.playback[target] = effect.Playback{NativeName: nativeName}
 	m.startNativeCalls = append(m.startNativeCalls, effectStartNativeCall{nativeName: nativeName, target: target})
 	return runID, nil
 }
 
-func (m *mockEffectRunner) Stop(target effect.Target) bool {
+func (m *mockEffectRunner) Playback(target effect.Target) effect.Playback {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.playback[target]
+}
+
+func (m *mockEffectRunner) Stop(target effect.Target) bool {
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.playback, target)
 	m.stopCalls = append(m.stopCalls, target)
 	if m.store != nil {
 		m.store.mu.Lock()

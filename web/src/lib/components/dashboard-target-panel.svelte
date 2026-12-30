@@ -18,6 +18,7 @@
   import DashboardLightCard from "$lib/components/dashboard-light-card.svelte";
   import DashboardApplianceCard from "$lib/components/dashboard-appliance-card.svelte";
   import AnimatedIcon from "$lib/components/icons/animated-icon.svelte";
+  import { compatibleEffects } from "$lib/effect-controls";
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
   import { Clapperboard, DoorOpen, House, Lightbulb, Group as GroupIcon } from "@lucide/svelte";
@@ -162,7 +163,9 @@
   const roomHasColorTemp = $derived(
     lightDevices.some((d) => d.capabilities.some((c) => c.name === "color_temp")),
   );
-  const roomHasPicker = $derived(roomHasColor || roomHasColorTemp);
+  const roomHasPicker = $derived(
+    roomHasColor || roomHasColorTemp || (room && compatibleEffects(lightDevices).length > 0),
+  );
 
   const roomAggregatedColor = $derived.by((): { r: number; g: number; b: number } | null => {
     const onWithColor = lightDevices.find((d) => d.state?.on && d.state?.color);
@@ -412,6 +415,7 @@
             </PopoverTrigger>
             <PopoverContent class="w-72 p-3" align="start">
               <LightColorPicker
+                target={room ? { type: "room", id: room.id, devices: lightDevices } : undefined}
                 color={roomAggregatedColor}
                 colorTemp={roomAggregatedTemp}
                 hasColor={roomHasColor}

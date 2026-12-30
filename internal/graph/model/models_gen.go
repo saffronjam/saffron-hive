@@ -1038,6 +1038,12 @@ type EffectClipInput struct {
 	Config          *effect.ClipConfig         `json:"config"`
 }
 
+// The current Hive or device effect on a target. Both fields are null while idle.
+type EffectPlayback struct {
+	EffectID   *string `json:"effectId,omitempty"`
+	NativeName *string `json:"nativeName,omitempty"`
+}
+
 // Clip boundary marker emitted by the runner. active=true on enter,
 // active=false on exit. runId identifies the in-flight run instance.
 // stepIndex is the clip's ordinal in the iteration's flat sorted-by-startMs
@@ -1409,12 +1415,14 @@ type NativeEffectDeviceSupport struct {
 
 // A native effect option offered by connected integrations.
 type NativeEffectOption struct {
-	Name                   string `json:"name"`
-	DisplayName            string `json:"displayName"`
-	Source                 string `json:"source"`
-	ConfirmedDeviceCount   int    `json:"confirmedDeviceCount"`
-	UntestedDeviceCount    int    `json:"untestedDeviceCount"`
-	UnsupportedDeviceCount int    `json:"unsupportedDeviceCount"`
+	Name        string `json:"name"`
+	DisplayName string `json:"displayName"`
+	Source      string `json:"source"`
+	// Enabled devices advertising the effect, excluding known unsupported devices.
+	EligibleDeviceIds      []string `json:"eligibleDeviceIds"`
+	ConfirmedDeviceCount   int      `json:"confirmedDeviceCount"`
+	UntestedDeviceCount    int      `json:"untestedDeviceCount"`
+	UnsupportedDeviceCount int      `json:"unsupportedDeviceCount"`
 }
 
 type NativeEffectRunResult struct {

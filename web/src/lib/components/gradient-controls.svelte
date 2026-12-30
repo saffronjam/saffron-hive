@@ -9,7 +9,7 @@
   import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { effectsStore } from "$lib/stores/effects.svelte";
   import { auth } from "$lib/stores/auth.svelte";
-  import { capturedPattern, defaultPattern, frame, gradients, stripBackground } from "$lib/pattern";
+  import { capturedPattern, defaultPattern, frame, gradients } from "$lib/pattern";
   import PatternEditor from "./pattern-editor.svelte";
   import { Dialog, DialogContent, DialogTitle, DialogFooter } from "./ui/dialog/index.js";
   import { Button } from "./ui/button/index.js";
@@ -26,7 +26,7 @@
   function fail(e: unknown) {
     toast.error(graphqlErrorMessage(e, m.common_error_generic({}, opts)));
   }
-  async function apply(p: PatternInput, effectId?: string) {
+  async function apply(p: PatternInput) {
     const colors = frame(p, count);
     const editing = open;
     if (editing) busy = true;
@@ -34,30 +34,19 @@
       await controlIntents.zones(
         device,
         colors,
-        !!effectId && p.motion !== "static",
+        false,
         async () => {
-          const result = effectId
-            ? await client.mutation(
-                graphql(`
-                  mutation StartPattern($effectId: ID!, $targetId: ID!) {
-                    runEffect(effectId: $effectId, targetType: "device", targetId: $targetId) {
-                      id
-                    }
-                  }
-                `),
-                { effectId, targetId: device.id },
-              )
-            : await client.mutation(
-                graphql(`
-                  mutation SetGradient($target: CommandTargetInput!, $state: DeviceStateInput!) {
-                    setTargetState(target: $target, state: $state)
-                  }
-                `),
-                {
-                  target: { type: CommandTargetType.Device, id: device.id },
-                  state: { on: true, zones: colors, transition: 0.5 },
-                },
-              );
+          const result = await client.mutation(
+            graphql(`
+              mutation SetGradient($target: CommandTargetInput!, $state: DeviceStateInput!) {
+                setTargetState(target: $target, state: $state)
+              }
+            `),
+            {
+              target: { type: CommandTargetType.Device, id: device.id },
+              state: { on: true, zones: colors, transition: 0.5 },
+            },
+          );
           if (result.error) fail(result.error);
           else if (editing) open = false;
           return result;
@@ -112,23 +101,6 @@
         onclick={() => apply(defaultPattern(colors))}
       ></button>{/each}
   </div>
-  {#if !auth.isGuest()}
-    <div class="flex flex-wrap gap-1">
-      {#each effectsStore.items as effect}{#if effect.pattern}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onclick={() => apply(effect.pattern!, effect.id)}
-            ><span
-              class="h-3 w-6 rounded-full"
-              style:background={stripBackground(frame(effect.pattern, 16))}
-            ></span>{effect.name}</Button
-          >
-        {/if}{/each}
-    </div>
-  {/if}
 </section>
 <Dialog bind:open>
   <DialogContent
