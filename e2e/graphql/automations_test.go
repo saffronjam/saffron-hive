@@ -458,10 +458,14 @@ func TestAutomations_DisableStopsFiring(t *testing.T) {
 	if err != nil {
 		t.Fatalf("find device: %v", err)
 	}
+	sensorID, err := queryDeviceIDByName("Outdoor Sensor")
+	if err != nil {
+		t.Fatalf("find sensor: %v", err)
+	}
 
 	triggerConfig, _ := json.Marshal(map[string]string{
 		"event_type":  "device.state_changed",
-		"filter_expr": "true",
+		"filter_expr": fmt.Sprintf(`trigger.device_id == %q`, sensorID),
 	})
 	actionConfig, _ := json.Marshal(map[string]string{
 		"action_type": "set_device_state",
