@@ -41,6 +41,11 @@ export function createEditorRefresh<T>(options: {
     get conflict() {
       return conflict;
     },
+    async load() {
+      const value = await options.read();
+      options.apply(value);
+      accept(value);
+    },
     accept,
     refresh,
   };

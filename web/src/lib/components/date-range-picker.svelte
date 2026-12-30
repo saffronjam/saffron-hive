@@ -5,6 +5,7 @@
   import { Calendar as CalendarIcon } from "@lucide/svelte";
   import { RangeCalendar } from "$lib/components/ui/range-calendar/index.js";
   import { DateFormatter, getLocalTimeZone, today, type DateValue } from "@internationalized/date";
+  import { IsMobile } from "$lib/hooks/is-mobile.svelte.js";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
 
@@ -17,6 +18,7 @@
 
   let { from = $bindable(), to = $bindable(), presets = true, compact = false }: Props = $props();
 
+  const isMobile = new IsMobile();
   const df = $derived(new DateFormatter(locale.intlLocale, { dateStyle: "medium" }));
   const tf = $derived(new DateFormatter(locale.intlLocale, { timeStyle: "short" }));
   const tz = getLocalTimeZone();
@@ -84,17 +86,23 @@
         {...props}
         class={"w-full max-w-full " +
           (compact ? "sm:w-[25rem]" : "sm:w-[26rem]") +
-          " justify-start gap-2 font-normal"}
+          " h-auto min-h-8 justify-start gap-2 py-1.5 text-left font-normal whitespace-normal"}
       >
         <CalendarIcon class="size-4 shrink-0 opacity-70" />
-        <span class="truncate">{label}</span>
+        <span class="text-balance">{label}</span>
       </Button>
     {/snippet}
   </PopoverTrigger>
-  <PopoverContent class="w-auto p-0" align="end">
-    <div class="flex">
+  <PopoverContent
+    class="w-80 max-w-[calc(100vw-1rem)] max-h-(--bits-popover-content-available-height) overflow-y-auto p-0 md:w-auto"
+    align="end"
+    collisionPadding={8}
+  >
+    <div class="flex flex-col md:flex-row">
       {#if presets}
-        <div class="flex flex-col gap-1 border-r p-2 text-sm">
+        <div
+          class="flex flex-wrap gap-1 border-b p-2 text-sm md:flex-col md:flex-nowrap md:border-r md:border-b-0"
+        >
           <Button variant="ghost" size="sm" class="justify-start" onclick={() => setRangeHours(1)}>
             {m.shared_date_last_hour({}, locale.messageOptions())}
           </Button>
@@ -132,28 +140,32 @@
           bind:value
           locale={locale.intlLocale}
           onValueChange={pushOutput}
-          numberOfMonths={2}
+          numberOfMonths={isMobile.current ? 1 : 2}
           maxValue={today(tz)}
         />
-        <div class="flex items-center gap-2 border-t pt-2">
-          <span class="text-xs text-muted-foreground">
-            {m.shared_date_start({}, locale.messageOptions())}
-          </span>
-          <Input
-            type="time"
-            bind:value={startTime}
-            oninput={pushOutput}
-            class="h-8 w-[6.5rem] appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-          />
-          <span class="ml-2 text-xs text-muted-foreground">
-            {m.shared_date_end({}, locale.messageOptions())}
-          </span>
-          <Input
-            type="time"
-            bind:value={endTime}
-            oninput={pushOutput}
-            class="h-8 w-[6.5rem] appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-          />
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+          <label class="flex items-center gap-2">
+            <span class="text-xs text-muted-foreground">
+              {m.shared_date_start({}, locale.messageOptions())}
+            </span>
+            <Input
+              type="time"
+              bind:value={startTime}
+              oninput={pushOutput}
+              class="h-8 w-[6.5rem] appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+            />
+          </label>
+          <label class="flex items-center gap-2">
+            <span class="text-xs text-muted-foreground">
+              {m.shared_date_end({}, locale.messageOptions())}
+            </span>
+            <Input
+              type="time"
+              bind:value={endTime}
+              oninput={pushOutput}
+              class="h-8 w-[6.5rem] appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+            />
+          </label>
         </div>
       </div>
     </div>

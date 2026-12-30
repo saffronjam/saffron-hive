@@ -110,6 +110,7 @@
       fill="var(--foreground)"
       stroke="var(--card)"
       stroke-width="2"
-      vector-effect="non-scaling-stroke"><title>{m.cleaning_map_dock()}</title></rect
-    >{/if}
+      vector-effect="non-scaling-stroke"
+      aria-label={m.cleaning_map_dock()}
+    />{/if}
 </g>

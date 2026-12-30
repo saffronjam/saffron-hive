@@ -43,7 +43,7 @@
   icon={Zap}
   title={m.automation_node_trigger({}, locale.messageOptions())}
   summary={summary.text}
-  invalid={summary.invalid}
+  invalid={!editor.deferValidation(id) && summary.invalid}
   activated={data.activated}
   active={editor.isActive(id)}
   align="right"

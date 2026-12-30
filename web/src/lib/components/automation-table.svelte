@@ -173,6 +173,7 @@
     {#snippet leading()}
       <Switch
         checked={a.enabled}
+        disabled={!a.enabled && a.nodes.length === 0}
         onCheckedChange={(checked) => ontoggle(a, checked)}
         aria-label={a.enabled
           ? m.automations_disable(

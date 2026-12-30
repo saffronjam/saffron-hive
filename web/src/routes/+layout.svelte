@@ -14,6 +14,7 @@
   import { Toaster } from "$lib/components/ui/sonner/index.js";
   import SmoothButton from "$lib/components/smooth-button.svelte";
   import SaveButton from "$lib/components/save-button.svelte";
+  import { Separator } from "$lib/components/ui/separator/index.js";
   import ViewToggle from "$lib/components/view-toggle.svelte";
   import { setContextClient } from "@urql/svelte";
   import { createGraphQLConnection } from "$lib/graphql/client";
@@ -39,6 +40,7 @@
   import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { onMount, onDestroy, type Component } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
+  import { dismissPopovers } from "$lib/popover-guard";
   import { afterNavigate, goto, onNavigate } from "$app/navigation";
   import DashboardPage from "$lib/components/dashboard-page.svelte";
   import GuestSessionGuard from "$lib/components/guest-session-guard.svelte";
@@ -171,7 +173,11 @@
         ? { userId: auth.user.id, x: window.scrollX, y: window.scrollY }
         : null;
     }
-    if (from?.url.pathname !== to?.url.pathname) pageHeader.reset();
+    const routeChanged = from?.url.pathname !== to?.url.pathname;
+    if (routeChanged || from?.url.searchParams.get("edit") !== to?.url.searchParams.get("edit")) {
+      dismissPopovers();
+    }
+    if (routeChanged) pageHeader.reset();
   });
 
   async function gate() {
@@ -474,7 +480,13 @@
                   onchange={pageHeader.viewToggle.onchange}
                 />
               {/if}
-              {#each pageHeader.actions as action (action.label)}
+              {#each pageHeader.actions as action, index (action.label)}
+                {#if pageHeader.separatesActions(index)}
+                  <Separator
+                    orientation="vertical"
+                    class="mx-1 bg-foreground/25 data-[orientation=vertical]:h-5 md:mx-2"
+                  />
+                {/if}
                 {#if action.saving !== undefined}
                   <SaveButton
                     saving={action.saving}

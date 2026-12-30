@@ -53,3 +53,60 @@ describe("integration availability", () => {
     },
   );
 });
+
+describe("integration deletion", () => {
+  async function openDeletion(provider: string, deviceCount: number) {
+    const mock = createMockClient();
+    mock.queueResult({
+      data: {
+        integrations: [
+          {
+            provider,
+            name: provider,
+            configured: true,
+            enabled: true,
+            connected: true,
+            deviceCount,
+          },
+        ],
+      },
+    });
+    instance = mount(IntegrationsPage, {
+      target: host,
+      context: new Map([["$$_urql", mock.client]]),
+    });
+    const trigger = await vi.waitFor(() => {
+      flushSync();
+      const actions = host.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]');
+      expect(actions).not.toBeNull();
+      return actions!;
+    });
+    trigger.click();
+    flushSync();
+    const item = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+      (el) => el.textContent?.trim() === "Delete integration",
+    );
+    item!.click();
+    flushSync();
+    return { mock, dialog: document.querySelector<HTMLElement>('[role="dialog"]')! };
+  }
+
+  it("explains the loss of the Assistant without offering device removal", async () => {
+    const { dialog } = await openDeletion("claude", 0);
+    expect(dialog.textContent).toContain("Assistant");
+    expect(dialog.querySelector('[role="switch"]')).toBeNull();
+  });
+
+  it("keeps devices by default and waits for confirmation when removal is selected", async () => {
+    const { dialog, mock } = await openDeletion("tuya", 2);
+    const toggle = dialog.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(dialog.textContent).toContain("keep their history");
+    toggle.click();
+    flushSync();
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(dialog.textContent).toContain("delete their settings and history");
+    expect(dialog.textContent).toContain("Continue");
+    expect(mock.mutations).toHaveLength(0);
+  });
+});

@@ -35,7 +35,7 @@ Event types (see `internal/eventbus/eventbus.go` for the authoritative list):
   adapter-owned field changed (friendly name, type, capabilities); persistence
   refreshes those columns. Adapters compare `device.AdapterFingerprint` across
   syncs so an unchanged re-report publishes nothing
-- `device.updated` — a device's user-owned metadata (name override, icon, roles, disabled, deleted) changed; carries the updated device so caches (in-memory store) refresh those fields. Never published by an adapter — that is what `device.synced` is for
+- `device.updated` — a device's user-owned metadata (name override, icon, roles, disabled, detached) changed; carries the updated device so caches (in-memory store) refresh those fields. Never published by an adapter — that is what `device.synced` is for
 - `command.requested` — the output controller accepted desired device state
 - `command.dispatched` / `command.confirmed` / `command.failed` — physical-write delivery lifecycle
 - `configuration.requested` — user or automation wants to write device settings
@@ -82,11 +82,7 @@ genuinely different types and the lifecycles diverge (subscribe-and-stream vs
 poll-and-sync). Add the third entry to the `Integrations` resolver before
 reaching for an abstraction.
 
-Deleting an integration removes its config and stops its adapter. Whether it also
-purges devices depends on whether the provider's device ids are stable: Zigbee
-ids are IEEE addresses, so its devices are kept and reconnecting restores them
-with names, icons, rooms and scene references intact. Tuya re-derives ids on each
-sync, so its devices are purged.
+Integrations that supply devices keep a discovery inventory. Auto-add applies to first sightings. Explicit removal excludes a device across rediscovery, purges its Hive configuration and history, and preserves the physical pairing. Deleting the integration can instead keep devices detached and disabled. Reconnecting the matching provider identity clears detached and leaves the device disabled.
 
 Secrets are never returned in the clear. Read resolvers substitute
 `redactedPasswordSentinel`, and update mutations accept that sentinel back as
@@ -115,12 +111,7 @@ belongs to — but it leaves every path that commands or watches it. Structural
 resolution filters it, the output controller rejects it, and provider actuators
 check it again at the protocol boundary.
 
-`deleted` is user-owned and acts as Hive-local deletion. It also disables the
-device, hides it from Hive surfaces except the direct detail page and the
-opt-in `Deleted: Yes` device-list filter, and preserves all references and
-history. Restoring clears `deleted` while leaving `disabled` set so the user
-must enable the device separately. Runtime command paths treat either flag as
-disabled.
+`detached` marks a kept device whose integration was disconnected. It is disabled until reconnected and explicitly enabled.
 
 A fourth flag, `seen`, is false from discovery until the user opens the device
 list, which is what marks a device as new in the UI. Like `disabled` and the
@@ -252,6 +243,8 @@ External vendor applications may be needed for initial device setup. Supported d
 ### Reuse first
 - Before writing a new function, component, or store, search for an existing one. Generic stores live under `web/src/lib/stores/`, shared utilities directly under `web/src/lib/`, shared UI under `web/src/lib/components/`.
 - Concrete examples — reuse these, do **not** re-implement:
+  - **Search bars** — prefer `HiveSearchbar` (`web/src/lib/components/hive-searchbar.svelte`) wherever possible, including text-only searches. Use its filter chips for structured filters. Reserve plain search inputs for cases the shared component cannot support.
+  - **Dropdowns** — use Hive’s shared `Select`, `SelectTrigger`, `SelectContent` and `SelectItem` from `web/src/lib/components/ui/select/` for fixed choices. Avoid native `<select>` menus. Give optional choices a clear label for the empty state.
   - **Brightness slider** with anti-flicker (1500 ms interacting cooldown) + 250 ms throttle + trailing edge: `web/src/lib/components/bulk-brightness-slider.svelte`. Pass a single-element `devices` list for per-device control. Never write a raw `<Slider>` over `setTargetState` for brightness.
   - **Throttle** any user-driven mutation through the shared helper at `web/src/lib/throttle.ts` (`throttle`, `flushThrottle`, `Throttle` interface). Drag-release paths use `flushThrottle` + an immediate commit so the device ends at the released value, not the second-to-last sample.
   - **Card layout** (icon + name + actions + footer + tint): `web/src/lib/components/entity-card.svelte`. Has `iconArea` snippet for custom icon controls, `dragOpts` for press-and-drag, `brightnessFill` for horizontal fill mode.
@@ -259,7 +252,7 @@ External vendor applications may be needed for initial device setup. Supported d
   - **Press-and-drag** to set a numeric value: `web/src/lib/actions/brightness-drag.ts` (Svelte action). Wire it on EntityCard via the `dragOpts` prop.
   - **Colour / temp picker**: `web/src/lib/components/light-color-picker.svelte`. `hasColor` / `hasColorTemp` / `hasBrightness` come from `capabilityUnion()` in `web/src/lib/target-resolve.ts`.
   - **Group / room → device fan-out**: `web/src/lib/group-commands.ts` (`commitGroupBrightness`, `commitGroupToggle`, `commitGroupColor`, `commitGroupTemp`, `flattenGroupDevices`).
-  - **Resolve a scene/group/room target to its device list**: `resolveTargetDevices` in `web/src/lib/target-resolve.ts`. It excludes runtime-disabled devices by default (matching `store.ResolveTargetDeviceIDs`); editor surfaces that render a disabled member greyed pass `{ includeDisabled: true }`. Deleted devices remain hidden in both modes.
+  - **Resolve a scene/group/room target to its device list**: `resolveTargetDevices` in `web/src/lib/target-resolve.ts`. It excludes runtime-disabled devices by default (matching `store.ResolveTargetDeviceIDs`); editor surfaces that render a disabled member greyed pass `{ includeDisabled: true }`. Detached devices remain hidden in both modes.
   - **Aggregate sensor readings and light appearance**: `aggregateSensorReadings` and `aggregateLightAppearance` in `web/src/lib/device-tint.ts`. Picker swatches use `rememberedLightPalette`; individual brightness uses `brightnessToTintStrength`.
   - **Drawer / sheet** for picking from grouped lists: `HiveDrawer` (`web/src/lib/components/hive-drawer.svelte`). Custom layout drawer: shadcn `Sheet` directly with `side="bottom"`.
   - **Popover outside-click guard** on cards that have a whole-card `onclick`: import from `web/src/lib/popover-guard.ts` and call `markPopoverDismissed()` from the popover's `onOpenChange(open=false)`; gate the card's `onclick` with `popoverDismissedRecently()`. bits-ui Popover is non-modal — without this, the outside click also triggers the underlying card.
@@ -269,6 +262,7 @@ External vendor applications may be needed for initial device setup. Supported d
 - When you find yourself copy-pasting a pattern across two files, extract it on the third occurrence — or sooner if the pattern is non-trivial. The first place to check for a third near-identical implementation is the second one.
 
 ### Design language
+- Never add browser-native tooltips via HTML `title` attributes. Add Hive tooltips only when the user explicitly requests them. Keep accessible names on icon-only controls with `aria-label`.
 - Stick to existing tokens: `rounded-lg shadow-card bg-card` for content cards (no `border`), `transition-colors duration-200` for state-driven properties, shadcn `Button` variants (`ghost`, `outline`, `default` with sizes like `sm`, `xs`, `icon-sm`), lucide icons for iconography.
 - Reuse the established visual and interaction vocabulary; see `web/AGENTS.md` → "Design decisions". Avoid decorative changes unrelated to the request. When the requested behavior needs a pattern without an existing example, compose the app's primitives and make routine choices independently. Ask only when the choice materially changes the product behavior or design direction and the request does not resolve it.
 - For interactive editor surfaces with copy/paste/undo/redo, mirror the toolbar layout used in the automations editor: undo · redo · copy · paste, then domain-specific controls (zoom, etc.). Same shadcn `variant="ghost" size="icon-sm"` icon buttons, same keyboard map: `mod+z`, `mod+shift+z` / `mod+y`, `mod+c`, `mod+v`, all guarded by `isEditableTarget`.

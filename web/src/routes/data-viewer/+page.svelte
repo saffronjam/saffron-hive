@@ -393,7 +393,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-4">
+<div class="page-enter flex flex-col gap-4">
   <div
     class="flex flex-wrap items-center gap-2 rounded-lg bg-card/90 shadow-card px-3 py-2 backdrop-blur-sm"
   >

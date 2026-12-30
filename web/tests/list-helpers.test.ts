@@ -27,7 +27,7 @@ function device(id: string, name: string): Device {
     attributes: [],
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     lastSeen: "",
     state: null,
   };
@@ -64,54 +64,15 @@ describe("compareDevicesByName", () => {
 describe("filterDevices", () => {
   const visible = device("visible", "Visible Lamp");
   const disabled = { ...device("disabled", "Disabled Lamp"), disabled: true };
-  const deleted = {
-    ...device("deleted", "Deleted Lamp"),
-    disabled: true,
-    deleted: true,
-  };
-  const devices = [visible, disabled, deleted];
-
-  it("hides deleted devices by default", () => {
-    expect(filterDevices(devices, { chips: [], freeText: "" }).map((d) => d.id)).toEqual([
-      "visible",
-      "disabled",
-    ]);
+  const detached = { ...device("detached", "Disconnected"), disabled: true, detached: true };
+  const devices = [visible, disabled, detached];
+  it("keeps all devices in management", () => {
+    expect(filterDevices(devices, { chips: [], freeText: "" })).toEqual(devices);
   });
-
-  it("supports deleted yes, no, and both", () => {
+  it("includes detached devices in the disabled filter", () => {
     expect(
-      filterDevices(devices, {
-        chips: [{ keyword: "deleted", value: "yes" }],
-        freeText: "",
-      }).map((d) => d.id),
-    ).toEqual(["deleted"]);
-    expect(
-      filterDevices(devices, {
-        chips: [{ keyword: "deleted", value: "no" }],
-        freeText: "",
-      }).map((d) => d.id),
-    ).toEqual(["visible", "disabled"]);
-    expect(
-      filterDevices(devices, {
-        chips: [
-          { keyword: "deleted", value: "yes" },
-          { keyword: "deleted", value: "no" },
-        ],
-        freeText: "",
-      }).map((d) => d.id),
-    ).toEqual(["visible", "disabled", "deleted"]);
-  });
-
-  it("treats a deleted device as disabled for the enabled filter", () => {
-    expect(
-      filterDevices(devices, {
-        chips: [
-          { keyword: "deleted", value: "yes" },
-          { keyword: "enabled", value: "no" },
-        ],
-        freeText: "",
-      }).map((d) => d.id),
-    ).toEqual(["deleted"]);
+      filterDevices(devices, { chips: [{ keyword: "enabled", value: "no" }], freeText: "" }),
+    ).toEqual([disabled, detached]);
   });
 });
 

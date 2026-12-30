@@ -16,6 +16,8 @@ The codebase has matured patterns for the things people repeatedly need to build
 
 | Need | Use |
 |---|---|
+| Search, including text-only search | Prefer `HiveSearchbar` in `src/lib/components/hive-searchbar.svelte`. Omit `chips` for text-only search. Set `surface="card"` inside cards and dialogs. |
+| Dropdowns for fixed choices | Use the shared `Select` components in `src/lib/components/ui/select/`. Avoid native `<select>` menus. Label the trigger and give the empty option a meaningful name. |
 | Brightness slider with anti-flicker + 250 ms throttle + trailing edge | `src/lib/components/bulk-brightness-slider.svelte`. Pass a single-element `devices` for per-device control. |
 | Throttle a user-driven mutation (colour, temp, brightness drag, …) | `src/lib/throttle.ts` — `Throttle` interface + `throttle()` + `flushThrottle()` (use on drag-release for an immediate final commit). |
 | Card layout (icon + name + actions + footer + tint) | `src/lib/components/entity-card.svelte`. Has `iconArea` snippet for custom icon controls, `dragOpts` for press-and-drag, `brightnessFill` for left → right horizontal fill mode. |
@@ -257,11 +259,7 @@ Content cards use `rounded-lg shadow-card bg-card` — no `border`. The `shadow-
 
 ## Context menus
 
-Destructive or admin actions that are currently unavailable (e.g. the logged-in
-user trying to delete themselves) should render as **disabled with a tooltip**
-explaining why, not hidden. Users must be able to see what's possible and why
-it isn't available right now — options appearing and disappearing based on
-state makes the UI feel unpredictable.
+Keep unavailable destructive or admin actions visible and disabled. Use accessible labels and inline explanations when needed. Only add Hive tooltips on explicit request. Never add native browser tooltips.
 
 ## Cursor styling
 

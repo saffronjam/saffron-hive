@@ -15,7 +15,7 @@
   import { DropdownMenuItem } from "$lib/components/ui/dropdown-menu";
   import MapViewport from "$lib/components/floorplan/map-viewport.svelte";
   import AlignmentLandmark from "$lib/components/floorplan/alignment-landmark.svelte";
-  import PlanPointMenu from "$lib/components/floorplan/plan-point-menu.svelte";
+  import PointMenu from "$lib/components/point-menu.svelte";
   import type {
     FloorplanEditorApi,
     FloorplanViewport,
@@ -391,7 +391,10 @@
 
 <svelte:window onkeydown={keydown} oncontextmenu={retargetMenu} />
 <UnsavedGuard {dirty} />
-{#if guard.conflict}<ExternalChangeBanner onreload={() => void guard.refresh(true)} />{/if}
+{#if guard.conflict}<ExternalChangeBanner
+    class="mb-4"
+    onreload={() => void guard.refresh(true)}
+  />{/if}
 
 {#if !loaded}<p class="text-sm text-muted-foreground">
     {m.common_loading({}, options)}
@@ -545,7 +548,7 @@
     </div>
   </div>
 {/if}
-<PlanPointMenu bind:open={menuOpen} at={menu ? { x: menu.x, y: menu.y } : null}>
+<PointMenu bind:open={menuOpen} at={menu ? { x: menu.x, y: menu.y } : null}>
   {#if menu?.index != null}<DropdownMenuItem
       variant="destructive"
       disabled={saving}
@@ -556,4 +559,4 @@
         ? m.cleaning_place_landmark({ number: anchors.length + 1 }, options)
         : m.cleaning_add_landmark({}, options)}</DropdownMenuItem
     >{/if}
-</PlanPointMenu>
+</PointMenu>

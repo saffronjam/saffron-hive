@@ -48,6 +48,7 @@ const (
 
 // DevicePoint is one final field-space coordinate.
 type DevicePoint struct {
+	Path     []lightfield.Point
 	DeviceID device.DeviceID
 	Point    lightfield.Point
 	Source   PointSource
@@ -134,7 +135,7 @@ func (r *Resolver) Resolve(ctx context.Context, target TargetContext, seed int64
 		}
 		diagnostics.CycleBranches += cycles
 		if point, ok := topology.placements[structuralNode{kind: device.TargetDevice, id: string(id)}]; ok {
-			points = append(points, DevicePoint{DeviceID: id, Point: point, Source: PointSourceDevice})
+			points = append(points, DevicePoint{DeviceID: id, Point: point, Path: topology.paths[string(id)], Source: PointSourceDevice})
 			continue
 		}
 		if point, ok := r.groupPoint(ctx, topology, id, paths, seed); ok {

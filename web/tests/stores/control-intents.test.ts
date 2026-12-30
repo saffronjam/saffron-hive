@@ -12,7 +12,7 @@ function light(id: string, on: boolean, brightness = 100): Device {
     type: "light",
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     seen: true,
     capabilities: [],
     attributes: [],
@@ -367,5 +367,47 @@ describe("pending brightness", () => {
     await vi.advanceTimersByTimeAsync(3_000);
     expect(power.device(actual).state?.brightness).toBe(190);
     expect(power.has([a])).toBe(false);
+  });
+});
+
+describe("optimistic strip colors", () => {
+  const teal = { hue: 180, saturation: 0.8, brightness: 1, kelvin: 3500 };
+  const pink = { ...teal, hue: 320, brightness: 0.5 };
+  const strip = light("strip", false);
+  const old = { ...strip, state: { on: true, zones: [pink, teal] } };
+  it("shows a preset immediately and ignores late reports until its colors are confirmed", async () => {
+    power.reconcile({ strip });
+    const result = power.zones(strip, [teal, pink], false, accepted, refresh);
+    expect(power.device(strip).state).toEqual({ on: true, brightness: 254, zones: [teal, pink] });
+    expect(strip.state?.zones).toBeUndefined();
+    await result;
+    power.reconcile({ strip: old });
+    expect(power.device(old).state?.zones).toEqual([teal, pink]);
+    power.reconcile({
+      strip: { ...strip, state: { on: true, zones: [{ ...teal, hue: 180.003 }, pink] } },
+    });
+    expect(power.has([strip])).toBe(false);
+  });
+  it("restores confirmed colors on rejection and follows moving patterns from the first report", async () => {
+    power.reconcile({ strip: old });
+    await power.zones(
+      old,
+      [teal, pink],
+      false,
+      async () => ({ error: new Error("rejected") }),
+      refresh,
+    );
+    expect(power.device(old)).toBe(old);
+    await power.zones(
+      old,
+      [teal, pink],
+      true,
+      async () => ({ data: { runEffect: { id: "flow" } } }),
+      refresh,
+    );
+    expect(power.device(old).state?.zones).toEqual([teal, pink]);
+    const next = { ...strip, state: { on: true, zones: [pink, pink] } };
+    power.reconcile({ strip: next });
+    expect(power.device(next)).toBe(next);
   });
 });

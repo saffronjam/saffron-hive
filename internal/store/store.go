@@ -105,6 +105,7 @@ type SceneTarget struct {
 
 // DesiredState is a concrete Scene state without transport identity or origin.
 type DesiredState struct {
+	Zones             *device.ZoneFrame
 	On                *bool
 	Brightness        *int
 	ColorTemp         *int
@@ -138,6 +139,7 @@ const (
 // SceneLightOverride replaces selected lighting channels while its device is
 // resolved through a Scene target. Effects replace the composed state.
 type SceneLightOverride struct {
+	Pattern          *lightfield.Pattern
 	DeviceID         device.DeviceID
 	Kind             SceneLightOverrideKind
 	State            *DesiredState
@@ -154,12 +156,16 @@ type SceneSupportingState struct {
 // SceneLighting composes an optional dynamic field and sparse target-bound
 // light overrides.
 type SceneLighting struct {
+	PatternID *string
+	Pattern   *lightfield.Pattern
 	Dynamic   *DynamicLighting
 	Overrides []SceneLightOverride
 }
 
 // SceneDefinition is the complete atomic content of a Scene.
 type SceneDefinition struct {
+	StartedAt  time.Time
+	Incomplete bool
 	Targets    []SceneTarget
 	Lighting   SceneLighting
 	Supporting []SceneSupportingState
@@ -373,18 +379,19 @@ type CreateGroupParams struct {
 
 // Group represents a group row.
 type Group struct {
-	Revision        int64
-	ID              string
-	Name            *string
-	FriendlyName    string
-	Icon            *string
-	Tags            []device.GroupTag
-	Provider        string
-	ProviderGroupID *string
-	Removed         bool
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	CreatedBy       *UserRef
+	MulticastBlocked bool
+	Revision         int64
+	ID               string
+	Name             *string
+	FriendlyName     string
+	Icon             *string
+	Tags             []device.GroupTag
+	Provider         string
+	ProviderGroupID  *string
+	Removed          bool
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	CreatedBy        *UserRef
 }
 
 // DisplayName resolves the name to show for a group: the user's override, then
@@ -751,6 +758,7 @@ type InsertAlarmParams struct {
 // optional at create time; callers can populate the timeline later via
 // saveEffectTracks.
 type CreateEffectParams struct {
+	Pattern    *lightfield.Pattern
 	ID         string
 	Name       string
 	Icon       *string
@@ -767,6 +775,7 @@ type CreateEffectParams struct {
 // "leave alone" from "set / clear" so the nullable columns can be cleared
 // explicitly without conflating with "no-op".
 type UpdateEffectParams struct {
+	Pattern          *lightfield.Pattern
 	ExpectedRevision int64
 	Tracks           *[]EffectTrackInput
 	Name             *string
@@ -830,6 +839,7 @@ type EffectTrack struct {
 // its track list. Frontend / runtime code maps this to the domain effect.Effect
 // (with parsed ClipConfig payloads).
 type Effect struct {
+	Pattern    *lightfield.Pattern
 	Revision   int64
 	ID         string
 	Name       string
@@ -944,6 +954,7 @@ type FloorplanRoom struct {
 // the plan. Each ref appears at most once on the map; membership stays in
 // room_members and group_members, this is coordinates only.
 type FloorplanPlacement struct {
+	Path       []lightfield.Point
 	MemberType device.TargetType
 	MemberID   string
 	X          float64

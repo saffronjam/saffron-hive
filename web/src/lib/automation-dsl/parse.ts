@@ -948,8 +948,16 @@ export function parseAutomation(doc: unknown, names: Names): ParseResult {
         const rule = compiler.attempt(() => {
           const object = compiler.object(entry, path);
           compiler.allowKeys(object, path, ["when", "if", "do"]);
-          if (!("when" in object))
-            compiler.fail(path, m.automation_code_missing_key({ key: "when" }, options));
+          const when = object.when;
+          if (
+            when == null ||
+            (isObject(when) && Object.keys(when).length === 0) ||
+            (Array.isArray(when) && !when.length)
+          )
+            compiler.fail(
+              [...path, "when"],
+              m.automation_code_rule_trigger({ rule: index + 1 }, options),
+            );
           return object;
         });
         const part = (key: string, type: Element["type"]): Element[] => {

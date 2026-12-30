@@ -108,9 +108,9 @@
         </div>
       </div>
     </CardHeader>
-    <CardContent>
+    <CardContent class="@container">
       <div
-        class={showImageColumn ? "grid gap-6 lg:grid-cols-[1.3fr_minmax(12rem,0.7fr)]" : ""}
+        class={showImageColumn ? "grid gap-6 @md:grid-cols-[minmax(0,1fr)_35%]" : ""}
         data-image-column={showImageColumn}
       >
         <div class="min-w-0">
@@ -170,11 +170,7 @@
                 {m.field_availability({}, locale.messageOptions())}
               </dt>
               <dd>
-                <Badge variant="outline"
-                  >{device.available
-                    ? m.devices_online({}, locale.messageOptions())
-                    : m.devices_offline({}, locale.messageOptions())}</Badge
-                >
+                <HiveChip type={device.available ? "online" : "offline"} />
               </dd>
             </div>
             <div class="flex items-center justify-between gap-4">
@@ -191,7 +187,9 @@
                 <Badge variant="outline"
                   >{device.source === "zigbee2mqtt"
                     ? "Zigbee2MQTT"
-                    : device.source.charAt(0).toUpperCase() + device.source.slice(1)}</Badge
+                    : device.source === "lifx"
+                      ? "LIFX"
+                      : device.source.charAt(0).toUpperCase() + device.source.slice(1)}</Badge
                 >
               </dd>
             </div>

@@ -52,14 +52,17 @@ type Querier interface {
 	ClaimWebhookEndpointRevision(ctx context.Context, arg ClaimWebhookEndpointRevisionParams) (int64, error)
 	ClearAuditOutcome(ctx context.Context, operationID string) error
 	ClearAutomationIcon(ctx context.Context, id string) error
+	ClearAutomationRuntime(ctx context.Context, automationID string) error
 	ClearDeviceDisplayBrightness(ctx context.Context, id device.DeviceID) error
 	ClearDeviceDisplayColor(ctx context.Context, id device.DeviceID) error
 	ClearDeviceIcon(ctx context.Context, id device.DeviceID) error
+	ClearDeviceNode(ctx context.Context, arg ClearDeviceNodeParams) error
 	ClearEffectIcon(ctx context.Context, id string) error
 	ClearEffectNativeName(ctx context.Context, id string) error
 	ClearGroupIcon(ctx context.Context, id string) error
 	ClearRoomIcon(ctx context.Context, id string) error
 	ClearSceneIcon(ctx context.Context, id string) error
+	ClearSceneTargets(ctx context.Context, targetID *string) error
 	ClearUserAvatar(ctx context.Context, id string) error
 	// Sets a fresh password hash and clears the must_change_password flag in one
 	// statement. The WHERE clause guards against use outside the forced-change
@@ -124,15 +127,10 @@ type Querier interface {
 	DeleteEffectTracksExcept(ctx context.Context, arg DeleteEffectTracksExceptParams) error
 	DeleteExpiredGuestByNormalizedName(ctx context.Context, arg DeleteExpiredGuestByNormalizedNameParams) error
 	DeleteExpiredGuests(ctx context.Context, expiresAt time.Time) ([]string, error)
-	DeleteFloorplanDoorBindingsByDevice(ctx context.Context, deviceID string) error
 	DeleteFloorplanDoorBindingsByFloorplan(ctx context.Context, floorplanID string) error
 	DeleteFloorplanFurnitureByFloorplan(ctx context.Context, floorplanID string) error
 	DeleteFloorplanOpeningsByFloorplan(ctx context.Context, floorplanID string) error
 	DeleteFloorplanPlacementsByFloorplan(ctx context.Context, floorplanID string) error
-	// DeleteFloorplanPlacementsByMember drops the map placement of a device or
-	// group being deleted. The runtime connection does not enforce foreign keys,
-	// so this sweep runs inside the PurgeDevice / DeleteGroup / BatchDeleteGroups
-	// transactions rather than relying on a cascade.
 	DeleteFloorplanPlacementsByMember(ctx context.Context, arg DeleteFloorplanPlacementsByMemberParams) error
 	DeleteFloorplanRoomsExcept(ctx context.Context, arg DeleteFloorplanRoomsExceptParams) error
 	DeleteFloorplanVerticesByFloorplan(ctx context.Context, floorplanID string) error
@@ -140,6 +138,7 @@ type Querier interface {
 	DeleteGroup(ctx context.Context, id string) error
 	DeleteGroupTags(ctx context.Context, groupID string) error
 	DeleteGuest(ctx context.Context, id string) (int64, error)
+	DeleteLifxConfig(ctx context.Context) error
 	DeleteLocalizedNamesForSubject(ctx context.Context, arg DeleteLocalizedNamesForSubjectParams) error
 	DeleteMaintenanceAcknowledgementsByFingerprints(ctx context.Context, arg DeleteMaintenanceAcknowledgementsByFingerprintsParams) (int64, error)
 	DeleteMaintenanceAcknowledgementsByTaskKey(ctx context.Context, taskKey string) (int64, error)
@@ -160,7 +159,11 @@ type Querier interface {
 	DeleteWebhookEndpoint(ctx context.Context, id string) error
 	DeleteZigbee2MQTTConfig(ctx context.Context) error
 	DeleteZigbeeDeviceMetadata(ctx context.Context, deviceID device.DeviceID) error
+	DetachDevices(ctx context.Context, source device.Source) error
+	DeviceDependencies(ctx context.Context, id string) ([]DeviceDependenciesRow, error)
+	DiscoverDevice(ctx context.Context, arg DiscoverDeviceParams) error
 	FinishAuditOperation(ctx context.Context, arg FinishAuditOperationParams) (int64, error)
+	ForgetTuyaKeys(ctx context.Context) error
 	GetActiveCleaningTask(ctx context.Context, deviceID string) (CleaningTask, error)
 	GetActiveGuestByID(ctx context.Context, arg GetActiveGuestByIDParams) (Guest, error)
 	GetActiveGuestByNormalizedName(ctx context.Context, arg GetActiveGuestByNormalizedNameParams) (Guest, error)
@@ -190,14 +193,19 @@ type Querier interface {
 	GetGroup(ctx context.Context, id string) (GetGroupRow, error)
 	GetGroupMemberGroupID(ctx context.Context, id string) (string, error)
 	GetGuestByID(ctx context.Context, id string) (Guest, error)
+	GetInventory(ctx context.Context, arg GetInventoryParams) (ProviderInventory, error)
+	GetLifxConfig(ctx context.Context) (LifxConfig, error)
 	GetLocalizedNameSubject(ctx context.Context, arg GetLocalizedNameSubjectParams) (GetLocalizedNameSubjectRow, error)
 	GetNativeEffectObservation(ctx context.Context, arg GetNativeEffectObservationParams) (NativeEffectObservation, error)
 	GetNetworkTopology(ctx context.Context, provider device.Source) (NetworkTopologySnapshot, error)
+	GetPattern(ctx context.Context, id string) (*string, error)
 	GetPendingAuditOutcome(ctx context.Context, operationID string) (GetPendingAuditOutcomeRow, error)
+	GetPreference(ctx context.Context, provider string) (ProviderPreference, error)
 	GetRoom(ctx context.Context, id string) (GetRoomRow, error)
 	GetRoomMemberRoomID(ctx context.Context, id string) (string, error)
 	GetScene(ctx context.Context, id string) (GetSceneRow, error)
 	GetSceneDynamicSource(ctx context.Context, sceneID string) (SceneDynamicSource, error)
+	GetScenePattern(ctx context.Context, id string) (GetScenePatternRow, error)
 	GetSetting(ctx context.Context, key string) (Setting, error)
 	GetTuyaConfig(ctx context.Context) (GetTuyaConfigRow, error)
 	GetUserAvatarPath(ctx context.Context, id string) (*string, error)
@@ -221,8 +229,8 @@ type Querier interface {
 	//   - CAST(narg AS TEXT) IS NULL OR col = CAST(narg AS TEXT): optional filter
 	//     on a nullable column. The CAST is there to pin the Go type to *string;
 	//     without it sqlc emits interface{}.
-	//   - COALESCE(narg, col): optional filter on a NOT NULL column (timestamp,
-	//     id). Self-neutral when narg is NULL, since col >= col is always true.
+	//   - Both paging directions use the row id for the range and the order.
+	//     Providers can deliver timestamps out of sequence.
 	//   - IIF(lim > 0, lim, -1): single-query optional LIMIT; SQLite treats -1 as
 	//     unbounded.
 	InsertActivityEvent(ctx context.Context, arg InsertActivityEventParams) (int64, error)
@@ -243,6 +251,7 @@ type Querier interface {
 	InsertStateSample(ctx context.Context, arg InsertStateSampleParams) (int64, error)
 	InsertWebhookDelivery(ctx context.Context, arg InsertWebhookDeliveryParams) error
 	InterruptedAuditOperations(ctx context.Context) ([]AuditOperation, error)
+	InvalidateAutomation(ctx context.Context, arg InvalidateAutomationParams) error
 	LatestStateSample(ctx context.Context, arg LatestStateSampleParams) (LatestStateSampleRow, error)
 	ListActiveEffects(ctx context.Context) ([]ActiveEffect, error)
 	ListActiveGuests(ctx context.Context, expiresAt time.Time) ([]Guest, error)
@@ -280,6 +289,7 @@ type Querier interface {
 	ListGroupTags(ctx context.Context, groupID string) ([]device.GroupTag, error)
 	ListGroups(ctx context.Context) ([]ListGroupsRow, error)
 	ListGroupsContainingMember(ctx context.Context, arg ListGroupsContainingMemberParams) ([]ListGroupsContainingMemberRow, error)
+	ListInventory(ctx context.Context, provider string) ([]ProviderInventory, error)
 	ListLocalizedNameSubjects(ctx context.Context) ([]ListLocalizedNameSubjectsRow, error)
 	ListLocalizedNames(ctx context.Context) ([]LocalizedName, error)
 	ListLocalizedNamesForSubject(ctx context.Context, arg ListLocalizedNamesForSubjectParams) ([]LocalizedName, error)
@@ -306,13 +316,13 @@ type Querier interface {
 	ListWebhookEndpointAutomationReferences(ctx context.Context, config string) ([]ListWebhookEndpointAutomationReferencesRow, error)
 	ListWebhookEndpoints(ctx context.Context) ([]ListWebhookEndpointsRow, error)
 	ListZigbeeFirmwareCandidates(ctx context.Context) ([]ZigbeeDeviceMetadatum, error)
-	MarkDevicesDeleted(ctx context.Context, idsJson string) ([]device.DeviceID, error)
 	MarkDevicesSeen(ctx context.Context, idsJson string) (int64, error)
 	MarkProviderGroupsRemovedExcept(ctx context.Context, arg MarkProviderGroupsRemovedExceptParams) error
 	MergeZigbeeBridgeInfo(ctx context.Context, arg MergeZigbeeBridgeInfoParams) (int64, error)
 	MergeZigbeeOTAStatus(ctx context.Context, arg MergeZigbeeOTAStatusParams) (int64, error)
 	ParkEffectTrackIndexes(ctx context.Context, effectID string) error
 	ParkSceneTargetPositions(ctx context.Context, sceneID string) error
+	PatternInUse(ctx context.Context, id *string) (bool, error)
 	PendingAuditIDs(ctx context.Context) ([]string, error)
 	PruneActivityEventsOlderThan(ctx context.Context, timestamp time.Time) (int64, error)
 	PruneAuditEvents(ctx context.Context, recordedAt string) error
@@ -327,7 +337,10 @@ type Querier interface {
 	QueryStateHistoryRaw(ctx context.Context, arg QueryStateHistoryRawParams) ([]QueryStateHistoryRawRow, error)
 	QueryStateHistoryStatefulBucketed(ctx context.Context, arg QueryStateHistoryStatefulBucketedParams) ([]QueryStateHistoryStatefulBucketedRow, error)
 	QueueAuditOutcome(ctx context.Context, arg QueueAuditOutcomeParams) error
+	ReadPlayback(ctx context.Context, id device.DeviceID) (*string, error)
 	RecordPasskeyUse(ctx context.Context, arg RecordPasskeyUseParams) (int64, error)
+	RecordSceneRemoval(ctx context.Context, arg RecordSceneRemovalParams) error
+	RemovalAutomationNodes(ctx context.Context) ([]RemovalAutomationNodesRow, error)
 	RemoveGroupMember(ctx context.Context, id string) error
 	// Cleanup of dangling polymorphic room references when a room is deleted.
 	// group_members.member_id is polymorphic so no FK; mirror the same intent.
@@ -337,6 +350,7 @@ type Querier interface {
 	// Mirrors group_members FK cascade for room-as-group-member; no FK because
 	// member_id is polymorphic.
 	RemoveRoomMembersByGroup(ctx context.Context, memberID string) error
+	RemoveSelectorTarget(ctx context.Context, id string) error
 	RenamePasskey(ctx context.Context, arg RenamePasskeyParams) (Passkey, error)
 	ReplayActivityEvents(ctx context.Context, arg ReplayActivityEventsParams) ([]ActivityEvent, error)
 	ReplayAuditEvents(ctx context.Context, arg ReplayAuditEventsParams) ([]ReplayAuditEventsRow, error)
@@ -344,11 +358,13 @@ type Querier interface {
 	ResolveGroupIDByName(ctx context.Context, name *string) (string, error)
 	ResolveRoomIDByName(ctx context.Context, name string) (string, error)
 	ResolveSceneIDByName(ctx context.Context, name string) (string, error)
-	RestoreDevices(ctx context.Context, idsJson string) ([]device.DeviceID, error)
 	RevokeUserPasskeys(ctx context.Context, userID string) error
 	SaveAssistantConversation(ctx context.Context, arg SaveAssistantConversationParams) (int64, error)
 	SaveClaudeConfig(ctx context.Context, arg SaveClaudeConfigParams) (int64, error)
 	SaveCleaningSnapshot(ctx context.Context, arg SaveCleaningSnapshotParams) error
+	SavePattern(ctx context.Context, arg SavePatternParams) error
+	SavePlayback(ctx context.Context, arg SavePlaybackParams) error
+	SelectDiscovery(ctx context.Context, arg SelectDiscoveryParams) error
 	SetAuditEventDetails(ctx context.Context, detailsJson string) error
 	SetAuditWriteContext(ctx context.Context, operationID *string) error
 	SetAutomationNodeState(ctx context.Context, arg SetAutomationNodeStateParams) error
@@ -357,12 +373,16 @@ type Querier interface {
 	// because COALESCE can't distinguish "leave alone" from "set to NULL".
 	// UpdateDevice deliberately skips both so MQTT-driven sync (UpsertDevice) and
 	// re-sync don't overwrite what the user set.
-	// The disabled and deleted flags, name override and seen flag are user-owned.
+	// The disabled and detached flags, name override and seen flag are user-owned.
 	// Their focused mutations keep adapter writes from changing them. UpsertDevice
 	// preserves user-owned values and reconciles role categories against the
 	// adapter-owned type and capabilities.
 	SetDeviceName(ctx context.Context, arg SetDeviceNameParams) error
 	SetDeviceRoles(ctx context.Context, arg SetDeviceRolesParams) error
+	SetLifxConfig(ctx context.Context, arg SetLifxConfigParams) (int64, error)
+	SetMulticastBlocked(ctx context.Context, arg SetMulticastBlockedParams) error
+	SetPreference(ctx context.Context, arg SetPreferenceParams) (int64, error)
+	SetScenePattern(ctx context.Context, arg SetScenePatternParams) error
 	SetUserAvatar(ctx context.Context, arg SetUserAvatarParams) error
 	// UnlinkFloorplanRoomsByRoom clears the Hive-room link on the faces that point
 	// at a room being deleted. COALESCE copies the room's name into faces that have

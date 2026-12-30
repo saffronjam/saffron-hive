@@ -30,6 +30,7 @@ export interface SceneColor {
 export interface DesiredSceneState {
   on?: boolean | null;
   brightness?: number | null;
+  zones?: import("$lib/gql/graphql").LightZoneInput[] | null;
   colorTemp?: number | null;
   color?: SceneColor | null;
   transition?: number | null;
@@ -127,6 +128,7 @@ export interface SceneData {
   icon?: string | null;
   targets: SceneTargetEntry[];
   lighting: {
+    patternId?: string | null;
     dynamicSource?: ({ __typename?: string } & StoredDynamicLighting) | null;
     overrides: ({ __typename?: string } & SceneLightOverride)[];
   };
@@ -148,6 +150,7 @@ export interface EditableTarget {
 
 export interface EditorState {
   targets: EditableTarget[];
+  patternId?: string | null;
   dynamicSource: DynamicLighting | null;
   overrides: Map<string, SceneLightOverride>;
   supportingStates: Map<string, SceneSupportingState>;
@@ -217,6 +220,7 @@ export function sceneToEditorState(scene: SceneData): EditorState {
   const dynamicSource = scene.lighting.dynamicSource;
   return {
     targets: scene.targets.map(buildTargetInfo),
+    patternId: scene.lighting.patternId,
     dynamicSource: dynamicSource
       ? {
           ...dynamicSource,
@@ -243,6 +247,7 @@ export function displayedSceneState(device: Device): DesiredSceneState | null {
   );
   const state: DesiredSceneState = {};
   if ((writable.has("on_off") || writable.has("state")) && source.on != null) state.on = source.on;
+  if (writable.has("multizone") && source.zones?.length) return { ...state, zones: source.zones };
   if (writable.has("brightness") && source.brightness != null) state.brightness = source.brightness;
   if (writable.has("color_temp") && source.colorTemp != null) state.colorTemp = source.colorTemp;
   if (writable.has("color") && source.color) state.color = source.color;
@@ -276,6 +281,7 @@ function desiredStateControlsDevice(state: DesiredSceneState, device: Device): b
   return (
     (state.on != null && writable.has("on_off")) ||
     (state.brightness != null && writable.has("brightness")) ||
+    (!!state.zones?.length && writable.has("multizone")) ||
     (state.colorTemp != null && writable.has("color_temp")) ||
     (state.color != null && writable.has("color")) ||
     (state.transition != null && writable.has("brightness")) ||
@@ -329,7 +335,7 @@ export function sceneControllableDeviceCount(
       continue;
     }
     const dynamicControlsDevice =
-      state.dynamicSource !== null &&
+      (!!state.patternId || state.dynamicSource !== null) &&
       device.capabilities.some(
         (capability) => capability.canSet && fieldCapabilities.has(capability.name),
       );
@@ -348,6 +354,13 @@ export function sceneControllableDeviceCount(
 
 export function sceneStateInput(state: DesiredSceneState): DesiredSceneStateInput {
   const input: DesiredSceneStateInput = {};
+  if (state.zones)
+    input.zones = state.zones.map(({ hue, saturation, brightness, kelvin }) => ({
+      hue,
+      saturation,
+      brightness,
+      kelvin,
+    }));
   if (state.on != null) input.on = state.on;
   if (state.brightness != null) input.brightness = state.brightness;
   if (state.colorTemp != null) input.colorTemp = state.colorTemp;
@@ -403,6 +416,7 @@ export function editorDefinitionInput(state: EditorState): SceneDefinitionInput 
   return {
     targets,
     lighting: {
+      ...(state.patternId ? { patternId: state.patternId } : {}),
       dynamicSource,
       overrides,
     },

@@ -70,7 +70,6 @@ graphql(`
       id
       state
       activity
-      error
       model
       startedAt
       finishedAt

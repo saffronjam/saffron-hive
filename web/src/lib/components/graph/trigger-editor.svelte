@@ -16,7 +16,8 @@
   import NumberInput from "$lib/components/number-input.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
   import HiveSelectAutocomplete from "$lib/components/hive-select-autocomplete.svelte";
-  import NodeTypeSelect from "./node-type-select.svelte";
+  import { getGraphEditorContext } from "./node-data";
+  import HiveOptionSelect from "../hive-option-select.svelte";
   import DeviceOptionRow from "./device-option-row.svelte";
   import CapabilityOptionRow from "./capability-option-row.svelte";
   import WebhookFilterEditor from "./webhook-filter-editor.svelte";
@@ -234,7 +235,10 @@
     };
   });
   const humanSchedule = $derived(humanizeCron(generatedCron));
-  const validationError = $derived(validateTriggerConfig(data.config));
+  const editor = getGraphEditorContext();
+  const validationError = $derived(
+    editor.deferValidation(id) ? null : validateTriggerConfig(data.config),
+  );
   const timingOptions = $derived.by(() => timingPresets());
   const INVALID_CLS = "border-destructive ring-2 ring-destructive/40";
 
@@ -287,7 +291,9 @@
 
 <div class="min-w-0">
   <fieldset disabled={data.readOnly} inert={data.readOnly} class="space-y-2 border-0 p-0">
-    <NodeTypeSelect
+    <HiveOptionSelect
+      onemptyblur={() => editor.showValidation(id)}
+      size="sm"
       value={data.config.mode}
       placeholder={m.automation_node_select_trigger({}, messageOptions)}
       options={modes}
@@ -490,8 +496,8 @@
         {/if}
         <div class="flex items-center gap-2">
           <div class="flex shrink-0 items-center gap-1">
-            <label for="trigger-{id}-hold" class="text-xs text-muted-foreground"
-              >{m.automation_node_hold({}, messageOptions)}</label
+            <span id="trigger-{id}-hold-label" class="text-xs text-muted-foreground"
+              >{m.automation_node_hold({}, messageOptions)}</span
             >
             <Tooltip>
               <TooltipTrigger
@@ -511,7 +517,12 @@
             disabled={data.readOnly}
             onValueChange={(v) => v !== undefined && update({ holdMs: Number(v) })}
           >
-            <SelectTrigger size="sm" id="trigger-{id}-hold" class="h-7 w-full text-xs">
+            <SelectTrigger
+              size="sm"
+              id="trigger-{id}-hold"
+              aria-labelledby="trigger-{id}-hold-label"
+              class="h-7 w-full text-xs"
+            >
               {formatHoldDuration(holdMs)}
             </SelectTrigger>
             <SelectContent>
@@ -689,8 +700,8 @@
           disabled={data.readOnly}
           onchange={(deviceId) => update({ deviceId })}
         />
-        <label for="trigger-{id}-custom-hold" class="text-xs text-muted-foreground"
-          >{m.automation_node_hold({}, messageOptions)}</label
+        <span id="trigger-{id}-custom-hold-label" class="text-xs text-muted-foreground"
+          >{m.automation_node_hold({}, messageOptions)}</span
         >
         <Select
           type="single"
@@ -698,8 +709,11 @@
           disabled={data.readOnly}
           onValueChange={(v) => v !== undefined && update({ holdMs: Number(v) })}
         >
-          <SelectTrigger size="sm" id="trigger-{id}-custom-hold" class="w-full text-xs"
-            >{formatHoldDuration(holdMs)}</SelectTrigger
+          <SelectTrigger
+            size="sm"
+            id="trigger-{id}-custom-hold"
+            aria-labelledby="trigger-{id}-custom-hold-label"
+            class="w-full text-xs">{formatHoldDuration(holdMs)}</SelectTrigger
           >
           <SelectContent>
             {#each holdOptions as p (p.value)}
@@ -753,8 +767,8 @@
       <fieldset disabled={data.readOnly} class="space-y-2 border-0 pt-1">
         <div class="grid grid-cols-[auto_1fr] items-center gap-2">
           <div class="flex items-center gap-1">
-            <label for="trigger-{id}-grace" class="text-xs text-muted-foreground"
-              >{m.automation_node_grace({}, messageOptions)}</label
+            <span id="trigger-{id}-grace-label" class="text-xs text-muted-foreground"
+              >{m.automation_node_grace({}, messageOptions)}</span
             >
             <Tooltip>
               <TooltipTrigger
@@ -772,7 +786,12 @@
             disabled={data.readOnly}
             onValueChange={(v) => v !== undefined && setGraceMs(Number(v))}
           >
-            <SelectTrigger size="sm" id="trigger-{id}-grace" class="h-7 w-full text-xs">
+            <SelectTrigger
+              size="sm"
+              id="trigger-{id}-grace"
+              aria-labelledby="trigger-{id}-grace-label"
+              class="h-7 w-full text-xs"
+            >
               {formatTimingValue(graceMs)}
             </SelectTrigger>
             <SelectContent>
@@ -782,8 +801,8 @@
             </SelectContent>
           </Select>
           <div class="flex items-center gap-1">
-            <label for="trigger-{id}-cooldown" class="text-xs text-muted-foreground"
-              >{m.automation_node_cooldown({}, messageOptions)}</label
+            <span id="trigger-{id}-cooldown-label" class="text-xs text-muted-foreground"
+              >{m.automation_node_cooldown({}, messageOptions)}</span
             >
             <Tooltip>
               <TooltipTrigger
@@ -801,7 +820,12 @@
             disabled={data.readOnly}
             onValueChange={(v) => v !== undefined && setCooldownMs(Number(v))}
           >
-            <SelectTrigger size="sm" id="trigger-{id}-cooldown" class="h-7 w-full text-xs">
+            <SelectTrigger
+              size="sm"
+              id="trigger-{id}-cooldown"
+              aria-labelledby="trigger-{id}-cooldown-label"
+              class="h-7 w-full text-xs"
+            >
               {formatTimingValue(cooldownMs)}
             </SelectTrigger>
             <SelectContent>

@@ -143,7 +143,7 @@ func TestActivityBeforeCursor(t *testing.T) {
 	for i := 0; i < 12; i++ {
 		e, err := s.InsertActivityEvent(ctx, InsertActivityEventParams{
 			Type:        "device.state_changed",
-			Timestamp:   base.Add(time.Duration(i) * time.Millisecond),
+			Timestamp:   base.Add(time.Duration(i%3) * time.Millisecond),
 			PayloadJSON: "null",
 		})
 		if err != nil {
@@ -158,6 +158,11 @@ func TestActivityBeforeCursor(t *testing.T) {
 	}
 	if len(first) != 5 {
 		t.Fatalf("first page: expected 5, got %d", len(first))
+	}
+	for i, event := range first {
+		if want := ids[len(ids)-1-i]; event.ID != want {
+			t.Fatalf("cursor order with overlapping timestamps: got %d, want %d", event.ID, want)
+		}
 	}
 	oldestOnFirstPage := first[len(first)-1].ID
 

@@ -115,6 +115,7 @@
 /** @typedef {{}} Assistant_HintInputs */
 /** @typedef {{}} Assistant_HistoryInputs */
 /** @typedef {{}} Assistant_Image_LimitInputs */
+/** @typedef {{}} Assistant_Image_SizeInputs */
 /** @typedef {{}} Assistant_InterruptedInputs */
 /** @typedef {{}} Assistant_Name_HintInputs */
 /** @typedef {{}} Assistant_NewInputs */
@@ -126,9 +127,11 @@
 /** @typedef {{}} Assistant_RejectedInputs */
 /** @typedef {{}} Assistant_Remove_ImageInputs */
 /** @typedef {{}} Assistant_RenameInputs */
+/** @typedef {{}} Assistant_Reply_FailedInputs */
 /** @typedef {{}} Assistant_RetryingInputs */
 /** @typedef {{}} Assistant_RevealInputs */
 /** @typedef {{}} Assistant_SendInputs */
+/** @typedef {{}} Assistant_Send_FailedInputs */
 /** @typedef {{}} Assistant_StaleInputs */
 /** @typedef {{}} Assistant_StopInputs */
 /** @typedef {{}} Assistant_StoppedInputs */
@@ -284,6 +287,7 @@
 /** @typedef {{}} Auth_New_PasswordInputs */
 /** @typedef {{}} Auth_PasswordInputs */
 /** @typedef {{}} Auth_Password_ComplexityInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Auth_Password_HintInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Auth_Password_MinimumInputs */
 /** @typedef {{}} Auth_Password_SetInputs */
 /** @typedef {{}} Auth_Passwords_MismatchInputs */
@@ -298,6 +302,7 @@
 /** @typedef {{}} Auth_Sign_In_TitleInputs */
 /** @typedef {{}} Auth_UsernameInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Auth_Welcome_Choose_PasswordInputs */
+/** @typedef {{}} Auto_Add_DevicesInputs */
 /** @typedef {{}} Automation_Action_Activate_SceneInputs */
 /** @typedef {{}} Automation_Action_Activate_Scene_DescriptionInputs */
 /** @typedef {{}} Automation_Action_Change_ValueInputs */
@@ -316,12 +321,14 @@
 /** @typedef {{}} Automation_Action_Set_State_DescriptionInputs */
 /** @typedef {{}} Automation_Action_Toggle_StateInputs */
 /** @typedef {{}} Automation_Action_Toggle_State_DescriptionInputs */
+/** @typedef {{}} Automation_Add_TriggerInputs */
 /** @typedef {{}} Automation_Change_DeltaInputs */
 /** @typedef {{}} Automation_Change_No_FieldsInputs */
 /** @typedef {{ minimum: NonNullable<unknown>, maximum: NonNullable<unknown> }} Automation_Change_RangeInputs */
 /** @typedef {{}} Automation_Change_Select_FieldInputs */
 /** @typedef {{}} Automation_Change_ValueInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Automation_Code_Ambiguous_NameInputs */
+/** @typedef {{}} Automation_Code_Check_JsonInputs */
 /** @typedef {{ id: NonNullable<unknown> }} Automation_Code_Duplicate_IdInputs */
 /** @typedef {{}} Automation_Code_Expected_ArrayInputs */
 /** @typedef {{}} Automation_Code_Expected_NumberInputs */
@@ -361,7 +368,9 @@
 /** @typedef {{}} Automation_Code_Kind_WebhookInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Automation_Code_Macro_ArgsInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Automation_Code_Missing_KeyInputs */
+/** @typedef {{}} Automation_Code_Needs_TriggerInputs */
 /** @typedef {{ keys: NonNullable<unknown> }} Automation_Code_One_OfInputs */
+/** @typedef {{ rule: NonNullable<unknown> }} Automation_Code_Rule_TriggerInputs */
 /** @typedef {{ value: NonNullable<unknown> }} Automation_Code_Unknown_DayInputs */
 /** @typedef {{ id: NonNullable<unknown> }} Automation_Code_Unknown_IdInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Automation_Code_Unknown_KeyInputs */
@@ -393,7 +402,6 @@
 /** @typedef {{}} Automation_Editor_Fire_TriggerInputs */
 /** @typedef {{}} Automation_Editor_FreeInputs */
 /** @typedef {{}} Automation_Editor_Graph_AriaInputs */
-/** @typedef {{}} Automation_Editor_Invalid_ConfigInputs */
 /** @typedef {{}} Automation_Editor_LiveInputs */
 /** @typedef {{}} Automation_Editor_LockInputs */
 /** @typedef {{}} Automation_Editor_Name_PlaceholderInputs */
@@ -485,6 +493,10 @@
 /** @typedef {{}} Automation_Operator_TitleInputs */
 /** @typedef {{}} Automation_Panel_CloseInputs */
 /** @typedef {{}} Automation_Panel_Macro_HintInputs */
+/** @typedef {{}} Automation_Review_DefinitionsInputs */
+/** @typedef {{}} Automation_Review_GraphInputs */
+/** @typedef {{}} Automation_Review_NodeInputs */
+/** @typedef {{}} Automation_Review_ReferenceInputs */
 /** @typedef {{ time: NonNullable<unknown>, days: NonNullable<unknown> }} Automation_Schedule_At_DaysInputs */
 /** @typedef {{ time: NonNullable<unknown> }} Automation_Schedule_Every_Day_AtInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Automation_Schedule_Every_HoursInputs */
@@ -535,6 +547,7 @@
 /** @typedef {{}} Automation_Trigger_Device_Event_DescriptionInputs */
 /** @typedef {{}} Automation_Trigger_Device_StateInputs */
 /** @typedef {{}} Automation_Trigger_Device_State_DescriptionInputs */
+/** @typedef {{}} Automation_Trigger_PromptInputs */
 /** @typedef {{}} Automation_Trigger_ScheduleInputs */
 /** @typedef {{}} Automation_Trigger_Schedule_DescriptionInputs */
 /** @typedef {{}} Automation_Trigger_WebhookInputs */
@@ -647,27 +660,24 @@
 /** @typedef {{}} Claude_Connect_SaveInputs */
 /** @typedef {{}} Claude_Connect_TokenInputs */
 /** @typedef {{}} Claude_ConnectingInputs */
-/** @typedef {{}} Claude_EnabledInputs */
 /** @typedef {{}} Claude_ModelInputs */
 /** @typedef {{}} Claude_Models_FailedInputs */
-/** @typedef {{}} Claude_TestInputs */
 /** @typedef {{}} Claude_TokenInputs */
 /** @typedef {{}} Claude_Token_KeepInputs */
 /** @typedef {{}} Cleaning_Add_LandmarkInputs */
 /** @typedef {{}} Cleaning_AlignInputs */
-/** @typedef {{}} Cleaning_Align_FirstInputs */
 /** @typedef {{}} Cleaning_Alignment_Load_FailedInputs */
 /** @typedef {{}} Cleaning_Alignment_Save_FailedInputs */
 /** @typedef {{}} Cleaning_Area_CleanedInputs */
 /** @typedef {{}} Cleaning_CleanInputs */
 /** @typedef {{}} Cleaning_Clean_SensorsInputs */
+/** @typedef {{}} Cleaning_Clean_Sensors_SoonInputs */
 /** @typedef {{}} Cleaning_ControlInputs */
 /** @typedef {{}} Cleaning_Create_FloorplanInputs */
 /** @typedef {{}} Cleaning_Current_TaskInputs */
 /** @typedef {{}} Cleaning_DiagnosticsInputs */
 /** @typedef {{}} Cleaning_DockInputs */
 /** @typedef {{}} Cleaning_Dreame_RoomsInputs */
-/** @typedef {{}} Cleaning_Due_SoonInputs */
 /** @typedef {{}} Cleaning_ElapsedInputs */
 /** @typedef {{}} Cleaning_Empty_BinInputs */
 /** @typedef {{}} Cleaning_Estimated_ProgressInputs */
@@ -715,8 +725,11 @@
 /** @typedef {{}} Cleaning_RepeatsInputs */
 /** @typedef {{}} Cleaning_ReplaceInputs */
 /** @typedef {{}} Cleaning_Replace_FilterInputs */
+/** @typedef {{}} Cleaning_Replace_Filter_SoonInputs */
 /** @typedef {{}} Cleaning_Replace_Main_BrushInputs */
+/** @typedef {{}} Cleaning_Replace_Main_Brush_SoonInputs */
 /** @typedef {{}} Cleaning_Replace_Side_BrushInputs */
+/** @typedef {{}} Cleaning_Replace_Side_Brush_SoonInputs */
 /** @typedef {{}} Cleaning_Replace_TitleInputs */
 /** @typedef {{}} Cleaning_ResumeInputs */
 /** @typedef {{}} Cleaning_RobotInputs */
@@ -750,7 +763,6 @@
 /** @typedef {{}} Cleaning_StopInputs */
 /** @typedef {{}} Cleaning_StrongInputs */
 /** @typedef {{}} Cleaning_SuctionInputs */
-/** @typedef {{}} Cleaning_TestInputs */
 /** @typedef {{}} Cleaning_TitleInputs */
 /** @typedef {{}} Cleaning_TurboInputs */
 /** @typedef {{}} Cleaning_WaterInputs */
@@ -801,6 +813,7 @@
 /** @typedef {{}} Connection_Authentication_FailedInputs */
 /** @typedef {{}} Connection_ConnectedInputs */
 /** @typedef {{}} Connection_FailedInputs */
+/** @typedef {{}} Connection_TestInputs */
 /** @typedef {{}} Connection_TimeoutInputs */
 /** @typedef {{}} Connection_Tls_FailedInputs */
 /** @typedef {{}} Connection_UnavailableInputs */
@@ -858,6 +871,7 @@
 /** @typedef {{}} Device_Controls_DisabledInputs */
 /** @typedef {{}} Device_Controls_Enable_HelpInputs */
 /** @typedef {{}} Device_Copy_IdInputs */
+/** @typedef {{}} Device_DetachedInputs */
 /** @typedef {{}} Device_DiagnosticsInputs */
 /** @typedef {{}} Device_FanInputs */
 /** @typedef {{}} Device_Flags_AllInputs */
@@ -913,12 +927,6 @@
 /** @typedef {{}} Devices_Add_To_GenericInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Add_To_TitleInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Brightness_NamedInputs */
-/** @typedef {{}} Devices_Delete_FailedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Devices_Delete_Many_DescriptionInputs */
-/** @typedef {{}} Devices_Delete_Many_TitleInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Devices_Delete_NamedInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Devices_Delete_One_DescriptionInputs */
-/** @typedef {{}} Devices_Delete_One_TitleInputs */
 /** @typedef {{}} Devices_DisableInputs */
 /** @typedef {{}} Devices_EditInputs */
 /** @typedef {{}} Devices_EnableInputs */
@@ -927,9 +935,6 @@
 /** @typedef {{}} Devices_NoneInputs */
 /** @typedef {{}} Devices_OfflineInputs */
 /** @typedef {{}} Devices_OnlineInputs */
-/** @typedef {{}} Devices_RestoreInputs */
-/** @typedef {{}} Devices_Restore_FailedInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Devices_Restore_NamedInputs */
 /** @typedef {{}} Devices_SearchInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Trigger_EventInputs */
 /** @typedef {{}} Dreame_Connect_AccountInputs */
@@ -937,7 +942,6 @@
 /** @typedef {{}} Dreame_Connect_SaveInputs */
 /** @typedef {{}} Dreame_ConnectingInputs */
 /** @typedef {{}} Dreame_EmailInputs */
-/** @typedef {{}} Dreame_EnabledInputs */
 /** @typedef {{}} Dreame_PasswordInputs */
 /** @typedef {{}} Dreame_ReadInputs */
 /** @typedef {{}} Dreame_RegionInputs */
@@ -950,6 +954,7 @@
 /** @typedef {{}} Dreame_Region_UsInputs */
 /** @typedef {{}} Editor_Changed_ElsewhereInputs */
 /** @typedef {{}} Editor_Reload_SavedInputs */
+/** @typedef {{}} Editor_Reload_WarningInputs */
 /** @typedef {{}} Effect_Action_RunInputs */
 /** @typedef {{}} Effect_BackInputs */
 /** @typedef {{}} Effect_Cap_BrightnessInputs */
@@ -1024,7 +1029,6 @@
 /** @typedef {{}} Effects_Column_RequiredInputs */
 /** @typedef {{}} Effects_Column_SourceInputs */
 /** @typedef {{}} Effects_CreateInputs */
-/** @typedef {{}} Effects_Create_DescriptionInputs */
 /** @typedef {{}} Effects_Create_FirstInputs */
 /** @typedef {{}} Effects_Create_MoreInputs */
 /** @typedef {{}} Effects_Create_ShortInputs */
@@ -1049,6 +1053,7 @@
 /** @typedef {{}} Effects_No_MatchInputs */
 /** @typedef {{}} Effects_No_Required_CapabilitiesInputs */
 /** @typedef {{}} Effects_OnceInputs */
+/** @typedef {{}} Effects_Pattern_DescriptionInputs */
 /** @typedef {{}} Effects_Picker_DescriptionInputs */
 /** @typedef {{}} Effects_Picker_TitleInputs */
 /** @typedef {{}} Effects_RunInputs */
@@ -1069,6 +1074,7 @@
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Supported_CountInputs */
 /** @typedef {{}} Effects_Target_UnsupportedInputs */
 /** @typedef {{}} Effects_TimelineInputs */
+/** @typedef {{}} Effects_Timeline_DescriptionInputs */
 /** @typedef {{}} Effects_TitleInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unconfirmed_CountInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unsupported_CountInputs */
@@ -1100,7 +1106,6 @@
 /** @typedef {{}} Field_ContactInputs */
 /** @typedef {{}} Field_Created_ByInputs */
 /** @typedef {{}} Field_CurrentInputs */
-/** @typedef {{}} Field_DeletedInputs */
 /** @typedef {{}} Field_DeviceInputs */
 /** @typedef {{}} Field_Device_PostureInputs */
 /** @typedef {{}} Field_DisabledInputs */
@@ -1220,20 +1225,26 @@
 /** @typedef {{}} Icon_ClearInputs */
 /** @typedef {{}} Icon_NoneInputs */
 /** @typedef {{}} Icon_SearchInputs */
+/** @typedef {{}} Integration_Sync_DevicesInputs */
 /** @typedef {{}} Integrations_AddInputs */
 /** @typedef {{}} Integrations_Add_DescriptionInputs */
 /** @typedef {{}} Integrations_Add_ShortInputs */
 /** @typedef {{}} Integrations_ConfigureInputs */
 /** @typedef {{}} Integrations_DeleteInputs */
-/** @typedef {{}} Integrations_Delete_Keep_DescriptionInputs */
-/** @typedef {{}} Integrations_Delete_Purge_DescriptionInputs */
+/** @typedef {{}} Integrations_Delete_ClaudeInputs */
+/** @typedef {{}} Integrations_Delete_DreameInputs */
+/** @typedef {{}} Integrations_Delete_FailedInputs */
+/** @typedef {{}} Integrations_Delete_GenericInputs */
+/** @typedef {{}} Integrations_Delete_Keep_DevicesInputs */
+/** @typedef {{}} Integrations_Delete_LifxInputs */
+/** @typedef {{}} Integrations_Delete_Remove_DevicesInputs */
 /** @typedef {{}} Integrations_Delete_TitleInputs */
+/** @typedef {{}} Integrations_Delete_TuyaInputs */
+/** @typedef {{}} Integrations_Delete_Zigbee2mqttInputs */
 /** @typedef {{}} Integrations_Description_DreameInputs */
 /** @typedef {{}} Integrations_Description_GenericInputs */
 /** @typedef {{}} Integrations_Description_TuyaInputs */
 /** @typedef {{}} Integrations_Description_Zigbee2mqttInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Integrations_Devices_DeletedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Integrations_Devices_KeptInputs */
 /** @typedef {{}} Integrations_EmptyInputs */
 /** @typedef {{}} Integrations_No_MatchInputs */
 /** @typedef {{}} Integrations_None_AvailableInputs */
@@ -1241,9 +1252,25 @@
 /** @typedef {{}} Integrations_Status_ConfiguredInputs */
 /** @typedef {{}} Integrations_Status_ConnectedInputs */
 /** @typedef {{}} Integrations_Status_DisabledInputs */
+/** @typedef {{}} Inventory_AddInputs */
+/** @typedef {{}} Inventory_CapsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inventory_DetailsInputs */
+/** @typedef {{}} Inventory_EmptyInputs */
+/** @typedef {{}} Inventory_InInputs */
+/** @typedef {{}} Inventory_OutInputs */
+/** @typedef {{}} Inventory_RefreshInputs */
+/** @typedef {{}} Inventory_Save_FailedInputs */
+/** @typedef {{}} Inventory_Sync_FailedInputs */
 /** @typedef {{}} Language_EnglishInputs */
 /** @typedef {{}} Language_RussianInputs */
 /** @typedef {{}} Language_SwedishInputs */
+/** @typedef {{}} Lifx_AddressesInputs */
+/** @typedef {{}} Lifx_Connect_MissingInputs */
+/** @typedef {{}} Lifx_Connect_NetworkInputs */
+/** @typedef {{}} Lifx_Connect_SaveInputs */
+/** @typedef {{}} Lifx_ConnectingInputs */
+/** @typedef {{}} Lifx_DescriptionInputs */
+/** @typedef {{}} Lifx_NameInputs */
 /** @typedef {{}} Logs_LiveInputs */
 /** @typedef {{}} Logs_PausedInputs */
 /** @typedef {{}} Logs_SearchInputs */
@@ -1474,6 +1501,56 @@
 /** @typedef {{ date: NonNullable<unknown> }} Passkey_UsedInputs */
 /** @typedef {{}} Passkey_VerifyInputs */
 /** @typedef {{}} Passkey_Verify_InsteadInputs */
+/** @typedef {{ span: NonNullable<unknown> }} Path_SpanInputs */
+/** @typedef {{}} Pattern_AddInputs */
+/** @typedef {{}} Pattern_AmberInputs */
+/** @typedef {{}} Pattern_AngleInputs */
+/** @typedef {{}} Pattern_ApplyInputs */
+/** @typedef {{}} Pattern_BendInputs */
+/** @typedef {{}} Pattern_BlossomInputs */
+/** @typedef {{}} Pattern_BounceInputs */
+/** @typedef {{}} Pattern_BreatheInputs */
+/** @typedef {{}} Pattern_ChaseInputs */
+/** @typedef {{}} Pattern_CycleInputs */
+/** @typedef {{}} Pattern_ExpandInputs */
+/** @typedef {{}} Pattern_FillInputs */
+/** @typedef {{}} Pattern_FlowInputs */
+/** @typedef {{}} Pattern_ForestInputs */
+/** @typedef {{}} Pattern_GradientInputs */
+/** @typedef {{}} Pattern_HexInputs */
+/** @typedef {{}} Pattern_LayoutInputs */
+/** @typedef {{}} Pattern_MasterInputs */
+/** @typedef {{}} Pattern_MirrorInputs */
+/** @typedef {{}} Pattern_MotionInputs */
+/** @typedef {{}} Pattern_NameInputs */
+/** @typedef {{}} Pattern_Next_StopInputs */
+/** @typedef {{}} Pattern_NoneInputs */
+/** @typedef {{}} Pattern_OceanInputs */
+/** @typedef {{}} Pattern_PaintInputs */
+/** @typedef {{}} Pattern_Paint_HintInputs */
+/** @typedef {{}} Pattern_PathInputs */
+/** @typedef {{}} Pattern_PauseInputs */
+/** @typedef {{}} Pattern_PlayInputs */
+/** @typedef {{}} Pattern_PositionInputs */
+/** @typedef {{}} Pattern_PositionsInputs */
+/** @typedef {{}} Pattern_PresetsInputs */
+/** @typedef {{}} Pattern_Prev_StopInputs */
+/** @typedef {{}} Pattern_PreviewInputs */
+/** @typedef {{}} Pattern_RainbowInputs */
+/** @typedef {{}} Pattern_Remove_StopInputs */
+/** @typedef {{}} Pattern_RepeatInputs */
+/** @typedef {{}} Pattern_ReverseInputs */
+/** @typedef {{}} Pattern_SaveInputs */
+/** @typedef {{ index: NonNullable<unknown>, total: NonNullable<unknown> }} Pattern_SelectedInputs */
+/** @typedef {{}} Pattern_SolidInputs */
+/** @typedef {{}} Pattern_StaticInputs */
+/** @typedef {{ index: NonNullable<unknown> }} Pattern_StopInputs */
+/** @typedef {{}} Pattern_SunsetInputs */
+/** @typedef {{}} Pattern_SweepInputs */
+/** @typedef {{}} Pattern_WaveInputs */
+/** @typedef {{}} Pattern_WidthInputs */
+/** @typedef {{ index: NonNullable<unknown> }} Pattern_ZoneInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Pattern_Zone_CountInputs */
 /** @typedef {{}} Profile_AccountInputs */
 /** @typedef {{}} Profile_Avatar_Clear_FailedInputs */
 /** @typedef {{ size: NonNullable<unknown> }} Profile_Avatar_HelpInputs */
@@ -1524,6 +1601,13 @@
 /** @typedef {{}} Profile_Time_Format_HelpInputs */
 /** @typedef {{}} Profile_Time_Update_FailedInputs */
 /** @typedef {{}} Profile_UsernameInputs */
+/** @typedef {{}} Remove_All_DevicesInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Remove_Device_FailedInputs */
+/** @typedef {{}} Remove_Devices_FailedInputs */
+/** @typedef {{}} Remove_From_HiveInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Remove_ImpactInputs */
+/** @typedef {{ value: NonNullable<unknown> }} Remove_TypeInputs */
+/** @typedef {{}} Remove_WarningInputs */
 /** @typedef {{}} Room_AddInputs */
 /** @typedef {{}} Room_Add_DescriptionInputs */
 /** @typedef {{}} Room_Add_Device_GroupInputs */
@@ -1609,6 +1693,7 @@
 /** @typedef {{}} Scene_Editor_LightingInputs */
 /** @typedef {{}} Scene_Editor_LiveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Live_PowerInputs */
+/** @typedef {{}} Scene_Editor_Motion_EnabledInputs */
 /** @typedef {{}} Scene_Editor_MovementInputs */
 /** @typedef {{}} Scene_Editor_Movement_AliveInputs */
 /** @typedef {{}} Scene_Editor_Movement_FlowingInputs */
@@ -1616,9 +1701,8 @@
 /** @typedef {{}} Scene_Editor_Movement_StillInputs */
 /** @typedef {{}} Scene_Editor_Nesting_LimitInputs */
 /** @typedef {{}} Scene_Editor_OffInputs */
-/** @typedef {{}} Scene_Editor_Output_SimplifiedInputs */
-/** @typedef {{ sceneLights: NonNullable<unknown>, zigbeeLights: NonNullable<unknown>, interval: NonNullable<unknown> }} Scene_Editor_Output_SummaryInputs */
-/** @typedef {{}} Scene_Editor_Output_Too_FastInputs */
+/** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
+/** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
 /** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
@@ -1636,6 +1720,7 @@
 /** @typedef {{}} Scene_Error_SaveInputs */
 /** @typedef {{}} Scene_FallbackInputs */
 /** @typedef {{}} Scene_GenericInputs */
+/** @typedef {{}} Scene_IncompleteInputs */
 /** @typedef {{}} Scene_LoadingInputs */
 /** @typedef {{}} Scene_Name_AriaInputs */
 /** @typedef {{}} Scene_Not_FoundInputs */
@@ -1902,13 +1987,11 @@
 /** @typedef {{}} Translation_Standard_Rooms_HelpInputs */
 /** @typedef {{}} Tuya_Access_IdInputs */
 /** @typedef {{}} Tuya_Access_SecretInputs */
-/** @typedef {{}} Tuya_Check_ConnectionInputs */
 /** @typedef {{}} Tuya_Cloud_KeysInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AccountInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AppInputs */
 /** @typedef {{}} Tuya_Cloud_Step_KeysInputs */
 /** @typedef {{}} Tuya_Cloud_Step_ProjectInputs */
-/** @typedef {{}} Tuya_EnabledInputs */
 /** @typedef {{}} Tuya_RegionInputs */
 /** @typedef {{}} Tuya_Region_CnInputs */
 /** @typedef {{}} Tuya_Region_EuInputs */
@@ -1917,9 +2000,6 @@
 /** @typedef {{}} Tuya_Save_FailedInputs */
 /** @typedef {{}} Tuya_Secret_KeepInputs */
 /** @typedef {{}} Tuya_Select_RegionInputs */
-/** @typedef {{}} Tuya_Sync_DevicesInputs */
-/** @typedef {{}} Tuya_Sync_FailedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Tuya_SyncedInputs */
 /** @typedef {{}} Users_Cannot_Delete_SelfInputs */
 /** @typedef {{}} Users_Column_ExpiresInputs */
 /** @typedef {{}} Users_Column_NameInputs */
@@ -2043,7 +2123,6 @@
 /** @typedef {{}} Webhooks_Column_Last_RequestInputs */
 /** @typedef {{}} Webhooks_Column_NameInputs */
 /** @typedef {{}} Webhooks_ContentInputs */
-/** @typedef {{}} Webhooks_CopiedInputs */
 /** @typedef {{}} Webhooks_Copy_BodyInputs */
 /** @typedef {{}} Webhooks_Copy_UrlInputs */
 /** @typedef {{}} Webhooks_CreateInputs */
@@ -2075,7 +2154,6 @@
 /** @typedef {{}} Webhooks_HeadersInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Webhooks_Latest_CountInputs */
 /** @typedef {{}} Webhooks_NameInputs */
-/** @typedef {{}} Webhooks_Name_PlaceholderInputs */
 /** @typedef {{}} Webhooks_No_AutomationsInputs */
 /** @typedef {{}} Webhooks_No_Content_TypeInputs */
 /** @typedef {{}} Webhooks_No_MatchInputs */
@@ -2123,10 +2201,10 @@
 /** @typedef {{}} Zigbee_Battery_TypeInputs */
 /** @typedef {{}} Zigbee_Broker_AddressInputs */
 /** @typedef {{ address: NonNullable<unknown> }} Zigbee_Broker_IpInputs */
+/** @typedef {{}} Zigbee_Broker_No_ResponseInputs */
 /** @typedef {{}} Zigbee_Brokers_EmptyInputs */
 /** @typedef {{}} Zigbee_Brokers_UnavailableInputs */
 /** @typedef {{}} Zigbee_ChannelInputs */
-/** @typedef {{}} Zigbee_Check_ConnectionInputs */
 /** @typedef {{}} Zigbee_Command_TrafficInputs */
 /** @typedef {{}} Zigbee_Command_Traffic_AboutInputs */
 /** @typedef {{}} Zigbee_Command_Traffic_HelpInputs */
@@ -2145,7 +2223,6 @@
 /** @typedef {{}} Zigbee_DefinitionInputs */
 /** @typedef {{}} Zigbee_DescriptionInputs */
 /** @typedef {{}} Zigbee_DeviceInputs */
-/** @typedef {{}} Zigbee_EnabledInputs */
 /** @typedef {{}} Zigbee_Extended_Pan_IdInputs */
 /** @typedef {{}} Zigbee_Find_BrokersInputs */
 /** @typedef {{}} Zigbee_FirmwareInputs */
@@ -2191,6 +2268,7 @@
 /** @typedef {{ duration: NonNullable<unknown> }} Zigbee_ScanningInputs */
 /** @typedef {{}} Zigbee_Scheduled_ScanInputs */
 /** @typedef {{}} Zigbee_SearchingInputs */
+/** @typedef {{}} Zigbee_Secure_CredentialsInputs */
 /** @typedef {{}} Zigbee_Software_BuildInputs */
 /** @typedef {{}} Zigbee_SupportInputs */
 /** @typedef {{}} Zigbee_TopologyInputs */
@@ -2668,7 +2746,11 @@ export const assistant_history = /** @type {(inputs: Assistant_HistoryInputs) =>
 };
 
 export const assistant_image_limit = /** @type {(inputs: Assistant_Image_LimitInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Bifoga upp till fyra JPEG-, PNG- eller WebP-bilder.`)
+	return /** @type {LocalizedString} */ (`Upp till 4 bilder per meddelande (JPEG, PNG eller WebP)`)
+};
+
+export const assistant_image_size = /** @type {(inputs: Assistant_Image_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Välj bilder på högst 25 MB.`)
 };
 
 export const assistant_interrupted = /** @type {(inputs: Assistant_InterruptedInputs) => LocalizedString} */ () => {
@@ -2715,6 +2797,10 @@ export const assistant_rename = /** @type {(inputs: Assistant_RenameInputs) => L
 	return /** @type {LocalizedString} */ (`Byt namn på chatt`)
 };
 
+export const assistant_reply_failed = /** @type {(inputs: Assistant_Reply_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att få ett svar.`)
+};
+
 export const assistant_retrying = /** @type {(inputs: Assistant_RetryingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Väntar på Claude`)
 };
@@ -2725,6 +2811,10 @@ export const assistant_reveal = /** @type {(inputs: Assistant_RevealInputs) => L
 
 export const assistant_send = /** @type {(inputs: Assistant_SendInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Skicka meddelande`)
+};
+
+export const assistant_send_failed = /** @type {(inputs: Assistant_Send_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att skicka meddelandet. Försök igen.`)
 };
 
 export const assistant_stale = /** @type {(inputs: Assistant_StaleInputs) => LocalizedString} */ () => {
@@ -3344,7 +3434,11 @@ export const auth_password = /** @type {(inputs: Auth_PasswordInputs) => Localiz
 };
 
 export const auth_password_complexity = /** @type {(inputs: Auth_Password_ComplexityInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Lösenordet måste innehålla versaler, gemener och en siffra.`)
+	return /** @type {LocalizedString} */ (`Ta med en stor bokstav, en liten bokstav och en siffra.`)
+};
+
+export const auth_password_hint = /** @type {(inputs: Auth_Password_HintInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Använd minst ${i?.count} tecken, varav minst en stor bokstav, en liten bokstav och en siffra.`)
 };
 
 export const auth_password_minimum = /** @type {(inputs: Auth_Password_MinimumInputs) => LocalizedString} */ (i) => {
@@ -3356,7 +3450,7 @@ export const auth_password_set = /** @type {(inputs: Auth_Password_SetInputs) =>
 };
 
 export const auth_passwords_mismatch = /** @type {(inputs: Auth_Passwords_MismatchInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Lösenord stämmer inte överens.`)
+	return /** @type {LocalizedString} */ (`Lösenorden matchar inte.`)
 };
 
 export const auth_set_a_new_password = /** @type {(inputs: Auth_Set_A_New_PasswordInputs) => LocalizedString} */ () => {
@@ -3401,6 +3495,10 @@ export const auth_username = /** @type {(inputs: Auth_UsernameInputs) => Localiz
 
 export const auth_welcome_choose_password = /** @type {(inputs: Auth_Welcome_Choose_PasswordInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Välkomna, ${i?.name}. Välj ett lösenord innan du fortsätter.`)
+};
+
+export const auto_add_devices = /** @type {(inputs: Auto_Add_DevicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg automatiskt till nya enheter`)
 };
 
 export const automation_action_activate_scene = /** @type {(inputs: Automation_Action_Activate_SceneInputs) => LocalizedString} */ () => {
@@ -3475,6 +3573,10 @@ export const automation_action_toggle_state_description = /** @type {(inputs: Au
 	return /** @type {LocalizedString} */ (`Ändrar strömtillståndet för en enhet, grupp eller rum`)
 };
 
+export const automation_add_trigger = /** @type {(inputs: Automation_Add_TriggerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg till utlösare`)
+};
+
 export const automation_change_delta = /** @type {(inputs: Automation_Change_DeltaInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Delta`)
 };
@@ -3497,6 +3599,10 @@ export const automation_change_value = /** @type {(inputs: Automation_Change_Val
 
 export const automation_code_ambiguous_name = /** @type {(inputs: Automation_Code_Ambiguous_NameInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Fler än en träff för ”${i?.name}”; använd id:t`)
+};
+
+export const automation_code_check_json = /** @type {(inputs: Automation_Code_Check_JsonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontrollera JSON-syntaxen på den markerade raden.`)
 };
 
 export const automation_code_duplicate_id = /** @type {(inputs: Automation_Code_Duplicate_IdInputs) => LocalizedString} */ (i) => {
@@ -3655,8 +3761,16 @@ export const automation_code_missing_key = /** @type {(inputs: Automation_Code_M
 	return /** @type {LocalizedString} */ (`Saknar ”${i?.key}”`)
 };
 
+export const automation_code_needs_trigger = /** @type {(inputs: Automation_Code_Needs_TriggerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg till en utlösare innan du aktiverar automatiseringen.`)
+};
+
 export const automation_code_one_of = /** @type {(inputs: Automation_Code_One_OfInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Använd exakt en av ${i?.keys}`)
+};
+
+export const automation_code_rule_trigger = /** @type {(inputs: Automation_Code_Rule_TriggerInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Lägg till en utlösare i regel ${i?.rule} innan du aktiverar den.`)
 };
 
 export const automation_code_unknown_day = /** @type {(inputs: Automation_Code_Unknown_DayInputs) => LocalizedString} */ (i) => {
@@ -3781,10 +3895,6 @@ export const automation_editor_free = /** @type {(inputs: Automation_Editor_Free
 
 export const automation_editor_graph_aria = /** @type {(inputs: Automation_Editor_Graph_AriaInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Automatiseringsgraf`)
-};
-
-export const automation_editor_invalid_config = /** @type {(inputs: Automation_Editor_Invalid_ConfigInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ogiltig konfiguration:`)
 };
 
 export const automation_editor_live = /** @type {(inputs: Automation_Editor_LiveInputs) => LocalizedString} */ () => {
@@ -4151,6 +4261,22 @@ export const automation_panel_macro_hint = /** @type {(inputs: Automation_Panel_
 	return /** @type {LocalizedString} */ (`Noden använder en definition. Redigera den i kodvyn.`)
 };
 
+export const automation_review_definitions = /** @type {(inputs: Automation_Review_DefinitionsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontrollera definitionerna i kodvyn.`)
+};
+
+export const automation_review_graph = /** @type {(inputs: Automation_Review_GraphInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontrollera hur stegen är kopplade.`)
+};
+
+export const automation_review_node = /** @type {(inputs: Automation_Review_NodeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontrollera inställningarna för det här steget.`)
+};
+
+export const automation_review_reference = /** @type {(inputs: Automation_Review_ReferenceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ett mål är inte tillgängligt. Välj ett annat.`)
+};
+
 export const automation_schedule_at_days = /** @type {(inputs: Automation_Schedule_At_DaysInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`På ${i?.time} på ${i?.days}`)
 };
@@ -4357,6 +4483,10 @@ export const automation_trigger_device_state = /** @type {(inputs: Automation_Tr
 
 export const automation_trigger_device_state_description = /** @type {(inputs: Automation_Trigger_Device_State_DescriptionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Körs när ett rapporterat enhetsvärde ändras`)
+};
+
+export const automation_trigger_prompt = /** @type {(inputs: Automation_Trigger_PromptInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`När ska den här automatiseringen köras?`)
 };
 
 export const automation_trigger_schedule = /** @type {(inputs: Automation_Trigger_ScheduleInputs) => LocalizedString} */ () => {
@@ -4817,10 +4947,6 @@ export const claude_connecting = /** @type {(inputs: Claude_ConnectingInputs) =>
 	return /** @type {LocalizedString} */ (`Så ansluter du`)
 };
 
-export const claude_enabled = /** @type {(inputs: Claude_EnabledInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aktivera Claude`)
-};
-
 export const claude_model = /** @type {(inputs: Claude_ModelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Modell`)
 };
@@ -4829,16 +4955,12 @@ export const claude_models_failed = /** @type {(inputs: Claude_Models_FailedInpu
 	return /** @type {LocalizedString} */ (`Kunde inte läsa in Claude-modeller. Försök igen.`)
 };
 
-export const claude_test = /** @type {(inputs: Claude_TestInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Testa anslutningen`)
-};
-
 export const claude_token = /** @type {(inputs: Claude_TokenInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Setup-token`)
 };
 
 export const claude_token_keep = /** @type {(inputs: Claude_Token_KeepInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Token sparad – lämna tomt för att behålla`)
+	return /** @type {LocalizedString} */ (`Token sparad. Lämna tomt för att behålla`)
 };
 
 export const cleaning_add_landmark = /** @type {(inputs: Cleaning_Add_LandmarkInputs) => LocalizedString} */ () => {
@@ -4847,10 +4969,6 @@ export const cleaning_add_landmark = /** @type {(inputs: Cleaning_Add_LandmarkIn
 
 export const cleaning_align = /** @type {(inputs: Cleaning_AlignInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Justera karta`)
-};
-
-export const cleaning_align_first = /** @type {(inputs: Cleaning_Align_FirstInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Justera kartorna för att aktivera överlägget.`)
 };
 
 export const cleaning_alignment_load_failed = /** @type {(inputs: Cleaning_Alignment_Load_FailedInputs) => LocalizedString} */ () => {
@@ -4871,6 +4989,10 @@ export const cleaning_clean = /** @type {(inputs: Cleaning_CleanInputs) => Local
 
 export const cleaning_clean_sensors = /** @type {(inputs: Cleaning_Clean_SensorsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rengör sensorer`)
+};
+
+export const cleaning_clean_sensors_soon = /** @type {(inputs: Cleaning_Clean_Sensors_SoonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rengör sensorerna snart`)
 };
 
 export const cleaning_control = /** @type {(inputs: Cleaning_ControlInputs) => LocalizedString} */ () => {
@@ -4895,10 +5017,6 @@ export const cleaning_dock = /** @type {(inputs: Cleaning_DockInputs) => Localiz
 
 export const cleaning_dreame_rooms = /** @type {(inputs: Cleaning_Dreame_RoomsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Dreame-rum`)
-};
-
-export const cleaning_due_soon = /** @type {(inputs: Cleaning_Due_SoonInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Dags snart`)
 };
 
 export const cleaning_elapsed = /** @type {(inputs: Cleaning_ElapsedInputs) => LocalizedString} */ () => {
@@ -4934,7 +5052,7 @@ export const cleaning_high = /** @type {(inputs: Cleaning_HighInputs) => Localiz
 };
 
 export const cleaning_history = /** @type {(inputs: Cleaning_HistoryInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Senaste städningar`)
+	return /** @type {LocalizedString} */ (`Städhistorik`)
 };
 
 export const cleaning_hive_rooms = /** @type {(inputs: Cleaning_Hive_RoomsInputs) => LocalizedString} */ () => {
@@ -5089,12 +5207,24 @@ export const cleaning_replace_filter = /** @type {(inputs: Cleaning_Replace_Filt
 	return /** @type {LocalizedString} */ (`Byt filter`)
 };
 
+export const cleaning_replace_filter_soon = /** @type {(inputs: Cleaning_Replace_Filter_SoonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Byt filtret snart`)
+};
+
 export const cleaning_replace_main_brush = /** @type {(inputs: Cleaning_Replace_Main_BrushInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Byt huvudborste`)
 };
 
+export const cleaning_replace_main_brush_soon = /** @type {(inputs: Cleaning_Replace_Main_Brush_SoonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Byt huvudborsten snart`)
+};
+
 export const cleaning_replace_side_brush = /** @type {(inputs: Cleaning_Replace_Side_BrushInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Byt sidoborste`)
+};
+
+export const cleaning_replace_side_brush_soon = /** @type {(inputs: Cleaning_Replace_Side_Brush_SoonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Byt sidoborsten snart`)
 };
 
 export const cleaning_replace_title = /** @type {(inputs: Cleaning_Replace_TitleInputs) => LocalizedString} */ () => {
@@ -5229,10 +5359,6 @@ export const cleaning_suction = /** @type {(inputs: Cleaning_SuctionInputs) => L
 	return /** @type {LocalizedString} */ (`Sugkraft`)
 };
 
-export const cleaning_test = /** @type {(inputs: Cleaning_TestInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Testa anslutning`)
-};
-
 export const cleaning_title = /** @type {(inputs: Cleaning_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Städning`)
 };
@@ -5330,7 +5456,7 @@ export const common_error_load_data = /** @type {(inputs: Common_Error_Load_Data
 };
 
 export const common_error_server_unreachable = /** @type {(inputs: Common_Error_Server_UnreachableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Kunde inte nå servern.`)
+	return /** @type {LocalizedString} */ (`Kan inte nå Hive. Kontrollera anslutningen och försök igen.`)
 };
 
 export const common_error_try_again = /** @type {(inputs: Common_Error_Try_AgainInputs) => LocalizedString} */ () => {
@@ -5426,11 +5552,15 @@ export const connection_authentication_failed = /** @type {(inputs: Connection_A
 };
 
 export const connection_connected = /** @type {(inputs: Connection_ConnectedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ansluten lyckades`)
+	return /** @type {LocalizedString} */ (`Ansluten`)
 };
 
 export const connection_failed = /** @type {(inputs: Connection_FailedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Anslutning misslyckades.`)
+};
+
+export const connection_test = /** @type {(inputs: Connection_TestInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Testa anslutningen`)
 };
 
 export const connection_timeout = /** @type {(inputs: Connection_TimeoutInputs) => LocalizedString} */ () => {
@@ -5694,6 +5824,10 @@ export const device_copy_id = /** @type {(inputs: Device_Copy_IdInputs) => Local
 	return /** @type {LocalizedString} */ (`Kopiera enhets-ID`)
 };
 
+export const device_detached = /** @type {(inputs: Device_DetachedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anslut integrationen igen för att aktivera enheten.`)
+};
+
 export const device_diagnostics = /** @type {(inputs: Device_DiagnosticsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Diagnostik`)
 };
@@ -5914,32 +6048,6 @@ export const devices_brightness_named = /** @type {(inputs: Devices_Brightness_N
 	return /** @type {LocalizedString} */ (`${i?.name} ljusstyrka`)
 };
 
-export const devices_delete_failed = /** @type {(inputs: Devices_Delete_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Det gick inte att ta bort enheten.`)
-};
-
-export const devices_delete_many_description = /** @type {(inputs: Devices_Delete_Many_DescriptionInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("sv", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`Radera ${i?.count} enhet från Hive? Detta döljer och inaktiverar dem endast i Hive.`);
-	return /** @type {LocalizedString} */ (`Radera ${i?.count} enheter från Hive? Detta döljer och inaktiverar dem endast i Hive.`)
-	
-};
-
-export const devices_delete_many_title = /** @type {(inputs: Devices_Delete_Many_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ta bort enheter`)
-};
-
-export const devices_delete_named = /** @type {(inputs: Devices_Delete_NamedInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Radera ${i?.name}`)
-};
-
-export const devices_delete_one_description = /** @type {(inputs: Devices_Delete_One_DescriptionInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Ta bort "${i?.name}" från Hive? Detta döljer och inaktiverar det endast i Hive.`)
-};
-
-export const devices_delete_one_title = /** @type {(inputs: Devices_Delete_One_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ta bort enhet`)
-};
-
 export const devices_disable = /** @type {(inputs: Devices_DisableInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Inaktivera enheten`)
 };
@@ -5972,18 +6080,6 @@ export const devices_online = /** @type {(inputs: Devices_OnlineInputs) => Local
 	return /** @type {LocalizedString} */ (`Online`)
 };
 
-export const devices_restore = /** @type {(inputs: Devices_RestoreInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Återställa`)
-};
-
-export const devices_restore_failed = /** @type {(inputs: Devices_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Det gick inte att återställa enheten.`)
-};
-
-export const devices_restore_named = /** @type {(inputs: Devices_Restore_NamedInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Återställa ${i?.name}`)
-};
-
 export const devices_search = /** @type {(inputs: Devices_SearchInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sök bland enheter…`)
 };
@@ -6010,10 +6106,6 @@ export const dreame_connecting = /** @type {(inputs: Dreame_ConnectingInputs) =>
 
 export const dreame_email = /** @type {(inputs: Dreame_EmailInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`E-post i Dreamehome`)
-};
-
-export const dreame_enabled = /** @type {(inputs: Dreame_EnabledInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aktivera Dreame`)
 };
 
 export const dreame_password = /** @type {(inputs: Dreame_PasswordInputs) => LocalizedString} */ () => {
@@ -6057,11 +6149,15 @@ export const dreame_region_us = /** @type {(inputs: Dreame_Region_UsInputs) => L
 };
 
 export const editor_changed_elsewhere = /** @type {(inputs: Editor_Changed_ElsewhereInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Det här objektet ändrades på annat håll. Dina osparade ändringar finns kvar.`)
+	return /** @type {LocalizedString} */ (`Objektet har ändrats på annat håll.`)
 };
 
 export const editor_reload_saved = /** @type {(inputs: Editor_Reload_SavedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Läs in sparad version (kasta ändringar)`)
+	return /** @type {LocalizedString} */ (`Läs in sparad version`)
+};
+
+export const editor_reload_warning = /** @type {(inputs: Editor_Reload_WarningInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Om du läser in den sparade versionen förlorar du dina osparade ändringar.`)
 };
 
 export const effect_action_run = /** @type {(inputs: Effect_Action_RunInputs) => LocalizedString} */ () => {
@@ -6109,7 +6205,7 @@ export const effect_name_label = /** @type {(inputs: Effect_Name_LabelInputs) =>
 };
 
 export const effect_native_read_only = /** @type {(inputs: Effect_Native_Read_OnlyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zigbee-effekter kan inte redigeras`)
+	return /** @type {LocalizedString} */ (`Enhetseffekter kan inte redigeras`)
 };
 
 export const effect_not_found = /** @type {(inputs: Effect_Not_FoundInputs) => LocalizedString} */ () => {
@@ -6207,7 +6303,7 @@ export const effect_timeline_native_fallback = /** @type {(inputs: Effect_Timeli
 };
 
 export const effect_timeline_no_native = /** @type {(inputs: Effect_Timeline_No_NativeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Inga Zigbee-effekter tillgängliga`)
+	return /** @type {LocalizedString} */ (`Inga Enhetseffekter tillgängliga`)
 };
 
 export const effect_timeline_no_space_new = /** @type {(inputs: Effect_Timeline_No_Space_NewInputs) => LocalizedString} */ () => {
@@ -6364,10 +6460,6 @@ export const effects_create = /** @type {(inputs: Effects_CreateInputs) => Local
 	return /** @type {LocalizedString} */ (`Skapa effekt`)
 };
 
-export const effects_create_description = /** @type {(inputs: Effects_Create_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ge din nya effekt ett namn. Du kan lägga till steg i editorn.`)
-};
-
 export const effects_create_first = /** @type {(inputs: Effects_Create_FirstInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Skapa din första effekt`)
 };
@@ -6443,7 +6535,7 @@ export const effects_loop = /** @type {(inputs: Effects_LoopInputs) => Localized
 };
 
 export const effects_managed_zigbee = /** @type {(inputs: Effects_Managed_ZigbeeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Drivs av Zigbee2MQTT`)
+	return /** @type {LocalizedString} */ (`Hanteras av enheten`)
 };
 
 export const effects_name_placeholder = /** @type {(inputs: Effects_Name_PlaceholderInputs) => LocalizedString} */ () => {
@@ -6466,6 +6558,10 @@ export const effects_once = /** @type {(inputs: Effects_OnceInputs) => Localized
 	return /** @type {LocalizedString} */ (`Engångseffekt`)
 };
 
+export const effects_pattern_description = /** @type {(inputs: Effects_Pattern_DescriptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Blanda färger över lampor eller zoner på en ljuslist och välj hur de ska röra sig.`)
+};
+
 export const effects_picker_description = /** @type {(inputs: Effects_Picker_DescriptionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Välj en effekt som ska köras på den här enheten.`)
 };
@@ -6483,7 +6579,7 @@ export const effects_run_description = /** @type {(inputs: Effects_Run_Descripti
 };
 
 export const effects_run_zigbee = /** @type {(inputs: Effects_Run_ZigbeeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Kör Zigbee-effekten`)
+	return /** @type {LocalizedString} */ (`Kör Enhetseffekten`)
 };
 
 export const effects_search = /** @type {(inputs: Effects_SearchInputs) => LocalizedString} */ () => {
@@ -6551,6 +6647,10 @@ export const effects_target_unsupported = /** @type {(inputs: Effects_Target_Uns
 
 export const effects_timeline = /** @type {(inputs: Effects_TimelineInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tidslinje`)
+};
+
+export const effects_timeline_description = /** @type {(inputs: Effects_Timeline_DescriptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ordna ljusändringar i en följd och välj när varje steg ska ske.`)
 };
 
 export const effects_title = /** @type {(inputs: Effects_TitleInputs) => LocalizedString} */ () => {
@@ -6675,10 +6775,6 @@ export const field_created_by = /** @type {(inputs: Field_Created_ByInputs) => L
 
 export const field_current = /** @type {(inputs: Field_CurrentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ström`)
-};
-
-export const field_deleted = /** @type {(inputs: Field_DeletedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Raderad`)
 };
 
 export const field_device = /** @type {(inputs: Field_DeviceInputs) => LocalizedString} */ () => {
@@ -7165,6 +7261,10 @@ export const icon_search = /** @type {(inputs: Icon_SearchInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Sök bland ikoner…`)
 };
 
+export const integration_sync_devices = /** @type {(inputs: Integration_Sync_DevicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Synkronisera enheter`)
+};
+
 export const integrations_add = /** @type {(inputs: Integrations_AddInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Lägg till integration`)
 };
@@ -7185,16 +7285,44 @@ export const integrations_delete = /** @type {(inputs: Integrations_DeleteInputs
 	return /** @type {LocalizedString} */ (`Ta bort integration`)
 };
 
-export const integrations_delete_keep_description = /** @type {(inputs: Integrations_Delete_Keep_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Om du tar bort denna integration tas dess konfiguration bort och kopplas bort. Dess enheter behålls, och om du konfigurerar om den senare återställs dem.`)
+export const integrations_delete_claude = /** @type {(inputs: Integrations_Delete_ClaudeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Assistenten döljs när du tar bort Claude.`)
 };
 
-export const integrations_delete_purge_description = /** @type {(inputs: Integrations_Delete_Purge_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Om du tar bort denna integration tas dess konfiguration bort och alla enheter som är anslutna via den. Det går inte att ångra.`)
+export const integrations_delete_dreame = /** @type {(inputs: Integrations_Delete_DreameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive slutar synka Dreame-dammsugare och kartor.`)
+};
+
+export const integrations_delete_failed = /** @type {(inputs: Integrations_Delete_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att ta bort integrationen.`)
+};
+
+export const integrations_delete_generic = /** @type {(inputs: Integrations_Delete_GenericInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive kopplas från integrationen.`)
+};
+
+export const integrations_delete_keep_devices = /** @type {(inputs: Integrations_Delete_Keep_DevicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive inaktiverar enheterna och sparar deras historik.`)
+};
+
+export const integrations_delete_lifx = /** @type {(inputs: Integrations_Delete_LifxInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Du kan inte längre styra dina LIFX-lampor i Hive.`)
+};
+
+export const integrations_delete_remove_devices = /** @type {(inputs: Integrations_Delete_Remove_DevicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive tar även bort enheternas inställningar och historik.`)
 };
 
 export const integrations_delete_title = /** @type {(inputs: Integrations_Delete_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ta bort integration`)
+};
+
+export const integrations_delete_tuya = /** @type {(inputs: Integrations_Delete_TuyaInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive förlorar åtkomsten till dina Tuya-enheter.`)
+};
+
+export const integrations_delete_zigbee2mqtt = /** @type {(inputs: Integrations_Delete_Zigbee2mqttInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive slutar ta emot uppdateringar från Zigbee2MQTT.`)
 };
 
 export const integrations_description_dreame = /** @type {(inputs: Integrations_Description_DreameInputs) => LocalizedString} */ () => {
@@ -7211,18 +7339,6 @@ export const integrations_description_tuya = /** @type {(inputs: Integrations_De
 
 export const integrations_description_zigbee2mqtt = /** @type {(inputs: Integrations_Description_Zigbee2mqttInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Zigbee-enheter via en MQTT-brygga`)
-};
-
-export const integrations_devices_deleted = /** @type {(inputs: Integrations_Devices_DeletedInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("sv", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`Detta kommer att radera ${i?.count}-enheten.`);
-	return /** @type {LocalizedString} */ (`Detta kommer att radera ${i?.count}-enheter.`)
-	
-};
-
-export const integrations_devices_kept = /** @type {(inputs: Integrations_Devices_KeptInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("sv", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`${i?.count}-enheten kommer att behållas och markeras som otillgänglig.`);
-	return /** @type {LocalizedString} */ (`${i?.count}-enheter kommer att behållas och märkas som otillgängliga.`)
-	
 };
 
 export const integrations_empty = /** @type {(inputs: Integrations_EmptyInputs) => LocalizedString} */ () => {
@@ -7253,6 +7369,42 @@ export const integrations_status_disabled = /** @type {(inputs: Integrations_Sta
 	return /** @type {LocalizedString} */ (`Inaktiverad`)
 };
 
+export const inventory_add = /** @type {(inputs: Inventory_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg till i Hive`)
+};
+
+export const inventory_caps = /** @type {(inputs: Inventory_CapsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Funktioner i Hive`)
+};
+
+export const inventory_details = /** @type {(inputs: Inventory_DetailsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Detaljer för ${i?.name}`)
+};
+
+export const inventory_empty = /** @type {(inputs: Inventory_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inga enheter hittades`)
+};
+
+export const inventory_in = /** @type {(inputs: Inventory_InInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`I Hive`)
+};
+
+export const inventory_out = /** @type {(inputs: Inventory_OutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Utanför Hive`)
+};
+
+export const inventory_refresh = /** @type {(inputs: Inventory_RefreshInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Uppdatera enheter`)
+};
+
+export const inventory_save_failed = /** @type {(inputs: Inventory_Save_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att spara inställningarna. Försök igen.`)
+};
+
+export const inventory_sync_failed = /** @type {(inputs: Inventory_Sync_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att synkronisera enheterna. Försök igen.`)
+};
+
 export const language_english = /** @type {(inputs: Language_EnglishInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Engelska`)
 };
@@ -7263,6 +7415,34 @@ export const language_russian = /** @type {(inputs: Language_RussianInputs) => L
 
 export const language_swedish = /** @type {(inputs: Language_SwedishInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Svenska`)
+};
+
+export const lifx_addresses = /** @type {(inputs: Lifx_AddressesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lokala IPv4-adresser, separerade med komma (valfritt)`)
+};
+
+export const lifx_connect_missing = /** @type {(inputs: Lifx_Connect_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Om en lampa saknas anger du dess lokala IPv4-adress och sparar igen.`)
+};
+
+export const lifx_connect_network = /** @type {(inputs: Lifx_Connect_NetworkInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anslut lamporna till samma nätverk som Hive.`)
+};
+
+export const lifx_connect_save = /** @type {(inputs: Lifx_Connect_SaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktivera LIFX och spara för att hitta lamporna automatiskt.`)
+};
+
+export const lifx_connecting = /** @type {(inputs: Lifx_ConnectingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anslut dina lampor`)
+};
+
+export const lifx_description = /** @type {(inputs: Lifx_DescriptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hitta och styr LIFX-lampor i ditt lokala nätverk.`)
+};
+
+export const lifx_name = /** @type {(inputs: Lifx_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`LIFX`)
 };
 
 export const logs_live = /** @type {(inputs: Logs_LiveInputs) => LocalizedString} */ () => {
@@ -8164,7 +8344,7 @@ export const passkey_rename_label = /** @type {(inputs: Passkey_Rename_LabelInpu
 };
 
 export const passkey_save_failed = /** @type {(inputs: Passkey_Save_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Det gick inte att spara nyckeln. Försök igen.`)
+	return /** @type {LocalizedString} */ (`Det gick inte att spara din nyckel. Försök igen.`)
 };
 
 export const passkey_title = /** @type {(inputs: Passkey_TitleInputs) => LocalizedString} */ () => {
@@ -8189,6 +8369,208 @@ export const passkey_verify = /** @type {(inputs: Passkey_VerifyInputs) => Local
 
 export const passkey_verify_instead = /** @type {(inputs: Passkey_Verify_InsteadInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Använd en nyckel i stället`)
+};
+
+export const path_span = /** @type {(inputs: Path_SpanInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.span} m`)
+};
+
+export const pattern_add = /** @type {(inputs: Pattern_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg till färgstopp`)
+};
+
+export const pattern_amber = /** @type {(inputs: Pattern_AmberInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bärnsten`)
+};
+
+export const pattern_angle = /** @type {(inputs: Pattern_AngleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vinkel`)
+};
+
+export const pattern_apply = /** @type {(inputs: Pattern_ApplyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Använd`)
+};
+
+export const pattern_bend = /** @type {(inputs: Pattern_BendInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg till böj`)
+};
+
+export const pattern_blossom = /** @type {(inputs: Pattern_BlossomInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Blomning`)
+};
+
+export const pattern_bounce = /** @type {(inputs: Pattern_BounceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Studs`)
+};
+
+export const pattern_breathe = /** @type {(inputs: Pattern_BreatheInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Andning`)
+};
+
+export const pattern_chase = /** @type {(inputs: Pattern_ChaseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jakt`)
+};
+
+export const pattern_cycle = /** @type {(inputs: Pattern_CycleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Cykel (sekunder)`)
+};
+
+export const pattern_expand = /** @type {(inputs: Pattern_ExpandInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Expandera`)
+};
+
+export const pattern_fill = /** @type {(inputs: Pattern_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fyll`)
+};
+
+export const pattern_flow = /** @type {(inputs: Pattern_FlowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Flöde`)
+};
+
+export const pattern_forest = /** @type {(inputs: Pattern_ForestInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Skog`)
+};
+
+export const pattern_gradient = /** @type {(inputs: Pattern_GradientInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Övertoning`)
+};
+
+export const pattern_hex = /** @type {(inputs: Pattern_HexInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hexfärg`)
+};
+
+export const pattern_layout = /** @type {(inputs: Pattern_LayoutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Layout`)
+};
+
+export const pattern_master = /** @type {(inputs: Pattern_MasterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Total ljusstyrka`)
+};
+
+export const pattern_mirror = /** @type {(inputs: Pattern_MirrorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Spegla`)
+};
+
+export const pattern_motion = /** @type {(inputs: Pattern_MotionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rörelse`)
+};
+
+export const pattern_name = /** @type {(inputs: Pattern_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mönster`)
+};
+
+export const pattern_next_stop = /** @type {(inputs: Pattern_Next_StopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nästa färgstopp`)
+};
+
+export const pattern_none = /** @type {(inputs: Pattern_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inget mönster`)
+};
+
+export const pattern_ocean = /** @type {(inputs: Pattern_OceanInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hav`)
+};
+
+export const pattern_paint = /** @type {(inputs: Pattern_PaintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Måla zoner`)
+};
+
+export const pattern_paint_hint = /** @type {(inputs: Pattern_Paint_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dra längs ljuslisten för att välja flera zoner.`)
+};
+
+export const pattern_path = /** @type {(inputs: Pattern_PathInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sammanhängande bana`)
+};
+
+export const pattern_pause = /** @type {(inputs: Pattern_PauseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pausa förhandsvisning`)
+};
+
+export const pattern_play = /** @type {(inputs: Pattern_PlayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Spela förhandsvisning`)
+};
+
+export const pattern_position = /** @type {(inputs: Pattern_PositionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Position`)
+};
+
+export const pattern_positions = /** @type {(inputs: Pattern_PositionsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zoner`)
+};
+
+export const pattern_presets = /** @type {(inputs: Pattern_PresetsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Förval`)
+};
+
+export const pattern_prev_stop = /** @type {(inputs: Pattern_Prev_StopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Föregående färgstopp`)
+};
+
+export const pattern_preview = /** @type {(inputs: Pattern_PreviewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Förhandsvisning`)
+};
+
+export const pattern_rainbow = /** @type {(inputs: Pattern_RainbowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Regnbåge`)
+};
+
+export const pattern_remove_stop = /** @type {(inputs: Pattern_Remove_StopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ta bort färgstopp`)
+};
+
+export const pattern_repeat = /** @type {(inputs: Pattern_RepeatInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Upprepa`)
+};
+
+export const pattern_reverse = /** @type {(inputs: Pattern_ReverseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vänd`)
+};
+
+export const pattern_save = /** @type {(inputs: Pattern_SaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Spara som mönster`)
+};
+
+export const pattern_selected = /** @type {(inputs: Pattern_SelectedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Färgstopp ${i?.index} av ${i?.total}`)
+};
+
+export const pattern_solid = /** @type {(inputs: Pattern_SolidInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`En färg`)
+};
+
+export const pattern_static = /** @type {(inputs: Pattern_StaticInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stilla`)
+};
+
+export const pattern_stop = /** @type {(inputs: Pattern_StopInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Färgstopp ${i?.index}`)
+};
+
+export const pattern_sunset = /** @type {(inputs: Pattern_SunsetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Solnedgång`)
+};
+
+export const pattern_sweep = /** @type {(inputs: Pattern_SweepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Riktat svep`)
+};
+
+export const pattern_wave = /** @type {(inputs: Pattern_WaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Våg`)
+};
+
+export const pattern_width = /** @type {(inputs: Pattern_WidthInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bredd`)
+};
+
+export const pattern_zone = /** @type {(inputs: Pattern_ZoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zon ${i?.index}`)
+};
+
+export const pattern_zone_count = /** @type {(inputs: Pattern_Zone_CountInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("sv", i?.count, {});
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${i?.count} zon`);
+	return /** @type {LocalizedString} */ (`${i?.count} zoner`)
+	
 };
 
 export const profile_account = /** @type {(inputs: Profile_AccountInputs) => LocalizedString} */ () => {
@@ -8389,6 +8771,34 @@ export const profile_time_update_failed = /** @type {(inputs: Profile_Time_Updat
 
 export const profile_username = /** @type {(inputs: Profile_UsernameInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Användarnamn`)
+};
+
+export const remove_all_devices = /** @type {(inputs: Remove_All_DevicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ta bort alla enheter`)
+};
+
+export const remove_device_failed = /** @type {(inputs: Remove_Device_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Det gick inte att ta bort ${i?.name}. Försök igen.`)
+};
+
+export const remove_devices_failed = /** @type {(inputs: Remove_Devices_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Det gick inte att ta bort de valda enheterna. Försök igen.`)
+};
+
+export const remove_from_hive = /** @type {(inputs: Remove_From_HiveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ta bort från Hive`)
+};
+
+export const remove_impact = /** @type {(inputs: Remove_ImpactInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Berörda objekt (${i?.count})`)
+};
+
+export const remove_type = /** @type {(inputs: Remove_TypeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Skriv ”${i?.value}” för att bekräfta`)
+};
+
+export const remove_warning = /** @type {(inputs: Remove_WarningInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inställningar, historik och referenser för enheterna raderas permanent i Hive. Delade automationer kan behöva åtgärdas. Enheterna förblir parkopplade.`)
 };
 
 export const room_add = /** @type {(inputs: Room_AddInputs) => LocalizedString} */ () => {
@@ -8733,6 +9143,10 @@ export const scene_editor_live_power = /** @type {(inputs: Scene_Editor_Live_Pow
 	return /** @type {LocalizedString} */ (`${i?.name}: strömstatus i realtid`)
 };
 
+export const scene_editor_motion_enabled = /** @type {(inputs: Scene_Editor_Motion_EnabledInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rörelse aktiverad`)
+};
+
 export const scene_editor_movement = /** @type {(inputs: Scene_Editor_MovementInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rörelse`)
 };
@@ -8761,25 +9175,16 @@ export const scene_editor_off = /** @type {(inputs: Scene_Editor_OffInputs) => L
 	return /** @type {LocalizedString} */ (`Av`)
 };
 
-export const scene_editor_output_simplified = /** @type {(inputs: Scene_Editor_Output_SimplifiedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Hive kommer att förenkla rörelsen för att hålla övergångarna jämna. Välj en längre cykel eller öka den kontinuerliga kommandohastigheten för full rörelsedetaljer.`)
+export const scene_editor_output_overloaded = /** @type {(inputs: Scene_Editor_Output_OverloadedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Använd färre Zigbee-lampor för att få rörelse igen.`)
 };
 
-export const scene_editor_output_summary = /** @type {(inputs: Scene_Editor_Output_SummaryInputs) => LocalizedString} */ (i) => {const sceneLightsPlural = registry.plural("sv", i?.sceneLights, {});
-	const zigbeeLightsPlural = registry.plural("sv", i?.zigbeeLights, {});
-	if (sceneLightsPlural === "one" && zigbeeLightsPlural === "one") return /** @type {LocalizedString} */ (`${i?.sceneLights} scenljus · ${i?.zigbeeLights} Zigbee ljus dela kontinuerlig utdata · om ${i?.interval} mellan uppdateringar per ljus.`);
-	if (zigbeeLightsPlural === "one") return /** @type {LocalizedString} */ (`${i?.sceneLights} scenljus · ${i?.zigbeeLights} Zigbee ljus dela kontinuerlig utdata · om ${i?.interval} mellan uppdateringar per ljus.`);
-	if (sceneLightsPlural === "one") return /** @type {LocalizedString} */ (`${i?.sceneLights} scenljus · ${i?.zigbeeLights} Zigbee lampor dela kontinuerlig utdata · om ${i?.interval} mellan uppdateringar per ljus.`);
-	return /** @type {LocalizedString} */ (`${i?.sceneLights} scenljus · ${i?.zigbeeLights} Zigbee lampor dela kontinuerlig utdata · om ${i?.interval} mellan uppdateringar per ljus.`)
-	
-};
-
-export const scene_editor_output_too_fast = /** @type {(inputs: Scene_Editor_Output_Too_FastInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Denna cykel är för snabb för den tillgängliga kontinuerliga utmatningen. Hive kommer att hålla rörelsen stilla för att undvika plötsliga färghopp. Välj en längre cykel eller öka den kontinuerliga kommandohastigheten.`)
+export const scene_editor_output_too_fast = /** @type {(inputs: Scene_Editor_Output_Too_FastInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Lamporna hinner inte med. Välj en cykellängd på minst ${i?.duration} för att få rörelse igen.`)
 };
 
 export const scene_editor_pace = /** @type {(inputs: Scene_Editor_PaceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Takt`)
+	return /** @type {LocalizedString} */ (`Cykellängd`)
 };
 
 export const scene_editor_power = /** @type {(inputs: Scene_Editor_PowerInputs) => LocalizedString} */ () => {
@@ -8844,6 +9249,10 @@ export const scene_fallback = /** @type {(inputs: Scene_FallbackInputs) => Local
 
 export const scene_generic = /** @type {(inputs: Scene_GenericInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Scen`)
+};
+
+export const scene_incomplete = /** @type {(inputs: Scene_IncompleteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`En enhet har tagits bort. Kontrollera de återstående lamporna och spara scenen.`)
 };
 
 export const scene_loading = /** @type {(inputs: Scene_LoadingInputs) => LocalizedString} */ () => {
@@ -9934,10 +10343,6 @@ export const tuya_access_secret = /** @type {(inputs: Tuya_Access_SecretInputs) 
 	return /** @type {LocalizedString} */ (`Access Secret / Client Secret`)
 };
 
-export const tuya_check_connection = /** @type {(inputs: Tuya_Check_ConnectionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Testa anslutningen`)
-};
-
 export const tuya_cloud_keys = /** @type {(inputs: Tuya_Cloud_KeysInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`API-nycklar`)
 };
@@ -9956,10 +10361,6 @@ export const tuya_cloud_step_keys = /** @type {(inputs: Tuya_Cloud_Step_KeysInpu
 
 export const tuya_cloud_step_project = /** @type {(inputs: Tuya_Cloud_Step_ProjectInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`2. Skapa ett molnprojekt på Tuyas utvecklarplattform.`)
-};
-
-export const tuya_enabled = /** @type {(inputs: Tuya_EnabledInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aktiverad`)
 };
 
 export const tuya_region = /** @type {(inputs: Tuya_RegionInputs) => LocalizedString} */ () => {
@@ -9987,25 +10388,11 @@ export const tuya_save_failed = /** @type {(inputs: Tuya_Save_FailedInputs) => L
 };
 
 export const tuya_secret_keep = /** @type {(inputs: Tuya_Secret_KeepInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Hemligt set — lämna tomt för att behålla`)
+	return /** @type {LocalizedString} */ (`Hemlig nyckel sparad. Lämna tomt för att behålla den`)
 };
 
 export const tuya_select_region = /** @type {(inputs: Tuya_Select_RegionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Välj region`)
-};
-
-export const tuya_sync_devices = /** @type {(inputs: Tuya_Sync_DevicesInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Synkronisera enheter`)
-};
-
-export const tuya_sync_failed = /** @type {(inputs: Tuya_Sync_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Det gick inte att synkronisera Tuya-enheter.`)
-};
-
-export const tuya_synced = /** @type {(inputs: Tuya_SyncedInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("sv", i?.count, {});
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`${i?.count} Tuya enhet synkroniserad`);
-	return /** @type {LocalizedString} */ (`${i?.count} Tuya enheter synkroniserade`)
-	
 };
 
 export const users_cannot_delete_self = /** @type {(inputs: Users_Cannot_Delete_SelfInputs) => LocalizedString} */ () => {
@@ -10381,7 +10768,7 @@ export const vibe_photo = /** @type {(inputs: Vibe_PhotoInputs) => LocalizedStri
 };
 
 export const vibe_photo_failed = /** @type {(inputs: Vibe_Photo_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Det gick inte att bearbeta den här bilden.`)
+	return /** @type {LocalizedString} */ (`Det gick inte att läsa fotot. Välj en annan bild.`)
 };
 
 export const vibe_preset_aurora_haze = /** @type {(inputs: Vibe_Preset_Aurora_HazeInputs) => LocalizedString} */ () => {
@@ -10508,10 +10895,6 @@ export const webhooks_content = /** @type {(inputs: Webhooks_ContentInputs) => L
 	return /** @type {LocalizedString} */ (`Innehåll`)
 };
 
-export const webhooks_copied = /** @type {(inputs: Webhooks_CopiedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Kopierade`)
-};
-
 export const webhooks_copy_body = /** @type {(inputs: Webhooks_Copy_BodyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kopiera förfrågans text`)
 };
@@ -10636,10 +11019,6 @@ export const webhooks_latest_count = /** @type {(inputs: Webhooks_Latest_CountIn
 
 export const webhooks_name = /** @type {(inputs: Webhooks_NameInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Webhook-namn`)
-};
-
-export const webhooks_name_placeholder = /** @type {(inputs: Webhooks_Name_PlaceholderInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Pipeline misslyckades`)
 };
 
 export const webhooks_no_automations = /** @type {(inputs: Webhooks_No_AutomationsInputs) => LocalizedString} */ () => {
@@ -10830,20 +11209,20 @@ export const zigbee_broker_ip = /** @type {(inputs: Zigbee_Broker_IpInputs) => L
 	return /** @type {LocalizedString} */ (`Hive ansluter till ${i?.address}.`)
 };
 
+export const zigbee_broker_no_response = /** @type {(inputs: Zigbee_Broker_No_ResponseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inget svar. Kontrollera mäklarens adress.`)
+};
+
 export const zigbee_brokers_empty = /** @type {(inputs: Zigbee_Brokers_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Inga MQTT-servrar hittades i Hive-serverns nätverk. Du kan ange adressen manuellt.`)
+	return /** @type {LocalizedString} */ (`Inga MQTT-mäklare hittades. Ange adressen manuellt.`)
 };
 
 export const zigbee_brokers_unavailable = /** @type {(inputs: Zigbee_Brokers_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Sökningen är inte tillgänglig. Kontrollera multicast på Hive-servern eller ange adressen manuellt.`)
+	return /** @type {LocalizedString} */ (`Automatisk sökning är inte tillgänglig. Ange mäklarens adress manuellt.`)
 };
 
 export const zigbee_channel = /** @type {(inputs: Zigbee_ChannelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kanal`)
-};
-
-export const zigbee_check_connection = /** @type {(inputs: Zigbee_Check_ConnectionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Testa anslutningen`)
 };
 
 export const zigbee_command_traffic = /** @type {(inputs: Zigbee_Command_TrafficInputs) => LocalizedString} */ () => {
@@ -10916,10 +11295,6 @@ export const zigbee_description = /** @type {(inputs: Zigbee_DescriptionInputs) 
 
 export const zigbee_device = /** @type {(inputs: Zigbee_DeviceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Enhet`)
-};
-
-export const zigbee_enabled = /** @type {(inputs: Zigbee_EnabledInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aktiverad`)
 };
 
 export const zigbee_extended_pan_id = /** @type {(inputs: Zigbee_Extended_Pan_IdInputs) => LocalizedString} */ () => {
@@ -11035,7 +11410,7 @@ export const zigbee_password = /** @type {(inputs: Zigbee_PasswordInputs) => Loc
 };
 
 export const zigbee_password_keep = /** @type {(inputs: Zigbee_Password_KeepInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Lösenord sparat – lämna tomt för att behålla det`)
+	return /** @type {LocalizedString} */ (`Lösenord sparat. Lämna tomt för att behålla det`)
 };
 
 export const zigbee_plain_credentials = /** @type {(inputs: Zigbee_Plain_CredentialsInputs) => LocalizedString} */ () => {
@@ -11100,6 +11475,10 @@ export const zigbee_scheduled_scan = /** @type {(inputs: Zigbee_Scheduled_ScanIn
 
 export const zigbee_searching = /** @type {(inputs: Zigbee_SearchingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Söker i Hive-serverns nätverk…`)
+};
+
+export const zigbee_secure_credentials = /** @type {(inputs: Zigbee_Secure_CredentialsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`TLS krypterar dina inloggningsuppgifter och meddelanden.`)
 };
 
 export const zigbee_software_build = /** @type {(inputs: Zigbee_Software_BuildInputs) => LocalizedString} */ () => {

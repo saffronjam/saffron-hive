@@ -4,7 +4,7 @@
 INSERT INTO groups (id, name, friendly_name, created_by) VALUES (?, ?, '', ?);
 
 -- name: GetGroup :one
-SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.removed,
+SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.multicast_blocked, g.removed,
        g.created_at, g.updated_at,
        u.id   AS creator_id,
        u.username AS creator_username,
@@ -14,7 +14,7 @@ LEFT JOIN users u ON u.id = g.created_by
 WHERE g.id = ?;
 
 -- name: ListGroups :many
-SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.removed,
+SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.multicast_blocked, g.removed,
        g.created_at, g.updated_at,
        u.id   AS creator_id,
        u.username AS creator_username,
@@ -66,7 +66,7 @@ SELECT group_id FROM group_members WHERE id = ?;
 DELETE FROM group_members WHERE id = ?;
 
 -- name: ListGroupsContainingMember :many
-SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.removed,
+SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.multicast_blocked, g.removed,
        g.created_at, g.updated_at,
        u.id   AS creator_id,
        u.username AS creator_username,

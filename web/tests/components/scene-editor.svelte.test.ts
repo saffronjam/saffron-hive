@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, tick, unmount } from "svelte";
+import { EffectKind } from "$lib/gql/graphql";
+import { defaultPattern } from "$lib/pattern";
+import { effectsStore } from "$lib/stores/effects.svelte";
 import SceneEditor from "$lib/components/scene-editor.svelte";
 import VibeSourcePicker from "$lib/components/vibe-source-picker.svelte";
 import { createMockClient } from "../helpers/mock-client";
@@ -76,6 +79,53 @@ describe("SceneEditor", () => {
     expect(onchange).not.toHaveBeenCalled();
     expect(host.textContent).not.toContain("Fallback");
     expect(host.textContent).not.toContain("Used by lights without an override");
+  });
+
+  it("shows the linked pattern and lets the user clear it without editing the effect", async () => {
+    const mock = createMockClient();
+    const onchange = vi.fn();
+    effectsStore.upsert({
+      id: "sunset",
+      name: "Sunset",
+      revision: 1,
+      source: "hive",
+      kind: EffectKind.Pattern,
+      pattern: defaultPattern(),
+      loop: false,
+      durationMs: 0,
+      requiredCapabilities: [],
+      tracks: [],
+    });
+    try {
+      instance = mount(SceneEditor, {
+        target: host,
+        props: {
+          editor: { ...editor, dynamicSource: null, patternId: "sunset" },
+          preview,
+          devices: [],
+          groups: [],
+          rooms: [],
+          onchange,
+        },
+        context: new Map([["$$_urql", mock.client]]),
+      });
+      flushSync();
+      const trigger = host.querySelector<HTMLElement>('[aria-label="Pattern"]')!;
+      expect(trigger.textContent?.trim()).toBe("Sunset");
+      expect(onchange).not.toHaveBeenCalled();
+      trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await tick();
+      const clear = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (item) => item.textContent?.trim() === "No pattern",
+      );
+      expect(clear).toBeDefined();
+      clear!.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerType: "mouse" }));
+      await tick();
+      expect(onchange).toHaveBeenCalledWith(expect.objectContaining({ patternId: null }));
+      expect(effectsStore.byId.get("sunset")?.name).toBe("Sunset");
+    } finally {
+      effectsStore.clear();
+    }
   });
 
   it("shows manual scene devices in separate full-width columns", async () => {
@@ -218,6 +268,39 @@ describe("SceneEditor", () => {
     expect(next.dynamicSource?.seed).not.toBe("19");
     expect(host.textContent).not.toContain("Tunable white");
     expect(host.textContent).not.toContain("Skipped");
+  });
+
+  it("counts a light with a power override when suggesting a Vibe cycle", async () => {
+    const mock = createMockClient();
+    const devices = ["Desk", "Hall", "Bed"].map((id) => ({
+      id,
+      friendlyName: id,
+      revision: 1,
+      source: "zigbee2mqtt",
+      type: "light",
+      available: true,
+      disabled: false,
+      detached: false,
+      seen: true,
+      roles: {},
+      capabilities: [],
+      attributes: [],
+      state: {},
+    }));
+    const state: EditorState = {
+      ...editor,
+      dynamicSource: { ...editor.dynamicSource!, cycleSeconds: 5 },
+      targets: devices.map(({ id }) => ({ uid: id, type: "device", id, name: id })),
+      overrides: new Map([["Desk", { kind: "state", deviceId: "Desk", state: { on: true } }]]),
+    };
+    instance = mount(SceneEditor, {
+      target: host,
+      props: { editor: state, preview, devices, groups: [], rooms: [], onchange: vi.fn() },
+      context: new Map([["$$_urql", mock.client]]),
+    });
+    flushSync();
+    await tick();
+    expect(host.textContent).toContain("Set the cycle to at least 10 sec");
   });
 
   it("removes a vibe without changing per-device states", async () => {

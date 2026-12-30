@@ -1599,7 +1599,7 @@ export const assistant_history: ((inputs?: Assistant_HistoryInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Attach up to four JPEG, PNG or WebP images." |
+* | "Up to 4 images per message (JPEG, PNG or WebP)" |
 *
 * @param {Assistant_Image_LimitInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -1608,6 +1608,20 @@ export const assistant_history: ((inputs?: Assistant_HistoryInputs, options?: {
 export const assistant_image_limit: ((inputs?: Assistant_Image_LimitInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Assistant_Image_LimitInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose images of 25 MB or less." |
+*
+* @param {Assistant_Image_SizeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const assistant_image_size: ((inputs?: Assistant_Image_SizeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Assistant_Image_SizeInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -1767,6 +1781,20 @@ export const assistant_rename: ((inputs?: Assistant_RenameInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Couldn’t get a reply." |
+*
+* @param {Assistant_Reply_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const assistant_reply_failed: ((inputs?: Assistant_Reply_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Assistant_Reply_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Waiting for Claude" |
 *
 * @param {Assistant_RetryingInputs} inputs
@@ -1804,6 +1832,20 @@ export const assistant_reveal: ((inputs?: Assistant_RevealInputs, options?: {
 export const assistant_send: ((inputs?: Assistant_SendInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Assistant_SendInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t send your message. Try again." |
+*
+* @param {Assistant_Send_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const assistant_send_failed: ((inputs?: Assistant_Send_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Assistant_Send_FailedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -3965,7 +4007,7 @@ export const auth_password: ((inputs?: Auth_PasswordInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Password must include uppercase, lowercase, and a digit." |
+* | "Include an uppercase letter, a lowercase letter and a number." |
 *
 * @param {Auth_Password_ComplexityInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -3974,6 +4016,20 @@ export const auth_password: ((inputs?: Auth_PasswordInputs, options?: {
 export const auth_password_complexity: ((inputs?: Auth_Password_ComplexityInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Auth_Password_ComplexityInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Use at least {count} characters, including an uppercase letter, a lowercase letter and a number." |
+*
+* @param {Auth_Password_HintInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const auth_password_hint: ((inputs: Auth_Password_HintInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Auth_Password_HintInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -4007,7 +4063,7 @@ export const auth_password_set: ((inputs?: Auth_Password_SetInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Passwords do not match." |
+* | "Passwords don’t match." |
 *
 * @param {Auth_Passwords_MismatchInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -4170,6 +4226,20 @@ export const auth_username: ((inputs?: Auth_UsernameInputs, options?: {
 export const auth_welcome_choose_password: ((inputs: Auth_Welcome_Choose_PasswordInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Auth_Welcome_Choose_PasswordInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Auto-add new devices" |
+*
+* @param {Auto_Add_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const auto_add_devices: ((inputs?: Auto_Add_DevicesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Auto_Add_DevicesInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -4427,6 +4497,20 @@ export const automation_action_toggle_state_description: ((inputs?: Automation_A
 /**
 * | output |
 * | --- |
+* | "Add trigger" |
+*
+* @param {Automation_Add_TriggerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_add_trigger: ((inputs?: Automation_Add_TriggerInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Add_TriggerInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Delta" |
 *
 * @param {Automation_Change_DeltaInputs} inputs
@@ -4506,6 +4590,20 @@ export const automation_change_value: ((inputs?: Automation_Change_ValueInputs, 
 export const automation_code_ambiguous_name: ((inputs: Automation_Code_Ambiguous_NameInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Code_Ambiguous_NameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Check the JSON syntax at the marked line." |
+*
+* @param {Automation_Code_Check_JsonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_code_check_json: ((inputs?: Automation_Code_Check_JsonInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Code_Check_JsonInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -5057,6 +5155,20 @@ export const automation_code_missing_key: ((inputs: Automation_Code_Missing_KeyI
 /**
 * | output |
 * | --- |
+* | "Add a trigger before enabling this automation." |
+*
+* @param {Automation_Code_Needs_TriggerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_code_needs_trigger: ((inputs?: Automation_Code_Needs_TriggerInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Code_Needs_TriggerInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Use exactly one of {keys}" |
 *
 * @param {Automation_Code_One_OfInputs} inputs
@@ -5066,6 +5178,20 @@ export const automation_code_missing_key: ((inputs: Automation_Code_Missing_KeyI
 export const automation_code_one_of: ((inputs: Automation_Code_One_OfInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Code_One_OfInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Add a trigger to rule {rule} before enabling it." |
+*
+* @param {Automation_Code_Rule_TriggerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_code_rule_trigger: ((inputs: Automation_Code_Rule_TriggerInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Code_Rule_TriggerInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -5500,20 +5626,6 @@ export const automation_editor_free: ((inputs?: Automation_Editor_FreeInputs, op
 export const automation_editor_graph_aria: ((inputs?: Automation_Editor_Graph_AriaInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Editor_Graph_AriaInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Invalid config:" |
-*
-* @param {Automation_Editor_Invalid_ConfigInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const automation_editor_invalid_config: ((inputs?: Automation_Editor_Invalid_ConfigInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Editor_Invalid_ConfigInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -6793,6 +6905,62 @@ export const automation_panel_macro_hint: ((inputs?: Automation_Panel_Macro_Hint
 /**
 * | output |
 * | --- |
+* | "Check the definitions in Code view." |
+*
+* @param {Automation_Review_DefinitionsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_definitions: ((inputs?: Automation_Review_DefinitionsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Review_DefinitionsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Check how the steps are connected." |
+*
+* @param {Automation_Review_GraphInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_graph: ((inputs?: Automation_Review_GraphInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Review_GraphInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Check the settings for this step." |
+*
+* @param {Automation_Review_NodeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_node: ((inputs?: Automation_Review_NodeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Review_NodeInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "A target is unavailable. Choose another one." |
+*
+* @param {Automation_Review_ReferenceInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_reference: ((inputs?: Automation_Review_ReferenceInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Review_ReferenceInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "At {time} on {days}" |
 *
 * @param {Automation_Schedule_At_DaysInputs} inputs
@@ -7492,6 +7660,20 @@ export const automation_trigger_device_state: ((inputs?: Automation_Trigger_Devi
 export const automation_trigger_device_state_description: ((inputs?: Automation_Trigger_Device_State_DescriptionInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Trigger_Device_State_DescriptionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "When should this automation run?" |
+*
+* @param {Automation_Trigger_PromptInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_trigger_prompt: ((inputs?: Automation_Trigger_PromptInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Trigger_PromptInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -9070,20 +9252,6 @@ export const claude_connecting: ((inputs?: Claude_ConnectingInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Enable Claude" |
-*
-* @param {Claude_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const claude_enabled: ((inputs?: Claude_EnabledInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Claude_EnabledInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Assistant model" |
 *
 * @param {Claude_ModelInputs} inputs
@@ -9112,20 +9280,6 @@ export const claude_models_failed: ((inputs?: Claude_Models_FailedInputs, option
 /**
 * | output |
 * | --- |
-* | "Test connection" |
-*
-* @param {Claude_TestInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const claude_test: ((inputs?: Claude_TestInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Claude_TestInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Setup token" |
 *
 * @param {Claude_TokenInputs} inputs
@@ -9140,7 +9294,7 @@ export const claude_token: ((inputs?: Claude_TokenInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Token saved — leave blank to keep it" |
+* | "Token saved. Leave blank to keep it" |
 *
 * @param {Claude_Token_KeepInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -9177,20 +9331,6 @@ export const cleaning_add_landmark: ((inputs?: Cleaning_Add_LandmarkInputs, opti
 export const cleaning_align: ((inputs?: Cleaning_AlignInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_AlignInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Align the maps to enable the overlay." |
-*
-* @param {Cleaning_Align_FirstInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const cleaning_align_first: ((inputs?: Cleaning_Align_FirstInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Align_FirstInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -9261,6 +9401,20 @@ export const cleaning_clean: ((inputs?: Cleaning_CleanInputs, options?: {
 export const cleaning_clean_sensors: ((inputs?: Cleaning_Clean_SensorsInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Clean_SensorsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Clean the sensors soon" |
+*
+* @param {Cleaning_Clean_Sensors_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_clean_sensors_soon: ((inputs?: Cleaning_Clean_Sensors_SoonInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Clean_Sensors_SoonInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -9345,20 +9499,6 @@ export const cleaning_dock: ((inputs?: Cleaning_DockInputs, options?: {
 export const cleaning_dreame_rooms: ((inputs?: Cleaning_Dreame_RoomsInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Dreame_RoomsInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Due soon" |
-*
-* @param {Cleaning_Due_SoonInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const cleaning_due_soon: ((inputs?: Cleaning_Due_SoonInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Due_SoonInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -9476,7 +9616,7 @@ export const cleaning_high: ((inputs?: Cleaning_HighInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Recent cleaning" |
+* | "Cleaning history" |
 *
 * @param {Cleaning_HistoryInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -10022,6 +10162,20 @@ export const cleaning_replace_filter: ((inputs?: Cleaning_Replace_FilterInputs, 
 /**
 * | output |
 * | --- |
+* | "Replace the filter soon" |
+*
+* @param {Cleaning_Replace_Filter_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_replace_filter_soon: ((inputs?: Cleaning_Replace_Filter_SoonInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Replace_Filter_SoonInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Replace main brush" |
 *
 * @param {Cleaning_Replace_Main_BrushInputs} inputs
@@ -10036,6 +10190,20 @@ export const cleaning_replace_main_brush: ((inputs?: Cleaning_Replace_Main_Brush
 /**
 * | output |
 * | --- |
+* | "Replace the main brush soon" |
+*
+* @param {Cleaning_Replace_Main_Brush_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_replace_main_brush_soon: ((inputs?: Cleaning_Replace_Main_Brush_SoonInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Replace_Main_Brush_SoonInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Replace side brush" |
 *
 * @param {Cleaning_Replace_Side_BrushInputs} inputs
@@ -10045,6 +10213,20 @@ export const cleaning_replace_main_brush: ((inputs?: Cleaning_Replace_Main_Brush
 export const cleaning_replace_side_brush: ((inputs?: Cleaning_Replace_Side_BrushInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Replace_Side_BrushInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Replace the side brush soon" |
+*
+* @param {Cleaning_Replace_Side_Brush_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_replace_side_brush_soon: ((inputs?: Cleaning_Replace_Side_Brush_SoonInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_Replace_Side_Brush_SoonInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -10512,20 +10694,6 @@ export const cleaning_suction: ((inputs?: Cleaning_SuctionInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Test connection" |
-*
-* @param {Cleaning_TestInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const cleaning_test: ((inputs?: Cleaning_TestInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cleaning_TestInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Cleaning" |
 *
 * @param {Cleaning_TitleInputs} inputs
@@ -10862,7 +11030,7 @@ export const common_error_load_data: ((inputs?: Common_Error_Load_DataInputs, op
 /**
 * | output |
 * | --- |
-* | "Could not reach the server." |
+* | "Can’t reach Hive. Check your connection and try again." |
 *
 * @param {Common_Error_Server_UnreachableInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -11198,7 +11366,7 @@ export const connection_authentication_failed: ((inputs?: Connection_Authenticat
 /**
 * | output |
 * | --- |
-* | "Connected successfully" |
+* | "Connected" |
 *
 * @param {Connection_ConnectedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -11221,6 +11389,20 @@ export const connection_connected: ((inputs?: Connection_ConnectedInputs, option
 export const connection_failed: ((inputs?: Connection_FailedInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Test connection" |
+*
+* @param {Connection_TestInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_test: ((inputs?: Connection_TestInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_TestInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -12051,6 +12233,20 @@ export const device_copy_id: ((inputs?: Device_Copy_IdInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Reconnect the integration to enable this device." |
+*
+* @param {Device_DetachedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_detached: ((inputs?: Device_DetachedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Device_DetachedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Diagnostics" |
 *
 * @param {Device_DiagnosticsInputs} inputs
@@ -12821,91 +13017,6 @@ export const devices_brightness_named: ((inputs: Devices_Brightness_NamedInputs,
 /**
 * | output |
 * | --- |
-* | "Could not delete the device." |
-*
-* @param {Devices_Delete_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_failed: ((inputs?: Devices_Delete_FailedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Delete_FailedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "Delete {count} device from Hive? This hides and disables them in Hive only." |
-* | * | "Delete {count} devices from Hive? This hides and disables them in Hive only." |
-*
-* @param {Devices_Delete_Many_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_many_description: ((inputs: Devices_Delete_Many_DescriptionInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Delete_Many_DescriptionInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Delete devices" |
-*
-* @param {Devices_Delete_Many_TitleInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_many_title: ((inputs?: Devices_Delete_Many_TitleInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Delete_Many_TitleInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Delete {name}" |
-*
-* @param {Devices_Delete_NamedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_named: ((inputs: Devices_Delete_NamedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Delete_NamedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Delete “{name}” from Hive? This hides and disables it in Hive only." |
-*
-* @param {Devices_Delete_One_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_one_description: ((inputs: Devices_Delete_One_DescriptionInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Delete_One_DescriptionInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Delete device" |
-*
-* @param {Devices_Delete_One_TitleInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_one_title: ((inputs?: Devices_Delete_One_TitleInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Delete_One_TitleInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Disable device" |
 *
 * @param {Devices_DisableInputs} inputs
@@ -13018,48 +13129,6 @@ export const devices_online: ((inputs?: Devices_OnlineInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Restore" |
-*
-* @param {Devices_RestoreInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_restore: ((inputs?: Devices_RestoreInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_RestoreInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Could not restore the device." |
-*
-* @param {Devices_Restore_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_restore_failed: ((inputs?: Devices_Restore_FailedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Restore_FailedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Restore {name}" |
-*
-* @param {Devices_Restore_NamedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_restore_named: ((inputs: Devices_Restore_NamedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Devices_Restore_NamedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Search devices…" |
 *
 * @param {Devices_SearchInputs} inputs
@@ -13153,20 +13222,6 @@ export const dreame_connecting: ((inputs?: Dreame_ConnectingInputs, options?: {
 export const dreame_email: ((inputs?: Dreame_EmailInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Dreame_EmailInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Enable Dreame" |
-*
-* @param {Dreame_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const dreame_enabled: ((inputs?: Dreame_EnabledInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Dreame_EnabledInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -13312,7 +13367,7 @@ export const dreame_region_us: ((inputs?: Dreame_Region_UsInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "This item changed elsewhere. Your unsaved edits are kept." |
+* | "This item changed elsewhere." |
 *
 * @param {Editor_Changed_ElsewhereInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -13326,7 +13381,7 @@ export const editor_changed_elsewhere: ((inputs?: Editor_Changed_ElsewhereInputs
 /**
 * | output |
 * | --- |
-* | "Reload saved version (discard edits)" |
+* | "Reload saved version" |
 *
 * @param {Editor_Reload_SavedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -13335,6 +13390,20 @@ export const editor_changed_elsewhere: ((inputs?: Editor_Changed_ElsewhereInputs
 export const editor_reload_saved: ((inputs?: Editor_Reload_SavedInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Editor_Reload_SavedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Reloading will discard your unsaved edits." |
+*
+* @param {Editor_Reload_WarningInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const editor_reload_warning: ((inputs?: Editor_Reload_WarningInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Editor_Reload_WarningInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -13494,7 +13563,7 @@ export const effect_name_label: ((inputs?: Effect_Name_LabelInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Zigbee effects can't be edited" |
+* | "Device effects can't be edited" |
 *
 * @param {Effect_Native_Read_OnlyInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -13803,7 +13872,7 @@ export const effect_timeline_mireds: ((inputs: Effect_Timeline_MiredsInputs, opt
 /**
 * | output |
 * | --- |
-* | "Zigbee effect" |
+* | "Device effect" |
 *
 * @param {Effect_Timeline_NativeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -13817,7 +13886,7 @@ export const effect_timeline_native: ((inputs?: Effect_Timeline_NativeInputs, op
 /**
 * | output |
 * | --- |
-* | "(Zigbee effect)" |
+* | "(Device effect)" |
 *
 * @param {Effect_Timeline_Native_FallbackInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -13831,7 +13900,7 @@ export const effect_timeline_native_fallback: ((inputs?: Effect_Timeline_Native_
 /**
 * | output |
 * | --- |
-* | "No Zigbee effects available" |
+* | "No Device effects available" |
 *
 * @param {Effect_Timeline_No_NativeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -14378,20 +14447,6 @@ export const effects_create: ((inputs?: Effects_CreateInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Give your new effect a name. You can add steps in the editor." |
-*
-* @param {Effects_Create_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_create_description: ((inputs?: Effects_Create_DescriptionInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Create_DescriptionInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Create your first effect" |
 *
 * @param {Effects_Create_FirstInputs} inputs
@@ -14645,7 +14700,7 @@ export const effects_loop: ((inputs?: Effects_LoopInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Managed by Zigbee2MQTT" |
+* | "Managed by the device" |
 *
 * @param {Effects_Managed_ZigbeeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -14729,6 +14784,20 @@ export const effects_once: ((inputs?: Effects_OnceInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Blend colors across lights or strip zones and choose how they move." |
+*
+* @param {Effects_Pattern_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_pattern_description: ((inputs?: Effects_Pattern_DescriptionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Pattern_DescriptionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Choose an effect to run on this device." |
 *
 * @param {Effects_Picker_DescriptionInputs} inputs
@@ -14785,7 +14854,7 @@ export const effects_run_description: ((inputs?: Effects_Run_DescriptionInputs, 
 /**
 * | output |
 * | --- |
-* | "Run Zigbee effect" |
+* | "Run Device effect" |
 *
 * @param {Effects_Run_ZigbeeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -15013,6 +15082,20 @@ export const effects_timeline: ((inputs?: Effects_TimelineInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Arrange light changes in a sequence and set the timing of each step." |
+*
+* @param {Effects_Timeline_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_timeline_description: ((inputs?: Effects_Timeline_DescriptionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Effects_Timeline_DescriptionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Effects" |
 *
 * @param {Effects_TitleInputs} inputs
@@ -15055,7 +15138,7 @@ export const effects_unsupported_count: ((inputs: Effects_Unsupported_CountInput
 /**
 * | output |
 * | --- |
-* | "Zigbee effect" |
+* | "Device effect" |
 *
 * @param {Effects_Zigbee_EffectInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -15069,7 +15152,7 @@ export const effects_zigbee_effect: ((inputs?: Effects_Zigbee_EffectInputs, opti
 /**
 * | output |
 * | --- |
-* | "Zigbee effects" |
+* | "Device effects" |
 *
 * @param {Effects_Zigbee_GroupInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -15442,20 +15525,6 @@ export const field_created_by: ((inputs?: Field_Created_ByInputs, options?: {
 export const field_current: ((inputs?: Field_CurrentInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_CurrentInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Deleted" |
-*
-* @param {Field_DeletedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const field_deleted: ((inputs?: Field_DeletedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_DeletedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -17131,6 +17200,20 @@ export const icon_search: ((inputs?: Icon_SearchInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Sync devices" |
+*
+* @param {Integration_Sync_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integration_sync_devices: ((inputs?: Integration_Sync_DevicesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integration_Sync_DevicesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Add integration" |
 *
 * @param {Integrations_AddInputs} inputs
@@ -17201,29 +17284,99 @@ export const integrations_delete: ((inputs?: Integrations_DeleteInputs, options?
 /**
 * | output |
 * | --- |
-* | "Deleting this integration removes its configuration and disconnects it. Its devices are kept, and reconfiguring it later restores them." |
+* | "Removing Claude will hide the Assistant." |
 *
-* @param {Integrations_Delete_Keep_DescriptionInputs} inputs
+* @param {Integrations_Delete_ClaudeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const integrations_delete_keep_description: ((inputs?: Integrations_Delete_Keep_DescriptionInputs, options?: {
+export const integrations_delete_claude: ((inputs?: Integrations_Delete_ClaudeInputs, options?: {
     locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_Keep_DescriptionInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_ClaudeInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
 * | output |
 * | --- |
-* | "Deleting this integration removes its configuration and all devices connected through it. This cannot be undone." |
+* | "Hive will stop syncing Dreame vacuums and maps." |
 *
-* @param {Integrations_Delete_Purge_DescriptionInputs} inputs
+* @param {Integrations_Delete_DreameInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const integrations_delete_purge_description: ((inputs?: Integrations_Delete_Purge_DescriptionInputs, options?: {
+export const integrations_delete_dreame: ((inputs?: Integrations_Delete_DreameInputs, options?: {
     locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_Purge_DescriptionInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_DreameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not delete the integration." |
+*
+* @param {Integrations_Delete_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_failed: ((inputs?: Integrations_Delete_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive will disconnect from this integration." |
+*
+* @param {Integrations_Delete_GenericInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_generic: ((inputs?: Integrations_Delete_GenericInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_GenericInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive will disable these devices and keep their history." |
+*
+* @param {Integrations_Delete_Keep_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_keep_devices: ((inputs?: Integrations_Delete_Keep_DevicesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_Keep_DevicesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "You’ll lose control of your LIFX lights in Hive." |
+*
+* @param {Integrations_Delete_LifxInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_lifx: ((inputs?: Integrations_Delete_LifxInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_LifxInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive will also delete their settings and history." |
+*
+* @param {Integrations_Delete_Remove_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_remove_devices: ((inputs?: Integrations_Delete_Remove_DevicesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_Remove_DevicesInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -17238,6 +17391,34 @@ export const integrations_delete_purge_description: ((inputs?: Integrations_Dele
 export const integrations_delete_title: ((inputs?: Integrations_Delete_TitleInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_TitleInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive will lose access to your Tuya devices." |
+*
+* @param {Integrations_Delete_TuyaInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_tuya: ((inputs?: Integrations_Delete_TuyaInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_TuyaInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive will stop receiving updates from Zigbee2MQTT." |
+*
+* @param {Integrations_Delete_Zigbee2mqttInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_zigbee2mqtt: ((inputs?: Integrations_Delete_Zigbee2mqttInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Delete_Zigbee2mqttInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -17294,36 +17475,6 @@ export const integrations_description_tuya: ((inputs?: Integrations_Description_
 export const integrations_description_zigbee2mqtt: ((inputs?: Integrations_Description_Zigbee2mqttInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Description_Zigbee2mqttInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "This will delete {count} device." |
-* | * | "This will delete {count} devices." |
-*
-* @param {Integrations_Devices_DeletedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const integrations_devices_deleted: ((inputs: Integrations_Devices_DeletedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Devices_DeletedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "{count} device will be kept and marked unavailable." |
-* | * | "{count} devices will be kept and marked unavailable." |
-*
-* @param {Integrations_Devices_KeptInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const integrations_devices_kept: ((inputs: Integrations_Devices_KeptInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Devices_KeptInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -17427,6 +17578,132 @@ export const integrations_status_disabled: ((inputs?: Integrations_Status_Disabl
 /**
 * | output |
 * | --- |
+* | "Add to Hive" |
+*
+* @param {Inventory_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_add: ((inputs?: Inventory_AddInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_AddInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive capabilities" |
+*
+* @param {Inventory_CapsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_caps: ((inputs?: Inventory_CapsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_CapsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Details for {name}" |
+*
+* @param {Inventory_DetailsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_details: ((inputs: Inventory_DetailsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_DetailsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "No devices discovered" |
+*
+* @param {Inventory_EmptyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_empty: ((inputs?: Inventory_EmptyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_EmptyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "In Hive" |
+*
+* @param {Inventory_InInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_in: ((inputs?: Inventory_InInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_InInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Outside Hive" |
+*
+* @param {Inventory_OutInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_out: ((inputs?: Inventory_OutInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_OutInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Refresh devices" |
+*
+* @param {Inventory_RefreshInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_refresh: ((inputs?: Inventory_RefreshInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_RefreshInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t save these settings. Try again." |
+*
+* @param {Inventory_Save_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_save_failed: ((inputs?: Inventory_Save_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_Save_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t sync devices. Try again." |
+*
+* @param {Inventory_Sync_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_sync_failed: ((inputs?: Inventory_Sync_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Inventory_Sync_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "English" |
 *
 * @param {Language_EnglishInputs} inputs
@@ -17464,6 +17741,104 @@ export const language_russian: ((inputs?: Language_RussianInputs, options?: {
 export const language_swedish: ((inputs?: Language_SwedishInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Language_SwedishInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Optional local IPv4 addresses, separated by commas" |
+*
+* @param {Lifx_AddressesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_addresses: ((inputs?: Lifx_AddressesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_AddressesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "If a light is missing, enter its local IPv4 address and save again." |
+*
+* @param {Lifx_Connect_MissingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connect_missing: ((inputs?: Lifx_Connect_MissingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_Connect_MissingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect your lights to the same network as Hive." |
+*
+* @param {Lifx_Connect_NetworkInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connect_network: ((inputs?: Lifx_Connect_NetworkInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_Connect_NetworkInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Enable LIFX and save to discover lights automatically." |
+*
+* @param {Lifx_Connect_SaveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connect_save: ((inputs?: Lifx_Connect_SaveInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_Connect_SaveInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Connecting your lights" |
+*
+* @param {Lifx_ConnectingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connecting: ((inputs?: Lifx_ConnectingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_ConnectingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Discover and control LIFX lights on your local network." |
+*
+* @param {Lifx_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_description: ((inputs?: Lifx_DescriptionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_DescriptionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "LIFX" |
+*
+* @param {Lifx_NameInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_name: ((inputs?: Lifx_NameInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Lifx_NameInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -20594,7 +20969,7 @@ export const passkey_rename_label: ((inputs: Passkey_Rename_LabelInputs, options
 /**
 * | output |
 * | --- |
-* | "Couldn’t save the passkey. Try again." |
+* | "Couldn’t save your passkey. Try again." |
 *
 * @param {Passkey_Save_FailedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -20687,6 +21062,707 @@ export const passkey_verify: ((inputs?: Passkey_VerifyInputs, options?: {
 export const passkey_verify_instead: ((inputs?: Passkey_Verify_InsteadInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Passkey_Verify_InsteadInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "{span} m" |
+*
+* @param {Path_SpanInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const path_span: ((inputs: Path_SpanInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Path_SpanInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Add stop" |
+*
+* @param {Pattern_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_add: ((inputs?: Pattern_AddInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_AddInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Amber" |
+*
+* @param {Pattern_AmberInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_amber: ((inputs?: Pattern_AmberInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_AmberInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Angle" |
+*
+* @param {Pattern_AngleInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_angle: ((inputs?: Pattern_AngleInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_AngleInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Apply" |
+*
+* @param {Pattern_ApplyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_apply: ((inputs?: Pattern_ApplyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_ApplyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Add bend" |
+*
+* @param {Pattern_BendInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_bend: ((inputs?: Pattern_BendInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_BendInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Blossom" |
+*
+* @param {Pattern_BlossomInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_blossom: ((inputs?: Pattern_BlossomInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_BlossomInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Bounce" |
+*
+* @param {Pattern_BounceInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_bounce: ((inputs?: Pattern_BounceInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_BounceInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Breathe" |
+*
+* @param {Pattern_BreatheInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_breathe: ((inputs?: Pattern_BreatheInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_BreatheInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Chase" |
+*
+* @param {Pattern_ChaseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_chase: ((inputs?: Pattern_ChaseInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_ChaseInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Cycle (seconds)" |
+*
+* @param {Pattern_CycleInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_cycle: ((inputs?: Pattern_CycleInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_CycleInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Expand" |
+*
+* @param {Pattern_ExpandInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_expand: ((inputs?: Pattern_ExpandInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_ExpandInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Fill" |
+*
+* @param {Pattern_FillInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_fill: ((inputs?: Pattern_FillInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_FillInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Flow" |
+*
+* @param {Pattern_FlowInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_flow: ((inputs?: Pattern_FlowInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_FlowInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Forest" |
+*
+* @param {Pattern_ForestInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_forest: ((inputs?: Pattern_ForestInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_ForestInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Gradient" |
+*
+* @param {Pattern_GradientInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_gradient: ((inputs?: Pattern_GradientInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_GradientInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hex color" |
+*
+* @param {Pattern_HexInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_hex: ((inputs?: Pattern_HexInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_HexInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Layout" |
+*
+* @param {Pattern_LayoutInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_layout: ((inputs?: Pattern_LayoutInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_LayoutInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Overall brightness" |
+*
+* @param {Pattern_MasterInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_master: ((inputs?: Pattern_MasterInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_MasterInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Mirror" |
+*
+* @param {Pattern_MirrorInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_mirror: ((inputs?: Pattern_MirrorInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_MirrorInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Motion" |
+*
+* @param {Pattern_MotionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_motion: ((inputs?: Pattern_MotionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_MotionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Pattern" |
+*
+* @param {Pattern_NameInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_name: ((inputs?: Pattern_NameInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_NameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Next stop" |
+*
+* @param {Pattern_Next_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_next_stop: ((inputs?: Pattern_Next_StopInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_Next_StopInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "No pattern" |
+*
+* @param {Pattern_NoneInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_none: ((inputs?: Pattern_NoneInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_NoneInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Ocean" |
+*
+* @param {Pattern_OceanInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_ocean: ((inputs?: Pattern_OceanInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_OceanInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Paint zones" |
+*
+* @param {Pattern_PaintInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_paint: ((inputs?: Pattern_PaintInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PaintInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Drag across the strip to select multiple zones." |
+*
+* @param {Pattern_Paint_HintInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_paint_hint: ((inputs?: Pattern_Paint_HintInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_Paint_HintInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected path" |
+*
+* @param {Pattern_PathInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_path: ((inputs?: Pattern_PathInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PathInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Pause preview" |
+*
+* @param {Pattern_PauseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_pause: ((inputs?: Pattern_PauseInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PauseInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Play preview" |
+*
+* @param {Pattern_PlayInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_play: ((inputs?: Pattern_PlayInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PlayInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Position" |
+*
+* @param {Pattern_PositionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_position: ((inputs?: Pattern_PositionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PositionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Zones" |
+*
+* @param {Pattern_PositionsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_positions: ((inputs?: Pattern_PositionsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PositionsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Presets" |
+*
+* @param {Pattern_PresetsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_presets: ((inputs?: Pattern_PresetsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PresetsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Previous stop" |
+*
+* @param {Pattern_Prev_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_prev_stop: ((inputs?: Pattern_Prev_StopInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_Prev_StopInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Preview" |
+*
+* @param {Pattern_PreviewInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_preview: ((inputs?: Pattern_PreviewInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_PreviewInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Rainbow" |
+*
+* @param {Pattern_RainbowInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_rainbow: ((inputs?: Pattern_RainbowInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_RainbowInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove stop" |
+*
+* @param {Pattern_Remove_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_remove_stop: ((inputs?: Pattern_Remove_StopInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_Remove_StopInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Repeat" |
+*
+* @param {Pattern_RepeatInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_repeat: ((inputs?: Pattern_RepeatInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_RepeatInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Reverse" |
+*
+* @param {Pattern_ReverseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_reverse: ((inputs?: Pattern_ReverseInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_ReverseInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Save as Pattern" |
+*
+* @param {Pattern_SaveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_save: ((inputs?: Pattern_SaveInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_SaveInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Stop {index} of {total}" |
+*
+* @param {Pattern_SelectedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_selected: ((inputs: Pattern_SelectedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_SelectedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Solid" |
+*
+* @param {Pattern_SolidInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_solid: ((inputs?: Pattern_SolidInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_SolidInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Static" |
+*
+* @param {Pattern_StaticInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_static: ((inputs?: Pattern_StaticInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_StaticInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Stop {index}" |
+*
+* @param {Pattern_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_stop: ((inputs: Pattern_StopInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_StopInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Sunset" |
+*
+* @param {Pattern_SunsetInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_sunset: ((inputs?: Pattern_SunsetInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_SunsetInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Directional sweep" |
+*
+* @param {Pattern_SweepInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_sweep: ((inputs?: Pattern_SweepInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_SweepInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Wave" |
+*
+* @param {Pattern_WaveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_wave: ((inputs?: Pattern_WaveInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_WaveInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Width" |
+*
+* @param {Pattern_WidthInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_width: ((inputs?: Pattern_WidthInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_WidthInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Zone {index}" |
+*
+* @param {Pattern_ZoneInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_zone: ((inputs: Pattern_ZoneInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_ZoneInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} zone" |
+* | * | "{count} zones" |
+*
+* @param {Pattern_Zone_CountInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_zone_count: ((inputs: Pattern_Zone_CountInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Pattern_Zone_CountInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -21387,6 +22463,104 @@ export const profile_time_update_failed: ((inputs?: Profile_Time_Update_FailedIn
 export const profile_username: ((inputs?: Profile_UsernameInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Profile_UsernameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove all devices" |
+*
+* @param {Remove_All_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_all_devices: ((inputs?: Remove_All_DevicesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_All_DevicesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t remove {name}. Try again." |
+*
+* @param {Remove_Device_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_device_failed: ((inputs: Remove_Device_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_Device_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t remove the selected devices. Try again." |
+*
+* @param {Remove_Devices_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_devices_failed: ((inputs?: Remove_Devices_FailedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_Devices_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove from Hive" |
+*
+* @param {Remove_From_HiveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_from_hive: ((inputs?: Remove_From_HiveInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_From_HiveInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Affected items ({count})" |
+*
+* @param {Remove_ImpactInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_impact: ((inputs: Remove_ImpactInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_ImpactInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Type “{value}” to confirm" |
+*
+* @param {Remove_TypeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_type: ((inputs: Remove_TypeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_TypeInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "This permanently clears Hive settings, history and references for these devices. Shared automations may need repair. Physical devices stay paired." |
+*
+* @param {Remove_WarningInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_warning: ((inputs?: Remove_WarningInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Remove_WarningInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -22583,6 +23757,20 @@ export const scene_editor_live_power: ((inputs: Scene_Editor_Live_PowerInputs, o
 /**
 * | output |
 * | --- |
+* | "Motion enabled" |
+*
+* @param {Scene_Editor_Motion_EnabledInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_editor_motion_enabled: ((inputs?: Scene_Editor_Motion_EnabledInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_Editor_Motion_EnabledInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Movement" |
 *
 * @param {Scene_Editor_MovementInputs} inputs
@@ -22681,44 +23869,27 @@ export const scene_editor_off: ((inputs?: Scene_Editor_OffInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Hive will simplify the motion to keep transitions smooth. Choose a longer cycle or increase the continuous command rate for full motion detail." |
+* | "Use fewer Zigbee lights to resume motion." |
 *
-* @param {Scene_Editor_Output_SimplifiedInputs} inputs
+* @param {Scene_Editor_Output_OverloadedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_output_simplified: ((inputs?: Scene_Editor_Output_SimplifiedInputs, options?: {
+export const scene_editor_output_overloaded: ((inputs?: Scene_Editor_Output_OverloadedInputs, options?: {
     locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_Editor_Output_SimplifiedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | sceneLightsPlural | zigbeeLightsPlural | output |
-* | --- | --- | --- |
-* | "one" | "one" | "{sceneLights} scene light · {zigbeeLights} Zigbee light sharing continuous output · about {interval} between updates per light." |
-* | * | "one" | "{sceneLights} scene lights · {zigbeeLights} Zigbee light sharing continuous output · about {interval} between updates per light." |
-* | "one" | * | "{sceneLights} scene light · {zigbeeLights} Zigbee lights sharing continuous output · about {interval} between updates per light." |
-* | * | * | "{sceneLights} scene lights · {zigbeeLights} Zigbee lights sharing continuous output · about {interval} between updates per light." |
-*
-* @param {Scene_Editor_Output_SummaryInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_output_summary: ((inputs: Scene_Editor_Output_SummaryInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_Editor_Output_SummaryInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_Editor_Output_OverloadedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
 * | output |
 * | --- |
-* | "This cycle is too fast for the available continuous output. Hive will hold the motion still to avoid abrupt color jumps. Choose a longer cycle or increase th..." |
+* | "The lights can’t keep up. Set the cycle to at least {duration} to resume motion." |
 *
 * @param {Scene_Editor_Output_Too_FastInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_output_too_fast: ((inputs?: Scene_Editor_Output_Too_FastInputs, options?: {
+export const scene_editor_output_too_fast: ((inputs: Scene_Editor_Output_Too_FastInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_Editor_Output_Too_FastInputs, {
     locale?: "en" | "sv" | "ru";
@@ -22726,7 +23897,7 @@ export const scene_editor_output_too_fast: ((inputs?: Scene_Editor_Output_Too_Fa
 /**
 * | output |
 * | --- |
-* | "Pace" |
+* | "Cycle length" |
 *
 * @param {Scene_Editor_PaceInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -22959,6 +24130,20 @@ export const scene_fallback: ((inputs?: Scene_FallbackInputs, options?: {
 export const scene_generic: ((inputs?: Scene_GenericInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_GenericInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "A device was removed. Review the remaining lights and save the scene." |
+*
+* @param {Scene_IncompleteInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_incomplete: ((inputs?: Scene_IncompleteInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_IncompleteInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -26700,20 +27885,6 @@ export const tuya_access_secret: ((inputs?: Tuya_Access_SecretInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Check connection" |
-*
-* @param {Tuya_Check_ConnectionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_check_connection: ((inputs?: Tuya_Check_ConnectionInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_Check_ConnectionInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Cloud keys" |
 *
 * @param {Tuya_Cloud_KeysInputs} inputs
@@ -26779,20 +27950,6 @@ export const tuya_cloud_step_keys: ((inputs?: Tuya_Cloud_Step_KeysInputs, option
 export const tuya_cloud_step_project: ((inputs?: Tuya_Cloud_Step_ProjectInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_Cloud_Step_ProjectInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Enabled" |
-*
-* @param {Tuya_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_enabled: ((inputs?: Tuya_EnabledInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_EnabledInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -26882,7 +28039,7 @@ export const tuya_save_failed: ((inputs?: Tuya_Save_FailedInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Secret set — leave blank to keep" |
+* | "Secret saved. Leave blank to keep it" |
 *
 * @param {Tuya_Secret_KeepInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -26905,49 +28062,6 @@ export const tuya_secret_keep: ((inputs?: Tuya_Secret_KeepInputs, options?: {
 export const tuya_select_region: ((inputs?: Tuya_Select_RegionInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_Select_RegionInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Sync devices" |
-*
-* @param {Tuya_Sync_DevicesInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_sync_devices: ((inputs?: Tuya_Sync_DevicesInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_Sync_DevicesInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Could not sync Tuya devices." |
-*
-* @param {Tuya_Sync_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_sync_failed: ((inputs?: Tuya_Sync_FailedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_Sync_FailedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "{count} Tuya device synced" |
-* | * | "{count} Tuya devices synced" |
-*
-* @param {Tuya_SyncedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_synced: ((inputs: Tuya_SyncedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Tuya_SyncedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -28243,7 +29357,7 @@ export const vibe_photo: ((inputs?: Vibe_PhotoInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Could not process this image." |
+* | "Couldn’t read this photo. Choose another image." |
 *
 * @param {Vibe_Photo_FailedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -28679,20 +29793,6 @@ export const webhooks_content: ((inputs?: Webhooks_ContentInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Copied" |
-*
-* @param {Webhooks_CopiedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const webhooks_copied: ((inputs?: Webhooks_CopiedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Webhooks_CopiedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Copy request body" |
 *
 * @param {Webhooks_Copy_BodyInputs} inputs
@@ -29123,20 +30223,6 @@ export const webhooks_latest_count: ((inputs: Webhooks_Latest_CountInputs, optio
 export const webhooks_name: ((inputs?: Webhooks_NameInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Webhooks_NameInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Pipeline failed" |
-*
-* @param {Webhooks_Name_PlaceholderInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const webhooks_name_placeholder: ((inputs?: Webhooks_Name_PlaceholderInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Webhooks_Name_PlaceholderInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -29800,7 +30886,21 @@ export const zigbee_broker_ip: ((inputs: Zigbee_Broker_IpInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "No brokers found on the Hive server’s network. You can enter the address manually." |
+* | "No response. Check the broker address." |
+*
+* @param {Zigbee_Broker_No_ResponseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_broker_no_response: ((inputs?: Zigbee_Broker_No_ResponseInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Broker_No_ResponseInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "No brokers found. Enter the broker address manually." |
 *
 * @param {Zigbee_Brokers_EmptyInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -29814,7 +30914,7 @@ export const zigbee_brokers_empty: ((inputs?: Zigbee_Brokers_EmptyInputs, option
 /**
 * | output |
 * | --- |
-* | "Discovery is unavailable. Check multicast access on the Hive server or enter the address manually." |
+* | "Discovery is unavailable. Enter the broker address manually." |
 *
 * @param {Zigbee_Brokers_UnavailableInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -29837,20 +30937,6 @@ export const zigbee_brokers_unavailable: ((inputs?: Zigbee_Brokers_UnavailableIn
 export const zigbee_channel: ((inputs?: Zigbee_ChannelInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_ChannelInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Check connection" |
-*
-* @param {Zigbee_Check_ConnectionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const zigbee_check_connection: ((inputs?: Zigbee_Check_ConnectionInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Check_ConnectionInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -30103,20 +31189,6 @@ export const zigbee_description: ((inputs?: Zigbee_DescriptionInputs, options?: 
 export const zigbee_device: ((inputs?: Zigbee_DeviceInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_DeviceInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Enabled" |
-*
-* @param {Zigbee_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const zigbee_enabled: ((inputs?: Zigbee_EnabledInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_EnabledInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -30514,7 +31586,7 @@ export const zigbee_password: ((inputs?: Zigbee_PasswordInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Password set — leave blank to keep" |
+* | "Password saved. Leave blank to keep it" |
 *
 * @param {Zigbee_Password_KeepInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -30747,6 +31819,20 @@ export const zigbee_scheduled_scan: ((inputs?: Zigbee_Scheduled_ScanInputs, opti
 export const zigbee_searching: ((inputs?: Zigbee_SearchingInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_SearchingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "TLS encrypts your credentials and messages." |
+*
+* @param {Zigbee_Secure_CredentialsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_secure_credentials: ((inputs?: Zigbee_Secure_CredentialsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Zigbee_Secure_CredentialsInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -31115,6 +32201,7 @@ export type Assistant_FailedInputs = {};
 export type Assistant_HintInputs = {};
 export type Assistant_HistoryInputs = {};
 export type Assistant_Image_LimitInputs = {};
+export type Assistant_Image_SizeInputs = {};
 export type Assistant_InterruptedInputs = {};
 export type Assistant_Name_HintInputs = {};
 export type Assistant_NewInputs = {};
@@ -31126,9 +32213,11 @@ export type Assistant_RejectInputs = {};
 export type Assistant_RejectedInputs = {};
 export type Assistant_Remove_ImageInputs = {};
 export type Assistant_RenameInputs = {};
+export type Assistant_Reply_FailedInputs = {};
 export type Assistant_RetryingInputs = {};
 export type Assistant_RevealInputs = {};
 export type Assistant_SendInputs = {};
+export type Assistant_Send_FailedInputs = {};
 export type Assistant_StaleInputs = {};
 export type Assistant_StopInputs = {};
 export type Assistant_StoppedInputs = {};
@@ -31291,6 +32380,9 @@ export type Auth_NameInputs = {};
 export type Auth_New_PasswordInputs = {};
 export type Auth_PasswordInputs = {};
 export type Auth_Password_ComplexityInputs = {};
+export type Auth_Password_HintInputs = {
+    count: NonNullable<unknown>;
+};
 export type Auth_Password_MinimumInputs = {
     count: NonNullable<unknown>;
 };
@@ -31309,6 +32401,7 @@ export type Auth_UsernameInputs = {};
 export type Auth_Welcome_Choose_PasswordInputs = {
     name: NonNullable<unknown>;
 };
+export type Auto_Add_DevicesInputs = {};
 export type Automation_Action_Activate_SceneInputs = {};
 export type Automation_Action_Activate_Scene_DescriptionInputs = {};
 export type Automation_Action_Change_ValueInputs = {};
@@ -31327,6 +32420,7 @@ export type Automation_Action_Set_StateInputs = {};
 export type Automation_Action_Set_State_DescriptionInputs = {};
 export type Automation_Action_Toggle_StateInputs = {};
 export type Automation_Action_Toggle_State_DescriptionInputs = {};
+export type Automation_Add_TriggerInputs = {};
 export type Automation_Change_DeltaInputs = {};
 export type Automation_Change_No_FieldsInputs = {};
 export type Automation_Change_RangeInputs = {
@@ -31338,6 +32432,7 @@ export type Automation_Change_ValueInputs = {};
 export type Automation_Code_Ambiguous_NameInputs = {
     name: NonNullable<unknown>;
 };
+export type Automation_Code_Check_JsonInputs = {};
 export type Automation_Code_Duplicate_IdInputs = {
     id: NonNullable<unknown>;
 };
@@ -31389,8 +32484,12 @@ export type Automation_Code_Macro_ArgsInputs = {
 export type Automation_Code_Missing_KeyInputs = {
     key: NonNullable<unknown>;
 };
+export type Automation_Code_Needs_TriggerInputs = {};
 export type Automation_Code_One_OfInputs = {
     keys: NonNullable<unknown>;
+};
+export type Automation_Code_Rule_TriggerInputs = {
+    rule: NonNullable<unknown>;
 };
 export type Automation_Code_Unknown_DayInputs = {
     value: NonNullable<unknown>;
@@ -31439,7 +32538,6 @@ export type Automation_Editor_Fire_FailedInputs = {};
 export type Automation_Editor_Fire_TriggerInputs = {};
 export type Automation_Editor_FreeInputs = {};
 export type Automation_Editor_Graph_AriaInputs = {};
-export type Automation_Editor_Invalid_ConfigInputs = {};
 export type Automation_Editor_LiveInputs = {};
 export type Automation_Editor_LockInputs = {};
 export type Automation_Editor_Name_PlaceholderInputs = {};
@@ -31539,6 +32637,10 @@ export type Automation_Operator_OrInputs = {};
 export type Automation_Operator_TitleInputs = {};
 export type Automation_Panel_CloseInputs = {};
 export type Automation_Panel_Macro_HintInputs = {};
+export type Automation_Review_DefinitionsInputs = {};
+export type Automation_Review_GraphInputs = {};
+export type Automation_Review_NodeInputs = {};
+export type Automation_Review_ReferenceInputs = {};
 export type Automation_Schedule_At_DaysInputs = {
     time: NonNullable<unknown>;
     days: NonNullable<unknown>;
@@ -31630,6 +32732,7 @@ export type Automation_Trigger_Device_EventInputs = {};
 export type Automation_Trigger_Device_Event_DescriptionInputs = {};
 export type Automation_Trigger_Device_StateInputs = {};
 export type Automation_Trigger_Device_State_DescriptionInputs = {};
+export type Automation_Trigger_PromptInputs = {};
 export type Automation_Trigger_ScheduleInputs = {};
 export type Automation_Trigger_Schedule_DescriptionInputs = {};
 export type Automation_Trigger_WebhookInputs = {};
@@ -31766,27 +32869,24 @@ export type Claude_Connect_ModelInputs = {};
 export type Claude_Connect_SaveInputs = {};
 export type Claude_Connect_TokenInputs = {};
 export type Claude_ConnectingInputs = {};
-export type Claude_EnabledInputs = {};
 export type Claude_ModelInputs = {};
 export type Claude_Models_FailedInputs = {};
-export type Claude_TestInputs = {};
 export type Claude_TokenInputs = {};
 export type Claude_Token_KeepInputs = {};
 export type Cleaning_Add_LandmarkInputs = {};
 export type Cleaning_AlignInputs = {};
-export type Cleaning_Align_FirstInputs = {};
 export type Cleaning_Alignment_Load_FailedInputs = {};
 export type Cleaning_Alignment_Save_FailedInputs = {};
 export type Cleaning_Area_CleanedInputs = {};
 export type Cleaning_CleanInputs = {};
 export type Cleaning_Clean_SensorsInputs = {};
+export type Cleaning_Clean_Sensors_SoonInputs = {};
 export type Cleaning_ControlInputs = {};
 export type Cleaning_Create_FloorplanInputs = {};
 export type Cleaning_Current_TaskInputs = {};
 export type Cleaning_DiagnosticsInputs = {};
 export type Cleaning_DockInputs = {};
 export type Cleaning_Dreame_RoomsInputs = {};
-export type Cleaning_Due_SoonInputs = {};
 export type Cleaning_ElapsedInputs = {};
 export type Cleaning_Empty_BinInputs = {};
 export type Cleaning_Estimated_ProgressInputs = {};
@@ -31847,8 +32947,11 @@ export type Cleaning_RemainingInputs = {};
 export type Cleaning_RepeatsInputs = {};
 export type Cleaning_ReplaceInputs = {};
 export type Cleaning_Replace_FilterInputs = {};
+export type Cleaning_Replace_Filter_SoonInputs = {};
 export type Cleaning_Replace_Main_BrushInputs = {};
+export type Cleaning_Replace_Main_Brush_SoonInputs = {};
 export type Cleaning_Replace_Side_BrushInputs = {};
+export type Cleaning_Replace_Side_Brush_SoonInputs = {};
 export type Cleaning_Replace_TitleInputs = {};
 export type Cleaning_ResumeInputs = {};
 export type Cleaning_RobotInputs = {};
@@ -31882,7 +32985,6 @@ export type Cleaning_Status_UnknownInputs = {};
 export type Cleaning_StopInputs = {};
 export type Cleaning_StrongInputs = {};
 export type Cleaning_SuctionInputs = {};
-export type Cleaning_TestInputs = {};
 export type Cleaning_TitleInputs = {};
 export type Cleaning_TurboInputs = {};
 export type Cleaning_WaterInputs = {};
@@ -31935,6 +33037,7 @@ export type Common_YesInputs = {};
 export type Connection_Authentication_FailedInputs = {};
 export type Connection_ConnectedInputs = {};
 export type Connection_FailedInputs = {};
+export type Connection_TestInputs = {};
 export type Connection_TimeoutInputs = {};
 export type Connection_Tls_FailedInputs = {};
 export type Connection_UnavailableInputs = {};
@@ -32015,6 +33118,7 @@ export type Device_ControlInputs = {};
 export type Device_Controls_DisabledInputs = {};
 export type Device_Controls_Enable_HelpInputs = {};
 export type Device_Copy_IdInputs = {};
+export type Device_DetachedInputs = {};
 export type Device_DiagnosticsInputs = {};
 export type Device_FanInputs = {};
 export type Device_Flags_AllInputs = {};
@@ -32081,18 +33185,6 @@ export type Devices_Add_To_TitleInputs = {
 export type Devices_Brightness_NamedInputs = {
     name: NonNullable<unknown>;
 };
-export type Devices_Delete_FailedInputs = {};
-export type Devices_Delete_Many_DescriptionInputs = {
-    count: NonNullable<unknown>;
-};
-export type Devices_Delete_Many_TitleInputs = {};
-export type Devices_Delete_NamedInputs = {
-    name: NonNullable<unknown>;
-};
-export type Devices_Delete_One_DescriptionInputs = {
-    name: NonNullable<unknown>;
-};
-export type Devices_Delete_One_TitleInputs = {};
 export type Devices_DisableInputs = {};
 export type Devices_EditInputs = {};
 export type Devices_EnableInputs = {};
@@ -32101,11 +33193,6 @@ export type Devices_No_MatchInputs = {};
 export type Devices_NoneInputs = {};
 export type Devices_OfflineInputs = {};
 export type Devices_OnlineInputs = {};
-export type Devices_RestoreInputs = {};
-export type Devices_Restore_FailedInputs = {};
-export type Devices_Restore_NamedInputs = {
-    name: NonNullable<unknown>;
-};
 export type Devices_SearchInputs = {};
 export type Devices_Trigger_EventInputs = {
     name: NonNullable<unknown>;
@@ -32115,7 +33202,6 @@ export type Dreame_Connect_RegionInputs = {};
 export type Dreame_Connect_SaveInputs = {};
 export type Dreame_ConnectingInputs = {};
 export type Dreame_EmailInputs = {};
-export type Dreame_EnabledInputs = {};
 export type Dreame_PasswordInputs = {};
 export type Dreame_ReadInputs = {};
 export type Dreame_RegionInputs = {};
@@ -32128,6 +33214,7 @@ export type Dreame_Region_SgInputs = {};
 export type Dreame_Region_UsInputs = {};
 export type Editor_Changed_ElsewhereInputs = {};
 export type Editor_Reload_SavedInputs = {};
+export type Editor_Reload_WarningInputs = {};
 export type Effect_Action_RunInputs = {};
 export type Effect_BackInputs = {};
 export type Effect_Cap_BrightnessInputs = {};
@@ -32221,7 +33308,6 @@ export type Effects_Column_NameInputs = {};
 export type Effects_Column_RequiredInputs = {};
 export type Effects_Column_SourceInputs = {};
 export type Effects_CreateInputs = {};
-export type Effects_Create_DescriptionInputs = {};
 export type Effects_Create_FirstInputs = {};
 export type Effects_Create_MoreInputs = {};
 export type Effects_Create_ShortInputs = {};
@@ -32250,6 +33336,7 @@ export type Effects_No_ConfirmationInputs = {};
 export type Effects_No_MatchInputs = {};
 export type Effects_No_Required_CapabilitiesInputs = {};
 export type Effects_OnceInputs = {};
+export type Effects_Pattern_DescriptionInputs = {};
 export type Effects_Picker_DescriptionInputs = {};
 export type Effects_Picker_TitleInputs = {};
 export type Effects_RunInputs = {};
@@ -32283,6 +33370,7 @@ export type Effects_Supported_CountInputs = {
 };
 export type Effects_Target_UnsupportedInputs = {};
 export type Effects_TimelineInputs = {};
+export type Effects_Timeline_DescriptionInputs = {};
 export type Effects_TitleInputs = {};
 export type Effects_Unconfirmed_CountInputs = {
     count: NonNullable<unknown>;
@@ -32322,7 +33410,6 @@ export type Field_Color_TemperatureInputs = {};
 export type Field_ContactInputs = {};
 export type Field_Created_ByInputs = {};
 export type Field_CurrentInputs = {};
-export type Field_DeletedInputs = {};
 export type Field_DeviceInputs = {};
 export type Field_Device_PostureInputs = {};
 export type Field_DisabledInputs = {};
@@ -32466,24 +33553,26 @@ export type Icon_Change_FailedInputs = {};
 export type Icon_ClearInputs = {};
 export type Icon_NoneInputs = {};
 export type Icon_SearchInputs = {};
+export type Integration_Sync_DevicesInputs = {};
 export type Integrations_AddInputs = {};
 export type Integrations_Add_DescriptionInputs = {};
 export type Integrations_Add_ShortInputs = {};
 export type Integrations_ConfigureInputs = {};
 export type Integrations_DeleteInputs = {};
-export type Integrations_Delete_Keep_DescriptionInputs = {};
-export type Integrations_Delete_Purge_DescriptionInputs = {};
+export type Integrations_Delete_ClaudeInputs = {};
+export type Integrations_Delete_DreameInputs = {};
+export type Integrations_Delete_FailedInputs = {};
+export type Integrations_Delete_GenericInputs = {};
+export type Integrations_Delete_Keep_DevicesInputs = {};
+export type Integrations_Delete_LifxInputs = {};
+export type Integrations_Delete_Remove_DevicesInputs = {};
 export type Integrations_Delete_TitleInputs = {};
+export type Integrations_Delete_TuyaInputs = {};
+export type Integrations_Delete_Zigbee2mqttInputs = {};
 export type Integrations_Description_DreameInputs = {};
 export type Integrations_Description_GenericInputs = {};
 export type Integrations_Description_TuyaInputs = {};
 export type Integrations_Description_Zigbee2mqttInputs = {};
-export type Integrations_Devices_DeletedInputs = {
-    count: NonNullable<unknown>;
-};
-export type Integrations_Devices_KeptInputs = {
-    count: NonNullable<unknown>;
-};
 export type Integrations_EmptyInputs = {};
 export type Integrations_No_MatchInputs = {};
 export type Integrations_None_AvailableInputs = {};
@@ -32491,9 +33580,27 @@ export type Integrations_SearchInputs = {};
 export type Integrations_Status_ConfiguredInputs = {};
 export type Integrations_Status_ConnectedInputs = {};
 export type Integrations_Status_DisabledInputs = {};
+export type Inventory_AddInputs = {};
+export type Inventory_CapsInputs = {};
+export type Inventory_DetailsInputs = {
+    name: NonNullable<unknown>;
+};
+export type Inventory_EmptyInputs = {};
+export type Inventory_InInputs = {};
+export type Inventory_OutInputs = {};
+export type Inventory_RefreshInputs = {};
+export type Inventory_Save_FailedInputs = {};
+export type Inventory_Sync_FailedInputs = {};
 export type Language_EnglishInputs = {};
 export type Language_RussianInputs = {};
 export type Language_SwedishInputs = {};
+export type Lifx_AddressesInputs = {};
+export type Lifx_Connect_MissingInputs = {};
+export type Lifx_Connect_NetworkInputs = {};
+export type Lifx_Connect_SaveInputs = {};
+export type Lifx_ConnectingInputs = {};
+export type Lifx_DescriptionInputs = {};
+export type Lifx_NameInputs = {};
 export type Logs_LiveInputs = {};
 export type Logs_PausedInputs = {};
 export type Logs_SearchInputs = {};
@@ -32782,6 +33889,67 @@ export type Passkey_UsedInputs = {
 };
 export type Passkey_VerifyInputs = {};
 export type Passkey_Verify_InsteadInputs = {};
+export type Path_SpanInputs = {
+    span: NonNullable<unknown>;
+};
+export type Pattern_AddInputs = {};
+export type Pattern_AmberInputs = {};
+export type Pattern_AngleInputs = {};
+export type Pattern_ApplyInputs = {};
+export type Pattern_BendInputs = {};
+export type Pattern_BlossomInputs = {};
+export type Pattern_BounceInputs = {};
+export type Pattern_BreatheInputs = {};
+export type Pattern_ChaseInputs = {};
+export type Pattern_CycleInputs = {};
+export type Pattern_ExpandInputs = {};
+export type Pattern_FillInputs = {};
+export type Pattern_FlowInputs = {};
+export type Pattern_ForestInputs = {};
+export type Pattern_GradientInputs = {};
+export type Pattern_HexInputs = {};
+export type Pattern_LayoutInputs = {};
+export type Pattern_MasterInputs = {};
+export type Pattern_MirrorInputs = {};
+export type Pattern_MotionInputs = {};
+export type Pattern_NameInputs = {};
+export type Pattern_Next_StopInputs = {};
+export type Pattern_NoneInputs = {};
+export type Pattern_OceanInputs = {};
+export type Pattern_PaintInputs = {};
+export type Pattern_Paint_HintInputs = {};
+export type Pattern_PathInputs = {};
+export type Pattern_PauseInputs = {};
+export type Pattern_PlayInputs = {};
+export type Pattern_PositionInputs = {};
+export type Pattern_PositionsInputs = {};
+export type Pattern_PresetsInputs = {};
+export type Pattern_Prev_StopInputs = {};
+export type Pattern_PreviewInputs = {};
+export type Pattern_RainbowInputs = {};
+export type Pattern_Remove_StopInputs = {};
+export type Pattern_RepeatInputs = {};
+export type Pattern_ReverseInputs = {};
+export type Pattern_SaveInputs = {};
+export type Pattern_SelectedInputs = {
+    index: NonNullable<unknown>;
+    total: NonNullable<unknown>;
+};
+export type Pattern_SolidInputs = {};
+export type Pattern_StaticInputs = {};
+export type Pattern_StopInputs = {
+    index: NonNullable<unknown>;
+};
+export type Pattern_SunsetInputs = {};
+export type Pattern_SweepInputs = {};
+export type Pattern_WaveInputs = {};
+export type Pattern_WidthInputs = {};
+export type Pattern_ZoneInputs = {
+    index: NonNullable<unknown>;
+};
+export type Pattern_Zone_CountInputs = {
+    count: NonNullable<unknown>;
+};
 export type Profile_AccountInputs = {};
 export type Profile_Avatar_Clear_FailedInputs = {};
 export type Profile_Avatar_HelpInputs = {
@@ -32836,6 +34004,19 @@ export type Profile_Time_Format_AboutInputs = {};
 export type Profile_Time_Format_HelpInputs = {};
 export type Profile_Time_Update_FailedInputs = {};
 export type Profile_UsernameInputs = {};
+export type Remove_All_DevicesInputs = {};
+export type Remove_Device_FailedInputs = {
+    name: NonNullable<unknown>;
+};
+export type Remove_Devices_FailedInputs = {};
+export type Remove_From_HiveInputs = {};
+export type Remove_ImpactInputs = {
+    count: NonNullable<unknown>;
+};
+export type Remove_TypeInputs = {
+    value: NonNullable<unknown>;
+};
+export type Remove_WarningInputs = {};
 export type Room_AddInputs = {};
 export type Room_Add_DescriptionInputs = {};
 export type Room_Add_Device_GroupInputs = {};
@@ -32941,6 +34122,7 @@ export type Scene_Editor_LiveInputs = {};
 export type Scene_Editor_Live_PowerInputs = {
     name: NonNullable<unknown>;
 };
+export type Scene_Editor_Motion_EnabledInputs = {};
 export type Scene_Editor_MovementInputs = {};
 export type Scene_Editor_Movement_AliveInputs = {};
 export type Scene_Editor_Movement_FlowingInputs = {};
@@ -32948,13 +34130,10 @@ export type Scene_Editor_Movement_GentleInputs = {};
 export type Scene_Editor_Movement_StillInputs = {};
 export type Scene_Editor_Nesting_LimitInputs = {};
 export type Scene_Editor_OffInputs = {};
-export type Scene_Editor_Output_SimplifiedInputs = {};
-export type Scene_Editor_Output_SummaryInputs = {
-    sceneLights: NonNullable<unknown>;
-    zigbeeLights: NonNullable<unknown>;
-    interval: NonNullable<unknown>;
+export type Scene_Editor_Output_OverloadedInputs = {};
+export type Scene_Editor_Output_Too_FastInputs = {
+    duration: NonNullable<unknown>;
 };
-export type Scene_Editor_Output_Too_FastInputs = {};
 export type Scene_Editor_PaceInputs = {};
 export type Scene_Editor_PowerInputs = {};
 export type Scene_Editor_RemoveInputs = {};
@@ -32976,6 +34155,7 @@ export type Scene_Editor_TargetsInputs = {};
 export type Scene_Error_SaveInputs = {};
 export type Scene_FallbackInputs = {};
 export type Scene_GenericInputs = {};
+export type Scene_IncompleteInputs = {};
 export type Scene_LoadingInputs = {};
 export type Scene_Name_AriaInputs = {};
 export type Scene_Not_FoundInputs = {};
@@ -33297,13 +34477,11 @@ export type Translation_Standard_Rooms_AboutInputs = {};
 export type Translation_Standard_Rooms_HelpInputs = {};
 export type Tuya_Access_IdInputs = {};
 export type Tuya_Access_SecretInputs = {};
-export type Tuya_Check_ConnectionInputs = {};
 export type Tuya_Cloud_KeysInputs = {};
 export type Tuya_Cloud_Step_AccountInputs = {};
 export type Tuya_Cloud_Step_AppInputs = {};
 export type Tuya_Cloud_Step_KeysInputs = {};
 export type Tuya_Cloud_Step_ProjectInputs = {};
-export type Tuya_EnabledInputs = {};
 export type Tuya_RegionInputs = {};
 export type Tuya_Region_CnInputs = {};
 export type Tuya_Region_EuInputs = {};
@@ -33312,11 +34490,6 @@ export type Tuya_Region_UsInputs = {};
 export type Tuya_Save_FailedInputs = {};
 export type Tuya_Secret_KeepInputs = {};
 export type Tuya_Select_RegionInputs = {};
-export type Tuya_Sync_DevicesInputs = {};
-export type Tuya_Sync_FailedInputs = {};
-export type Tuya_SyncedInputs = {
-    count: NonNullable<unknown>;
-};
 export type Users_Cannot_Delete_SelfInputs = {};
 export type Users_Column_ExpiresInputs = {};
 export type Users_Column_NameInputs = {};
@@ -33464,7 +34637,6 @@ export type Webhooks_Column_Created_ByInputs = {};
 export type Webhooks_Column_Last_RequestInputs = {};
 export type Webhooks_Column_NameInputs = {};
 export type Webhooks_ContentInputs = {};
-export type Webhooks_CopiedInputs = {};
 export type Webhooks_Copy_BodyInputs = {};
 export type Webhooks_Copy_UrlInputs = {};
 export type Webhooks_CreateInputs = {};
@@ -33512,7 +34684,6 @@ export type Webhooks_Latest_CountInputs = {
     count: NonNullable<unknown>;
 };
 export type Webhooks_NameInputs = {};
-export type Webhooks_Name_PlaceholderInputs = {};
 export type Webhooks_No_AutomationsInputs = {};
 export type Webhooks_No_Content_TypeInputs = {};
 export type Webhooks_No_MatchInputs = {};
@@ -33564,10 +34735,10 @@ export type Zigbee_Broker_AddressInputs = {};
 export type Zigbee_Broker_IpInputs = {
     address: NonNullable<unknown>;
 };
+export type Zigbee_Broker_No_ResponseInputs = {};
 export type Zigbee_Brokers_EmptyInputs = {};
 export type Zigbee_Brokers_UnavailableInputs = {};
 export type Zigbee_ChannelInputs = {};
-export type Zigbee_Check_ConnectionInputs = {};
 export type Zigbee_Command_TrafficInputs = {};
 export type Zigbee_Command_Traffic_AboutInputs = {};
 export type Zigbee_Command_Traffic_HelpInputs = {};
@@ -33586,7 +34757,6 @@ export type Zigbee_Date_CodeInputs = {};
 export type Zigbee_DefinitionInputs = {};
 export type Zigbee_DescriptionInputs = {};
 export type Zigbee_DeviceInputs = {};
-export type Zigbee_EnabledInputs = {};
 export type Zigbee_Extended_Pan_IdInputs = {};
 export type Zigbee_Find_BrokersInputs = {};
 export type Zigbee_FirmwareInputs = {};
@@ -33646,6 +34816,7 @@ export type Zigbee_ScanningInputs = {
 };
 export type Zigbee_Scheduled_ScanInputs = {};
 export type Zigbee_SearchingInputs = {};
+export type Zigbee_Secure_CredentialsInputs = {};
 export type Zigbee_Software_BuildInputs = {};
 export type Zigbee_SupportInputs = {};
 export type Zigbee_TopologyInputs = {};

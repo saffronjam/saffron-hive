@@ -79,7 +79,7 @@ function makeDevice(
     attributes: [],
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     lastSeen: "2026-01-01T00:00:00Z",
     state,
   };
@@ -232,18 +232,11 @@ describe("deviceStore", () => {
     expect(notifications).toBe(0);
   });
 
-  it("deleting a device also disables it", () => {
-    deviceStore.hydrate([makeDevice("d1", "A")]);
-    deviceStore.updateDeleted("d1", true);
-    expect(get(deviceStore)["d1"]).toMatchObject({ deleted: true, disabled: true });
+  it("removal forgets detached devices", () => {
+    deviceStore.hydrate([{ ...makeDevice("d1", "A"), detached: true, disabled: true }]);
+    deviceStore.removeDevice("d1");
+    expect(get(deviceStore)["d1"]).toBeUndefined();
   });
-
-  it("restoring a device leaves it disabled", () => {
-    deviceStore.hydrate([{ ...makeDevice("d1", "A"), deleted: true, disabled: true }]);
-    deviceStore.updateDeleted("d1", false);
-    expect(get(deviceStore)["d1"]).toMatchObject({ deleted: false, disabled: true });
-  });
-
   it("updateName does not notify when name is unchanged", () => {
     deviceStore.hydrate([makeDevice("d1", "Same")]);
     let notifications = 0;

@@ -87,7 +87,7 @@ func (m *mockStateReader) applyUserFields(d device.Device) {
 		m.devices[i].Icon = d.Icon
 		m.devices[i].Roles = d.Roles
 		m.devices[i].Disabled = d.Disabled
-		m.devices[i].Deleted = d.Deleted
+		m.devices[i].Detached = d.Detached
 		return
 	}
 }
@@ -396,80 +396,12 @@ func (m *mockStore) SetDeviceDisabled(_ context.Context, id device.DeviceID, dis
 	if !ok {
 		return device.Device{}, sql.ErrNoRows
 	}
-	if !disabled && d.Deleted {
+	if !disabled && d.Detached {
 		return device.Device{}, errors.New("restore device before enabling it")
 	}
 	d.Disabled = disabled
 	m.devices[id] = d
 	return d, nil
-}
-
-func (m *mockStore) MarkDeviceDeleted(_ context.Context, id device.DeviceID) (device.Device, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	d, ok := m.devices[id]
-	if !ok {
-		return device.Device{}, sql.ErrNoRows
-	}
-	d.Deleted = true
-	d.Disabled = true
-	m.devices[id] = d
-	return d, nil
-}
-
-func (m *mockStore) RestoreDevice(_ context.Context, id device.DeviceID) (device.Device, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	d, ok := m.devices[id]
-	if !ok {
-		return device.Device{}, sql.ErrNoRows
-	}
-	d.Deleted = false
-	m.devices[id] = d
-	return d, nil
-}
-
-func (m *mockStore) BatchMarkDevicesDeleted(_ context.Context, ids []device.DeviceID) ([]device.Device, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	changed := make([]device.Device, 0, len(ids))
-	seen := make(map[device.DeviceID]struct{}, len(ids))
-	for _, id := range ids {
-		if _, duplicate := seen[id]; duplicate {
-			continue
-		}
-		seen[id] = struct{}{}
-		d, ok := m.devices[id]
-		if !ok || d.Deleted {
-			continue
-		}
-		d.Deleted = true
-		d.Disabled = true
-		m.devices[id] = d
-		changed = append(changed, d)
-	}
-	return changed, nil
-}
-
-func (m *mockStore) BatchRestoreDevices(_ context.Context, ids []device.DeviceID) ([]device.Device, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	changed := make([]device.Device, 0, len(ids))
-	seen := make(map[device.DeviceID]struct{}, len(ids))
-	for _, id := range ids {
-		if _, duplicate := seen[id]; duplicate {
-			continue
-		}
-		seen[id] = struct{}{}
-		d, ok := m.devices[id]
-		if !ok || !d.Deleted {
-			continue
-		}
-		d.Deleted = false
-		m.devices[id] = d
-		changed = append(changed, d)
-	}
-	return changed, nil
 }
 
 func (m *mockStore) CreateScene(_ context.Context, params store.CreateSceneParams) (store.Scene, error) {
@@ -1477,14 +1409,14 @@ func (m *mockStore) DeleteGuest(_ context.Context, id string) (bool, error) {
 func (m *mockStore) BatchDeleteGuests(_ context.Context, ids []string) ([]string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	deleted := make([]string, 0, len(ids))
+	detached := make([]string, 0, len(ids))
 	for _, id := range ids {
 		if _, ok := m.guests[id]; ok {
 			delete(m.guests, id)
-			deleted = append(deleted, id)
+			detached = append(detached, id)
 		}
 	}
-	return deleted, nil
+	return detached, nil
 }
 
 func (m *mockStore) GetUserAvatarPath(_ context.Context, id string) (*string, error) {

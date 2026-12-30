@@ -10,6 +10,7 @@ export type Scene = ScenesStoreQuery["scenes"][number];
 
 graphql(`
   fragment SceneFields on Scene {
+    incomplete
     revision
     id
     name
@@ -52,6 +53,7 @@ graphql(`
       }
     }
     lighting {
+      patternId
       dynamicSource {
         domain
         sourceKind
@@ -65,6 +67,12 @@ graphql(`
         deviceId
         kind
         state {
+          zones {
+            hue
+            saturation
+            brightness
+            kelvin
+          }
           on
           brightness
           colorTemp
@@ -88,6 +96,12 @@ graphql(`
     supportingStates {
       deviceId
       state {
+        zones {
+          hue
+          saturation
+          brightness
+          kelvin
+        }
         on
         brightness
         colorTemp
@@ -206,7 +220,7 @@ interface ActivationSettle {
 export function createScenesStore() {
   const base = createEntityStore<Scene, ScenesStoreQuery>({
     name: "scenes",
-    version: 5,
+    version: 6,
     query: SCENES_QUERY,
     select: (data) => data.scenes,
   });

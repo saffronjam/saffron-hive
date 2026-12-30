@@ -83,7 +83,13 @@ export interface FloorplanData {
   doorBindings: FloorplanDoorBindingData[];
   rooms: FloorplanRoomData[];
   /** `memberType` arrives from GraphQL as a plain string and is narrowed here. */
-  placements: { memberType: string; memberId: string; x: number; y: number }[];
+  placements: {
+    path?: { x: number; y: number }[] | null;
+    memberType: string;
+    memberId: string;
+    x: number;
+    y: number;
+  }[];
   furniture: FloorplanFurnitureData[];
 }
 
@@ -185,6 +191,7 @@ export function floorplanToGraph(data: FloorplanData): {
   const placements: FloorplanPlacementData[] = data.placements.map((p) => ({
     memberType: p.memberType === "group" ? "group" : "device",
     memberId: p.memberId,
+    ...(p.path?.length ? { path: p.path.map(({ x, y }) => ({ x, y })) } : {}),
     x: p.x,
     y: p.y,
   }));
@@ -248,6 +255,7 @@ export function buildUpdateFloorplanInput(
     placements: placements.map((p) => ({
       memberType: p.memberType,
       memberId: p.memberId,
+      ...(p.path?.length ? { path: p.path.map(({ x, y }) => ({ x, y })) } : {}),
       x: p.x,
       y: p.y,
     })),

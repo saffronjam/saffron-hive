@@ -25,6 +25,7 @@
   `);
 
   const client = getContextClient();
+  const prefix = $props.id();
   let running = $state<string | null>(null);
 
   interface CommandButton {
@@ -75,13 +76,15 @@
 </script>
 
 <div class="flex flex-wrap gap-2">
-  {#each buttons as button (button.key)}
+  {#each buttons as button, i (button.key)}
+    {@const descriptionId = button.capability.description ? `${prefix}-${i}` : undefined}
+    {#if descriptionId}<span hidden id={descriptionId}>{button.capability.description}</span>{/if}
     <Button
       variant="outline"
       size="sm"
       disabled={disabled || running !== null}
       aria-busy={running === button.key}
-      title={button.capability.description ?? undefined}
+      aria-describedby={descriptionId}
       onclick={() => run(button)}
     >
       {#if running === button.key}<Loader2 class="size-4 animate-spin" />{/if}{button.label}

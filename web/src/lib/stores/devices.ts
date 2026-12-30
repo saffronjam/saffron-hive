@@ -17,12 +17,12 @@ import {
 
 export type { Capability, Device, DeviceAttributeValue, DeviceState };
 
-export function isHiveVisibleDevice(device: Pick<Device, "deleted">): boolean {
-  return !device.deleted;
+export function isHiveVisibleDevice(device: Pick<Device, "disabled" | "detached">): boolean {
+  return !device.disabled && !device.detached;
 }
 
-export function isRuntimeEnabledDevice(device: Pick<Device, "disabled" | "deleted">): boolean {
-  return !device.disabled && !device.deleted;
+export function isRuntimeEnabledDevice(device: Pick<Device, "disabled" | "detached">): boolean {
+  return !device.disabled && !device.detached;
 }
 
 export function isLightControlDevice(device: Device): boolean {
@@ -61,6 +61,7 @@ function statesEqual(
     a.on === b.on &&
     a.brightness === b.brightness &&
     a.colorTemp === b.colorTemp &&
+    JSON.stringify(a.zones) === JSON.stringify(b.zones) &&
     a.targetTemperature === b.targetTemperature &&
     a.hvacMode === b.hvacMode &&
     a.fanMode === b.fanMode &&
@@ -121,7 +122,7 @@ const DEVICES_QUERY = graphql(`
       }
       available
       disabled
-      deleted
+      detached
       friendlyName
       seen
       lastSeen
@@ -129,6 +130,12 @@ const DEVICES_QUERY = graphql(`
         on
         brightness
         colorTemp
+        zones {
+          hue
+          saturation
+          brightness
+          kelvin
+        }
         targetTemperature
         hvacMode
         fanMode
@@ -176,6 +183,12 @@ const DEVICE_STATE_CHANGED = graphql(`
         on
         brightness
         colorTemp
+        zones {
+          hue
+          saturation
+          brightness
+          kelvin
+        }
         targetTemperature
         hvacMode
         fanMode
@@ -241,7 +254,7 @@ const DEVICE_ADDED = graphql(`
       friendlyName
       seen
       disabled
-      deleted
+      detached
       source
       type
       roles {
@@ -268,6 +281,12 @@ const DEVICE_ADDED = graphql(`
         on
         brightness
         colorTemp
+        zones {
+          hue
+          saturation
+          brightness
+          kelvin
+        }
         targetTemperature
         hvacMode
         fanMode
@@ -344,7 +363,7 @@ const DEVICE_UPDATED = graphql(`
       }
       available
       disabled
-      deleted
+      detached
       friendlyName
       seen
       lastSeen
@@ -352,6 +371,12 @@ const DEVICE_UPDATED = graphql(`
         on
         brightness
         colorTemp
+        zones {
+          hue
+          saturation
+          brightness
+          kelvin
+        }
         targetTemperature
         hvacMode
         fanMode
@@ -393,7 +418,7 @@ const DEVICE_UPDATED = graphql(`
 
 /** Cache name and schema version for the disk snapshot. Bump on any change to `DEVICES_QUERY`. */
 const SNAPSHOT_NAME = "devices";
-const SNAPSHOT_VERSION = 5;
+const SNAPSHOT_VERSION = 6;
 const PERSIST_DEBOUNCE_MS = 250;
 
 function storage(): Storage | null {
@@ -523,7 +548,7 @@ export function createDeviceStore() {
         displayBrightness: existing.displayBrightness ?? null,
         roles: existing.roles,
         disabled: existing.disabled,
-        deleted: existing.deleted,
+        detached: device.detached,
         seen: existing.seen,
       },
     });
@@ -594,14 +619,6 @@ export function createDeviceStore() {
     set({ ...current, [deviceId]: { ...device, disabled } });
   }
 
-  function updateDeleted(deviceId: string, deleted: boolean) {
-    const device = current[deviceId];
-    if (!device) return;
-    const disabled = deleted ? true : device.disabled;
-    if (device.deleted === deleted && device.disabled === disabled) return;
-    set({ ...current, [deviceId]: { ...device, deleted, disabled } });
-  }
-
   /**
    * Replaces a device outright. Rides the deviceUpdated subscription, whose
    * payload is the authoritative row after a metadata change — including one
@@ -665,7 +682,7 @@ export function createDeviceStore() {
     updateDisplayBrightness,
     updateRoles,
     updateDisabled,
-    updateDeleted,
+
     markSeen,
     removeDevice,
     refresh,

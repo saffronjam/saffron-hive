@@ -20,7 +20,7 @@ const robot = {
     },
   ],
 };
-const device = { available: true, disabled: false, deleted: false };
+const device = { available: true, disabled: false, detached: false };
 describe("cleaning activity", () => {
   const activity = {
     status: "cleaning",
@@ -82,7 +82,7 @@ describe("cleaning eligibility", () => {
     for (const d of [
       { ...device, available: false },
       { ...device, disabled: true },
-      { ...device, deleted: true },
+      { ...device, detached: true },
     ])
       expect(cleaningCandidates([robot], { vacuum: d })).toEqual([]);
     for (const r of [

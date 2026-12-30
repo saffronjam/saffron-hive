@@ -136,7 +136,54 @@ async function emptyCanvasPoint(): Promise<{
   if (!pane) throw new Error("canvas pane missing");
   return { x: pane.x + pane.width * 0.35, y: pane.y + pane.height - 60 };
 }
+it("dismisses the icon picker on navigation and keeps table actions readable", async () => {
+  const name = "Compact node editor";
+  await page.getByRole("link", { name: "Automations", exact: true }).first().click();
+  const link = page.getByRole("link", { name, exact: true });
+  const card = page.locator("main .shadow-card").filter({ has: link });
+  await card.locator('[data-slot="popover-trigger"]').first().click();
+  const icons = page.getByPlaceholder("Search icons…");
+  await icons.waitFor();
+  await link.click();
+  await node(triggerId).waitFor();
+  await page.goBack();
+  await link.waitFor();
+  await icons.waitFor({ state: "hidden" });
+
+  await page.getByRole("button", { name: "Table view", exact: true }).click();
+  const row = page.getByRole("row").filter({ has: link });
+  const checkbox = row.getByRole("checkbox");
+  await checkbox.click();
+  const selected = page.getByText("1 selected", { exact: true });
+  await selected.waitFor();
+  await checkbox.click();
+  expect(await selected.count()).toBe(1);
+
+  await row.getByRole("button", { name: "Actions", exact: true }).click();
+  const menu = page.getByRole("menu");
+  await menu.getByText("Delete automation", { exact: true }).waitFor();
+  expect(await menu.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 describe("automation editor nodes", () => {
+  for (const action of ["blur", "save"] as const) {
+    it(`defers validation of a blank trigger until ${action}`, async () => {
+      await page.getByRole("button", { name: "Trigger", exact: true }).click();
+      const picker = panel().getByPlaceholder("Select trigger");
+      await picker.waitFor();
+      const cardError = page.locator(".svelte-flow__node .text-destructive");
+      expect(await cardError.count()).toBe(0);
+      expect(await panel().getByRole("alert").count()).toBe(0);
+      if (action === "blur") {
+        await picker.click();
+        await page.keyboard.press("Escape");
+      } else {
+        await page.getByRole("button", { name: "Save", exact: true }).click();
+      }
+      await cardError.filter({ hasText: "Pick a trigger" }).waitFor();
+    });
+  }
+
   it("shows compact summaries and edits in a panel that a canvas click closes", async () => {
     expect(await nodeHeights()).toEqual([72, 72]);
     expect(await node(triggerId).textContent()).toContain("07:13");
@@ -261,10 +308,13 @@ it("keeps dirty edits when another client changes the automation", async () => {
     .toPromise();
   expect(result.error).toBeUndefined();
   const reload = page.getByRole("button", {
-    name: "Reload saved version (discard edits)",
+    name: "Reload saved version",
     exact: true,
   });
   await reload.waitFor();
+  expect(await page.getByRole("alert").innerText()).toContain(
+    "Reloading will discard your unsaved edits.",
+  );
   expect(await name.inputValue()).toBe("Local draft");
   expect(await page.getByRole("button", { name: "Save", exact: true }).isDisabled()).toBe(true);
   await page.screenshot({ path: "/tmp/hive-automation-conflict-dark.png", animations: "disabled" });
@@ -324,7 +374,7 @@ it("opens API-authored motion holds as standard controls and preserves them on s
   expect(response.error).toBeUndefined();
   await page.reload({ waitUntil: "domcontentloaded" });
   await node(triggerId).waitFor();
-  expect(await node(triggerId).textContent()).toContain("Hallway Motion Sensor");
+  await expect.poll(() => node(triggerId).textContent()).toContain("Hallway Motion Sensor");
   expect(await node(triggerId).textContent()).not.toContain("trigger.payload");
   await node(triggerId).dblclick();
   await panel().waitFor();

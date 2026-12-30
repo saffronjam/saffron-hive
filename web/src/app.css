@@ -275,38 +275,6 @@
   }
 }
 
-/* Use background-image (not the `background` shorthand) so background-color
-   stays at the surrounding bg-card var(--card) value. The shorthand resets
-   background-color to transparent, and `transition-all` on the card then
-   animates that color back to var(--card) over 150ms when the tint class
-   is removed — the brief transparent gap reveals the (darker) page bg
-   behind the card and reads as a "black flash" toggle-off transition. */
-/*
- * Marks a device discovered since the last visit. An inset ring rather than a
- * real border, so nothing reflows when it clears.
- *
- * Keyed to --foreground rather than a literal white: it resolves to near-white
- * in dark mode, which is the intent, and flips to near-black in light mode where
- * a white ring would be invisible.
- */
-.ring-new {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 45%, transparent),
-    var(--card-shadow);
-}
-
-/*
- * Only the drop shadow changes, exactly as `hover:shadow-card-hover` does for
- * every other card. The ring holds steady: brightening it would give new
- * devices a hover response nothing else has, when the point of the ring is to
- * mark the device rather than to react to the pointer.
- */
-.ring-new:hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 45%, transparent),
-    var(--card-shadow-hover);
-}
-
 @keyframes press-flash {
   0% {
     opacity: 0;
@@ -345,6 +313,7 @@
   transform: scale(1.035);
 }
 
+/* The tint image leaves the card background in place while the tint fades. */
 .tint-1 {
   background-image: linear-gradient(
     135deg,
@@ -552,21 +521,45 @@
   animation: map-tx-ring 700ms ease-out 1 both;
 }
 
-/* Theme crossfade. The `theme-transitioning` class is added to <html> just
-   before the `dark` class flips and removed ~300ms later; scoping the
-   transition this way keeps it out of the default hover/focus behaviour so
-   normal interactions stay snappy. */
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition:
-    background-color 260ms ease,
-    color 260ms ease,
-    border-color 260ms ease,
-    box-shadow 260ms ease,
-    fill 260ms ease,
-    stroke 260ms ease !important;
+@keyframes page-enter {
+  from {
+    opacity: var(--page-start-opacity, 0);
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 150ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+}
+
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-reveal::view-transition-new(root) {
+  mask-image: linear-gradient(to right, transparent 46%, black 54%);
+  mask-size: 220% 100%;
+  animation: theme-reveal 260ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    mask-position: 0% 0;
+  }
+  to {
+    mask-position: 100% 0;
+  }
 }
 
 .authenticated-shell {

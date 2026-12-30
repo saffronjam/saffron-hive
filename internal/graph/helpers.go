@@ -303,8 +303,8 @@ func currentUserID(ctx context.Context) *string {
 // runtimeDisabledDeviceError is the refusal every mutation that would drive an
 // excluded device returns.
 func runtimeDisabledDeviceError(d device.Device) error {
-	if d.Deleted {
-		return fmt.Errorf("device %q is deleted; restore it before sending commands", d.DisplayName())
+	if d.Detached {
+		return fmt.Errorf("device %q is detached; reconnect it before sending commands", d.DisplayName())
 	}
 	return fmt.Errorf("device %q is disabled; enable it before sending commands", d.DisplayName())
 }
@@ -359,7 +359,7 @@ func mapDeviceFromReader(sr device.StateReader, d device.Device) *model.Device {
 		Capabilities:      mapCapabilities(d.Capabilities),
 		Available:         available,
 		Disabled:          d.Disabled,
-		Deleted:           d.Deleted,
+		Detached:          d.Detached,
 		Seen:              d.Seen,
 		LastSeen:          &lastSeen,
 	}
@@ -670,7 +670,7 @@ func resolveDeviceStateFromReader(sr device.StateReader, id device.DeviceID) *mo
 		return nil
 	}
 	out := &model.DeviceState{
-		CleaningStatus:    ds.CleaningStatus,
+		Zones: mapZones(ds.Zones), CleaningStatus: ds.CleaningStatus,
 		On:                ds.On,
 		Brightness:        ds.Brightness,
 		ColorTemp:         ds.ColorTemp,
@@ -708,7 +708,7 @@ func resolveDeviceStateFromReader(sr device.StateReader, id device.DeviceID) *mo
 }
 
 func mapScene(ctx context.Context, sr device.StateReader, tr device.TargetResolver, s GraphStore, scene store.Scene) *model.Scene {
-	mapped := &model.Scene{
+	mapped := &model.Scene{Incomplete: scene.Definition.Incomplete,
 		ID:               scene.ID,
 		Revision:         int(scene.Revision),
 		Name:             scene.Name,
@@ -733,7 +733,7 @@ func mapScene(ctx context.Context, sr device.StateReader, tr device.TargetResolv
 			Name:       target.Name,
 		}
 	}
-	mapped.Lighting = &model.SceneLighting{
+	mapped.Lighting = &model.SceneLighting{PatternID: scene.Definition.Lighting.PatternID,
 		Overrides: make([]*model.SceneLightOverride, len(scene.Definition.Lighting.Overrides)),
 	}
 	if scene.Definition.Lighting.Dynamic != nil {
@@ -763,7 +763,7 @@ func mapScene(ctx context.Context, sr device.StateReader, tr device.TargetResolv
 }
 
 func mapDesiredSceneState(state store.DesiredState) *model.DesiredSceneState {
-	mapped := &model.DesiredSceneState{
+	mapped := &model.DesiredSceneState{Zones: mapZones(state.Zones),
 		On:                state.On,
 		Brightness:        state.Brightness,
 		ColorTemp:         state.ColorTemp,
@@ -1258,7 +1258,7 @@ func mapFloorplan(fp *store.Floorplan) *model.Floorplan {
 	}
 	mf.Placements = make([]*model.FloorplanPlacement, len(fp.Placements))
 	for i, p := range fp.Placements {
-		mf.Placements[i] = &model.FloorplanPlacement{
+		mf.Placements[i] = &model.FloorplanPlacement{Path: mapPath(p.Path),
 			MemberType: string(p.MemberType),
 			MemberID:   p.MemberID,
 			X:          p.X,
@@ -1551,7 +1551,7 @@ func desiredStateFromInput(input *model.DesiredSceneStateInput) store.DesiredSta
 	if input == nil {
 		return store.DesiredState{}
 	}
-	state := store.DesiredState{
+	state := store.DesiredState{Zones: zoneInput(input.Zones.Value()),
 		On:                input.On.Value(),
 		Brightness:        input.Brightness.Value(),
 		ColorTemp:         input.ColorTemp.Value(),
@@ -2175,7 +2175,7 @@ func validateActivateSceneActions(ctx context.Context, store GraphStore, nodes [
 
 // validateCycleScenesActions checks every cycle_scenes action node: the
 // payload must parse, supply at least two scene IDs, and every scene ID must
-// exist in the store at save time. Scenes deleted between save and fire are
+// exist in the store at save time. Scenes detached between save and fire are
 // filtered at fire time without breaking the automation; the save-time check
 // catches typos and stale references during editing.
 func validateCycleScenesActions(ctx context.Context, store GraphStore, nodes []store.CreateAutomationNodeParams) error {

@@ -14,7 +14,7 @@ function device(id: string, name: string): Device {
     friendlyName: name,
     type: "light",
     disabled: false,
-    deleted: false,
+    detached: false,
     roles: {},
     capabilities: [
       {
@@ -625,5 +625,20 @@ it("keeps a custom negated expression separate from condition inversion", () => 
       customExpr: '!scene_active("s-night")',
       ...(negate ? { negate: true } : {}),
     });
+  }
+});
+
+it("identifies the rule that needs a trigger", () => {
+  for (const rule of [{}, { when: {} }, { when: [] }]) {
+    const parsed = parseAutomation(
+      {
+        name: "Lights",
+        rules: [{ when: { device: "Motion sensor", state: { presence: true } } }, rule],
+      },
+      names,
+    );
+    expect(parsed.diagnostics.map((issue) => issue.message)).toContain(
+      "Add a trigger to rule 2 before enabling it.",
+    );
   }
 });

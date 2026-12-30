@@ -59,8 +59,8 @@ INSERT INTO active_scene_members (
     expected_color_r, expected_color_g, expected_color_b,
     expected_color_x, expected_color_y,
     expected_temperature, expected_hvac_mode, expected_fan_mode, expected_swing,
-    effect_run_id
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    effect_run_id, expected_zones
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type InsertActiveSceneMemberParams struct {
@@ -88,6 +88,7 @@ type InsertActiveSceneMemberParams struct {
 	ExpectedFanMode     *string
 	ExpectedSwing       *string
 	EffectRunID         *string
+	ExpectedZones       *string
 }
 
 func (q *Queries) InsertActiveSceneMember(ctx context.Context, arg InsertActiveSceneMemberParams) error {
@@ -116,12 +117,13 @@ func (q *Queries) InsertActiveSceneMember(ctx context.Context, arg InsertActiveS
 		arg.ExpectedFanMode,
 		arg.ExpectedSwing,
 		arg.EffectRunID,
+		arg.ExpectedZones,
 	)
 	return err
 }
 
 const listActiveSceneMembers = `-- name: ListActiveSceneMembers :many
-SELECT scene_id, device_id, behavior_kind, owns_on, owns_brightness, owns_color_temp, owns_color, owns_temperature, owns_hvac_mode, owns_fan_mode, owns_swing, expected_on, expected_brightness, expected_color_temp, expected_color_r, expected_color_g, expected_color_b, expected_color_x, expected_color_y, expected_temperature, expected_hvac_mode, expected_fan_mode, expected_swing, effect_run_id FROM active_scene_members ORDER BY scene_id, device_id
+SELECT scene_id, device_id, behavior_kind, owns_on, owns_brightness, owns_color_temp, owns_color, owns_temperature, owns_hvac_mode, owns_fan_mode, owns_swing, expected_on, expected_brightness, expected_color_temp, expected_color_r, expected_color_g, expected_color_b, expected_color_x, expected_color_y, expected_temperature, expected_hvac_mode, expected_fan_mode, expected_swing, effect_run_id, expected_zones FROM active_scene_members ORDER BY scene_id, device_id
 `
 
 func (q *Queries) ListActiveSceneMembers(ctx context.Context) ([]ActiveSceneMember, error) {
@@ -158,6 +160,7 @@ func (q *Queries) ListActiveSceneMembers(ctx context.Context) ([]ActiveSceneMemb
 			&i.ExpectedFanMode,
 			&i.ExpectedSwing,
 			&i.EffectRunID,
+			&i.ExpectedZones,
 		); err != nil {
 			return nil, err
 		}
@@ -234,7 +237,7 @@ SET expected_on = ?,
     expected_temperature = ?,
     expected_hvac_mode = ?,
     expected_fan_mode = ?,
-    expected_swing = ?
+    expected_swing = ?, expected_zones = ?
 WHERE scene_id = ? AND device_id = ?
 `
 
@@ -251,6 +254,7 @@ type UpdateActiveSceneMemberExpectedParams struct {
 	ExpectedHvacMode    *string
 	ExpectedFanMode     *string
 	ExpectedSwing       *string
+	ExpectedZones       *string
 	SceneID             string
 	DeviceID            device.DeviceID
 }
@@ -269,6 +273,7 @@ func (q *Queries) UpdateActiveSceneMemberExpected(ctx context.Context, arg Updat
 		arg.ExpectedHvacMode,
 		arg.ExpectedFanMode,
 		arg.ExpectedSwing,
+		arg.ExpectedZones,
 		arg.SceneID,
 		arg.DeviceID,
 	)

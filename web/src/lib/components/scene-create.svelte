@@ -16,7 +16,7 @@
   import HiveDrawer from "$lib/components/hive-drawer.svelte";
   import type { DrawerGroup } from "$lib/components/hive-drawer";
   import HiveChip from "$lib/components/hive-chip.svelte";
-  import FieldError from "$lib/components/field-error.svelte";
+  import { toast } from "svelte-sonner";
   import UnsavedGuard from "$lib/components/unsaved-guard.svelte";
   import VibePreview from "$lib/components/vibe-preview.svelte";
   import VibeChoiceCard from "$lib/components/vibe-choice-card.svelte";
@@ -194,7 +194,6 @@
   let loadingPreview = $state(false);
   let saving = $state(false);
   let error = $state<string | null>(null);
-  let photoError = $state<string | null>(null);
   let saved = $state(false);
   const emptyPreview: ScenePreview = {
     width: 1,
@@ -481,14 +480,13 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    photoError = null;
     try {
       photo = await normalizePhoto(file);
       seed = randomVibeSeed();
       await previewPhoto();
     } catch (caught) {
       console.error(caught);
-      photoError = m.vibe_photo_failed({}, locale.messageOptions());
+      toast.error(m.vibe_photo_failed({}, locale.messageOptions()));
     }
     input.value = "";
   }
@@ -776,7 +774,6 @@
                 >
                 <input type="file" accept="image/*" class="sr-only" onchange={handlePhoto} />
               </label>
-              <FieldError message={photoError} />
             </div>
             <div class="min-h-72 overflow-hidden rounded-lg shadow-card bg-card">
               {#if preview}<VibePreview

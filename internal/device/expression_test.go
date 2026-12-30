@@ -230,22 +230,22 @@ func TestEvaluateExpression_DisabledExcludedFromUniverse(t *testing.T) {
 	}
 }
 
-func TestEvaluateExpression_DeletedExcludedFromUniverse(t *testing.T) {
+func TestEvaluateExpression_DetachedExcludedFromUniverse(t *testing.T) {
 	s, res := evalFixture()
 	d, ok := s.GetDevice("lamp")
 	if !ok {
 		t.Fatal("lamp not registered")
 	}
-	d.Deleted = true
+	d.Detached = true
 	s.UpdateUserFields(d)
 
 	writable := Expression{{Subject: SubjectWritableCapability, Op: OpIs, Values: []string{CapColor}}}
 	if got := EvaluateExpression(context.Background(), s, res, writable); len(got) != 0 {
-		t.Fatalf("deleted writable match = %v", got)
+		t.Fatalf("detached writable match = %v", got)
 	}
 	notWritable := Expression{{Subject: SubjectWritableCapability, Op: OpIsNot, Values: []string{CapColor}}}
 	if got := EvaluateExpression(context.Background(), s, res, notWritable); !reflect.DeepEqual(got, []DeviceID{"fan", "future", "lamp-plug", "temp"}) {
-		t.Fatalf("deleted negative match = %v", got)
+		t.Fatalf("detached negative match = %v", got)
 	}
 }
 

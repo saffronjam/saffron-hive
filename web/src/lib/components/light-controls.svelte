@@ -2,7 +2,7 @@
   import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card/index.js";
   import { Slider } from "$lib/components/ui/slider/index.js";
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
-  import type { DeviceState } from "$lib/stores/devices";
+  import { deviceSceneCapabilities, type Device, type DeviceState } from "$lib/stores/devices";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
   import { formatPercent } from "$lib/i18n/format";
@@ -15,11 +15,12 @@
   }
 
   interface Props {
+    device: Device;
     lightState: DeviceState;
     oncommand: (input: CommandInput) => void;
   }
 
-  let { lightState, oncommand }: Props = $props();
+  let { device, lightState, oncommand }: Props = $props();
 
   let brightnessTimer: ReturnType<typeof setTimeout> | null = $state(null);
   let colorTempTimer: ReturnType<typeof setTimeout> | null = $state(null);
@@ -97,8 +98,9 @@
 
   const brightnessPercent = $derived(Math.round((localBrightness / 254) * 100));
 
-  const hasColor = $derived(lightState.color != null);
-  const hasColorTemp = $derived(lightState.colorTemp != null);
+  const caps = $derived(deviceSceneCapabilities(device));
+  const hasColor = $derived(caps.hasColor || lightState.color != null);
+  const hasColorTemp = $derived(caps.hasColorTemp || lightState.colorTemp != null);
 </script>
 
 {#if hasColor || hasColorTemp || lightState.brightness != null}
@@ -110,6 +112,7 @@
         </CardHeader>
         <CardContent>
           <LightColorPicker
+            zoneDevice={device}
             color={lightState.color ?? null}
             colorTemp={lightState.colorTemp ?? null}
             {hasColor}

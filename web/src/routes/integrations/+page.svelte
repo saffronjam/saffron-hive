@@ -4,17 +4,22 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { getContextClient } from "@urql/svelte";
+  import { toast } from "svelte-sonner";
   import { graphql } from "$lib/gql";
+  import { graphqlErrorMessage } from "$lib/graphql-error";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import AnimatedGrid from "$lib/components/animated-grid.svelte";
+  import { deviceStore } from "$lib/stores/devices";
+  import RemoveDevices from "$lib/components/remove-devices.svelte";
   import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
   import EntityCard from "$lib/components/entity-card.svelte";
   import HiveSearchbar from "$lib/components/hive-searchbar.svelte";
   import type { ChipConfig } from "$lib/components/hive-searchbar";
   import { createUrlSearchState } from "$lib/search-state.svelte";
   import { loadSessionSnapshot, saveSessionSnapshot } from "$lib/session-cache";
-  import { integrationDescription, integrationMeta } from "$lib/integrations";
+  import { integrationMeta } from "$lib/integrations";
   import { Button } from "$lib/components/ui/button/index.js";
+  import { Switch } from "$lib/components/ui/switch";
   import {
     Dialog,
     DialogContent,
@@ -70,6 +75,8 @@
   let hydrated = $state(restoredIntegrations !== null);
   let deleteConfirmIntegration = $state<Integration | null>(null);
   let deleteLoading = $state(false);
+  let removeAllDevices = $state(false);
+  let removeIds = $state<string[]>([]);
   const addDialogOpen = $derived(
     page.url.pathname === "/integrations" && page.url.searchParams.get("add") === "1",
   );
@@ -85,12 +92,6 @@
     if (!q) return availableProviders;
     return availableProviders.filter((i) => i.name.toLowerCase().includes(q));
   });
-  const deleteDeviceCount = $derived(deleteConfirmIntegration?.deviceCount ?? 0);
-  const deleteKeepsDevices = $derived(
-    deleteConfirmIntegration
-      ? integrationMeta(deleteConfirmIntegration.provider).keepsDevices
-      : false,
-  );
 
   async function loadIntegrations() {
     try {
@@ -129,16 +130,29 @@
   }
 
   async function handleDeleteIntegration() {
-    if (!deleteConfirmIntegration) return;
+    if (!deleteConfirmIntegration || deleteLoading) return;
+    const { provider } = deleteConfirmIntegration;
+    if (removeAllDevices) {
+      removeIds = Object.values($deviceStore)
+        .filter((device) => device.source === provider)
+        .map((device) => device.id);
+      if (!removeIds.length) toast.error(m.common_error_load_data({}, messageOptions));
+      return;
+    }
+
     deleteLoading = true;
     try {
-      const result = await client
-        .mutation(DELETE_INTEGRATION, { provider: deleteConfirmIntegration.provider })
-        .toPromise();
-      if (result.error) throw result.error;
+      const result = await client.mutation(DELETE_INTEGRATION, { provider }).toPromise();
+      if (result.error) {
+        toast.error(
+          graphqlErrorMessage(result.error, m.integrations_delete_failed({}, messageOptions)),
+        );
+        return;
+      }
       deleteConfirmIntegration = null;
       await loadIntegrations();
       await assistantAvailability.refresh(client);
+      await deviceStore.refresh(client);
     } finally {
       deleteLoading = false;
     }
@@ -170,40 +184,45 @@
 </script>
 
 {#if hydrated}
-  {#if configuredIntegrations.length === 0}
-    <div class="rounded-lg shadow-card bg-card p-12 text-center">
-      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-        <PlugZap class="size-6 text-muted-foreground" />
+  <div class="page-enter">
+    {#if configuredIntegrations.length === 0}
+      <div class="rounded-lg shadow-card bg-card p-12 text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+          <PlugZap class="size-6 text-muted-foreground" />
+        </div>
+        <p class="text-muted-foreground">{m.integrations_empty({}, messageOptions)}</p>
+        <Button class="mt-4" disabled={!canAddIntegration} onclick={openAddDialog}>
+          <Plus class="size-4" />
+          <span>{m.integrations_add({}, messageOptions)}</span>
+        </Button>
       </div>
-      <p class="text-muted-foreground">{m.integrations_empty({}, messageOptions)}</p>
-      <Button class="mt-4" disabled={!canAddIntegration} onclick={openAddDialog}>
-        <Plus class="size-4" />
-        <span>{m.integrations_add({}, messageOptions)}</span>
-      </Button>
-    </div>
-  {:else}
-    <AnimatedGrid>
-      {#each configuredIntegrations as integration (integration.provider)}
-        {@const meta = integrationMeta(integration.provider)}
-        <EntityCard
-          entity={{ id: integration.provider, name: integration.name, icon: null }}
-          fallbackIcon={meta.icon}
-          subtitle={statusLabel(integration)}
-          editHref={`/integrations/${integration.provider}`}
-          ondelete={() => (deleteConfirmIntegration = integration)}
-          editLabel={m.integrations_configure({}, messageOptions)}
-          deleteLabel={m.integrations_delete({}, messageOptions)}
-          iconEditable={false}
-          readOnly={false}
-          class="min-h-32 justify-center"
-        >
-          {#snippet iconArea()}
-            <meta.icon class="size-10 shrink-0" />
-          {/snippet}
-        </EntityCard>
-      {/each}
-    </AnimatedGrid>
-  {/if}
+    {:else}
+      <AnimatedGrid>
+        {#each configuredIntegrations as integration (integration.provider)}
+          {@const meta = integrationMeta(integration.provider)}
+          <EntityCard
+            entity={{ id: integration.provider, name: integration.name, icon: null }}
+            fallbackIcon={meta.icon}
+            subtitle={statusLabel(integration)}
+            editHref={`/integrations/${integration.provider}`}
+            ondelete={() => {
+              removeAllDevices = false;
+              deleteConfirmIntegration = integration;
+            }}
+            editLabel={m.integrations_configure({}, messageOptions)}
+            deleteLabel={m.integrations_delete({}, messageOptions)}
+            iconEditable={false}
+            readOnly={false}
+            class="min-h-32 justify-center"
+          >
+            {#snippet iconArea()}
+              <meta.icon class="size-10 shrink-0" />
+            {/snippet}
+          </EntityCard>
+        {/each}
+      </AnimatedGrid>
+    {/if}
+  </div>
 {/if}
 
 <Dialog
@@ -220,6 +239,7 @@
 
     <div class="space-y-3">
       <HiveSearchbar
+        surface="card"
         controller={searchController}
         chips={searchChipConfigs}
         placeholder={m.integrations_search({}, messageOptions)}
@@ -248,7 +268,7 @@
               <div class="min-w-0">
                 <div class="font-medium">{integration.name}</div>
                 <div class="text-xs text-muted-foreground">
-                  {integrationDescription(integration.provider)}
+                  {meta.description}
                 </div>
               </div>
             </button>
@@ -259,30 +279,55 @@
   </DialogContent>
 </Dialog>
 
-<ConfirmDialog
-  bind:open={
-    () => deleteConfirmIntegration !== null,
-    (v) => {
-      if (!v) deleteConfirmIntegration = null;
-    }
-  }
-  title={m.integrations_delete_title({}, messageOptions)}
-  description={deleteKeepsDevices
-    ? m.integrations_delete_keep_description({}, messageOptions)
-    : m.integrations_delete_purge_description({}, messageOptions)}
-  confirmLabel={m.common_delete({}, messageOptions)}
-  loading={deleteLoading}
-  onconfirm={handleDeleteIntegration}
-  oncancel={() => (deleteConfirmIntegration = null)}
->
-  {#if deleteKeepsDevices}
-    <div class="rounded-lg bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-      <strong>{m.integrations_devices_kept({ count: deleteDeviceCount }, messageOptions)}</strong>
-    </div>
+{#if deleteConfirmIntegration}
+  {#if removeIds.length}
+    <RemoveDevices
+      ids={removeIds}
+      provider={deleteConfirmIntegration.provider}
+      oncancel={() => (removeIds = [])}
+      onremoved={() => {
+        removeIds = [];
+        deleteConfirmIntegration = null;
+        void loadIntegrations();
+      }}
+    />
   {:else}
-    <div class="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
-      <strong>{m.integrations_devices_deleted({ count: deleteDeviceCount }, messageOptions)}</strong
-      >
-    </div>
+    <ConfirmDialog
+      bind:open={
+        () => true,
+        (v) => {
+          if (!v) deleteConfirmIntegration = null;
+        }
+      }
+      title={m.integrations_delete_title({}, messageOptions)}
+      description={integrationMeta(deleteConfirmIntegration.provider).deleteDescription}
+      confirmLabel={removeAllDevices
+        ? m.common_continue({}, messageOptions)
+        : m.common_delete({}, messageOptions)}
+      variant={removeAllDevices ? "default" : "destructive"}
+      loading={deleteLoading}
+      onconfirm={handleDeleteIntegration}
+      oncancel={() => (deleteConfirmIntegration = null)}
+    >
+      {#if deleteConfirmIntegration.deviceCount > 0}
+        <div class="flex items-start gap-3">
+          <Switch
+            class="mt-px after:hidden"
+            bind:checked={removeAllDevices}
+            disabled={deleteLoading}
+            aria-label={m.remove_all_devices({}, messageOptions)}
+            aria-describedby="remove-devices-hint"
+          />
+          <div class="grid gap-1">
+            <span class="text-sm font-medium">{m.remove_all_devices({}, messageOptions)}</span>
+            <p id="remove-devices-hint" class="text-xs text-muted-foreground" aria-live="polite">
+              {removeAllDevices
+                ? m.integrations_delete_remove_devices({}, messageOptions)
+                : m.integrations_delete_keep_devices({}, messageOptions)}
+            </p>
+          </div>
+        </div>
+      {/if}
+    </ConfirmDialog>
   {/if}
-</ConfirmDialog>
+{/if}

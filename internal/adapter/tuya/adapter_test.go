@@ -1,12 +1,44 @@
 package tuya
 
 import (
+	"bytes"
+	"log/slog"
 	"testing"
 
 	"github.com/saffronjam/saffron-hive/internal/device"
+	"github.com/saffronjam/saffron-hive/internal/eventbus"
+	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
 const acProduct = "vrredpnf22yayvhi"
+
+func TestMissingLANAddressMarksOfflineOnceWithoutWarning(t *testing.T) {
+	var warnings bytes.Buffer
+	previous := slog.Default()
+	t.Cleanup(func() { slog.SetDefault(previous) })
+	slog.SetDefault(slog.New(slog.NewTextHandler(&warnings, &slog.HandlerOptions{Level: slog.LevelWarn})))
+
+	state := device.NewMemoryStore()
+	state.Register(device.Device{ID: "ac", Source: device.SourceTuya, Available: true})
+	bus := eventbus.NewChannelBus()
+	changes := bus.Subscribe(eventbus.EventDeviceAvailabilityChanged)
+	adapter := NewAdapter(nil, bus, state, nil)
+	for range 2 {
+		adapter.startConn(t.Context(), "ac", store.TuyaDevice{LocalKey: "key"})
+	}
+	if d, ok := state.GetDevice("ac"); !ok || d.Available {
+		t.Fatal("expected the device to remain registered and offline")
+	}
+	if len(changes) != 1 {
+		t.Fatalf("got %d availability changes, want one", len(changes))
+	}
+	if change := <-changes; change.DeviceID != "ac" || change.Payload != false {
+		t.Fatalf("unexpected availability change: %+v", change)
+	}
+	if warnings.Len() != 0 {
+		t.Fatalf("unexpected warnings: %s", warnings.String())
+	}
+}
 
 func TestLocalDPSToState(t *testing.T) {
 	st := localDPSToState(map[string]any{

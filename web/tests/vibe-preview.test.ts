@@ -3,6 +3,8 @@ import {
   choicePreviewMotionSeconds,
   cycleSecondsToPacePosition,
   formatVibeCycle,
+  motionBands,
+  minimumMovingCycle,
   pacePositionToCycleSeconds,
   paintVibeFrame,
   paintVibeRaster,
@@ -108,4 +110,12 @@ describe("Vibe preview rendering", () => {
     expect(target.output()?.width).toBe(8);
     expect(target.output()?.height).toBe(8);
   });
+});
+
+it("suggests the shortest selectable cycle that keeps lights moving", () => {
+  expect(motionBands(5, 1.5)).toBe(0);
+  expect(minimumMovingCycle(1.5)).toBe(10);
+  expect(minimumMovingCycle(15)).toBe(60);
+  expect(minimumMovingCycle(15.1)).toBe(90);
+  expect(minimumMovingCycle(451)).toBeNull();
 });

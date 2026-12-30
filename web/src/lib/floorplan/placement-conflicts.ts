@@ -7,6 +7,7 @@ export interface PlacementRef {
 }
 
 export interface Placement extends PlacementRef {
+  path?: { x: number; y: number }[];
   x: number;
   y: number;
 }

@@ -3,7 +3,6 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { measureMount } from "$lib/perf";
-  import { fly } from "svelte/transition";
   import { getContextClient, queryStore, subscriptionStore } from "@urql/svelte";
   import { graphql } from "$lib/gql";
   import { onGraphQLRecovered } from "$lib/graphql/app-recovery";
@@ -19,7 +18,6 @@
   import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -35,7 +33,7 @@
   import AnimatedGrid from "$lib/components/animated-grid.svelte";
   import ListView from "$lib/components/list-view.svelte";
   import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
-  import { Plus, Sparkles, Play, Zap } from "@lucide/svelte";
+  import { Check, Plus, Sparkles, Play, Zap } from "@lucide/svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { profile, type ListView as ListViewMode } from "$lib/stores/profile.svelte";
   import { EffectKind, type Effect, type NativeEffectOption } from "$lib/gql/graphql";
@@ -63,6 +61,7 @@
     | "name"
     | "source"
     | "icon"
+    | "pattern"
     | "kind"
     | "nativeName"
     | "loop"
@@ -135,6 +134,20 @@
     nativeOptionsQuery.reexecute({ requestPolicy: "network-only" });
   });
   let createDialogOpen = $state(false);
+  import { defaultPattern, patternLabel, frame, stripBackground } from "$lib/pattern";
+  let newKind = $state<EffectKind>(EffectKind.Timeline);
+  const creationOptions = $derived([
+    {
+      kind: EffectKind.Timeline,
+      title: m.effects_timeline({}, locale.messageOptions()),
+      description: m.effects_timeline_description({}, locale.messageOptions()),
+    },
+    {
+      kind: EffectKind.Pattern,
+      title: m.pattern_name({}, locale.messageOptions()),
+      description: m.effects_pattern_description({}, locale.messageOptions()),
+    },
+  ]);
   let newEffectName = $state("");
   let createLoading = $state(false);
   let newEffectNameInput = $state<HTMLInputElement | null>(null);
@@ -243,7 +256,8 @@
     try {
       created = await effectsStore.create(clientRef, {
         name: newEffectName.trim(),
-        kind: EffectKind.Timeline,
+        kind: newKind,
+        pattern: newKind === EffectKind.Pattern ? defaultPattern() : undefined,
         loop: false,
         durationMs: 0,
         tracks: [],
@@ -291,6 +305,7 @@
     uniqueFilterOptions([...effects, ...nativeOptions].map((effect) => effect.source)),
   );
   const kindOptions = $derived.by(() => [
+    { value: "pattern", label: m.pattern_name({}, locale.messageOptions()) },
     { value: "timeline", label: m.effects_timeline({}, locale.messageOptions()) },
     { value: "native", label: m.effects_zigbee_effect({}, locale.messageOptions()) },
   ]);
@@ -318,18 +333,20 @@
     const kindValues = searchController.value.chips
       .filter((c) => c.keyword === "kind")
       .map((c) => c.value);
-    if (kindValues.length > 0 && !kindValues.includes("timeline")) return [];
+
     const sourceValues = searchController.value.chips
       .filter((c) => c.keyword === "source")
       .map((c) => c.value);
     const query = searchController.value.freeText;
-    return effects.filter((e) =>
-      matchesEffectFilter(
-        e.source,
-        localizedNamesStore.searchValues("effect", e.id, e.name),
-        sourceValues,
-        query,
-      ),
+    return effects.filter(
+      (e) =>
+        (!kindValues.length || kindValues.includes(e.kind.toLowerCase())) &&
+        matchesEffectFilter(
+          e.source,
+          localizedNamesStore.searchValues("effect", e.id, e.name),
+          sourceValues,
+          query,
+        ),
     );
   });
 
@@ -376,7 +393,7 @@
 
 <div>
   {#if effectsStore.hydrated}
-    <div in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter">
       {#if !hasAnyContent}
         <div class="rounded-lg shadow-card bg-card p-12 text-center">
           <div
@@ -431,16 +448,18 @@
                     entityType="effect"
                     onpointerenter={(e) => prefetchDetail(clientRef, "effect", e.id)}
                     fallbackIcon={Sparkles}
-                    subtitle={m.effects_summary(
-                      {
-                        mode: effect.loop
-                          ? m.effects_loop({}, locale.messageOptions())
-                          : m.effects_once({}, locale.messageOptions()),
-                        tracks: trackCount,
-                        clips: clipCount,
-                      },
-                      locale.messageOptions(),
-                    )}
+                    subtitle={effect.pattern
+                      ? patternLabel(effect.pattern)
+                      : m.effects_summary(
+                          {
+                            mode: effect.loop
+                              ? m.effects_loop({}, locale.messageOptions())
+                              : m.effects_once({}, locale.messageOptions()),
+                            tracks: trackCount,
+                            clips: clipCount,
+                          },
+                          locale.messageOptions(),
+                        )}
                     onrename={handleRename}
                     oniconchange={handleIconChange}
                     editHref={`/effects/${effect.id}`}
@@ -458,11 +477,16 @@
                     {/snippet}
                     {#snippet footer()}
                       <div class="mt-3 flex flex-wrap items-center gap-1.5">
-                        <HiveChip type="group" label="Hive" />
+                        <HiveChip type="hive" />
                         {#each effect.requiredCapabilities as cap (cap)}
                           <EffectCapabilityChip capability={cap} />
                         {/each}
-                        {#if effect.requiredCapabilities.length === 0}
+                        {#if effect.pattern}
+                          <span
+                            class="h-4 flex-1 rounded-full"
+                            style:background={stripBackground(frame(effect.pattern, 32))}
+                          ></span>
+                        {:else if effect.requiredCapabilities.length === 0}
                           <span class="text-[11px] text-muted-foreground"
                             >{m.effects_no_required_capabilities({}, locale.messageOptions())}</span
                           >
@@ -491,7 +515,7 @@
                     {/snippet}
                     {#snippet footer()}
                       <div class="mt-3 flex flex-wrap items-center gap-1.5">
-                        <HiveChip type="hub" label="Zigbee" />
+                        <HiveChip type="hub" label={opt.source === "lifx" ? "LIFX" : "Zigbee"} />
                       </div>
                     {/snippet}
                   </EntityCard>
@@ -519,9 +543,6 @@
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{m.effects_create({}, locale.messageOptions())}</DialogTitle>
-        <DialogDescription>
-          {m.effects_create_description({}, locale.messageOptions())}
-        </DialogDescription>
       </DialogHeader>
       <form
         onsubmit={(e) => {
@@ -530,11 +551,34 @@
         }}
       >
         <Input
+          aria-label={m.effects_name_placeholder({}, locale.messageOptions())}
           bind:ref={newEffectNameInput}
           bind:value={newEffectName}
           placeholder={m.effects_name_placeholder({}, locale.messageOptions())}
           autofocus
         />
+        <div class="mt-3 grid grid-cols-2 gap-3">
+          {#each creationOptions as choice}
+            <Button
+              type="button"
+              variant="outline"
+              class="h-auto min-w-0 flex-col items-start justify-start gap-1.5 px-3 py-3 text-left whitespace-normal aria-pressed:border-foreground/60 aria-pressed:bg-muted dark:aria-pressed:bg-muted"
+              aria-pressed={newKind === choice.kind}
+              aria-label={choice.title}
+              aria-describedby={`effect-${choice.kind}-description`}
+              onclick={() => (newKind = choice.kind)}
+            >
+              <span class="flex w-full items-center justify-between gap-1"
+                >{choice.title}
+                {#if newKind === choice.kind}<Check class="size-4 shrink-0" />{/if}
+              </span>
+              <span
+                id={`effect-${choice.kind}-description`}
+                class="text-sm font-normal text-muted-foreground">{choice.description}</span
+              >
+            </Button>
+          {/each}
+        </div>
         <DialogFooter class="mt-4">
           <Button
             variant="outline"

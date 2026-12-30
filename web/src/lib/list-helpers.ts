@@ -57,21 +57,11 @@ export function filterDevices(devices: Device[], search: SearchState): Device[] 
     search.chips.filter((chip) => chip.keyword === keyword).map((chip) => chip.value);
   const typeValues = values("type");
   const enabledValues = values("enabled");
-  const deletedValues = values("deleted");
   const query = search.freeText.toLowerCase();
 
   return devices.filter((device) => {
-    const deletedValue = device.deleted ? "yes" : "no";
-    if (deletedValues.length === 0) {
-      if (device.deleted) return false;
-    } else if (!deletedValues.includes(deletedValue)) {
-      return false;
-    }
     if (typeValues.length > 0 && !typeValues.includes(device.type)) return false;
-    if (
-      enabledValues.length > 0 &&
-      !enabledValues.includes(device.disabled || device.deleted ? "no" : "yes")
-    ) {
+    if (enabledValues.length > 0 && !enabledValues.includes(device.disabled ? "no" : "yes")) {
       return false;
     }
     if (!query) return true;

@@ -163,6 +163,12 @@ export const SCENE_AUTHORING = graphql(`
       deviceId
       lighting
       state {
+        zones {
+          hue
+          saturation
+          brightness
+          kelvin
+        }
         on
         brightness
         colorTemp

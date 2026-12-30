@@ -19,15 +19,7 @@
   import type { TableSelection } from "$lib/utils/table-selection.svelte";
   import { rowAttrsForSelection } from "$lib/utils/row-attrs";
   import { deviceIcon, deviceDisplayName } from "$lib/utils";
-  import {
-    Ban,
-    CircleCheck,
-    DoorOpen,
-    Group as GroupIcon,
-    Plus,
-    Trash2,
-    Undo2,
-  } from "@lucide/svelte";
+  import { Ban, CircleCheck, DoorOpen, Group as GroupIcon, Plus } from "@lucide/svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
 
@@ -51,7 +43,6 @@
     onAddTo: (device: Device) => void;
     ontoggleenabled: (device: Device) => void;
     ondelete: (device: Device) => void;
-    onrestore: (device: Device) => void;
     /** Ids that were unseen when the list mounted. */
     newDeviceIds?: ReadonlySet<string>;
   }
@@ -64,7 +55,6 @@
     onAddTo,
     ontoggleenabled,
     ondelete,
-    onrestore,
     newDeviceIds,
   }: Props = $props();
 
@@ -164,20 +154,13 @@
     {#if newDeviceIds?.has(row.device.id)}
       <HiveChip type="new" label={m.field_new({}, locale.messageOptions())} />
     {/if}
-    {#if row.device.deleted}
-      <Trash2
-        class="size-3.5 shrink-0 text-muted-foreground"
-        title={m.field_deleted({}, locale.messageOptions())}
-        aria-label={m.field_deleted({}, locale.messageOptions())}
-      />
-    {:else if row.device.disabled}
+    {#if row.device.disabled}
       <Ban
         class="size-3.5 shrink-0 text-muted-foreground"
-        title={m.field_disabled({}, locale.messageOptions())}
         aria-label={m.field_disabled({}, locale.messageOptions())}
       />
-    {:else if !row.device.available}
-      <HiveChip type="offline" label={m.devices_offline({}, locale.messageOptions())} />
+    {:else}
+      <HiveChip type={row.device.available ? "online" : "offline"} />
     {/if}
   </div>
 {/snippet}
@@ -266,26 +249,11 @@
   <RowActionsCell
     editHref={`/devices/${row.device.id}`}
     editLabel={m.devices_edit({}, locale.messageOptions())}
-    ondelete={row.device.deleted ? undefined : () => ondelete(row.device)}
-    deleteLabel={m.devices_delete_named(
-      { name: deviceDisplayName(row.device) },
-      locale.messageOptions(),
-    )}
+    ondelete={() => ondelete(row.device)}
+    deleteLabel={m.common_remove({}, locale.messageOptions())}
   >
     {#snippet leading()}
-      {#if row.device.deleted}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onclick={() => onrestore(row.device)}
-          aria-label={m.devices_restore_named(
-            { name: deviceDisplayName(row.device) },
-            locale.messageOptions(),
-          )}
-        >
-          <Undo2 class="size-4" />
-        </Button>
-      {:else}
+      {#if !row.device.detached}
         <DeviceQuickControls device={row.device} variant="swatch" />
         <Button
           variant="ghost"
@@ -321,6 +289,6 @@
   rowId={(r) => r.device.id}
   rowAttrs={(r) => ({
     ...rowAttrsForSelection(selection, r.device.id),
-    class: r.device.disabled || r.device.deleted || !r.device.available ? "opacity-60" : undefined,
+    class: r.device.disabled || !r.device.available ? "opacity-60" : undefined,
   })}
 />

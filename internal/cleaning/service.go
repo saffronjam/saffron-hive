@@ -64,7 +64,7 @@ func (s *Service) Snapshots(ctx context.Context) ([]Snapshot, error) {
 	result := []Snapshot{}
 	for _, snap := range snapshots {
 		d, ok := s.reader.GetDevice(device.DeviceID(snap.DeviceID))
-		if ok && !d.Deleted && !d.Removed {
+		if ok && !d.RuntimeDisabled() && !d.Removed {
 			result = append(result, snap)
 		}
 	}

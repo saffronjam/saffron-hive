@@ -275,6 +275,8 @@ func (c *Cache) write(deviceID, fingerprint, format string, data []byte) (string
 	return path, nil
 }
 
+func (c *Cache) Forget(id string) error { return os.RemoveAll(filepath.Join(c.dir, hashString(id))) }
+
 func (c *Cache) versionDir(deviceID, fingerprint string) string {
 	return filepath.Join(c.dir, hashString(deviceID), hashString(fingerprint))
 }

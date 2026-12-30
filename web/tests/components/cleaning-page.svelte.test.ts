@@ -60,7 +60,7 @@ async function openOptions() {
           revision: 1,
           seen: true,
           disabled: false,
-          deleted: false,
+          detached: false,
           capabilities: [],
           roles: {},
           attributes: [],

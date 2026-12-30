@@ -79,7 +79,7 @@ func sceneDefinitionFromInput(input *model.SceneDefinitionInput, existing *store
 	}
 	definition := store.SceneDefinition{
 		Targets: sceneTargetsFromInput(input.Targets, existing),
-		Lighting: store.SceneLighting{
+		Lighting: store.SceneLighting{PatternID: input.Lighting.PatternID.Value(),
 			Overrides: overrides,
 		},
 		Supporting: supporting,
@@ -274,6 +274,9 @@ func validateSceneReferences(ctx context.Context, resolver *Resolver, definition
 		}
 		if !device.IsLightControlDevice(target) {
 			return fmt.Errorf("scene light override device %q is not a light", override.DeviceID)
+		}
+		if override.State != nil && override.State.Zones != nil && len(*override.State.Zones) != target.ZoneCount() {
+			return fmt.Errorf("zone count mismatch for %s", target.DisplayName())
 		}
 		switch override.Kind {
 		case store.SceneLightOverrideEffect:

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { watchErrorToast } from "$lib/error-toast.svelte";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
+  import { assistantAvailability } from "$lib/stores/assistant-availability.svelte";
   import { goto } from "$app/navigation";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
@@ -103,7 +104,9 @@
     const result = await client.mutation(GUEST_LOGIN, { name: guestName.trim() }).toPromise();
     if (result.error || !result.data?.guestLogin) {
       if (result.error) console.error(result.error);
-      error = m.guest_login_failed({}, locale.messageOptions());
+      error = result.error?.networkError
+        ? m.common_error_server_unreachable({}, locale.messageOptions())
+        : m.guest_login_failed({}, locale.messageOptions());
       return;
     }
     auth.setToken(result.data.guestLogin.token);
@@ -115,7 +118,7 @@
   async function signedIn({ token, user }: SignedInFragment) {
     auth.setToken(token);
     me.apply(user);
-    await localizedNamesStore.refresh(client);
+    await Promise.all([localizedNamesStore.refresh(client), assistantAvailability.refresh(client)]);
     await goto(user.mustChangePassword ? "/change-password-required" : "/", { replaceState: true });
   }
 
@@ -149,7 +152,9 @@
       const result = await client.mutation(LOGIN, { input: { username, password } }).toPromise();
       if (result.error || !result.data) {
         if (result.error) console.error(result.error);
-        error = m.auth_login_failed({}, locale.messageOptions());
+        error = result.error?.networkError
+          ? m.common_error_server_unreachable({}, locale.messageOptions())
+          : m.auth_login_failed({}, locale.messageOptions());
         return;
       }
       await signedIn(result.data.login);

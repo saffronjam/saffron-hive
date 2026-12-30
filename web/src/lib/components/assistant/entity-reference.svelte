@@ -102,17 +102,15 @@
   );
   const subtitle = $derived(
     device
-      ? device.deleted
-        ? m.field_deleted({}, options)
-        : device.disabled
-          ? m.field_disabled({}, options)
-          : !device.available
-            ? m.devices_offline({}, options)
-            : device.state?.on != null
-              ? device.state.on
-                ? m.state_on({}, options)
-                : m.state_off({}, options)
-              : m.state_available({}, options)
+      ? device.disabled
+        ? m.field_disabled({}, options)
+        : !device.available
+          ? m.devices_offline({}, options)
+          : device.state?.on != null
+            ? device.state.on
+              ? m.state_on({}, options)
+              : m.state_off({}, options)
+            : m.state_available({}, options)
       : automation
         ? automation.enabled
           ? m.field_enabled({}, options)
@@ -213,10 +211,11 @@
             {#if readings.length}<div
                 class="flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground"
               >
-                {#each readings as reading (reading.label)}<span
-                    class="flex items-center gap-1"
-                    title={reading.label}
-                    ><reading.icon class="size-3.5" />{reading.value} {reading.unit}</span
+                {#each readings as reading (reading.label)}<span class="flex items-center gap-1"
+                    ><span class="sr-only">{reading.label}</span><reading.icon
+                      class="size-3.5"
+                    />{reading.value}
+                    {reading.unit}</span
                   >{/each}
               </div>{/if}
             {#if hasBrightness}<BulkBrightnessSlider

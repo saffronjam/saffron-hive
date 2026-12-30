@@ -21,6 +21,7 @@
     cancelLabel?: string;
     variant?: "destructive" | "default";
     loading?: boolean;
+    disabled?: boolean;
     showCloseButton?: boolean;
     onconfirm: () => void;
     oncancel: () => void;
@@ -35,6 +36,7 @@
     cancelLabel,
     variant = "destructive",
     loading = false,
+    disabled = false,
     showCloseButton = false,
     onconfirm,
     oncancel,
@@ -57,7 +59,7 @@
     {@render children?.()}
     <DialogFooter>
       <Button variant="outline" onclick={oncancel}>{resolvedCancelLabel}</Button>
-      <Button {variant} onclick={onconfirm} disabled={loading}>
+      <Button {variant} onclick={onconfirm} disabled={loading || disabled}>
         {loading ? m.common_loading({}, locale.messageOptions()) : resolvedConfirmLabel}
       </Button>
     </DialogFooter>

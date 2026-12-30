@@ -8,6 +8,11 @@ import (
 
 // ValidateCommand checks protocol-independent desired-state bounds.
 func ValidateCommand(c Command) error {
+	if c.Zones != nil {
+		if err := c.Zones.Validate(); err != nil {
+			return err
+		}
+	}
 	if c.Brightness != nil && (*c.Brightness < 0 || *c.Brightness > 254) {
 		return fmt.Errorf("brightness must be between 0 and 254")
 	}
@@ -35,6 +40,9 @@ func finiteCommandNumber(v float64) bool { return !math.IsNaN(v) && !math.IsInf(
 
 // ProjectCommand clamps numeric fields to advertised ranges and validates enum values.
 func ProjectCommand(c Command, d Device) (Command, error) {
+	if c.Zones != nil && len(*c.Zones) != d.ZoneCount() {
+		return Command{}, fmt.Errorf("zone count mismatch for %s", d.ID)
+	}
 	for _, cap := range d.Capabilities {
 		if !cap.CanSet() {
 			continue

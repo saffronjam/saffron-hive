@@ -8,11 +8,12 @@
     id: string;
     selection: TableSelection;
     orderedIds: readonly string[];
-    tooltip?: string;
+    ariaDescription?: string;
     ariaLabel?: string;
   }
 
-  let { id, selection, orderedIds, tooltip, ariaLabel }: Props = $props();
+  let { id, selection, orderedIds, ariaDescription, ariaLabel }: Props = $props();
+  const descriptionId = $props.id();
   const resolvedAriaLabel = $derived(ariaLabel ?? m.shared_select_row({}, locale.messageOptions()));
 
   function onclick(event: MouseEvent) {
@@ -34,11 +35,12 @@
   aria-checked={selection.isSelected(id)}
   aria-label={resolvedAriaLabel}
   aria-disabled={selection.isDisabled(id) ? true : undefined}
-  title={tooltip ?? undefined}
+  aria-describedby={ariaDescription ? descriptionId : undefined}
   {onclick}
   {onkeydown}
   class="inline-flex select-none align-middle"
 >
+  {#if ariaDescription}<span id={descriptionId} class="sr-only">{ariaDescription}</span>{/if}
   <!-- Purely decorative (the outer span carries role, state and events), so
 	     this is the shadcn checkbox's exact classes on plain markup instead of
 	     the bits-ui primitive — one of these mounts per table row. -->

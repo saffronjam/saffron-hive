@@ -12,6 +12,9 @@ func memberMatchesCurrent(member store.ActiveSceneMember, current *device.Device
 		return false
 	}
 	expected := member.Expected
+	if expected.Zones != nil && !expected.Zones.Matches(current.Zones) {
+		return false
+	}
 	owned := member.Owned
 	if owned.On && !equalBool(expected.On, current.On) {
 		return false
@@ -43,6 +46,9 @@ func memberMatchesCurrent(member store.ActiveSceneMember, current *device.Device
 func memberConflictsWithChange(member store.ActiveSceneMember, change device.DeviceState) bool {
 	expected := member.Expected
 	owned := member.Owned
+	if expected.Zones != nil && change.Zones != nil && !expected.Zones.Matches(change.Zones) {
+		return true
+	}
 	if owned.On && change.On != nil && !equalBool(expected.On, change.On) {
 		return true
 	}

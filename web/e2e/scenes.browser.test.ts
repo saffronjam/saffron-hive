@@ -401,7 +401,7 @@ describe("advanced Scene browser journeys", () => {
       mimeType: "image/png",
       buffer: Buffer.from("broken"),
     });
-    await page.getByText("Could not process this image.").waitFor();
+    await page.getByText("Couldn’t read this photo. Choose another image.").waitFor();
     await file.setInputFiles({
       name: "private-colours.png",
       mimeType: "image/png",

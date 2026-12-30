@@ -63,7 +63,7 @@ func (s *DB) InsertActivityEvent(ctx context.Context, params InsertActivityEvent
 	}, nil
 }
 
-// QueryActivityEvents returns activity events matching the query, ordered most recent first.
+// QueryActivityEvents returns activity events matching the query, ordered by descending ID for history and ascending ID for replay.
 func (s *DB) QueryActivityEvents(ctx context.Context, query ActivityQuery) ([]ActivityEvent, error) {
 	typesJSON, err := marshalStringArray(query.Types)
 	if err != nil {
@@ -90,11 +90,7 @@ func (s *DB) QueryActivityEvents(ctx context.Context, query ActivityQuery) ([]Ac
 	}
 	var rows []sqlite.ActivityEvent
 	if query.After != nil {
-		replay, queryErr := s.q.ReplayActivityEvents(ctx, sqlite.ReplayActivityEventsParams(params))
-		err = queryErr
-		for _, row := range replay {
-			rows = append(rows, sqlite.ActivityEvent(row))
-		}
+		rows, err = s.q.ReplayActivityEvents(ctx, sqlite.ReplayActivityEventsParams(params))
 	} else {
 		rows, err = s.q.QueryActivityEvents(ctx, params)
 	}

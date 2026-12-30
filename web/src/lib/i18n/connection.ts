@@ -7,8 +7,10 @@ export interface ConnectionResult {
   diagnostic?: string | null;
 }
 
-export function connectionResultMessage(result: ConnectionResult): string {
+export function connectionResultMessage(result: ConnectionResult, broker = false): string {
   const options = locale.messageOptions();
+  if (broker && (result.code === "TIMEOUT" || result.code === "UNREACHABLE"))
+    return m.zigbee_broker_no_response({}, options);
   switch (result.code) {
     case "CONNECTED":
       return m.connection_connected({}, options);

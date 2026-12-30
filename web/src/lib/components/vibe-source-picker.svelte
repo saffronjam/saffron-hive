@@ -5,7 +5,7 @@
   import { graphql } from "$lib/gql";
   import { VibeFieldDomain, type VibeSourceInput } from "$lib/gql/graphql";
   import { Button } from "$lib/components/ui/button/index.js";
-  import FieldError from "$lib/components/field-error.svelte";
+  import { toast } from "svelte-sonner";
   import VibeChoiceCard from "$lib/components/vibe-choice-card.svelte";
   import VibeGuided from "$lib/components/vibe-guided.svelte";
   import VibePreview from "$lib/components/vibe-preview.svelte";
@@ -46,7 +46,6 @@
   let candidate = $state<{ dynamic: DynamicLighting; preview: ScenePreview } | null>(null);
   let loading = $state(false);
   let error = $state<string | null>(null);
-  let photoError = $state<string | null>(null);
 
   const PREVIEW = graphql(`
     query SceneEditorVibePreview($input: PreviewVibeInput!) {
@@ -159,7 +158,6 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    photoError = null;
     candidate = null;
     try {
       photo = await normalizePhoto(file);
@@ -167,7 +165,7 @@
       await compile({ photo: { domain, seed, ...photo } });
     } catch (caught) {
       console.error(caught);
-      photoError = m.vibe_photo_failed({}, locale.messageOptions());
+      toast.error(m.vibe_photo_failed({}, locale.messageOptions()));
     }
     input.value = "";
   }
@@ -279,7 +277,6 @@
           >
           <input type="file" accept="image/*" class="sr-only" onchange={handlePhoto} />
         </label>
-        <FieldError message={photoError} />
       </div>
       <div class="min-h-40 overflow-hidden rounded-lg bg-muted">
         {#if candidate}<VibePreview

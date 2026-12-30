@@ -24,7 +24,7 @@ function device(id: string, overrides: Partial<Device> = {}): Device {
     type: "light",
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     seen: true,
     roles: { controlledLoad: null, contact: null },
     attributes: [],
@@ -44,7 +44,7 @@ function device(id: string, overrides: Partial<Device> = {}): Device {
 const lamp = device("Lamp");
 const unassigned = device("Unassigned");
 const disabled = device("Disabled", { disabled: true });
-const deleted = device("Deleted", { deleted: true });
+const deleted = device("Deleted", { detached: true });
 const appliance = device("Fan", {
   type: "plug",
   roles: { controlledLoad: ControlledLoadRole.Appliance, contact: null },

@@ -110,10 +110,7 @@
   {#if isOperator}
     <div class="flex h-full items-center justify-center gap-1.5 rounded-md px-2 {classes.tint}">
       <Icon class="size-3.5 shrink-0 {classes.text}" />
-      <span
-        class="truncate text-xs font-semibold {invalid ? 'text-destructive' : classes.text}"
-        title={summary}
-      >
+      <span class="truncate text-xs font-semibold {invalid ? 'text-destructive' : classes.text}">
         {summary}
       </span>
     </div>
@@ -131,7 +128,6 @@
           class="line-clamp-2 w-full text-xs leading-snug {alignClass} {invalid
             ? 'text-destructive'
             : 'text-foreground'}"
-          title={summary}
         >
           {summary}
         </p>

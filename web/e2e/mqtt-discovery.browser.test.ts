@@ -96,13 +96,23 @@ it("waits for an explicit connection check and shows failed checks and retries i
     }
     return route.continue();
   });
+  await page.addInitScript(() => {
+    const observe = new MutationObserver(() => {
+      const field = document.getElementById("z2m-scan-schedule");
+      const enabled = document.querySelector("main section [role=switch]");
+      if (!field || !enabled) return;
+      document.documentElement.dataset.initialEnabled = enabled.getAttribute("aria-checked") ?? "";
+      observe.disconnect();
+    });
+    observe.observe(document, { subtree: true, childList: true });
+  });
   await page.goto(appUrl + "/integrations/zigbee2mqtt");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const find = button("Find brokers");
   const dialog = page.getByRole("dialog", { name: "Find brokers" });
   const table = dialog.getByRole("table");
   const rescan = button("Scan again");
-  const check = button("Check connection");
+  const check = button("Test connection");
   const save = button("Save");
   const broker = page.getByLabel("Broker address");
   const transport = page.getByLabel("Transport", { exact: true });
@@ -114,8 +124,9 @@ it("waits for an explicit connection check and shows failed checks and retries i
       controls.map((control) => control.evaluate((element) => getComputedStyle(element).opacity)),
     );
   await expect.poll(() => broker.inputValue()).toBe("old.example:443/mqtt");
-  expect(await transport.innerText()).toContain("WSS");
-  expect(await password.getAttribute("placeholder")).toContain("leave blank");
+  await page.getByText("Secure WebSocket (WSS)", { exact: true }).waitFor();
+  expect(await page.locator("html").getAttribute("data-initial-enabled")).toBe("false");
+  expect(await password.getAttribute("placeholder")).toContain(". Leave blank");
   expect(scans).toHaveLength(0);
   await find.click();
   await dialog.getByText(/Searching the Hive server/).waitFor();
@@ -127,10 +138,26 @@ it("waits for an explicit connection check and shows failed checks and retries i
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   expect(await broker.inputValue()).toBe("old.example:443/mqtt");
-  expect(await password.getAttribute("placeholder")).toContain("leave blank");
+  expect(await password.getAttribute("placeholder")).toContain(". Leave blank");
   await broker.fill("manual.example:9001/mqtt");
+  await page.getByText("Transport", { exact: true }).click();
+  expect(await transport.evaluate((input) => document.activeElement === input)).toBe(false);
+  expect(await page.getByRole("option").count()).toBe(0);
   await transport.click();
-  await page.getByRole("option", { name: "WebSocket (WS)", exact: true }).click();
+  const ws = page.getByRole("option", { name: /WebSocket \(WS\)/ });
+  expect(await ws.innerText()).toContain("without encryption");
+  const highlighted = page.getByRole("option", { selected: true });
+  expect(await highlighted.count()).toBe(0);
+  await transport.press("ArrowUp");
+  expect(await highlighted.innerText()).toContain("Secure WebSocket (WSS)");
+  await transport.press("ArrowDown");
+  expect(await highlighted.innerText()).toContain("MQTT (TCP)");
+  await ws.hover();
+  await expect.poll(() => ws.getAttribute("aria-selected")).toBe("true");
+  expect(await page.getByRole("option", { name: /MQTT over TLS/ }).innerText()).toContain(
+    "TLS encrypts",
+  );
+  await ws.click();
   expect(await check.isEnabled()).toBe(true);
   await password.fill("draft-secret");
   await find.click();
@@ -154,10 +181,10 @@ it("waits for an explicit connection check and shows failed checks and retries i
   await expect.poll(() => broker.inputValue()).toBe("workshop.local:2883");
   await expect.poll(() => username.evaluate((el) => document.activeElement === el)).toBe(true);
   await page.getByText("Hive will connect to 192.0.2.20.").waitFor();
-  expect(await transport.innerText()).toBe("MQTT (TCP)");
+  await page.getByText("MQTT (TCP)", { exact: true }).waitFor();
   expect(await username.inputValue()).toBe("");
   expect(await password.inputValue()).toBe("");
-  await page.getByText(/without encryption/).waitFor();
+  expect(await page.getByText(/without encryption/).count()).toBe(0);
   expect(await check.isEnabled()).toBe(true);
   await page.setViewportSize({ width: 1280, height: 920 });
   expect(await save.isEnabled()).toBe(true);
@@ -170,7 +197,7 @@ it("waits for an explicit connection check and shows failed checks and retries i
   await dialog.waitFor({ state: "hidden" });
   expect(scans).toEqual([{}, {}, {}, {}, {}]);
   await expect.poll(() => broker.inputValue()).toBe("office.local:9883");
-  expect(await transport.innerText()).toBe("MQTT over TLS");
+  await page.getByText("MQTT over TLS", { exact: true }).waitFor();
   await username.fill("new-user");
   await password.fill("new-secret");
   expect(await page.getByText(/without encryption/).count()).toBe(0);
@@ -219,7 +246,7 @@ it("waits for an explicit connection check and shows failed checks and retries i
   for (const control of controls) expect(await control.isEnabled()).toBe(true);
   await username.fill("corrected-user");
   retry.resolve();
-  const success = page.getByRole("status").filter({ hasText: "Connected successfully" });
+  const success = page.getByRole("status").filter({ hasText: "Connected" });
   await expect.poll(() => check.isEnabled()).toBe(true);
   expect(await success.isVisible()).toBe(false);
   expect(await username.inputValue()).toBe("corrected-user");
@@ -229,11 +256,11 @@ it("waits for an explicit connection check and shows failed checks and retries i
   await expect.poll(() => saves).toBe(1);
   expect(await controlOpacity()).toEqual(idleOpacity);
   saving.resolve();
-  await expect.poll(() => password.getAttribute("placeholder")).toContain("leave blank");
+  await expect.poll(() => password.getAttribute("placeholder")).toContain(". Leave blank");
   expect(saves).toBe(1);
   await page.reload();
   await expect.poll(() => broker.inputValue()).toBe("office.local:9883");
-  expect(await transport.innerText()).toBe("MQTT over TLS");
+  await page.getByText("MQTT over TLS", { exact: true }).waitFor();
   await page.getByText("Hive will connect to 192.0.2.21.").waitFor();
   expect(await username.inputValue()).toBe("corrected-user");
   expect(await password.inputValue()).toBe("");

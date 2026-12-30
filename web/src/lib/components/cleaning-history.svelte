@@ -1,9 +1,7 @@
 <script lang="ts">
   import { watchErrorToast } from "$lib/error-toast.svelte";
   import { getContextClient } from "@urql/svelte";
-  import { ChevronRight, Loader2 } from "@lucide/svelte";
-  import { prefersReducedMotion } from "svelte/motion";
-  import { slide } from "svelte/transition";
+  import { Loader2 } from "@lucide/svelte";
   import { Button } from "$lib/components/ui/button";
   import { CLEANING_HISTORY, cleaningStore } from "$lib/stores/cleaning.svelte";
   import { roomsStore } from "$lib/stores/rooms.svelte";
@@ -12,16 +10,10 @@
   import { graphqlErrorMessage } from "$lib/graphql-error";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
-  let {
-    deviceId,
-    collapsible = true,
-    limit = 10,
-  }: { deviceId: string; collapsible?: boolean; limit?: number } = $props();
+  let { deviceId, limit = 10 }: { deviceId: string; limit?: number } = $props();
   const client = getContextClient(),
     options = $derived(locale.messageOptions());
-  const contentId = $props.id();
-  let open = $state(false),
-    loading = $state(false),
+  let loading = $state(false),
     error = $state(""),
     more = $state(false);
   let rows = $state<CleaningHistoryQuery["cleaningHistory"]>([]);
@@ -55,75 +47,61 @@
       if (request === requestId) loading = false;
     }
   }
-  const visible = $derived(!collapsible || open);
   const activeTaskId = $derived(cleaningStore.byId.get(deviceId)?.activeTask?.id);
   $effect(() => {
     void activeTaskId;
-    if (visible) void load();
+    void load();
   });
   watchErrorToast(() => error);
 </script>
 
 <div>
-  {#if collapsible}<button
-      type="button"
-      class="flex items-center gap-1 text-sm text-muted-foreground"
-      aria-expanded={open}
-      aria-controls={contentId}
-      onclick={() => (open = !open)}
-    >
-      <ChevronRight
-        class="size-3 transition-transform duration-200 motion-reduce:transition-none {open
-          ? 'rotate-90'
-          : ''}"
-      />
-      {m.cleaning_history({}, options)}
-      {#if loading}<Loader2 class="ml-1 size-3 animate-spin" />{/if}
-    </button>{/if}
-  {#if visible && (rows.length || !loading)}<div
-      id={contentId}
-      transition:slide={{ duration: !collapsible || prefersReducedMotion.current ? 0 : 200 }}
-    >
-      <div class="divide-y" class:mt-3={collapsible}>
-        {#each rows as task (task.id)}<div
-            class="flex items-center justify-between gap-3 py-3 text-sm"
-          >
-            <div>
-              <time datetime={task.createdAt}
-                >{new Date(task.createdAt).toLocaleString(locale.intlLocale, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}</time
-              >
-              <p class="text-xs text-muted-foreground">
-                {task.scope === CleaningScope.Apartment
-                  ? m.cleaning_whole_apartment({}, options)
-                  : task.roomIds.map((id) => roomsStore.byId.get(id)?.name ?? id).join(", ") ||
-                    m.cleaning_external_origin({}, options)}
-              </p>
-            </div>
-            <div class="text-right">
-              <p class="tabular-nums">
-                {task.elapsedMinutes != null
-                  ? `${task.elapsedMinutes} min`
-                  : ""}{task.cleanedArea != null ? ` · ${task.cleanedArea} m²` : ""}
-              </p>
-              <p class="text-xs text-muted-foreground">
-                {cleaningStatus(task.state)}
-              </p>
-            </div>
-          </div>{/each}
-      </div>
-      {#if more}<Button
-          size="sm"
-          variant="ghost"
-          class="mt-3 px-0"
-          disabled={loading}
-          onclick={() => load(rows.at(-1)?.createdAt)}>{m.cleaning_load_more({}, options)}</Button
-        >{/if}
-      {#if !loading && !rows.length}<p class="mt-3 text-sm text-muted-foreground">
-          {m.cleaning_no_history({}, options)}
-        </p>{/if}
+  {#if loading && !rows.length}
+    <Loader2
+      class="size-4 animate-spin motion-reduce:animate-none"
+      aria-label={m.common_loading({}, options)}
+    />
+  {:else}
+    <div class="divide-y">
+      {#each rows as task (task.id)}<div
+          class="flex items-center justify-between gap-3 py-3 text-sm"
+        >
+          <div>
+            <time datetime={task.createdAt}
+              >{new Date(task.createdAt).toLocaleString(locale.intlLocale, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}</time
+            >
+            <p class="text-xs text-muted-foreground">
+              {task.scope === CleaningScope.Apartment
+                ? m.cleaning_whole_apartment({}, options)
+                : task.roomIds.map((id) => roomsStore.byId.get(id)?.name ?? id).join(", ") ||
+                  m.cleaning_external_origin({}, options)}
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="tabular-nums">
+              {task.elapsedMinutes != null ? `${task.elapsedMinutes} min` : ""}{task.cleanedArea !=
+              null
+                ? ` · ${task.cleanedArea} m²`
+                : ""}
+            </p>
+            <p class="text-xs text-muted-foreground">
+              {cleaningStatus(task.state)}
+            </p>
+          </div>
+        </div>{/each}
     </div>
+    {#if more}<Button
+        size="sm"
+        variant="ghost"
+        class="mt-3 px-0"
+        disabled={loading}
+        onclick={() => load(rows.at(-1)?.createdAt)}>{m.cleaning_load_more({}, options)}</Button
+      >{/if}
+    {#if !error && !rows.length}<p class="text-sm text-muted-foreground">
+        {m.cleaning_no_history({}, options)}
+      </p>{/if}
   {/if}
 </div>

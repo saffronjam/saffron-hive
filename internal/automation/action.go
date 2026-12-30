@@ -466,8 +466,22 @@ func (a *ActionExecutor) executeRunEffect(ctx context.Context, cfg ActionConfig)
 	targetType := device.TargetType(cfg.TargetType)
 	var targets []effect.Target
 	if targetType == device.TargetExpression {
-		for _, id := range device.EvaluateExpression(ctx, a.reader, a.resolver, cfg.TargetExpr) {
-			targets = append(targets, effect.Target{Type: device.TargetDevice, ID: string(id)})
+		resolved := device.EvaluateExpression(ctx, a.reader, a.resolver, cfg.TargetExpr)
+		if p.EffectID != "" && len(resolved) > 0 {
+			if runner, ok := a.runner.(interface {
+				IsPattern(context.Context, string) bool
+			}); ok && runner.IsPattern(ctx, p.EffectID) {
+				data, err := json.Marshal(resolved)
+				if err != nil {
+					return
+				}
+				targets = append(targets, effect.Target{Type: device.TargetDeviceSet, ID: string(data)})
+			}
+		}
+		if len(targets) == 0 {
+			for _, id := range resolved {
+				targets = append(targets, effect.Target{Type: device.TargetDevice, ID: string(id)})
+			}
 		}
 	} else {
 		switch targetType {

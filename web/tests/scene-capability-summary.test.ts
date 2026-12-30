@@ -21,7 +21,7 @@ function device(
     id,
     type,
     disabled: false,
-    deleted: false,
+    detached: false,
     roles: { controlledLoad, contact: null },
     capabilities: capabilities.map((name) => ({ name, canSet: true })),
   } as unknown as Device;

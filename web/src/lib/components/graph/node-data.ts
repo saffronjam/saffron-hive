@@ -5,6 +5,8 @@ interface GraphEditorContext {
   lookups: () => SummaryLookups;
   isActive: (id: string) => boolean;
   activate: (id: string) => void;
+  deferValidation: (id: string) => boolean;
+  showValidation: (id: string) => void;
   connectionError: (id: string) => string | undefined;
 }
 

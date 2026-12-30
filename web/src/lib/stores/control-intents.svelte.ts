@@ -1,9 +1,10 @@
+import type { LightZone } from "$lib/gql/graphql";
 import { deviceStore, isRuntimeEnabledDevice, type Device } from "$lib/stores/devices";
 
 const CONFIRMATION_TIMEOUT_MS = 10_000;
 const RECONCILIATION_RETRY_MS = 3_000;
 
-type ControlKind = "power" | "brightness";
+type ControlKind = "power" | "brightness" | "zones";
 
 interface ControlBatch {
   kind: ControlKind;
@@ -15,13 +16,32 @@ interface ControlIntent {
   batch: ControlBatch;
   on: boolean;
   brightness: number | null | undefined;
+  zones?: LightZone[];
+  moving?: boolean;
   initialState: Device["state"];
   needsEcho: boolean;
 }
 
 interface CommandResult {
   error?: unknown;
-  data?: { setTargetState: string } | null;
+  data?: { setTargetState: string } | { runEffect: { id: string } } | null;
+}
+
+// A strip reports hue, saturation and brightness with 16-bit precision.
+function matchesZones(actual: LightZone[] | null | undefined, desired: LightZone[]) {
+  return (
+    actual?.length === desired.length &&
+    actual.every((z, i) => {
+      const target = desired[i];
+      const delta = Math.abs(z.hue - target.hue);
+      return (
+        Math.min(delta, 360 - delta) <= 0.009 &&
+        Math.abs(z.saturation - target.saturation) <= 0.00002 &&
+        Math.abs(z.brightness - target.brightness) <= 0.00002 &&
+        z.kelvin === target.kelvin
+      );
+    })
+  );
 }
 
 /** Transient control feedback, kept separate from confirmed device state and disk snapshots. */
@@ -41,7 +61,12 @@ export class ControlIntents {
     if (!intent || !isRuntimeEnabledDevice(device)) return device;
     return {
       ...device,
-      state: { ...device.state, on: intent.on, brightness: intent.brightness },
+      state: {
+        ...device.state,
+        on: intent.on,
+        brightness: intent.brightness,
+        ...(intent.zones && { zones: intent.zones }),
+      },
     };
   }
 
@@ -111,6 +136,7 @@ export class ControlIntents {
         !intent.batch.accepted ||
         state?.on !== intent.on ||
         (intent.batch.kind === "brightness" && state?.brightness !== intent.brightness) ||
+        (intent.zones && !intent.moving && !matchesZones(state.zones, intent.zones)) ||
         (intent.needsEcho && state === intent.initialState)
       ) {
         waiting.add(intent.batch);
@@ -140,9 +166,28 @@ export class ControlIntents {
     return this.send(devices, { kind: "brightness", on: true, brightness }, send, refresh);
   }
 
+  zones(
+    device: Device,
+    zones: LightZone[],
+    moving: boolean,
+    send: () => Promise<CommandResult>,
+    refresh: () => Promise<boolean>,
+  ): Promise<void> {
+    const brightness = Math.round(254 * zones.reduce((peak, z) => Math.max(peak, z.brightness), 0));
+    return this.send(
+      [device],
+      { kind: "zones", on: true, zones, brightness, moving },
+      send,
+      refresh,
+    );
+  }
+
   private async send(
     devices: readonly Device[],
-    desired: { kind: "power"; on: boolean } | { kind: "brightness"; on: true; brightness: number },
+    desired:
+      | { kind: "power"; on: boolean }
+      | { kind: "brightness"; on: true; brightness: number }
+      | { kind: "zones"; on: true; brightness: number; zones: LightZone[]; moving: boolean },
     send: () => Promise<CommandResult>,
     refresh: () => Promise<boolean>,
   ): Promise<void> {
@@ -157,12 +202,13 @@ export class ControlIntents {
       next.set(device.id, {
         batch,
         on: desired.on,
+        zones: desired.kind === "zones" ? desired.zones : undefined,
+        moving: desired.kind === "zones" && desired.moving,
         brightness:
-          desired.kind === "brightness"
-            ? desired.brightness
-            : this.device(device).state?.brightness,
+          desired.kind !== "power" ? desired.brightness : this.device(device).state?.brightness,
         initialState: device.state,
         needsEcho:
+          (desired.kind === "zones" && desired.moving) ||
           this.pending.has(device.id) ||
           device.state?.on !== desired.on ||
           (desired.kind === "brightness" && device.state?.brightness !== desired.brightness),
@@ -171,7 +217,12 @@ export class ControlIntents {
     this.replace(next);
     try {
       const result = await send();
-      if (result.error || !result.data?.setTargetState) {
+      const data = result.data;
+      if (
+        result.error ||
+        !data ||
+        !("setTargetState" in data ? data.setTargetState : data.runEffect.id)
+      ) {
         this.release(batch);
         return;
       }

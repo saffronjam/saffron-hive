@@ -45,7 +45,12 @@ func AuthorStates(ctx context.Context, reader device.StateReader, resolver devic
 		if current {
 			state = store.DesiredState{}
 			if live, ok := reader.GetDeviceState(id); ok && live != nil {
-				state = store.DesiredState{On: live.On, Brightness: live.Brightness, ColorTemp: live.ColorTemp, Color: live.Color, TargetTemperature: live.TargetTemperature, HvacMode: live.HvacMode, FanMode: live.FanMode, Swing: live.Swing}
+				state = store.DesiredState{Zones: live.Zones, On: live.On, Brightness: live.Brightness, ColorTemp: live.ColorTemp, Color: live.Color, TargetTemperature: live.TargetTemperature, HvacMode: live.HvacMode, FanMode: live.FanMode, Swing: live.Swing}
+				if live.Zones != nil {
+					state.Color = nil
+					state.ColorTemp = nil
+					state.Brightness = nil
+				}
 			}
 			state = authoringState(commandFromDesired(reader, id, state))
 			if fallback && emptyAuthoringState(state) {
@@ -88,7 +93,7 @@ func defaultAuthoringState(dev device.Device) store.DesiredState {
 }
 
 func emptyAuthoringState(s store.DesiredState) bool {
-	return s.On == nil && s.Brightness == nil && s.ColorTemp == nil && s.Color == nil && s.TargetTemperature == nil && s.HvacMode == nil && s.FanMode == nil && s.Swing == nil
+	return s.Zones == nil && s.On == nil && s.Brightness == nil && s.ColorTemp == nil && s.Color == nil && s.TargetTemperature == nil && s.HvacMode == nil && s.FanMode == nil && s.Swing == nil
 }
 
 func mergeAuthoringState(base, value store.DesiredState) store.DesiredState {
@@ -97,6 +102,15 @@ func mergeAuthoringState(base, value store.DesiredState) store.DesiredState {
 	}
 	if value.Brightness != nil {
 		base.Brightness = value.Brightness
+	}
+	if value.Zones != nil {
+		base.Zones = value.Zones
+		base.Color = nil
+		base.ColorTemp = nil
+		base.Brightness = nil
+	}
+	if value.ColorTemp != nil || value.Color != nil {
+		base.Zones = nil
 	}
 	if value.ColorTemp != nil {
 		base.ColorTemp = value.ColorTemp

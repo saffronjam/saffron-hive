@@ -1,6 +1,7 @@
 package zigbee
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"time"
@@ -287,6 +288,22 @@ func (a *ZigbeeAdapter) handleBridgeDevices(payload []byte) {
 			Capabilities: capabilities,
 		}
 
+		if a.Admit != nil {
+			model := ""
+			if d.Definition != nil && d.Definition.Model != nil {
+				model = *d.Definition.Model
+			} else if d.ModelID != nil {
+				model = *d.ModelID
+			}
+			admitted, err := a.Admit(context.Background(), dev, model)
+			if err != nil {
+				logger.Error("register Zigbee discovery", "error", err)
+				continue
+			}
+			if !admitted {
+				continue
+			}
+		}
 		print := device.AdapterFingerprint(dev)
 		a.mu.Lock()
 		prev, wasKnown := a.knownDevices[id]

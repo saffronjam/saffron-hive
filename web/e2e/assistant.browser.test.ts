@@ -40,17 +40,19 @@ async function config(enabled: boolean) {
   );
 }
 async function newChat() {
-  const previous = page.url();
-  await page.getByRole("button", { name: "New chat", exact: true }).first().click();
-  await expect.poll(() => page.url()).not.toBe(previous);
-  await expect
-    .poll(() => page.getByRole("button", { name: "New chat", exact: true }).first().isEnabled())
-    .toBe(true);
+  const add = page.getByRole("button", { name: "New chat", exact: true });
+  if (new URL(page.url()).searchParams.has("chat")) {
+    await add.click();
+    await page.waitForURL((url) => !url.searchParams.has("chat"));
+  }
   await page.getByRole("textbox", { name: "Ask Hive…" }).waitFor();
+  expect(await add.count()).toBe(0);
+  expect(await page.getByRole("button", { name: "Delete chat" }).count()).toBe(0);
 }
 async function send(text: string) {
   await page.getByRole("textbox", { name: "Ask Hive…" }).fill(text);
   await page.getByRole("button", { name: "Send message" }).click();
+  await page.waitForURL((url) => url.searchParams.has("chat"));
 }
 async function stableBounds(locator: Locator) {
   const element = await locator.elementHandle();
@@ -133,25 +135,60 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     await page.screenshot({ animations: "disabled", path: "/tmp/hive-claude-model-label.png" });
     await page.getByLabel("Setup token", { exact: true }).fill("fixture-token");
     await page.getByLabel("Setup token", { exact: true }).blur();
-    await page.getByLabel("Assistant model", { exact: true }).click();
+    await page.getByText("Assistant model", { exact: true }).click();
+    expect(await page.getByRole("option").count()).toBe(0);
+    await modelSelect.click();
     await page.getByRole("option", { name: "Fable", exact: true }).click();
     expect(await page.getByRole("option", { name: "Hidden", exact: true }).count()).toBe(0);
     await page.screenshot({ animations: "disabled", path: "/tmp/hive-claude-integration.png" });
     await page.getByRole("button", { name: "Test connection" }).click();
-    await page.getByText("Connected successfully", { exact: true }).waitFor();
+    await page.getByText("Connected", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await page.getByRole("link", { name: "Assistant", exact: true }).first().waitFor();
     await config(false);
     await expect.poll(() => page.locator('a[href="/assistant"]:visible').count()).toBe(0);
     await config(true);
     await expect.poll(() => page.locator('a[href="/assistant"]:visible').count()).toBe(1);
+    const hold = Promise.withResolvers<void>();
+    const slowAvailability = async (route: import("playwright-core").Route) => {
+      if (route.request().postData()?.includes("AssistantAvailability")) await hold.promise;
+      await route.continue();
+    };
+    await page.route("**/graphql", slowAvailability);
+    try {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.getByRole("link", { name: "Dashboard", exact: true }).first().waitFor();
+      expect(await page.locator('a[href="/assistant"]:visible').count()).toBe(1);
+    } finally {
+      hold.resolve();
+      await page.unroute("**/graphql", slowAvailability);
+    }
   });
   it("streams, persists and supports mobile history", async () => {
     await page.goto(`${getContext().appUrl}/assistant`);
     await newChat();
-    await send("Check the lights");
+    const greeting = page.getByRole("heading", { name: "What would you like your home to do?" });
+    const input = page.getByRole("textbox", { name: "Ask Hive…", exact: true });
+    await greeting.waitFor();
+    await input.fill("Check the lights");
+    expect(await greeting.isVisible()).toBe(true);
+    expect(new URL(page.url()).searchParams.has("chat")).toBe(false);
+    await page.getByRole("button", { name: "Send message" }).click();
+    await greeting.waitFor({ state: "hidden" });
+    await page.waitForURL((url) => url.searchParams.has("chat"));
     await page.getByText("Your lights are ready.", { exact: true }).waitFor();
+    expect(await greeting.count()).toBe(0);
     const url = page.url();
+    const history = page.getByRole("navigation", { name: "Your chats" });
+    await history.locator('[aria-current="page"]').waitFor();
+    expect(await page.getByText(/^Up to 4 images per message/).count()).toBe(0);
+    const count = await history.getByRole("link").count();
+    await newChat();
+    expect(await history.getByRole("link").count()).toBe(count);
+    const first = history.locator(`a[href="${new URL(url).pathname}${new URL(url).search}"]`);
+    await first.click();
+    await expect.poll(() => first.getAttribute("aria-current")).toBe("page");
+    await page.getByText("Your lights are ready.", { exact: true }).waitFor();
     await page.goto(`${getContext().appUrl}/rooms`);
     await page.goto(url);
     await page.getByText("Your lights are ready.", { exact: true }).waitFor();
@@ -162,6 +199,55 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
     await page.setViewportSize({ width: 1440, height: 1000 });
+  });
+  it("resumes a chat for ten minutes per visit and keeps explicit links available", async () => {
+    const url = page.url();
+    const history = page.getByRole("navigation", { name: "Your chats" });
+    await history.locator('[aria-current="page"]').waitFor();
+    const count = await history.getByRole("link").count();
+    async function revisit(minutes: number) {
+      await page.getByRole("link", { name: "Rooms", exact: true }).click();
+      await page.waitForURL((u) => u.pathname === "/rooms");
+      await page.evaluate((minutes) => {
+        const current = Date.now;
+        Date.now = () => current() + minutes * 60_000;
+      }, minutes);
+      await page.getByRole("link", { name: "Assistant", exact: true }).click();
+      await page.getByRole("textbox", { name: "Ask Hive…" }).waitFor();
+    }
+    for (const minutes of [9, 9]) {
+      await revisit(minutes);
+      expect(page.url()).toBe(url);
+    }
+    await revisit(11);
+    expect(new URL(page.url()).search).toBe("");
+    expect(await history.getByRole("link").count()).toBe(count);
+    expect(await page.getByRole("button", { name: "New chat", exact: true }).count()).toBe(0);
+    await page.goto(url);
+    await page.getByText("Your lights are ready.", { exact: true }).waitFor();
+  });
+  it("renames and deletes another chat from its context menu without switching chats", async () => {
+    const url = page.url();
+    const { createAssistantConversation: chat } = await api(
+      "mutation { createAssistantConversation { id } }",
+    );
+    await page.reload();
+    const row = page.locator(`a[href="/assistant?chat=${chat.id}"]`);
+    await row.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Rename" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox").fill("Other chat");
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    expect(await row.innerText()).toBe("Other chat");
+    expect(page.url()).toBe(url);
+    await row.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await dialog.getByRole("button", { name: "Delete chat", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await row.waitFor({ state: "hidden" });
+    expect(page.url()).toBe(url);
+    await page.getByText("Your lights are ready.", { exact: true }).waitFor();
   });
   it("fits long chat names on mobile and exposes Chat when enabled", async () => {
     const title =
@@ -176,7 +262,9 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     await expect.poll(() => history.textContent()).toContain(title);
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      const trigger = (await history.boundingBox())!;
+      const trigger = await stableBounds(
+        page.locator('[data-slot="select-trigger"][aria-label="Your chats"]'),
+      );
       const rename = (await page
         .getByRole("button", { name: "Rename chat", exact: true })
         .boundingBox())!;
@@ -276,15 +364,13 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
   it("names chats automatically, restores cleared overrides and localizes unnamed chats", async () => {
     await newChat();
     const history = page.getByLabel("Your chats", { exact: true });
-    expect(await history.textContent()).toContain("New chat");
+    await send("Check the hallway lights");
+    await page.getByText("Your lights are ready.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Rename chat", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("textbox", { name: "Rename chat" }).fill("My hallway");
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await expect.poll(() => history.textContent()).toContain("My hallway");
-    await send("Check the hallway lights");
-    await page.getByText("Your lights are ready.", { exact: true }).waitFor();
-    expect(await history.textContent()).toContain("My hallway");
     await page.getByRole("button", { name: "Rename chat", exact: true }).click();
     const input = dialog.getByRole("textbox", { name: "Rename chat" });
     expect(await input.getAttribute("placeholder")).toBe("Home lighting");
@@ -301,6 +387,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     await expect.poll(() => history.textContent()).toContain("Home lighting");
     await page.getByText("Your lights are ready.", { exact: true }).waitFor();
     await newChat();
+    await api("mutation { createAssistantConversation { id } }");
     await api(
       `mutation($revision:Int!) {updateCurrentUser(input:{language:SV,expectedRevision:$revision}) {id}}`,
       { revision: (await api(`query { me { revision } }`)).me.revision },
@@ -338,7 +425,8 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
         path: resolve(`../tmp/hive-chat-emphasis-${theme}.png`),
       });
     }
-    await page.getByLabel("Your chats", { exact: true }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-slot="select-trigger"][aria-label="Your chats"]').click();
     try {
       const current = page.getByRole("option", { selected: true });
       await current.locator("time").waitFor();
@@ -366,6 +454,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       });
     } finally {
       await page.keyboard.press("Escape");
+      await page.setViewportSize({ width: 1440, height: 1000 });
     }
   });
   it("opens long conversations at the bottom on their first rendered frame", async () => {
@@ -442,7 +531,11 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       );
       expect(layout.pageHeight).toBeLessThanOrEqual(height + 1);
       expect(layout.scrollHeight).toBeGreaterThan(layout.chatHeight);
-      const historyBox = (await page.getByLabel("Your chats", { exact: true }).boundingBox())!;
+      const history =
+        width >= 1024
+          ? page.getByRole("navigation", { name: "Your chats" })
+          : page.locator('[data-slot="select-trigger"][aria-label="Your chats"]');
+      const historyBox = await stableBounds(history);
       const composerBox = await stableBounds(composer);
       const scroller = page.locator(".overflow-y-auto.scroll-smooth");
       await scroller.evaluate((element) => {
@@ -452,9 +545,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       await page.mouse.wheel(0, 450);
       await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
-      expect((await page.getByLabel("Your chats", { exact: true }).boundingBox())!.y).toBe(
-        historyBox.y,
-      );
+      expect((await history.boundingBox())!.y).toBe(historyBox.y);
       expect((await composer.boundingBox())!.y).toBe(composerBox.y);
     }
     await page.setViewportSize({ width: 320, height: 568 });
@@ -548,19 +639,22 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       await send(command);
       const id = new URL(page.url()).searchParams.get("chat");
       await expect
-        .poll(async () => {
-          const data = await api(
-            `query($id:ID!){assistantConversation(id:$id){runs{state} messages{role text}}}`,
-            { id },
-          );
-          const chat = data.assistantConversation;
-          return {
-            states: chat.runs.map((run: { state: string }) => run.state),
-            answers: chat.messages
-              .filter((message: { role: string; text: string }) => message.role === "assistant")
-              .map((message: { text: string }) => message.text),
-          };
-        })
+        .poll(
+          async () => {
+            const data = await api(
+              `query($id:ID!){assistantConversation(id:$id){runs{state} messages{role text}}}`,
+              { id },
+            );
+            const chat = data.assistantConversation;
+            return {
+              states: chat.runs.map((run: { state: string }) => run.state),
+              answers: chat.messages
+                .filter((message: { role: string; text: string }) => message.role === "assistant")
+                .map((message: { text: string }) => message.text),
+            };
+          },
+          { timeout: 5000 },
+        )
         .toEqual({
           states: Array(index + 1).fill("COMPLETED"),
           answers: Array(index + 1).fill(""),
@@ -916,6 +1010,26 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       ).length,
     ).toBe(0);
   });
+  it("focuses the message at the caret after pasting an image", async () => {
+    await newChat();
+    const prompt = page.getByRole("textbox", { name: "Ask Hive…" });
+    await prompt.fill("Hello Hive");
+    await prompt.evaluate((element: HTMLTextAreaElement) => {
+      element.setSelectionRange(5, 5);
+      element.blur();
+      const clipboardData = new DataTransfer();
+      clipboardData.items.add(new File(["image"], "Pasted image.png", { type: "image/png" }));
+      document.body.dispatchEvent(
+        new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+      );
+    });
+    const remove = page.getByRole("button", { name: "Remove image" });
+    await remove.waitFor();
+    await page.keyboard.type(" from");
+    expect(await prompt.inputValue()).toBe("Hello from Hive");
+    await remove.click();
+    await prompt.fill("");
+  });
   it("collects a password privately and accepts image attachments", async () => {
     await newChat();
     await send("Create an account");
@@ -972,7 +1086,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       .poll(() => page.getByLabel("Assistant model", { exact: true }).isEnabled())
       .toBe(true);
     await page.getByRole("button", { name: "Test connection", exact: true }).click();
-    await page.getByText("Connected successfully", { exact: true }).waitFor();
+    await page.getByText("Connected", { exact: true }).waitFor();
     await page.screenshot({ animations: "disabled", path: "/tmp/hive-claude-integration.png" });
   });
   it("fits the Swedish header label when font metrics change", async () => {

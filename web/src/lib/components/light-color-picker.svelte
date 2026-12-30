@@ -1,6 +1,11 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
+  import type { Device } from "$lib/stores/devices";
+  import GradientControls from "./gradient-controls.svelte";
+  import SegmentedControl from "./segmented-control.svelte";
   import ColorPicker from "$lib/components/color-picker.svelte";
   import TempWheel from "$lib/components/temp-wheel.svelte";
   import { Palette, Sun } from "@lucide/svelte";
@@ -21,6 +26,7 @@
     hasColor: boolean;
     hasColorTemp: boolean;
     mode?: Mode;
+    zoneDevice?: Device;
     minColorTemp?: number;
     maxColorTemp?: number;
     hasBrightness?: boolean;
@@ -40,6 +46,7 @@
     colorTemp,
     hasColor,
     hasColorTemp,
+    zoneDevice,
     mode = $bindable<Mode>("color"),
     minColorTemp = 150,
     maxColorTemp = 500,
@@ -70,8 +77,50 @@
     if (mode === "temp" && !hasColorTemp && hasColor) mode = "color";
   });
 
-  const showWheelToggle = $derived(hasColor && hasColorTemp);
-  const showAnyWheel = $derived(hasColor || hasColorTemp);
+  const count = $derived(
+    zoneDevice?.capabilities.find((cap) => cap.name === "multizone")?.valueMax ?? 0,
+  );
+  const mixed = $derived.by(() => {
+    const zones = zoneDevice && controlIntents.device(zoneDevice).state?.zones;
+    if (!zones?.length) return false;
+    const first = zones[0];
+    return zones.some(
+      (z) =>
+        z.hue !== first.hue ||
+        z.saturation !== first.saturation ||
+        z.brightness !== first.brightness ||
+        z.kelvin !== first.kelvin,
+    );
+  });
+  let choice = $state<"solid" | "zones" | null>(null);
+  const showZones = $derived(count > 0 && (choice ? choice === "zones" : mixed));
+  const showWheelToggle = $derived(!showZones && hasColor && hasColorTemp);
+  let panel: HTMLDivElement;
+  let resize: Animation | undefined;
+  let switching = $state(false);
+  let stopMotion: ReturnType<typeof setTimeout>;
+  onMount(() => () => clearTimeout(stopMotion));
+
+  async function switchView(value: "solid" | "zones") {
+    if ((value === "zones") === showZones) return;
+    const height = panel.offsetHeight;
+    resize?.cancel();
+    choice = value;
+    if (prefersReducedMotion.current) return;
+    switching = true;
+    clearTimeout(stopMotion);
+    stopMotion = setTimeout(() => (switching = false), 400);
+    await tick();
+    if (!panel) return;
+    resize = panel.animate(
+      [
+        { height: height + "px", overflow: "clip" },
+        { height: panel.offsetHeight + "px", overflow: "clip" },
+      ],
+      { duration: 200, easing: "cubic-bezier(0.33,1,0.68,1)" },
+    );
+  }
+  const wheelColor = $derived(mixed ? null : color);
   const brightnessPct = $derived(() => {
     const span = maxBrightness - minBrightness;
     if (span <= 0) return 0;
@@ -131,9 +180,9 @@
 
 {#snippet colorMode()}
   <ColorPicker
-    r={color?.r ?? 255}
-    g={color?.g ?? 255}
-    b={color?.b ?? 255}
+    r={wheelColor?.r ?? 255}
+    g={wheelColor?.g ?? 255}
+    b={wheelColor?.b ?? 255}
     onchange={oncolorchange}
     showPreview={false}
     {disabled}
@@ -143,7 +192,7 @@
 
 {#snippet tempMode()}
   <TempWheel
-    value={colorTemp}
+    value={mixed ? null : colorTemp}
     min={minColorTemp}
     max={maxColorTemp}
     onchange={ontempchange}
@@ -152,8 +201,21 @@
   />
 {/snippet}
 
-<div class="flex flex-col gap-3">
-  {#if hasColor && hasColorTemp}
+<div bind:this={panel} class="flex flex-col gap-3" class:switching>
+  {#if zoneDevice && count > 0}
+    <SegmentedControl
+      class="w-full [&>button]:flex-1"
+      value={showZones ? "zones" : "solid"}
+      onchange={switchView}
+      options={[
+        { value: "solid", label: m.pattern_solid({}, locale.messageOptions()) },
+        { value: "zones", label: m.pattern_positions({}, locale.messageOptions()) },
+      ]}
+    />
+  {/if}
+  {#if showZones && zoneDevice}
+    <GradientControls device={zoneDevice} {count} />
+  {:else if hasColor && hasColorTemp}
     <div class="relative">
       <div
         class="transition-opacity duration-300 ease-out"
@@ -176,10 +238,15 @@
     {@render tempMode()}
   {/if}
 
-  {#if (showWheelToggle && showAnyWheel) || hasBrightness}
+  {#if showWheelToggle || hasBrightness}
     <div class="flex items-center gap-2">
-      {#if showWheelToggle && showAnyWheel}
-        <div class="flex gap-1 rounded-full bg-muted p-1">
+      {#if showWheelToggle}
+        <div
+          class={[
+            "flex gap-1 rounded-full bg-muted p-1",
+            !hasBrightness && "w-full [&>button]:flex-1",
+          ]}
+        >
           <Button
             variant={mode === "color" ? "default" : "ghost"}
             size="xs"
@@ -232,3 +299,11 @@
     </div>
   {/if}
 </div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-bits-floating-content-wrapper]):has(.switching) {
+      transition: transform 170ms cubic-bezier(0.33, 1, 0.68, 1);
+    }
+  }
+</style>

@@ -17,7 +17,7 @@ function device(id: string, capabilities: Device["capabilities"]): Device {
     id,
     type: "light",
     disabled: false,
-    deleted: false,
+    detached: false,
     roles: {},
     capabilities,
   } as unknown as Device;

@@ -21,7 +21,7 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Tooltip, TooltipContent, TooltipTrigger } from "$lib/components/ui/tooltip/index.js";
   import JsonInline from "$lib/components/json-inline.svelte";
-  import JsonEditor from "$lib/components/json-editor.svelte";
+  import JsonViewer from "$lib/components/json-viewer.svelte";
   import HiveNavigationTable from "$lib/components/hive-navigation-table.svelte";
   import TableHeaderCheckbox from "$lib/components/table-header-checkbox.svelte";
   import TableRowCheckbox from "$lib/components/table-row-checkbox.svelte";
@@ -150,6 +150,10 @@
     }
   }
 
+  let payloadWidth = $state(0);
+  // Only tokenize the visible prefix of the 12px monospace preview.
+  const previewLength = $derived(payloadWidth ? Math.ceil(payloadWidth / 6) + 2 : 100);
+
   const COLUMNS: ColumnDef<ActivityEvent>[] = $derived.by(() => [
     {
       key: "select",
@@ -188,6 +192,7 @@
       key: "payload",
       label: m.activity_payload({}, locale.messageOptions()),
       width: "minmax(14rem, 1.4fr)",
+      head: payloadHead,
       cell: payloadCell,
     },
   ]);
@@ -273,17 +278,21 @@
   <div class="min-w-0 truncate">{activityMessage(event)}</div>
 {/snippet}
 
+{#snippet payloadHead()}
+  <div bind:clientWidth={payloadWidth}>{m.activity_payload({}, locale.messageOptions())}</div>
+{/snippet}
+
 {#snippet payloadCell(event: ActivityEvent)}
   <div class="min-w-0 overflow-hidden">
     <div class="truncate">
-      <JsonInline value={event.payload} />
+      <JsonInline value={event.payload.slice(0, previewLength)} />
     </div>
   </div>
 {/snippet}
 
 {#snippet expandedPayload(event: ActivityEvent)}
   <div class="h-full">
-    <JsonEditor value={prettyJson(event.payload)} readonly />
+    <JsonViewer value={prettyJson(event.payload)} />
   </div>
 {/snippet}
 

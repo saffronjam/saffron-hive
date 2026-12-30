@@ -6,7 +6,7 @@
   import { graphql } from "$lib/gql";
   import AuditNavigationTable from "$lib/components/audit-navigation-table.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
-  import JsonEditor from "$lib/components/json-editor.svelte";
+  import JsonViewer from "$lib/components/json-viewer.svelte";
   import JsonInline from "$lib/components/json-inline.svelte";
   import { auditLabel, auditActionLabel, auditActorSourceLabel } from "$lib/audit";
   import HiveSearchbar from "$lib/components/hive-searchbar.svelte";
@@ -113,8 +113,8 @@
     hasMore = $state(false),
     loading = $state(false),
     error = $state("");
-  let entries = $state<Entry[]>([]),
-    pending = $state<Entry[]>([]),
+  let entries = $state.raw<Entry[]>([]),
+    pending = $state.raw<Entry[]>([]),
     selected = $state<Entry | null>(null);
   let drawerOpen = $state(false),
     proposedOpen = $state(false),
@@ -490,9 +490,7 @@
     loading = true;
     loadMoreFailed = false;
     ready = 0;
-    entries = [];
     pending = [];
-    hasMore = false;
     error = "";
     void client
       .query(query, { filter: f }, { requestPolicy: "network-only" })
@@ -501,6 +499,7 @@
         if (!active) return;
         loading = false;
         if (r.error) {
+          entries = [];
           error = r.error.message;
           return;
         }
@@ -613,7 +612,7 @@
   watchErrorToast(() => error, retry);
 </script>
 
-<div class="flex h-[calc(100dvh-8rem)] min-h-0 flex-col gap-4">
+<div class="page-enter flex h-[calc(100dvh-8rem)] min-h-0 flex-col gap-4">
   <div class="flex shrink-0 items-center gap-3">
     <HiveSearchbar
       controller={search}
@@ -636,15 +635,15 @@
       <AuditNavigationTable
         entries={displayEntries}
         {hasMore}
-        loadingMore={loading}
+        loadingMore={loading && !!ready}
         onLoadMore={older}
         onOpen={(entry) => void openEntry(entry)}
         onFilter={setChip}
         bind:scrollElement={listScroller}
       />
-    {:else}
+    {:else if !loading && !error}
       <p class="rounded-lg bg-card shadow-card p-8 text-center text-muted-foreground" role="status">
-        {loading ? m.common_loading({}, options) : m.audit_empty({}, options)}
+        {m.audit_empty({}, options)}
       </p>
     {/if}
   </div>
@@ -763,7 +762,7 @@
                 </Table.Root>
               </div>
               <div class="h-72 min-w-0">
-                <JsonEditor value={prettyJson(selected!.proposed)} readonly />
+                <JsonViewer value={prettyJson(selected!.proposed)} />
               </div>
             </div>
           {/snippet}
@@ -777,7 +776,7 @@
         {/if}
         {#snippet jsonContent()}
           <div class="h-80 min-w-0 max-w-5xl pb-2">
-            <JsonEditor
+            <JsonViewer
               value={JSON.stringify(
                 {
                   operationId: selected!.operationId,
@@ -791,7 +790,6 @@
                 null,
                 2,
               )}
-              readonly
             />
           </div>
         {/snippet}

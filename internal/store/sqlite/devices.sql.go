@@ -95,7 +95,7 @@ func (q *Queries) CreateDevice(ctx context.Context, arg CreateDeviceParams) erro
 }
 
 const getDevice = `-- name: GetDevice :one
-SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, deleted, seen, last_seen
+SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, detached, seen, last_seen
 FROM devices
 WHERE id = ?
 `
@@ -116,7 +116,7 @@ type GetDeviceRow struct {
 	Available          bool
 	Removed            bool
 	Disabled           bool
-	Deleted            bool
+	Detached           bool
 	Seen               bool
 	LastSeen           *time.Time
 }
@@ -140,7 +140,7 @@ func (q *Queries) GetDevice(ctx context.Context, id device.DeviceID) (GetDeviceR
 		&i.Available,
 		&i.Removed,
 		&i.Disabled,
-		&i.Deleted,
+		&i.Detached,
 		&i.Seen,
 		&i.LastSeen,
 	)
@@ -148,7 +148,7 @@ func (q *Queries) GetDevice(ctx context.Context, id device.DeviceID) (GetDeviceR
 }
 
 const listDevices = `-- name: ListDevices :many
-SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, deleted, seen, last_seen
+SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, detached, seen, last_seen
 FROM devices
 `
 
@@ -168,7 +168,7 @@ type ListDevicesRow struct {
 	Available          bool
 	Removed            bool
 	Disabled           bool
-	Deleted            bool
+	Detached           bool
 	Seen               bool
 	LastSeen           *time.Time
 }
@@ -198,7 +198,7 @@ func (q *Queries) ListDevices(ctx context.Context) ([]ListDevicesRow, error) {
 			&i.Available,
 			&i.Removed,
 			&i.Disabled,
-			&i.Deleted,
+			&i.Detached,
 			&i.Seen,
 			&i.LastSeen,
 		); err != nil {
@@ -216,7 +216,7 @@ func (q *Queries) ListDevices(ctx context.Context) ([]ListDevicesRow, error) {
 }
 
 const listDevicesBySource = `-- name: ListDevicesBySource :many
-SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, deleted, seen, last_seen
+SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, detached, seen, last_seen
 FROM devices
 WHERE source = ?
 `
@@ -237,7 +237,7 @@ type ListDevicesBySourceRow struct {
 	Available          bool
 	Removed            bool
 	Disabled           bool
-	Deleted            bool
+	Detached           bool
 	Seen               bool
 	LastSeen           *time.Time
 }
@@ -267,7 +267,7 @@ func (q *Queries) ListDevicesBySource(ctx context.Context, source device.Source)
 			&i.Available,
 			&i.Removed,
 			&i.Disabled,
-			&i.Deleted,
+			&i.Detached,
 			&i.Seen,
 			&i.LastSeen,
 		); err != nil {
@@ -285,42 +285,11 @@ func (q *Queries) ListDevicesBySource(ctx context.Context, source device.Source)
 }
 
 const listRuntimeDisabledDeviceIDs = `-- name: ListRuntimeDisabledDeviceIDs :many
-SELECT id FROM devices WHERE disabled = true OR deleted = true
+SELECT id FROM devices WHERE disabled = true OR detached = true
 `
 
 func (q *Queries) ListRuntimeDisabledDeviceIDs(ctx context.Context) ([]device.DeviceID, error) {
 	rows, err := q.db.QueryContext(ctx, listRuntimeDisabledDeviceIDs)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []device.DeviceID
-	for rows.Next() {
-		var id device.DeviceID
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const markDevicesDeleted = `-- name: MarkDevicesDeleted :many
-UPDATE devices
-SET deleted = true, disabled = true
-WHERE deleted = false
-  AND id IN (SELECT value FROM json_each(CAST(?1 AS TEXT)))
-RETURNING id
-`
-
-func (q *Queries) MarkDevicesDeleted(ctx context.Context, idsJson string) ([]device.DeviceID, error) {
-	rows, err := q.db.QueryContext(ctx, markDevicesDeleted, idsJson)
 	if err != nil {
 		return nil, err
 	}
@@ -364,37 +333,6 @@ func (q *Queries) PurgeDevice(ctx context.Context, id device.DeviceID) error {
 	return err
 }
 
-const restoreDevices = `-- name: RestoreDevices :many
-UPDATE devices
-SET deleted = false
-WHERE deleted = true
-  AND id IN (SELECT value FROM json_each(CAST(?1 AS TEXT)))
-RETURNING id
-`
-
-func (q *Queries) RestoreDevices(ctx context.Context, idsJson string) ([]device.DeviceID, error) {
-	rows, err := q.db.QueryContext(ctx, restoreDevices, idsJson)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []device.DeviceID
-	for rows.Next() {
-		var id device.DeviceID
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const setDeviceDisabled = `-- name: SetDeviceDisabled :exec
 UPDATE devices SET disabled = ? WHERE id = ?
 `
@@ -424,7 +362,7 @@ type SetDeviceNameParams struct {
 // because COALESCE can't distinguish "leave alone" from "set to NULL".
 // UpdateDevice deliberately skips both so MQTT-driven sync (UpsertDevice) and
 // re-sync don't overwrite what the user set.
-// The disabled and deleted flags, name override and seen flag are user-owned.
+// The disabled and detached flags, name override and seen flag are user-owned.
 // Their focused mutations keep adapter writes from changing them. UpsertDevice
 // preserves user-owned values and reconciles role categories against the
 // adapter-owned type and capabilities.
@@ -539,7 +477,8 @@ ON CONFLICT(id) DO UPDATE SET
         WHEN excluded.contact_role IS NULL THEN NULL
         ELSE COALESCE(devices.contact_role, excluded.contact_role)
     END,
-    removed       = false
+    removed       = false,
+    detached = false WHERE devices.source=excluded.source
 `
 
 type UpsertDeviceParams struct {

@@ -26,6 +26,7 @@ import (
 
 	"github.com/saffronjam/saffron-hive/internal/activity"
 	"github.com/saffronjam/saffron-hive/internal/adapter/dreame"
+	"github.com/saffronjam/saffron-hive/internal/adapter/lifx"
 	"github.com/saffronjam/saffron-hive/internal/adapter/tuya"
 	"github.com/saffronjam/saffron-hive/internal/adapter/zigbee"
 	"github.com/saffronjam/saffron-hive/internal/alarms"
@@ -43,6 +44,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/graph"
 	"github.com/saffronjam/saffron-hive/internal/health"
 	"github.com/saffronjam/saffron-hive/internal/history"
+	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/maintenance"
 	"github.com/saffronjam/saffron-hive/internal/mqtt"
@@ -238,6 +240,27 @@ func Run(ctx context.Context) error {
 	spawn("cleaning", func() { cleaningService.Run(ctx) })
 	targetCommander := outputController
 	effectRunner := effect.NewRunner(bus, targetCommander, memStore, sqlStore, zigbeeTerminator{}, outputOwners)
+	effectRunner.Layout = func(ctx context.Context, target effect.Target, ids []device.DeviceID) ([]lightfield.Fixture, error) {
+		selection := spatial.TargetContext{DeviceIDs: ids, PositiveRoots: map[device.DeviceID][]spatial.StructuralRoot{}}
+		for _, id := range ids {
+			selection.PositiveRoots[id] = []spatial.StructuralRoot{{Type: target.Type, ID: target.ID}}
+		}
+		points, _, err := spatialResolver.Resolve(ctx, selection, 0)
+		if err != nil {
+			return nil, err
+		}
+		var result []lightfield.Fixture
+		for _, p := range points {
+			if d, ok := memStore.GetDevice(p.DeviceID); ok {
+				result = append(result, lightfield.NewFixture(d, p.Point, p.Path))
+			}
+		}
+		return result, nil
+	}
+	if err := mgr.ReconnectLIFX(ctx); err != nil {
+		serveLogger.Warn("LIFX integration did not start", "error", err)
+	}
+	effectRunner.ConfirmPlayback = mgr.confirmPlayback
 	effectRunner.SetAudit(sqlStore)
 	if err := effectRunner.Hydrate(ctx); err != nil {
 		serveLogger.Warn("effect runner hydrate failed", "error", err)
@@ -245,6 +268,7 @@ func Run(ctx context.Context) error {
 	spawn("effect.runner", func() { effectRunner.Run(ctx) })
 
 	sceneRunner := scene.NewRunner(bus, sqlStore, targetCommander, targetCommander, memStore, spatialResolver, effectRunner, outputOwners)
+	sceneRunner.ConfirmPlayback = mgr.confirmPlayback
 	sceneRunner.SetAudit(sqlStore)
 	if err := sceneRunner.Hydrate(ctx); err != nil {
 		serveLogger.Warn("scene runner hydrate failed", "error", err)
@@ -305,6 +329,7 @@ func Run(ctx context.Context) error {
 		return fmt.Errorf("create device image cache: %w", err)
 	}
 	defer deviceImageCache.Close()
+	mgr.images = deviceImageCache
 	zigbeeDocumentationCache := zigbeedocs.NewCache(filepath.Join(cfg.DataDir, "zigbee-device-docs"))
 	if err := zigbeeDocumentationCache.Init(); err != nil {
 		return fmt.Errorf("create Zigbee device documentation cache: %w", err)
@@ -336,6 +361,7 @@ func Run(ctx context.Context) error {
 		DreameIntegration:   mgr,
 		Cleaning:            cleaningService,
 		Integrations:        mgr,
+		InventoryStore:      sqlStore,
 		EffectRunner:        effectRunner,
 		SceneRunner:         sceneRunner,
 		OutputStatus:        outputController,
@@ -635,6 +661,8 @@ func seedInitialUser(ctx context.Context, cfg config.Config, s *store.DB) error 
 }
 
 type adapterManager struct {
+	lifx               *lifx.Adapter
+	images             *deviceimage.Cache
 	ctx                context.Context
 	dreame             *dreame.Adapter
 	mu                 sync.Mutex
@@ -749,6 +777,7 @@ func (m *adapterManager) Zigbee2MQTTEnabled() bool {
 func (m *adapterManager) Stop() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.stopLifxLocked()
 	m.stopScanCronLocked()
 	if m.adapter != nil {
 		if m.output != nil {
@@ -815,6 +844,7 @@ func (m *adapterManager) ReconnectZigbee2MQTT(ctx context.Context) error {
 	}
 
 	adapter := zigbee.NewZigbeeAdapter(client, m.bus, m.memStore, m.memStore)
+	adapter.Admit = m.store.Discover
 	if m.output != nil {
 		adapter.SetOutputObserver(m.output)
 	}
@@ -921,6 +951,7 @@ func (m *adapterManager) ReconnectTuya(ctx context.Context) error {
 		return err
 	}
 	adapter := tuya.NewAdapter(client, m.bus, m.memStore, m.store)
+	adapter.Admit = m.store.Discover
 	if m.output != nil {
 		adapter.SetOutputObserver(m.output)
 	}
@@ -980,23 +1011,12 @@ func (m *adapterManager) SyncTuya(ctx context.Context) ([]device.Device, error) 
 	if err != nil {
 		return nil, err
 	}
-	return tuya.NewAdapter(client, m.bus, m.memStore, m.store).Sync(ctx)
+	adapter = tuya.NewAdapter(client, m.bus, m.memStore, m.store)
+	adapter.Admit = m.store.Discover
+	return adapter.Sync(ctx)
 }
 
-// DeleteIntegration removes a provider's configuration and stops its adapter,
-// returning the number of devices removed alongside it.
-//
-// Zigbee2MQTT keeps its device rows. Device ids are IEEE addresses, so
-// reconfiguring the integration recovers every device onto its original row with
-// its name, icon, roles, room and scene references intact; deleting them would
-// instead orphan those references. Tuya purges, because its cloud ids are
-// re-derived on every sync.
-func (m *adapterManager) DeleteIntegration(ctx context.Context, provider string) (int, error) {
-	source := device.Source(provider)
-	if source != device.SourceZigbee2MQTT && source != device.SourceTuya && source != device.SourceDreame {
-		return 0, fmt.Errorf("unknown integration %q", provider)
-	}
-	m.mu.Lock()
+func (m *adapterManager) stopProviderLocked(source device.Source) {
 	switch source {
 	case device.SourceZigbee2MQTT:
 		if m.adapter != nil {
@@ -1024,27 +1044,11 @@ func (m *adapterManager) DeleteIntegration(ctx context.Context, provider string)
 			m.tuya.Stop()
 			m.tuya = nil
 		}
-	}
-	removed, err := m.store.DeleteProviderConfiguration(ctx, source)
-	m.mu.Unlock()
-	if err != nil {
-		var restoreErr error
-		if source == device.SourceZigbee2MQTT {
-			restoreErr = m.ReconnectZigbee2MQTT(context.WithoutCancel(ctx))
-		} else if source == device.SourceDreame {
-			restoreErr = m.ReconnectDreame(context.WithoutCancel(ctx))
-		} else {
-			restoreErr = m.ReconnectTuya(context.WithoutCancel(ctx))
-		}
-		return 0, errors.Join(err, restoreErr)
-	}
-	for _, dev := range removed {
-		m.memStore.Remove(dev.ID)
-		m.bus.Publish(eventbus.Event{Type: eventbus.EventDeviceRemoved, DeviceID: string(dev.ID), Timestamp: time.Now()})
-	}
-	return len(removed), nil
-}
 
+	case device.SourceLIFX:
+		m.stopLifxLocked()
+	}
+}
 func (m *adapterManager) TuyaConnected() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -1057,6 +1061,9 @@ func (m *adapterManager) TuyaConnected() bool {
 type zigbeeTerminator struct{}
 
 func (zigbeeTerminator) TerminatorFor(dev device.Device) string {
+	if dev.Source == device.SourceLIFX {
+		return "OFF"
+	}
 	return zigbee.TerminatorFor(dev)
 }
 
@@ -1114,6 +1121,9 @@ func persistDeviceRegistryEvent(ctx context.Context, evt eventbus.Event, s *stor
 		}
 	case eventbus.EventDeviceRemoved:
 		var err error
+		if evt.Payload == device.PermanentRemoval {
+			return nil
+		}
 		d, err = s.GetDevice(ctx, device.DeviceID(evt.DeviceID))
 		if err != nil {
 			return err
@@ -1169,6 +1179,7 @@ func (m *adapterManager) ReconnectDreame(ctx context.Context) error {
 		return err
 	}
 	adapter := dreame.NewAdapter(session, m.bus, m.memStore, m.store)
+	adapter.Admit = m.store.Discover
 	if m.output != nil {
 		adapter.SetOutputObserver(m.output)
 	}

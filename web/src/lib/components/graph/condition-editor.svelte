@@ -13,7 +13,8 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import HiveChip from "$lib/components/hive-chip.svelte";
   import HiveSelectAutocomplete from "$lib/components/hive-select-autocomplete.svelte";
-  import NodeTypeSelect from "./node-type-select.svelte";
+  import { getGraphEditorContext } from "./node-data";
+  import HiveOptionSelect from "../hive-option-select.svelte";
   import DeviceOptionRow from "./device-option-row.svelte";
   import CapabilityOptionRow from "./capability-option-row.svelte";
   import { conditionOptions } from "./automation-node-options";
@@ -211,13 +212,18 @@
     );
   });
 
-  const validationError = $derived(validateConditionConfig(data.config));
+  const editor = getGraphEditorContext();
+  const validationError = $derived(
+    editor.deferValidation(id) ? null : validateConditionConfig(data.config),
+  );
   const INVALID_CLS = "border-destructive ring-2 ring-destructive/40";
 </script>
 
 <fieldset disabled={data.readOnly} class="min-w-0 space-y-2 border-0 p-0">
   {#if data.config.mode !== "macro"}
-    <NodeTypeSelect
+    <HiveOptionSelect
+      onemptyblur={() => editor.showValidation(id)}
+      size="sm"
       value={data.config.mode}
       placeholder={m.automation_node_select_condition({}, messageOptions)}
       options={modes}

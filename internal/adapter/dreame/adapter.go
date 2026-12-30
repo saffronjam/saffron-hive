@@ -29,6 +29,7 @@ type adapterStore interface {
 
 // Adapter maps Dreamehome reports to Hive devices and cleaning snapshots.
 type Adapter struct {
+	Admit       device.AdmitFunc
 	session     *Session
 	bus         eventbus.EventBus
 	state       device.StateStore
@@ -131,6 +132,15 @@ func (a *Adapter) Sync(ctx context.Context) ([]device.Device, error) {
 		}
 		capabilities = append(capabilities, configurationCapabilities(info.Model)...)
 		d := device.Device{ID: id, Source: device.SourceDreame, Type: device.Vacuum, FriendlyName: name, Capabilities: capabilities, Available: info.Online}
+		if a.Admit != nil {
+			admitted, e := a.Admit(ctx, d, info.Model)
+			if e != nil {
+				return nil, e
+			}
+			if !admitted {
+				continue
+			}
+		}
 		if err := a.store.RegisterDreameDevice(ctx, d, store.DreameDevice{DeviceID: id, AccountID: account, ExternalID: info.ID, Model: info.Model, Shard: info.Shard}); err != nil {
 			return nil, err
 		}

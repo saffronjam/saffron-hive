@@ -62,6 +62,7 @@
     flowNodes = automationNodesToFlowNodes(auto.nodes, auto.edges, editMode, activatedNodes);
     flowEdges = automationEdgesToFlowEdges(auto.edges);
     jsonString = codeText();
+    jsonError = null;
     history.stack = [];
     history.cursor = -1;
     takeSnapshot();
@@ -407,6 +408,7 @@
   $effect(() => {
     pageHeader.actions = [
       {
+        editAction: true,
         label: m.common_cancel({}, messageOptions),
         icon: X,
         variant: "outline" as const,
@@ -422,10 +424,12 @@
           saving ||
           externalConflict ||
           !isDirty ||
-          (automationEnabled && hasValidationErrors),
+          !!jsonError ||
+          (automationEnabled && hasValidationErrors && !draftNodeId),
         hideLabelOnMobile: true,
       },
       {
+        editAction: true,
         label: m.common_delete({}, messageOptions),
         icon: Trash2,
         variant: "destructive" as const,
@@ -479,12 +483,17 @@
 
   /** The node open in the edit panel, or null when the panel is closed. */
   let activeNodeId = $state<string | null>(null);
+  let draftNodeId = $state<string | null>(null);
   const connectionErrors = $derived(graphConnectionErrors(flowNodes, flowEdges));
   setGraphEditorContext({
     lookups: () => summaryLookups,
     isActive: (id) => activeNodeId === id,
     activate: activateNode,
-    connectionError: (id) => connectionErrors.get(id),
+    deferValidation: (id) => draftNodeId === id,
+    showValidation: (id) => {
+      if (id === draftNodeId) draftNodeId = null;
+    },
+    connectionError: (id) => (draftNodeId === id ? undefined : connectionErrors.get(id)),
   });
   const activeNode = $derived(
     activeNodeId ? (flowNodes.find((node) => node.id === activeNodeId) ?? null) : null,
@@ -608,10 +617,29 @@
   // initial load and after each successful save. isDirty compares against this
   // so undo/redo back to the saved baseline cleanly turns Save off.
   let savedCursor = $state(0);
-  const isDirty = $derived(history.cursor !== savedCursor);
+  const isDirty = $derived(history.cursor !== savedCursor || !!jsonError);
 
+  const emptyGraph = $derived(flowNodes.length === 0 && flowEdges.length === 0);
+  const hasTrigger = $derived(flowNodes.some((node) => node.type === "trigger"));
+  const validationMessages = $derived.by(() => {
+    const messages = new Set<string>();
+    for (const issue of savedIssues) {
+      if (issue.severity !== "error") continue;
+      if (issue.code === "INVALID_GRAPH" && !hasTrigger) continue;
+      const message =
+        issue.code === "INVALID_REFERENCE"
+          ? m.automation_review_reference({}, messageOptions)
+          : issue.code === "INVALID_DEFINITIONS"
+            ? m.automation_review_definitions({}, messageOptions)
+            : issue.code === "INVALID_NODE_CONFIG"
+              ? m.automation_review_node({}, messageOptions)
+              : m.automation_review_graph({}, messageOptions);
+      messages.add(issue.nodeId ? issue.nodeId + " · " + message : message);
+    }
+    return [...messages];
+  });
   const hasValidationErrors = $derived.by(() => {
-    if (connectionErrors.size > 0) return true;
+    if (!hasTrigger || jsonError || connectionErrors.size > 0) return true;
     for (const n of flowNodes) {
       const nodeType = n.type ?? "";
       const config = (n.data as Record<string, unknown>).config;
@@ -916,6 +944,7 @@
   }
 
   function activateNode(nodeId: string) {
+    if (nodeId !== activeNodeId) draftNodeId = null;
     activeNodeId = nodeId;
     queueMicrotask(() =>
       flowApi?.panToNode(nodeId, { rightInset: isMobile.current ? 0 : PANEL_WIDTH }),
@@ -923,11 +952,12 @@
   }
 
   function deactivateNode() {
+    draftNodeId = null;
     activeNodeId = null;
   }
 
   $effect(() => {
-    if (activeNodeId && !flowNodes.some((node) => node.id === activeNodeId)) activeNodeId = null;
+    if (activeNodeId && !flowNodes.some((node) => node.id === activeNodeId)) deactivateNode();
   });
 
   const EDGE_STYLE_IDLE = "stroke: var(--color-muted-foreground); stroke-width: 1px; opacity: 0.5;";
@@ -1187,13 +1217,16 @@
     return formatDocument(printAutomation(currentWire(), languageNames()));
   }
 
-  /** Compiles Code view text, reporting the first problem as the banner text. */
   function compileCode(text: string) {
     let doc: unknown;
     try {
       doc = JSON.parse(text);
-    } catch (e) {
-      return { automation: null, diagnostics: [], syntax: (e as SyntaxError).message };
+    } catch {
+      return {
+        automation: null,
+        diagnostics: [],
+        syntax: m.automation_code_check_json({}, messageOptions),
+      };
     }
     return { ...parseAutomation(doc, languageNames()), syntax: null };
   }
@@ -1312,6 +1345,7 @@
     }
     takeSnapshot();
     activateNode(tempId);
+    draftNodeId = tempId;
     return tempId;
   }
 
@@ -1876,8 +1910,9 @@
   }
 
   async function handleSave() {
-    if (!client) return;
-    if (saving || externalConflict) return;
+    draftNodeId = null;
+    if (!client || (automationEnabled && hasValidationErrors)) return;
+    if (saving || externalConflict || jsonError) return;
     saving = true;
 
     const result = await client
@@ -2092,19 +2127,23 @@
 <UnsavedGuard dirty={isDirty} />
 {#if externalConflict}
   <ExternalChangeBanner
+    class="mb-4"
     onreload={() => {
       void refreshExternalGraph(true);
     }}
   />
 {/if}
 
-<div class="flex h-[calc(100vh-6rem)] flex-col">
-  {#if !isDirty}
-    {#each savedIssues.filter((issue) => issue.severity === "error") as issue}
-      <FieldError message={issue.nodeId ? `${issue.nodeId}: ${issue.message}` : issue.message} />
-    {/each}
-  {/if}
+{#snippet triggerPrompt()}
+  <div class="flex flex-wrap items-center gap-3 text-sm">
+    <span class="text-muted-foreground">{m.automation_trigger_prompt({}, messageOptions)}</span>
+    <Button size="sm" variant="outline" onclick={() => addNode("trigger")}>
+      <Plus />{m.automation_add_trigger({}, messageOptions)}
+    </Button>
+  </div>
+{/snippet}
 
+<div class="flex h-[calc(100vh-6rem)] flex-col">
   <div class="flex flex-wrap items-center gap-2 pb-3">
     {#if loading}
       <div class="h-8 w-48 animate-pulse rounded-md bg-muted"></div>
@@ -2184,6 +2223,14 @@
       <div class="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary"></div>
     </div>
   {:else if viewMode === "visual"}
+    {#if editMode && !hasTrigger && !emptyGraph}
+      {@render triggerPrompt()}
+    {/if}
+    {#if !isDirty && !emptyGraph}
+      {#each validationMessages as message}
+        <FieldError {message} />
+      {/each}
+    {/if}
     <div class="relative mt-2 flex-1 overflow-hidden rounded-lg shadow-card">
       <div class="dark absolute inset-0 bg-background">
         <div
@@ -2223,6 +2270,13 @@
           </svg>
         {/if}
       </div>
+      {#if editMode && emptyGraph}
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+          <div class="pointer-events-auto rounded-lg bg-card px-4 py-3 shadow-card">
+            {@render triggerPrompt()}
+          </div>
+        </div>
+      {/if}
       {#if activeNode}
         <AutomationNodePanel
           node={activeNode}
@@ -2542,22 +2596,24 @@
       </DropdownMenuContent>
     </DropdownMenu>
   {:else}
-    <div class="relative flex-1 pt-2" in:fly={{ y: -4, duration: 150 }}>
-      <JsonEditor
-        bind:value={jsonString}
-        bind:error={jsonError}
-        readonly={!editMode}
-        onchange={handleJsonChange}
-        extensions={codeExtensions}
+    <div class="flex min-h-0 flex-1 flex-col pt-2" in:fly={{ y: -4, duration: 150 }}>
+      <div class="min-h-0 flex-1">
+        <JsonEditor
+          bind:value={jsonString}
+          bind:error={jsonError}
+          readonly={!editMode}
+          onchange={handleJsonChange}
+          extensions={codeExtensions}
+        />
+      </div>
+      <FieldError
+        message={jsonError ??
+          (!hasTrigger
+            ? m.automation_code_needs_trigger({}, messageOptions)
+            : !isDirty
+              ? validationMessages[0]
+              : null)}
       />
-      {#if jsonError}
-        <div
-          class="absolute bottom-3 left-3 right-3 flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs text-destructive backdrop-blur-sm"
-        >
-          <span class="font-medium">{m.automation_editor_invalid_config({}, messageOptions)}</span>
-          <span class="font-mono">{jsonError}</span>
-        </div>
-      {/if}
     </div>
   {/if}
 

@@ -21,6 +21,58 @@ afterEach(async () => {
 });
 
 describe("HiveSelectAutocomplete", () => {
+  it("opens without a highlight and starts keyboard navigation at either end", () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    const onchange = vi.fn();
+    instance = mount(HiveSelectAutocomplete, {
+      target: host,
+      props: {
+        items: ["One", "Two", "Three"],
+        value: "Two",
+        getValue: itemText,
+        getLabel: itemText,
+        onchange,
+      },
+    });
+    flushSync();
+    const input = host.querySelector("input")!;
+    const active = () =>
+      document.querySelector("[role=option][aria-selected=true]")?.textContent?.trim();
+    function press(key: string) {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      flushSync();
+    }
+    input.focus();
+    flushSync();
+    expect(active()).toBeUndefined();
+    press("Enter");
+    expect(onchange).not.toHaveBeenCalled();
+    press("ArrowDown");
+    expect(active()).toBe("One");
+    press("ArrowUp");
+    expect(active()).toBe("Three");
+    press("Escape");
+    input.focus();
+    flushSync();
+    expect(active()).toBeUndefined();
+    press("ArrowUp");
+    expect(active()).toBe("Three");
+    press("Enter");
+    expect(onchange).toHaveBeenCalledWith("Three");
+
+    input.focus();
+    flushSync();
+    input.value = "Tw";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    expect(active()).toBe("Two");
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    expect(active()).toBeUndefined();
+  });
+
   it("does not activate on a secondary-button press", () => {
     host = document.createElement("div");
     document.body.appendChild(host);

@@ -14,6 +14,7 @@
     items?: O[];
     getKey?: (o: O) => string;
     getLabel?: (o: O) => string;
+    labelledBy?: string;
     placeholder?: string;
     disabled?: boolean;
     inputRef?: HTMLInputElement | null;
@@ -37,6 +38,7 @@
     items = [],
     getKey,
     getLabel,
+    labelledBy,
     placeholder = "",
     disabled = false,
     inputRef = $bindable(null),
@@ -53,7 +55,7 @@
     onblur: onblurProp,
   }: Props<O> = $props();
 
-  let suggestionIdx = $state(0);
+  let listbox = $state<HTMLUListElement>();
 
   const chipKeywords = $derived(chipConfigs.map((c) => c.keyword));
 
@@ -93,15 +95,16 @@
 
   const valueSuggestions = $derived<ChipOption[]>(liveChip ? liveChip.options(liveValue) : []);
 
-  const hasSuggestions = $derived(
-    (suggestionMode === "keyword" && keywordSuggestions.length > 0) ||
-      (suggestionMode === "value" && valueSuggestions.length > 0) ||
-      (suggestionMode === "item" && items.length > 0 && !!getKey && !!getLabel),
+  const suggestionCount = $derived(
+    suggestionMode === "keyword"
+      ? keywordSuggestions.length
+      : suggestionMode === "value"
+        ? valueSuggestions.length
+        : suggestionMode === "item" && getKey && getLabel
+          ? items.length
+          : 0,
   );
-
-  $effect(() => {
-    suggestionIdx = 0;
-  });
+  let suggestionIdx = $derived(open && liveText ? 0 : -1);
 
   $effect(() => {
     if (disabled) open = false;
@@ -133,14 +136,8 @@
       { text: "" },
     ];
     tokens = next;
-    suggestionIdx = 0;
     onchipcommit?.(next);
     tick().then(() => inputRef?.focus());
-  }
-
-  function pickItem(o: O) {
-    onpick?.(o);
-    suggestionIdx = 0;
   }
 
   function commitFreeText() {
@@ -173,12 +170,9 @@
     tick().then(() => inputRef?.focus());
   }
 
-  function onInput(e: Event) {
-    const input = e.currentTarget as HTMLInputElement;
-    const newText = liveChip ? `${liveChip.keyword}:${input.value}` : input.value;
-    setLive(newText);
+  function onInput(value: string) {
+    setLive(liveChip ? liveChip.keyword + ":" + value : value);
     open = true;
-    suggestionIdx = 0;
   }
 
   function onFocus() {
@@ -244,19 +238,12 @@
 
     if (e.key === "Enter") {
       e.preventDefault();
-      if (open) {
-        if (suggestionMode === "keyword" && keywordSuggestions.length > 0) {
-          pickKeyword(keywordSuggestions[suggestionIdx] ?? keywordSuggestions[0]);
-          return;
-        }
-        if (suggestionMode === "value" && valueSuggestions.length > 0) {
-          pickValue(valueSuggestions[suggestionIdx] ?? valueSuggestions[0]);
-          return;
-        }
-        if (suggestionMode === "item" && items.length > 0) {
-          pickItem(items[suggestionIdx] ?? items[0]);
-          return;
-        }
+      if (open && suggestionCount > 0) {
+        if (suggestionIdx < 0 || suggestionIdx >= suggestionCount) return;
+        if (suggestionMode === "keyword") pickKeyword(keywordSuggestions[suggestionIdx]);
+        else if (suggestionMode === "value") pickValue(valueSuggestions[suggestionIdx]);
+        else onpick?.(items[suggestionIdx]);
+        return;
       }
       if (liveText !== "") {
         commitFreeText();
@@ -264,58 +251,20 @@
       return;
     }
 
-    if (e.key === "Tab" && open) {
-      const len =
-        suggestionMode === "item"
-          ? items.length
-          : suggestionMode === "keyword"
-            ? keywordSuggestions.length
-            : suggestionMode === "value"
-              ? valueSuggestions.length
-              : 0;
-      if (len > 0) {
-        e.preventDefault();
-        if (e.shiftKey) {
-          suggestionIdx = (suggestionIdx - 1 + len) % len;
-        } else {
-          suggestionIdx = (suggestionIdx + 1) % len;
-        }
-      }
-      return;
-    }
-
-    if (e.key === "ArrowDown") {
-      const len =
-        suggestionMode === "item"
-          ? items.length
-          : suggestionMode === "keyword"
-            ? keywordSuggestions.length
-            : suggestionMode === "value"
-              ? valueSuggestions.length
-              : 0;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp" || (e.key === "Tab" && open)) {
+      if (!suggestionCount) return;
       e.preventDefault();
-      if (open && len > 0) {
-        suggestionIdx = (suggestionIdx + 1) % len;
-      } else if (len > 0) {
-        open = true;
-        suggestionIdx = 0;
+      const reverse = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey);
+      const current = open ? suggestionIdx : -1;
+      open = true;
+      if (current < 0 || current >= suggestionCount) {
+        suggestionIdx = reverse ? suggestionCount - 1 : 0;
+      } else {
+        suggestionIdx = (current + (reverse ? -1 : 1) + suggestionCount) % suggestionCount;
       }
-      return;
-    }
-
-    if (e.key === "ArrowUp") {
-      const len =
-        suggestionMode === "item"
-          ? items.length
-          : suggestionMode === "keyword"
-            ? keywordSuggestions.length
-            : suggestionMode === "value"
-              ? valueSuggestions.length
-              : 0;
-      if (open && len > 0) {
-        e.preventDefault();
-        suggestionIdx = (suggestionIdx - 1 + len) % len;
-      }
+      void tick().then(() =>
+        listbox?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" }),
+      );
       return;
     }
 
@@ -361,7 +310,6 @@
                 badgeVariants({ variant: cfg.variant ?? "secondary" }),
                 "min-w-0 max-w-full justify-start",
               )}
-              title={`${cfg.label}: ${shown}`}
             >
               <span class="truncate">{cfg.label}: {shown}</span>
             </span>
@@ -382,9 +330,10 @@
             <span class="mr-1">{liveChip.label}:</span>
           {/if}
           <input
+            aria-labelledby={labelledBy}
             type="text"
             bind:this={inputRef}
-            value={liveChip ? liveValue : liveText}
+            bind:value={() => liveValue, onInput}
             placeholder={liveChip ? "" : placeholder}
             {disabled}
             size={liveChip ? Math.max(liveValue.length + 1, 3) : size}
@@ -397,7 +346,6 @@
             spellcheck="false"
             autocorrect="off"
             autocapitalize="off"
-            oninput={onInput}
             onfocus={onFocus}
             onblur={onBlur}
             onkeydown={onKeydown}
@@ -410,7 +358,7 @@
       </div>
     {/snippet}
   </PopoverTrigger>
-  {#if open && hasSuggestions}
+  {#if open && suggestionCount > 0}
     <PopoverContent
       class={cn(
         "min-w-(--bits-popover-anchor-width) max-w-md max-h-64 overflow-auto p-0 ring-0 shadow-card",
@@ -423,7 +371,7 @@
       onCloseAutoFocus={(e) => e.preventDefault()}
       onInteractOutside={handleInteractOutside}
     >
-      <ul role="listbox" class="py-1">
+      <ul bind:this={listbox} role="listbox" class="py-1">
         {#if suggestionMode === "keyword"}
           <li
             class="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground"
@@ -438,13 +386,13 @@
                 "border-l-2 px-3 py-1.5 text-sm transition-colors",
                 i === suggestionIdx
                   ? "border-l-primary bg-primary/10 text-foreground"
-                  : "border-l-transparent text-foreground hover:bg-muted",
+                  : "border-l-transparent text-foreground",
               )}
               onmousedown={(e) => {
                 e.preventDefault();
                 pickKeyword(opt);
               }}
-              onmouseenter={() => (suggestionIdx = i)}
+              onpointermove={() => (suggestionIdx = i)}
             >
               {opt.label}
             </li>
@@ -458,13 +406,13 @@
                 "border-l-2 px-3 py-1.5 text-sm transition-colors",
                 i === suggestionIdx
                   ? "border-primary bg-primary/10 text-foreground"
-                  : "border-transparent text-foreground hover:bg-muted",
+                  : "border-transparent text-foreground",
               )}
               onmousedown={(e) => {
                 e.preventDefault();
                 pickValue(opt);
               }}
-              onmouseenter={() => (suggestionIdx = i)}
+              onpointermove={() => (suggestionIdx = i)}
             >
               {opt.label}
             </li>
@@ -479,13 +427,13 @@
                 separatedItems && "border-b border-b-border py-2 last:border-b-0",
                 i === suggestionIdx
                   ? "border-l-primary bg-primary/10 text-foreground"
-                  : "border-l-transparent text-foreground hover:bg-muted",
+                  : "border-l-transparent text-foreground",
               )}
               onmousedown={(e) => {
                 e.preventDefault();
-                pickItem(o);
+                onpick?.(o);
               }}
-              onmouseenter={() => (suggestionIdx = i)}
+              onpointermove={() => (suggestionIdx = i)}
             >
               {#if item}
                 {@render item(o, { active: i === suggestionIdx })}

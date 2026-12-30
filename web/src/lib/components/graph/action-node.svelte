@@ -25,7 +25,7 @@
   icon={Play}
   title={m.automation_node_action({}, locale.messageOptions())}
   summary={connectionError ?? summary.text}
-  invalid={!!connectionError || summary.invalid}
+  invalid={!!connectionError || (!editor.deferValidation(id) && summary.invalid)}
   activated={data.activated}
   active={editor.isActive(id)}
   align="left"

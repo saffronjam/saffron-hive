@@ -1,10 +1,6 @@
-export interface AutomationNodeOption<T extends string = string> {
-  value: T;
-  label: string;
-  description: string;
-}
+import type { DescribedOption } from "../hive-option-select.svelte";
 
-export function triggerOptions(): readonly AutomationNodeOption[] {
+export function triggerOptions(): readonly DescribedOption[] {
   const options = locale.messageOptions();
   return [
     {
@@ -32,10 +28,10 @@ export function triggerOptions(): readonly AutomationNodeOption[] {
       label: m.automation_trigger_schedule({}, options),
       description: m.automation_trigger_schedule_description({}, options),
     },
-  ] as const satisfies readonly AutomationNodeOption[];
+  ] as const satisfies readonly DescribedOption[];
 }
 
-export function conditionOptions(): readonly AutomationNodeOption[] {
+export function conditionOptions(): readonly DescribedOption[] {
   const options = locale.messageOptions();
   return [
     {
@@ -53,10 +49,10 @@ export function conditionOptions(): readonly AutomationNodeOption[] {
       label: m.automation_condition_device_state({}, options),
       description: m.automation_condition_device_state_description({}, options),
     },
-  ] as const satisfies readonly AutomationNodeOption[];
+  ] as const satisfies readonly DescribedOption[];
 }
 
-export function actionOptions(): readonly AutomationNodeOption[] {
+export function actionOptions(): readonly DescribedOption[] {
   const options = locale.messageOptions();
   return [
     { value: "start_cleaning", label: m.cleaning_start({}, options), description: "" },
@@ -106,7 +102,7 @@ export function actionOptions(): readonly AutomationNodeOption[] {
       label: m.automation_action_clear_alarm({}, options),
       description: m.automation_action_clear_alarm_description({}, options),
     },
-  ] as const satisfies readonly AutomationNodeOption[];
+  ] as const satisfies readonly DescribedOption[];
 }
 import { m } from "$lib/i18n/messages";
 import { locale } from "$lib/i18n/locale.svelte";

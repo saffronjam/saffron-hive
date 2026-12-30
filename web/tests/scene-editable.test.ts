@@ -209,7 +209,7 @@ describe("typed scene editing", () => {
       type: "light",
       roles: {},
       disabled: false,
-      deleted: false,
+      detached: false,
       capabilities: [{ name: "color", canSet: true }],
     } as never;
     const plug = {
@@ -217,7 +217,7 @@ describe("typed scene editing", () => {
       type: "plug",
       roles: {},
       disabled: false,
-      deleted: false,
+      detached: false,
       capabilities: [{ name: "on_off", canSet: true }],
     } as never;
     const disabledPlug = {
@@ -225,7 +225,7 @@ describe("typed scene editing", () => {
       type: "plug",
       roles: {},
       disabled: true,
-      deleted: false,
+      detached: false,
       capabilities: [{ name: "on_off", canSet: true }],
     } as never;
     const room = {

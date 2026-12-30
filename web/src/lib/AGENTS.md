@@ -10,7 +10,7 @@ Shared TypeScript modules — domain logic, mutation helpers, reactivity primiti
 - `memberships.ts` — reverse-index helpers (`chipsByDevice`, `membershipRowsForDevice`).
 - `target-tree.ts` — tree-structured target views.
 - `list-helpers.ts` — list/array shape helpers (e.g. `groupMemberBreakdown`).
-- `integrations.ts` — `integrationMeta(provider)` returns the icon, one-line description and delete semantics (`keepsDevices`) for an integration provider id, with a `PlugZap` fallback for unknown providers. Use it anywhere a provider is rendered — the integrations list, the add dialog, and each detail page.
+- `integrations.ts` — `integrationMeta(provider)` returns the icon, one-line description and deletion message for an integration provider id, with a `PlugZap` fallback for unknown providers. Use it anywhere a provider is rendered — the integrations list, the add dialog, and each detail page.
 - `entity-cache.ts` — `loadSnapshot` / `saveSnapshot` / `clearSnapshot` / `clearAllSnapshots` over a `Storage`, keyed `hive:cache:<name>` and stamped with a schema version. Pure, so it is unit-testable; reads are synchronous so a store can paint before the first frame. Every path degrades to empty rather than throwing.
 - `session.ts` — `sessionTeardown()` ends an authenticated session: stops and clears every store, drops the disk snapshots, clears `me` and the token. Call it from every logout path, including the involuntary 401s in `graphql/client.ts`.
 - `prefetch-detail.ts` — `prefetchDetail(client, kind, id)` warms a scene / automation / effect editor's query on card hover.

@@ -99,7 +99,7 @@ describe("TargetSelectorField", () => {
         name: "Colour lamp",
         type: "light",
         disabled: false,
-        deleted: false,
+        detached: false,
         roles: {},
         capabilities: [
           {

@@ -15,7 +15,7 @@ export interface MaintenanceDevice {
   type: string;
   available: boolean;
   disabled: boolean;
-  deleted: boolean;
+  detached: boolean;
   roles: { contact?: ContactRole | null };
 }
 
@@ -50,7 +50,7 @@ const MAINTENANCE_QUERY = graphql(`
         type
         available
         disabled
-        deleted
+        detached
         roles {
           contact
         }
@@ -102,7 +102,7 @@ export function createMaintenanceStore() {
       .toPromise();
     if (!started || activeGeneration !== generation || !result.data?.maintenanceTasks) return;
     items = (result.data.maintenanceTasks as MaintenanceTask[]).filter(
-      (task) => !task.device?.deleted,
+      (task) => !task.device?.detached,
     );
     hydrated = true;
     save();

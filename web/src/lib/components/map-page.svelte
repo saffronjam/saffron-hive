@@ -70,8 +70,10 @@
   } from "$lib/components/floorplan/room-panel.svelte";
   import DetachedRoomsCard from "$lib/components/floorplan/detached-rooms-card.svelte";
   import RoomDrawer from "$lib/components/room-drawer.svelte";
+  import PathEditor from "./floorplan/path-editor.svelte";
+  let strip = $state<Extract<PlacementView, { kind: "device" }>>();
   import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
-  import PlanPointMenu from "$lib/components/floorplan/plan-point-menu.svelte";
+  import PointMenu from "$lib/components/point-menu.svelte";
   import type {
     GlowGroup,
     GlowView,
@@ -613,7 +615,7 @@
       if (p.memberType === "device") {
         if (boundDoorDeviceIds.has(p.memberId)) return [];
         const device = (editMode ? deviceById : liveDeviceById).get(p.memberId);
-        return device ? [{ kind: "device", device, x: p.x, y: p.y }] : [];
+        return device ? [{ kind: "device", device, path: p.path, x: p.x, y: p.y }] : [];
       }
       const group = hiveGroups.find((g) => g.id === p.memberId);
       if (!group) return [];
@@ -2304,6 +2306,7 @@
     pageHeader.actions = editMode
       ? [
           {
+            editAction: true,
             label: m.common_cancel(),
             icon: X,
             variant: "outline" as const,
@@ -2457,6 +2460,7 @@
   onpointerup={externalDrag ? endExternalDrag : undefined}
 />
 {#if refreshGuard.conflict}<ExternalChangeBanner
+    class="mb-4"
     onreload={() => {
       void refreshGuard.refresh(true);
     }}
@@ -2833,12 +2837,34 @@
   </div>
 {/if}
 
-<PlanPointMenu bind:open={markerMenuOpen} at={markerMenu} onclose={() => (markerMenu = null)}>
+{#if strip}
+  <PathEditor
+    path={strip.path}
+    count={strip.device.capabilities.find((c) => c.name === "multizone")?.valueMax ?? 1}
+    oncancel={() => (strip = undefined)}
+    onsave={(path) => {
+      placements = placements.map((p) =>
+        p.memberType === "device" && p.memberId === strip?.device.id ? { ...p, path } : p,
+      );
+      takeSnapshot();
+      strip = undefined;
+    }}
+  />
+{/if}
+<PointMenu bind:open={markerMenuOpen} at={markerMenu} onclose={() => (markerMenu = null)}>
   {#if markerMenu}
     <DropdownMenuItem onclick={menuOpenPlacementPage}>
       <ExternalLink class="size-3.5" />
       {markerMenu.placement.kind === "device" ? m.map_go_to_device() : m.map_go_to_group()}
     </DropdownMenuItem>
+    {#if editMode && markerMenu.placement.kind === "device" && markerMenu.placement.device.capabilities.some((c) => c.name === "multizone")}
+      <DropdownMenuItem
+        onclick={() => {
+          if (markerMenu?.placement.kind === "device") strip = markerMenu.placement;
+          markerMenuOpen = false;
+        }}>{m.pattern_path()}</DropdownMenuItem
+      >
+    {/if}
     {#if editMode && markerMenu.placement.kind === "device" && needsDisplayColor(markerMenu.placement.device)}
       <DropdownMenuItem onclick={menuSetDisplayColor}>
         <Palette class="size-3.5" />
@@ -2853,9 +2879,9 @@
       {m.map_remove_from_map()}
     </DropdownMenuItem>
   {/if}
-</PlanPointMenu>
+</PointMenu>
 
-<PlanPointMenu
+<PointMenu
   bind:open={doorSensorMenuOpen}
   at={doorSensorMenu}
   onclose={() => (doorSensorMenu = null)}
@@ -2877,9 +2903,9 @@
     <Unlink class="size-3.5" />
     {m.map_detach_sensor()}
   </DropdownMenuItem>
-</PlanPointMenu>
+</PointMenu>
 
-<PlanPointMenu bind:open={openingMenuOpen} at={openingMenu} onclose={() => (openingMenu = null)}>
+<PointMenu bind:open={openingMenuOpen} at={openingMenu} onclose={() => (openingMenu = null)}>
   {#each openingKinds() as k (k.id)}
     <DropdownMenuItem
       disabled={openingMenuKind === k.id || (openingMenuBinding !== null && k.id !== "door")}
@@ -2899,9 +2925,9 @@
       {m.map_detach_sensor_first()}
     </div>
   {/if}
-</PlanPointMenu>
+</PointMenu>
 
-<PlanPointMenu bind:open={faceMenuOpen} at={faceMenu}>
+<PointMenu bind:open={faceMenuOpen} at={faceMenu}>
   <DropdownMenuItem onclick={menuToggleLock}>
     {#if faceMenu?.unlocked}
       <Lock class="size-3.5" />
@@ -2946,7 +2972,7 @@
       {formatMeters(menuRoomSize.width)} × {formatMeters(menuRoomSize.height)}
     </div>
   {/if}
-</PlanPointMenu>
+</PointMenu>
 
 <ConfirmDialog
   bind:open={conflictOpen}
@@ -3017,11 +3043,7 @@
   ondragout={(item, e) => startRoomDrag("hive-room", item.id, item.name, e)}
 />
 
-<PlanPointMenu
-  bind:open={furnitureMenuOpen}
-  at={furnitureMenu}
-  onclose={() => (furnitureMenu = null)}
->
+<PointMenu bind:open={furnitureMenuOpen} at={furnitureMenu} onclose={() => (furnitureMenu = null)}>
   {#if furnitureMenu}
     {@const piece = furnitureMenu.piece}
     {@const blockedBy = occludedLightNames(piece)}
@@ -3063,7 +3085,7 @@
       {m.map_remove_from_plan()}
     </DropdownMenuItem>
   {/if}
-</PlanPointMenu>
+</PointMenu>
 
 <HiveDrawer
   bind:open={furnitureDrawerOpen}

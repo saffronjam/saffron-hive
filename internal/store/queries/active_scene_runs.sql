@@ -18,8 +18,8 @@ INSERT INTO active_scene_members (
     expected_color_r, expected_color_g, expected_color_b,
     expected_color_x, expected_color_y,
     expected_temperature, expected_hvac_mode, expected_fan_mode, expected_swing,
-    effect_run_id
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    effect_run_id, expected_zones
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: UpdateActiveSceneMemberExpected :exec
 UPDATE active_scene_members
@@ -34,7 +34,7 @@ SET expected_on = ?,
     expected_temperature = ?,
     expected_hvac_mode = ?,
     expected_fan_mode = ?,
-    expected_swing = ?
+    expected_swing = ?, expected_zones = ?
 WHERE scene_id = ? AND device_id = ?;
 
 -- name: UpdateActiveSceneMemberEffectRun :exec

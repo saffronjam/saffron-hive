@@ -192,6 +192,7 @@
 <EntityCard
   {entity}
   fallbackIcon={FallbackIcon}
+  tintZones={devices.length === 1 ? controlIntents.device(devices[0]).state?.zones : null}
   tintColors={tintColors.length > 0 ? tintColors : null}
   inactiveTintColors={inactiveTintColors.length > 0 ? inactiveTintColors : null}
   {tintStrength}
@@ -236,6 +237,7 @@
           </PopoverTrigger>
           <PopoverContent class="w-72 p-3" align="start">
             <LightColorPicker
+              zoneDevice={devices.length === 1 ? devices[0] : undefined}
               color={aggregatedColor}
               colorTemp={aggregatedTemp}
               {hasColor}

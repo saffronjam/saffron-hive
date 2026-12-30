@@ -53,6 +53,22 @@ export const EFFECT_DETAIL_QUERY = graphql(`
       icon
       kind
       nativeName
+      pattern {
+        stops {
+          position
+          color
+          brightness
+        }
+        motion
+        arrangement
+        angle
+        reverse
+        mirror
+        repeat
+        speed
+        width
+        brightness
+      }
       loop
       durationMs
       requiredCapabilities

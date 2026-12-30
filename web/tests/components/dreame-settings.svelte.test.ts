@@ -10,6 +10,10 @@ import { cleaningMapFixture } from "../fixtures/cleaning-map";
 import { createMockClient } from "../helpers/mock-client";
 
 vi.mock("$lib/graphql/app-recovery", () => ({ onGraphQLRecovered: () => {} }));
+vi.mock("svelte/motion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("svelte/motion")>()),
+  prefersReducedMotion: { current: true },
+}));
 
 let instance: ReturnType<typeof mount> | undefined;
 let host: HTMLDivElement;
@@ -50,7 +54,7 @@ it("shows the saved account values on the first render of the controls", async (
   });
 });
 
-it("waits for calibration before showing the overlay switch and alignment hint", async () => {
+it("waits for calibration before showing the overlay switch", async () => {
   const mock = createMockClient();
   const robot: CleaningRobot = {
     id: "robot",
@@ -75,11 +79,85 @@ it("waits for calibration before showing the overlay switch and alignment hint",
   flushSync();
   const toggle = () => host.querySelector("#cleaning-overlay-robot");
   expect(toggle()).toBeNull();
-  expect(host.textContent).not.toContain("Align the maps to enable the overlay.");
   await vi.waitFor(() => {
     flushSync();
     expect(toggle()?.getAttribute("aria-checked")).toBe("true");
   });
+});
+
+it("keeps a vacuum map edit when its device row is collapsed or filtered out", async () => {
+  const mock = createMockClient();
+  const robot = {
+    id: "robot",
+    deviceId: "robot",
+    activeMapId: String(cleaningMapFixture.id),
+    maps: [cleaningMapFixture],
+    controls: [],
+    roomLinks: [],
+  };
+  const device = { id: robot.id, friendlyName: "Studio vacuum", available: true };
+  const inventory = {
+    autoAdd: true,
+    revision: 1,
+    devices: [{ externalId: "external", type: "vacuum", device, capabilities: [] }],
+  };
+  const calibration = {
+    deviceId: robot.id,
+    mapId: robot.activeMapId,
+    floorplanId: "floor",
+    enabled: false,
+    valid: true,
+    revision: 3,
+    mapRevision: "map",
+    floorplanRevision: 1,
+    mapRotation: 0,
+    anchors: [],
+  };
+  mock.queueResult({ data: { floorplan: { id: "floor", revision: 1 } } });
+  await floorplanStore.refresh(mock.client);
+  mock.queueResult({ data: { cleaningDevices: [robot] } });
+  await cleaningStore.refresh(mock.client);
+  mock.queueResult({ data: { dreameConfig: config, providerInventory: inventory } });
+  instance = mount(DreameSettings, { target: host, context: new Map([["$$_urql", mock.client]]) });
+  const expand = () =>
+    host.querySelector<HTMLButtonElement>('button[aria-label="Details for Studio vacuum"]');
+  const toggle = () => host.querySelector<HTMLButtonElement>("#cleaning-overlay-robot");
+  await vi.waitFor(() => {
+    flushSync();
+    expect(expand()?.getAttribute("aria-expanded")).toBe("false");
+  });
+  expect(toggle()).toBeNull();
+  mock.queueResult({ data: { cleaningCalibration: calibration } });
+  expand()!.click();
+  await vi.waitFor(() => {
+    flushSync();
+    expect(toggle()?.getAttribute("aria-checked")).toBe("false");
+  });
+  toggle()!.click();
+  flushSync();
+  expect(pageHeader.actions[0].disabled).toBe(false);
+  expand()!.click();
+  flushSync();
+  expect(toggle()).toBeNull();
+  expect(pageHeader.actions[0].disabled).toBe(false);
+  expand()!.click();
+  await vi.waitFor(() => {
+    flushSync();
+    expect(toggle()?.getAttribute("aria-checked")).toBe("true");
+  });
+  const search = host.querySelector<HTMLInputElement>("section:has(table) input")!;
+  search.value = "upstairs";
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  flushSync();
+  expect(expand()).toBeNull();
+  expect(pageHeader.actions[0].disabled).toBe(false);
+  mock.queueMutationResult({ data: { updateCleaningCalibration: { enabled: true, revision: 4 } } });
+  await pageHeader.actions[0].onclick?.();
+  flushSync();
+  expect(mock.mutations[0].variables).toMatchObject({
+    input: { deviceId: robot.id, enabled: true, expectedRevision: 3 },
+  });
+  expect(pageHeader.actions[0].disabled).toBe(true);
 });
 
 it("opens saved settings clean and reserves the password field for replacement", async () => {

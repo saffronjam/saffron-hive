@@ -53,7 +53,7 @@ function dev(id: string, caps: Device["capabilities"]): Device {
     roles: { controlledLoad: null, contact: null },
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     lastSeen: null,
     capabilities: caps,
     attributes: [],
@@ -333,7 +333,7 @@ describe("disabled devices", () => {
 });
 
 describe("deleted devices", () => {
-  const deletedPlug = { ...plug, disabled: true, deleted: true };
+  const deletedPlug = { ...plug, disabled: true, detached: true };
   const grp: GroupLite = {
     id: "g1",
     members: [

@@ -103,9 +103,9 @@ DELETE FROM scene_dynamic_samples WHERE scene_id = ?;
 INSERT INTO scene_light_overrides (
     scene_id, device_id, kind, on_state, brightness, color_temp,
     color_r, color_g, color_b, color_x, color_y, transition,
-    target_temperature, hvac_mode, fan_mode, swing, effect_id, native_effect_name
+    target_temperature, hvac_mode, fan_mode, swing, effect_id, native_effect_name, zones
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: ListSceneLightOverrides :many
 SELECT * FROM scene_light_overrides WHERE scene_id = ? ORDER BY device_id;

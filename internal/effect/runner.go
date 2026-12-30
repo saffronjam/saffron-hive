@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/saffronjam/saffron-hive/internal/audit"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
+	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/outputowner"
 )
@@ -67,6 +69,7 @@ type activeRun struct {
 	runID       string
 	effectID    string
 	kind        Kind
+	startedAt   time.Time
 	target      Target
 	cancel      context.CancelFunc
 	done        chan struct{}
@@ -85,14 +88,16 @@ type activeRun struct {
 // Output ownership stops a run synchronously when another producer takes any
 // device in its currently resolved member set.
 type Runner struct {
-	audit     audit.RunRecorder
-	bus       eventbus.EventBus
-	targets   device.TargetResolver
-	commander device.TargetCommander
-	reader    device.StateReader
-	store     EffectStore
-	term      NativeEffectStopper
-	owners    *outputowner.Coordinator
+	ConfirmPlayback func(context.Context, string, device.DeviceID) bool
+	Layout          func(context.Context, Target, []device.DeviceID) ([]lightfield.Fixture, error)
+	audit           audit.RunRecorder
+	bus             eventbus.EventBus
+	targets         device.TargetResolver
+	commander       device.TargetCommander
+	reader          device.StateReader
+	store           EffectStore
+	term            NativeEffectStopper
+	owners          *outputowner.Coordinator
 
 	mu     sync.Mutex
 	active map[targetKey]*activeRun
@@ -147,10 +152,19 @@ func (r *Runner) Run(ctx context.Context) {
 	<-ctx.Done()
 	r.mu.Lock()
 	targets := make([]Target, 0, len(r.active))
-	for _, run := range r.active {
+	var saved []*activeRun
+	for key, run := range r.active {
+		if run.kind == KindPattern {
+			delete(r.active, key)
+			saved = append(saved, run)
+			continue
+		}
 		targets = append(targets, run.target)
 	}
 	r.mu.Unlock()
+	for _, run := range saved {
+		r.preempt(run)
+	}
 	for _, target := range targets {
 		r.stopWithReason(target, eventbus.EffectEndReasonStopped)
 	}
@@ -175,7 +189,7 @@ func (r *Runner) Start(ctx context.Context, effectID string, target Target) (Act
 		return ActiveEffectRecord{}, fmt.Errorf("invalid effect: %w", err)
 	}
 
-	return r.startRun(ctx, eff, target, uuid.NewString(), true)
+	return r.startRun(ctx, eff, target, uuid.NewString(), time.Now(), true)
 }
 
 // StartNative launches an ad-hoc native effect by name against a target with
@@ -193,7 +207,7 @@ func (r *Runner) StartNative(ctx context.Context, nativeName string, target Targ
 		NativeName: nativeName,
 	}
 
-	record, err := r.startRun(ctx, eff, target, uuid.NewString(), false)
+	record, err := r.startRun(ctx, eff, target, uuid.NewString(), time.Now(), false)
 	return record.ID, err
 }
 
@@ -253,7 +267,27 @@ func (r *Runner) Hydrate(ctx context.Context) error {
 			}
 			continue
 		}
-		if _, err := r.startRun(ctx, eff, target, row.ID, true); err != nil {
+		if eff.Kind == KindPattern {
+			ids := r.targetIDs(ctx, target)
+			confirmed := len(ids) > 0 && r.ConfirmPlayback != nil
+			for _, id := range ids {
+				d, ok := r.reader.GetDevice(id)
+				if !ok || !lightfield.PatternEligible(d) {
+					continue
+				}
+				if d.Source != device.SourceLIFX || !confirmed || !r.ConfirmPlayback(ctx, row.ID, id) {
+					confirmed = false
+					break
+				}
+			}
+			if !confirmed {
+				if err := r.discardHydratedRun(ctx, row.ID, target); err != nil {
+					return err
+				}
+				continue
+			}
+		}
+		if _, err := r.startRun(ctx, eff, target, row.ID, row.StartedAt, true); err != nil {
 			logger.Error("hydrate active effect failed",
 				"row_id", row.ID,
 				"effect_id", row.EffectID,
@@ -335,6 +369,8 @@ func (r *Runner) run(ctx context.Context, run *activeRun, eff Effect) {
 	defer r.unregister(run)
 
 	switch eff.Kind {
+	case KindPattern:
+		r.runPattern(ctx, run, eff.Pattern)
 	case KindNative:
 		r.runNative(ctx, run, eff)
 	case KindTimeline:
@@ -549,17 +585,32 @@ func (r *Runner) sampleTransitionMs(c Clip) int {
 
 // resolveMembers re-resolves the run's target to a device set, updates the
 // activeRun's mu-protected member view, and returns the resolved slice.
-func (r *Runner) resolveMembers(ctx context.Context, run *activeRun) []device.DeviceID {
+func (r *Runner) targetIDs(ctx context.Context, target Target) []device.DeviceID {
 	var devices []device.DeviceID
-	if run.target.Type == device.TargetDevice {
-		did := device.DeviceID(run.target.ID)
+	if target.Type == device.TargetDeviceSet {
+		if err := json.Unmarshal([]byte(target.ID), &devices); err != nil {
+			return nil
+		}
+	} else if target.Type == device.TargetDevice {
+		did := device.DeviceID(target.ID)
 		if dev, ok := r.reader.GetDevice(did); !ok || !dev.RuntimeDisabled() {
 			devices = []device.DeviceID{did}
 		}
 	} else {
-		devices = r.targets.ResolveTargetDeviceIDs(ctx, run.target.Type, run.target.ID)
+		devices = r.targets.ResolveTargetDeviceIDs(ctx, target.Type, target.ID)
 	}
 
+	return devices
+}
+
+func (r *Runner) resolveMembers(ctx context.Context, run *activeRun) []device.DeviceID {
+	devices := r.targetIDs(ctx, run.target)
+	if run.kind == KindPattern {
+		devices = slices.DeleteFunc(slices.Clone(devices), func(id device.DeviceID) bool {
+			d, ok := r.reader.GetDevice(id)
+			return !ok || !lightfield.PatternEligible(d)
+		})
+	}
 	set := make(map[device.DeviceID]struct{}, len(devices))
 	for _, did := range devices {
 		set[did] = struct{}{}
@@ -816,7 +867,7 @@ func applyClipToCommand(cmd *device.Command, c Clip) {
 
 func (r *Runner) SetAudit(recorder audit.RunRecorder) { r.audit = recorder }
 
-func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID string, persist bool) (ActiveEffectRecord, error) {
+func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID string, startedAt time.Time, persist bool) (ActiveEffectRecord, error) {
 	if r.audit != nil {
 		proposal, err := json.Marshal(struct {
 			Effect Effect `json:"effect"`
@@ -831,7 +882,7 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 		}
 	}
 
-	record := ActiveEffectRecord{ID: runID, EffectID: eff.ID, TargetType: string(target.Type), TargetID: target.ID, StartedAt: time.Now(), Volatile: !(eff.Loop && eff.Kind == KindTimeline)}
+	record := ActiveEffectRecord{ID: runID, EffectID: eff.ID, TargetType: string(target.Type), TargetID: target.ID, StartedAt: startedAt, Volatile: !(eff.Loop && eff.Kind == KindTimeline || eff.Kind == KindPattern && eff.Pattern.Motion != "static")}
 	if persist {
 		if err := r.store.UpsertActiveEffect(ctx, UpsertActiveEffectParams(record)); err != nil {
 			if r.audit != nil {
@@ -845,11 +896,11 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 		auditOrigin: audit.FromContext(ctx),
 		runID:       runID,
 		effectID:    eff.ID,
-		kind:        eff.Kind,
-		target:      target,
-		cancel:      cancel,
-		done:        make(chan struct{}),
-		members:     make(map[device.DeviceID]struct{}),
+		kind:        eff.Kind, startedAt: startedAt,
+		target:  target,
+		cancel:  cancel,
+		done:    make(chan struct{}),
+		members: make(map[device.DeviceID]struct{}),
 	}
 
 	key := keyFor(target)
@@ -867,4 +918,85 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 	go r.run(runCtx, run, eff)
 
 	return record, nil
+}
+
+func (r *Runner) IsPattern(ctx context.Context, id string) bool {
+	e, err := r.store.LoadEffect(ctx, id)
+	return err == nil && e.Kind == KindPattern
+}
+
+type continuousController interface {
+	RegisterContinuous(context.Context, outputowner.Owner, []device.DeviceID, func(context.Context, device.DeviceID, time.Time, time.Duration, time.Duration) (device.Command, error))
+	UnregisterContinuous(outputowner.Owner)
+}
+
+func (r *Runner) runPattern(ctx context.Context, run *activeRun, p *lightfield.Pattern) {
+	ids := r.resolveMembers(ctx, run)
+	if len(ids) == 0 || ctx.Err() != nil {
+		return
+	}
+	var fixtures []lightfield.Fixture
+	if r.Layout != nil {
+		var err error
+		fixtures, err = r.Layout(ctx, run.target, ids)
+		if err != nil {
+			logger.Error("Pattern layout", "error", err)
+			return
+		}
+	} else {
+		for i, id := range ids {
+			if d, ok := r.reader.GetDevice(id); ok {
+				fixtures = append(fixtures, lightfield.NewFixture(d, lightfield.Point{X: float64(i) / float64(len(ids)), Y: .5}, nil))
+			}
+		}
+	}
+	distribution := p.Distribute(fixtures)
+	start := run.startedAt
+	render := func(id device.DeviceID, at time.Time, fade float64) device.Command {
+		d, ok := r.reader.GetDevice(id)
+		if !ok || !lightfield.PatternEligible(d) {
+			return device.Command{}
+		}
+		cmd := p.Command(d, distribution[id], at.Sub(start), fade)
+		cmd.Origin = device.OriginEffect(run.runID)
+		return cmd
+	}
+	if p.Motion != "static" {
+		if controller, ok := r.commander.(continuousController); ok {
+			owner := effectOwner(run)
+			controller.RegisterContinuous(ctx, owner, ids, func(_ context.Context, id device.DeviceID, at time.Time, _ time.Duration, fade time.Duration) (device.Command, error) {
+				return render(id, at, fade.Seconds()), nil
+			})
+			<-ctx.Done()
+			controller.UnregisterContinuous(owner)
+			return
+		}
+	}
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		now := time.Now()
+		for _, id := range ids {
+			cmd := render(id, now, .2)
+			if cmd.DeviceID == "" || ctx.Err() != nil {
+				continue
+			}
+			if r.commander == nil {
+				r.publishCommand(ctx, run, cmd)
+				continue
+			}
+			cmd.DeviceID = ""
+			if err := r.commander.CommandTarget(ctx, device.TargetCommand{TargetType: device.TargetDevice, TargetID: string(id), State: cmd}); err != nil {
+				logger.Warn("Pattern dispatch", "error", err)
+			}
+		}
+		if p.Motion == "static" {
+			return
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
 }

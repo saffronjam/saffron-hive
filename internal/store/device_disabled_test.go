@@ -181,11 +181,11 @@ func TestResolveTargetDeviceIDsSkipsDisabled(t *testing.T) {
 	if got := s.ResolveTargetDeviceIDs(ctx, device.TargetRoom, "r-1"); !sliceEqual(got, []device.DeviceID{"d-1", "d-2"}) {
 		t.Errorf("after re-enable: got %v, want [d-1 d-2]", got)
 	}
-	if _, err := s.MarkDeviceDeleted(ctx, "d-2"); err != nil {
-		t.Fatalf("mark deleted: %v", err)
+	if _, err := s.SetDeviceDisabled(ctx, "d-2", true); err != nil {
+		t.Fatalf("mark disabled: %v", err)
 	}
 	if got := s.ResolveTargetDeviceIDs(ctx, device.TargetRoom, "r-1"); !sliceEqual(got, []device.DeviceID{"d-1"}) {
-		t.Errorf("with deleted member: got %v, want [d-1]", got)
+		t.Errorf("with disabled member: got %v, want [d-1]", got)
 	}
 }
 

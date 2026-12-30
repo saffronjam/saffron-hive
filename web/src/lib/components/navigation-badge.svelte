@@ -9,11 +9,11 @@
   function alarmBadgeClass(): string {
     switch (alarmsStore.highestSeverity) {
       case "HIGH":
-        return "bg-destructive/80 text-destructive-foreground";
+        return "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200";
       case "MEDIUM":
-        return "bg-amber-500/80 text-white";
+        return "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200";
       default:
-        return "bg-teal-500/80 text-white";
+        return "bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200";
     }
   }
 </script>

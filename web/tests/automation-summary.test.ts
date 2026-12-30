@@ -16,7 +16,7 @@ function device(id: string, name: string, capabilities: Device["capabilities"] =
     friendlyName: name,
     type: "sensor",
     disabled: false,
-    deleted: false,
+    detached: false,
     roles: {},
     capabilities,
   } as unknown as Device;

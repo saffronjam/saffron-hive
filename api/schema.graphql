@@ -79,13 +79,7 @@ type Device {
   it still renders as a member of the rooms, groups and scenes it belongs to.
   """
   disabled: Boolean!
-  """
-  When true the device is hidden from Hive surfaces except the opt-in deleted
-  device list and its direct detail page. Its integration, history, metadata,
-  memberships and other references remain intact. Deleted devices are disabled;
-  restoring one leaves it disabled until the user enables it separately.
-  """
-  deleted: Boolean!
+  detached: Boolean!
   """
   False from the moment an integration discovers a device until the user opens
   the device list, which is what marks it as new in the UI. An adapter re-sync
@@ -188,6 +182,7 @@ value. Clients typically branch on Device.type to decide which fields to
 display, but any field may be present on any device.
 """
 type DeviceState {
+  zones: [LightZone!]
   cleaningStatus: String
   on: Boolean
   brightness: Int
@@ -225,6 +220,7 @@ type Color {
 }
 
 type Scene {
+  incomplete: Boolean!
   "Runtime outcome when a mutation requests live application."
   application: ApplicationResult
   revision: Int!
@@ -306,6 +302,7 @@ type SceneTargetEntry {
 }
 
 type DesiredSceneState {
+  zones: [LightZone!]
   on: Boolean
   brightness: Int
   colorTemp: Int
@@ -318,6 +315,7 @@ type DesiredSceneState {
 }
 
 type SceneLighting {
+  patternId: ID
   dynamicSource: DynamicSceneSource
   overrides: [SceneLightOverride!]!
 }
@@ -496,6 +494,7 @@ input UpdateWebhookEndpointInput {
 }
 
 enum EffectKind {
+  PATTERN
   TIMELINE
   NATIVE
 }
@@ -513,6 +512,7 @@ enum EffectClipKind {
 }
 
 type Effect {
+  pattern: Pattern
   revision: Int!
   id: ID!
   name: String!
@@ -589,6 +589,7 @@ input EffectClipInput {
 }
 
 input CreateEffectInput {
+  pattern: PatternInput
   name: String!
   icon: String
   kind: EffectKind!
@@ -599,6 +600,7 @@ input CreateEffectInput {
 }
 
 input UpdateEffectInput {
+  pattern: PatternInput
   expectedRevision: Int!
   id: ID!
   name: String
@@ -851,6 +853,7 @@ and each ref appears at most once on the map. Which devices belong to a room or
 a group stays in membership — a placement is coordinates only.
 """
 type FloorplanPlacement {
+  path: [LightPoint!]
   memberType: String!
   memberId: ID!
   x: Float!
@@ -1489,6 +1492,7 @@ input TuyaConfigInput {
 }
 
 input DeviceStateInput {
+  zones: [LightZoneInput!]
   on: Boolean
   brightness: Int
   colorTemp: Int
@@ -1576,6 +1580,7 @@ input SceneTargetInput {
 }
 
 input DesiredSceneStateInput {
+  zones: [LightZoneInput!]
   on: Boolean
   brightness: Int
   colorTemp: Int
@@ -1634,6 +1639,7 @@ input SceneSupportingStateInput {
 }
 
 input SceneLightingInput {
+  patternId: ID
   dynamicSource: DynamicSceneSourceInput
   overrides: [SceneLightOverrideInput!]!
 }
@@ -1783,6 +1789,7 @@ input FloorplanRoomInput {
 }
 
 input FloorplanPlacementInput {
+  path: [LightPointInput!]
   memberType: String!
   memberId: ID!
   x: Float!
@@ -1811,7 +1818,23 @@ input UpdateAutomationInput {
   edges: [AutomationEdgeInput!]
 }
 
+
+type ProviderDevice {
+ externalId: ID!
+ friendlyName: String!
+ model: String!
+ type: String!
+ capabilities: [Capability!]!
+ device: Device
+}
+type ProviderInventory { autoAdd: Boolean! revision: Int! devices: [ProviderDevice!]! }
+type RemovalImpact { snapshot: String! names: [String!]! dependencies: [String!]! }
+type LifxConfig { enabled: Boolean! addresses: [String!]! revision: Int! }
+
 type Query {
+  providerInventory(provider: String!): ProviderInventory! @auth
+  deviceRemovalImpact(ids: [ID!]!): RemovalImpact! @auth
+  lifxConfig: LifxConfig! @auth
   dreameConfig: DreameConfig @auth
   cleaningDevices: [CleaningDevice!]! @auth
   cleaningDevice(deviceId: ID!): CleaningDevice @auth
@@ -1878,11 +1901,11 @@ type Mutation {
   readDreameDiagnostics: DreameDiagnosticsReport! @auth
   updateLocalizedNameSet(input: LocalizedNameSetInput!): LocalizedNameSet! @auth
   updateDevice(id: ID!, input: UpdateDeviceInput!): Device! @auth
-  deleteDevice(id: ID!): Device! @auth
-  restoreDevice(id: ID!): Device! @auth
-  batchDeleteDevices(ids: [ID!]!): Int! @auth
-  batchRestoreDevices(ids: [ID!]!): Int! @auth
-  "Operation ID of the accepted request."
+  addDevices(provider: String!, ids: [ID!]!): Int! @auth
+  removeDevices(ids: [ID!]!, confirmation: String!, snapshot: String!): Int! @auth
+  setProviderAutoAdd(provider: String!, enabled: Boolean!, expectedRevision: Int!): Boolean! @auth
+  updateLifxConfig(enabled: Boolean!, addresses: [String!]!, expectedRevision: Int!): LifxConfig! @auth
+  refreshLifx: Boolean! @auth
   setTargetState(target: CommandTargetInput!, state: DeviceStateInput!): ID! @auth(allowGuest: true)
   "Operation ID of the accepted request."
   setDeviceConfiguration(deviceId: ID!, settings: [DeviceAttributeValueInput!]!): ID! @auth
@@ -1956,7 +1979,7 @@ type Mutation {
   updateTuyaConfig(input: TuyaConfigInput!, expectedRevision: Int!): TuyaConfigResult! @auth
   testTuyaConnection(input: TuyaConfigInput!): ConnectionTestResult! @auth
   syncTuyaDevices: [Device!]! @auth
-  deleteIntegration(provider: String!): Int! @auth
+  deleteIntegration(provider: String!, removeDevices: Boolean! = false, confirmation: String! = "", snapshot: String! = ""): Int! @auth
   updateSetting(key: String!, value: String!, expectedRevision: Int!): Setting! @auth
   login(input: LoginInput!): AuthPayload!
   beginPasskeyLogin: PasskeyChallenge!
@@ -2354,3 +2377,15 @@ type CleaningDevice {
   activeTask: CleaningTask
   roomLinks: [CleaningRoomLinks!]!
 }
+
+type LightZone { hue: Float! saturation: Float! brightness: Float! kelvin: Int! }
+input LightZoneInput { hue: Float! saturation: Float! brightness: Float! kelvin: Int! }
+
+type LightPoint { x: Float! y: Float! }
+input LightPointInput { x: Float! y: Float! }
+
+type PatternStop { position: Float! color: String! brightness: Float! }
+input PatternStopInput { position: Float! color: String! brightness: Float! }
+
+type Pattern { stops: [PatternStop!]! motion: String! arrangement: String! angle: Float! reverse: Boolean! mirror: Boolean! repeat: Int! speed: Float! width: Float! brightness: Float! }
+input PatternInput { stops: [PatternStopInput!]! motion: String! arrangement: String! angle: Float! reverse: Boolean! mirror: Boolean! repeat: Int! speed: Float! width: Float! brightness: Float! }

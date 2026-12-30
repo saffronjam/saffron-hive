@@ -8,6 +8,7 @@
       icon: data.icon,
       loop: data.loop,
       durationMs: data.durationMs,
+      pattern: data.pattern,
       tracks: data.tracks.map((t) => ({
         id: t.id,
         index: t.index,
@@ -54,6 +55,11 @@
   import IconPicker from "$lib/components/icons/icon-picker.svelte";
   import IconPickerTrigger from "$lib/components/icon-picker-trigger.svelte";
   import AnimatedIcon from "$lib/components/icons/animated-icon.svelte";
+  import PatternEditor from "$lib/components/pattern-editor.svelte";
+  import { cleanPattern } from "$lib/pattern";
+  import type { PatternInput } from "$lib/gql/graphql";
+  let pattern = $state<PatternInput>();
+  let savedPattern = $state("");
   import EffectTimelineEditor from "$lib/components/effect-timeline-editor.svelte";
   import EffectRunTargetDrawer from "$lib/components/effect-run-target-drawer.svelte";
   import UnsavedGuard from "$lib/components/unsaved-guard.svelte";
@@ -84,6 +90,22 @@
         loop
         durationMs
         requiredCapabilities
+        pattern {
+          stops {
+            position
+            color
+            brightness
+          }
+          motion
+          arrangement
+          angle
+          reverse
+          mirror
+          repeat
+          speed
+          width
+          brightness
+        }
         tracks {
           id
           index
@@ -117,6 +139,7 @@
     | "icon"
     | "kind"
     | "nativeName"
+    | "pattern"
     | "loop"
     | "durationMs"
     | "requiredCapabilities"
@@ -131,7 +154,14 @@
   interface UpdateEffectResult {
     updateEffect: Pick<
       Effect,
-      "revision" | "id" | "name" | "icon" | "loop" | "durationMs" | "requiredCapabilities"
+      | "revision"
+      | "id"
+      | "name"
+      | "icon"
+      | "loop"
+      | "pattern"
+      | "durationMs"
+      | "requiredCapabilities"
     > & {
       tracks: EffectTrackData[];
     };
@@ -161,7 +191,8 @@
 
   const currentTracksJson = $derived(JSON.stringify(editableToInputTracks(tracks)));
   const isDirty = $derived(
-    effectName !== savedName ||
+    JSON.stringify(pattern ?? null) !== savedPattern ||
+      effectName !== savedName ||
       effectIcon !== savedIcon ||
       loop !== savedLoop ||
       durationMs !== savedDurationMs ||
@@ -196,6 +227,7 @@
         hideLabelOnMobile: true,
       },
       {
+        editAction: true,
         label: m.common_cancel({}, locale.messageOptions()),
         icon: X,
         variant: "outline" as const,
@@ -203,6 +235,7 @@
         hideLabelOnMobile: true,
       },
       {
+        editAction: true,
         label: m.common_delete({}, locale.messageOptions()),
         icon: Trash2,
         variant: "destructive" as const,
@@ -252,9 +285,11 @@
     effectIcon = data.icon ?? null;
     loop = data.loop;
     durationMs = data.durationMs;
+    pattern = data.pattern ? cleanPattern(data.pattern) : undefined;
     tracks = effectToEditable(data);
     requiredCapabilities = data.requiredCapabilities;
 
+    savedPattern = JSON.stringify(pattern ?? null);
     savedName = effectName;
     savedIcon = effectIcon;
     savedLoop = loop;
@@ -270,7 +305,9 @@
     if (!effectData || saving || externalConflict) return;
 
     nameError = null;
-    const validation = validateTimelineEffect(effectName, durationMs, loop, tracks);
+    const validation = pattern
+      ? null
+      : validateTimelineEffect(effectName, durationMs, loop, tracks);
     if (validation) {
       // Clip validation applies to the timeline; name validation belongs to its field.
       if (validation.field === "name") nameError = effectValidationMessage(validation.code);
@@ -288,6 +325,7 @@
           icon: effectIcon,
           loop,
           durationMs,
+          pattern,
           tracks: editableToInputTracks(tracks),
         },
       })
@@ -311,11 +349,13 @@
     tracks = effectToEditable(updated);
     requiredCapabilities = updated.requiredCapabilities;
 
+    savedPattern = JSON.stringify(pattern ?? null);
     savedName = effectName;
     savedIcon = effectIcon;
     savedLoop = loop;
     savedDurationMs = durationMs;
     savedTracksJson = JSON.stringify(editableToInputTracks(tracks));
+    void effectsStore.refresh(clientRef);
   }
 
   async function handleDelete() {
@@ -350,14 +390,6 @@
 </script>
 
 <UnsavedGuard dirty={isDirty} />
-{#if externalConflict}
-  <ExternalChangeBanner
-    onreload={() => {
-      void fetchEffect();
-    }}
-  />
-{/if}
-
 <div>
   {#if loading}
     <div class="space-y-4">
@@ -365,37 +397,57 @@
       <div class="h-64 animate-pulse rounded-lg shadow-card bg-card"></div>
     </div>
   {:else if effectData}
-    <div class="flex flex-col gap-4" in:fly={{ y: -4, duration: 150 }}>
-      <div class="rounded-lg shadow-card bg-card p-4">
-        <label class="mb-2 block text-sm font-medium text-foreground" for="effect-name">
-          {m.effect_name_label({}, locale.messageOptions())}
-        </label>
-        <div class="flex items-center gap-3">
-          <IconPicker value={effectIcon} onselect={(icon) => (effectIcon = icon)}>
-            <IconPickerTrigger
-              size="lg"
-              ariaLabel={m.effect_change_icon({}, locale.messageOptions())}
-            >
-              <AnimatedIcon icon={effectIcon} class="size-5 text-muted-foreground">
-                {#snippet fallback()}
-                  <Sparkles class="size-5 text-muted-foreground" />
-                {/snippet}
-              </AnimatedIcon>
-            </IconPickerTrigger>
-          </IconPicker>
-          <Input
-            id="effect-name"
-            bind:value={effectName}
-            placeholder={m.effects_name_placeholder({}, locale.messageOptions())}
-            aria-invalid={!!nameError}
-            aria-describedby={nameError ? "effect-name-error" : undefined}
-            oninput={() => (nameError = null)}
-          />
+    <div
+      class={["flex flex-col gap-4", pattern && "mx-auto max-w-6xl"]}
+      in:fly={{ y: -4, duration: 150 }}
+    >
+      {#if externalConflict}
+        <ExternalChangeBanner
+          onreload={() => {
+            void fetchEffect();
+          }}
+        />
+      {/if}
+      {#snippet nameField()}
+        <div class="rounded-lg shadow-card bg-card p-4">
+          <label class="mb-2 block text-sm font-medium text-foreground" for="effect-name">
+            {m.effect_name_label({}, locale.messageOptions())}
+          </label>
+          <div class="flex items-center gap-3">
+            <IconPicker value={effectIcon} onselect={(icon) => (effectIcon = icon)}>
+              <IconPickerTrigger
+                size="lg"
+                ariaLabel={m.effect_change_icon({}, locale.messageOptions())}
+              >
+                <AnimatedIcon icon={effectIcon} class="size-5 text-muted-foreground">
+                  {#snippet fallback()}
+                    <Sparkles class="size-5 text-muted-foreground" />
+                  {/snippet}
+                </AnimatedIcon>
+              </IconPickerTrigger>
+            </IconPicker>
+            <Input
+              id="effect-name"
+              bind:value={effectName}
+              placeholder={m.effects_name_placeholder({}, locale.messageOptions())}
+              aria-invalid={!!nameError}
+              aria-describedby={nameError ? "effect-name-error" : undefined}
+              oninput={() => (nameError = null)}
+            />
+          </div>
+          <FieldError id="effect-name-error" message={nameError} />
         </div>
-        <FieldError id="effect-name-error" message={nameError} />
-      </div>
+      {/snippet}
 
-      <EffectTimelineEditor bind:tracks bind:loop bind:durationMs disabled={saving} />
+      {#if pattern}<PatternEditor
+          bind:pattern
+          {nameField}
+        />{:else}{@render nameField()}<EffectTimelineEditor
+          bind:tracks
+          bind:loop
+          bind:durationMs
+          disabled={saving}
+        />{/if}
     </div>
   {:else}
     <div class="rounded-lg shadow-card bg-card p-12 text-center">

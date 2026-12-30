@@ -24,10 +24,12 @@
   import SegmentedControl from "$lib/components/segmented-control.svelte";
   import { auth } from "$lib/stores/auth.svelte";
   import { sessionTeardown } from "$lib/session";
+  import { transitionTheme } from "$lib/stores/theme";
   import { me } from "$lib/stores/me.svelte";
   import { haptics, type HapticPointerType } from "$lib/stores/haptics.svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
+  import NewPasswordFields from "$lib/components/new-password-fields.svelte";
   import { validateNewPassword } from "$lib/password";
   import {
     Theme as ThemeEnum,
@@ -91,7 +93,6 @@
   });
   let nameError = $state<string | null>(null);
   let newPwError = $state<string | null>(null);
-  let confirmPwError = $state<string | null>(null);
   let uploading = $state(false);
   let clearing = $state(false);
   let fileInput = $state<HTMLInputElement | null>(null);
@@ -202,7 +203,8 @@
         if (result.error) console.error(result.error);
         throw new Error("update theme");
       }
-      me.apply(result.data.updateCurrentUser);
+      const user = result.data.updateCurrentUser;
+      transitionTheme(() => me.apply(user));
     } catch (e) {
       console.error(e);
       toast.error(m.profile_theme_update_failed({}, locale.messageOptions()));
@@ -339,9 +341,7 @@
   async function submitPassword(e: SubmitEvent) {
     e.preventDefault();
     newPwError = validateNewPassword(newPw);
-    confirmPwError =
-      newPw !== confirmPw ? m.auth_passwords_mismatch({}, locale.messageOptions()) : null;
-    if (newPwError || confirmPwError) return;
+    if (newPwError || newPw !== confirmPw) return;
     pwSaving = true;
     try {
       const result = await client
@@ -396,17 +396,17 @@
   });
 </script>
 
-<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-  {#if nameConflict}<ExternalChangeBanner
-      onreload={() => {
-        if (me.user) {
-          nameDraft = savedName = me.user.name;
-          nameRevision = me.user.revision;
-          nameConflict = false;
-        }
-      }}
-    />{/if}
+<div class="page-enter grid grid-cols-1 gap-6 md:grid-cols-2">
   <div class="flex min-w-0 flex-col gap-6">
+    {#if nameConflict}<ExternalChangeBanner
+        onreload={() => {
+          if (me.user) {
+            nameDraft = savedName = me.user.name;
+            nameRevision = me.user.revision;
+            nameConflict = false;
+          }
+        }}
+      />{/if}
     <Card>
       <CardHeader>
         <CardTitle>{m.profile_account({}, locale.messageOptions())}</CardTitle>
@@ -501,12 +501,15 @@
               variant="outline"
               disabled={signingOutAll}
               onclick={forceLogoutAll}
-              title={m.profile_sign_out_description({}, locale.messageOptions())}
+              aria-describedby="sign-out-description"
             >
               {signingOutAll
                 ? m.profile_signing_out({}, locale.messageOptions())
                 : m.profile_sign_out_everywhere({}, locale.messageOptions())}
             </Button>
+            <span id="sign-out-description" hidden
+              >{m.profile_sign_out_description({}, locale.messageOptions())}</span
+            >
           </div>
         {:else if loader.visible}
           <p class="text-sm text-muted-foreground">
@@ -675,38 +678,15 @@
         </label>
         <Input id="pw-old" type="password" bind:value={oldPw} required />
       </div>
-      <div class="space-y-2">
-        <label for="pw-new" class="text-sm font-medium">
-          {m.auth_new_password({}, locale.messageOptions())}
-        </label>
-        <Input
-          id="pw-new"
-          type="password"
-          bind:value={newPw}
-          required
-          minlength={6}
-          aria-invalid={!!newPwError}
-          aria-describedby={newPwError ? "pw-new-error" : undefined}
-          oninput={() => (newPwError = null)}
-        />
-        <FieldError id="pw-new-error" message={newPwError} />
-      </div>
-      <div class="space-y-2">
-        <label for="pw-confirm" class="text-sm font-medium">
-          {m.auth_confirm_new_password({}, locale.messageOptions())}
-        </label>
-        <Input
-          id="pw-confirm"
-          type="password"
-          bind:value={confirmPw}
-          required
-          minlength={6}
-          aria-invalid={!!confirmPwError}
-          aria-describedby={confirmPwError ? "pw-confirm-error" : undefined}
-          oninput={() => (confirmPwError = null)}
-        />
-        <FieldError id="pw-confirm-error" message={confirmPwError} />
-      </div>
+      <NewPasswordFields
+        id="pw-new"
+        confirmId="pw-confirm"
+        label={m.auth_new_password({}, locale.messageOptions())}
+        confirmLabel={m.auth_confirm_new_password({}, locale.messageOptions())}
+        bind:password={newPw}
+        bind:confirmation={confirmPw}
+        bind:error={newPwError}
+      />
       <DialogFooter>
         <Button type="button" variant="outline" onclick={() => (passwordOpen = false)}>
           {m.common_cancel({}, locale.messageOptions())}

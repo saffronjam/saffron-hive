@@ -5,7 +5,6 @@
   import { page } from "$app/state";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { measureMount } from "$lib/perf";
-  import { fly } from "svelte/transition";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -445,7 +444,7 @@
       <p class="text-sm text-muted-foreground">{m.scenes_loading({}, locale.messageOptions())}</p>
     {/if}
   {:else}
-    <div in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter">
       {#if scenes.length === 0}
         <div class="rounded-lg shadow-card bg-card p-12 text-center">
           <div

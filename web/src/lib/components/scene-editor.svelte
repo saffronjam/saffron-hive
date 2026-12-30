@@ -1,5 +1,5 @@
 <script lang="ts">
-  import FieldError from "$lib/components/field-error.svelte";
+  import FieldHint from "$lib/components/field-hint.svelte";
   import { watchErrorToast } from "$lib/error-toast.svelte";
   let authoringError = $state<string | null>(null);
   import { authorSceneStates } from "$lib/scene-authoring";
@@ -10,6 +10,12 @@
   import { cubicIn, cubicOut } from "svelte/easing";
   import { fly, slide } from "svelte/transition";
   import { Button } from "$lib/components/ui/button/index.js";
+  import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+  } from "$lib/components/ui/select/index.js";
   import { Slider } from "$lib/components/ui/slider/index.js";
   import { Switch } from "$lib/components/ui/switch/index.js";
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
@@ -32,6 +38,12 @@
   import type { DrawerGroup } from "$lib/components/hive-drawer";
   import HiveChip from "$lib/components/hive-chip.svelte";
   import HiveIcon from "$lib/components/hive-icon.svelte";
+  import PatternEditor from "./pattern-editor.svelte";
+  import { capturedPattern, defaultPattern, frame, stripBackground } from "$lib/pattern";
+  import { effectsStore } from "$lib/stores/effects.svelte";
+  let zoneDraft = $state(defaultPattern());
+  let zoneTarget = $state("");
+  const patterns = $derived(effectsStore.items.filter((e) => !!e.pattern));
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
   import TargetSelectorField from "$lib/components/target-selector-field.svelte";
   import VibePreview from "$lib/components/vibe-preview.svelte";
@@ -73,14 +85,16 @@
   import {
     cycleSecondsToPacePosition,
     formatVibeCycle,
+    minimumMovingCycle,
+    motionBands,
     pacePositionToCycleSeconds,
   } from "$lib/vibe-preview";
   import { vibeCatalog } from "$lib/stores/vibe-catalog.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
-  import { formatShortDuration } from "$lib/i18n/format";
   import { vibePresetLabel } from "$lib/i18n/vibe";
   import {
+    Check,
     ChevronDown,
     ChevronRight,
     DoorOpen,
@@ -111,6 +125,7 @@
 
   interface Props {
     editor: EditorState;
+    incomplete?: boolean;
     preview: ScenePreview;
     devices: Device[];
     groups: GroupLite[];
@@ -125,6 +140,7 @@
 
   let {
     editor,
+    incomplete = false,
     preview,
     devices,
     groups,
@@ -220,15 +236,22 @@
     resolveSceneTargetLights(editor.targets, devices, groups, rooms, { includeDisabled: true }),
   );
   const dynamicZigbeeLightIds = $derived.by(() => {
-    const excluded = new Set(
-      Array.from(editor.overrides.values()).map((override) => override.deviceId),
-    );
+    const excluded = new Set<string>();
+    for (const override of editor.overrides.values()) {
+      if (override.kind === "state") continue;
+      if (
+        override.kind === "effect" &&
+        patterns.some((pattern) => pattern.id === override.effectId)
+      )
+        continue;
+      excluded.add(override.deviceId);
+    }
     return resolvedLights
       .filter(
         (device) =>
           device.source === "zigbee2mqtt" &&
           !device.disabled &&
-          !device.deleted &&
+          !device.detached &&
           !excluded.has(device.id),
       )
       .map((device) => device.id);
@@ -240,17 +263,11 @@
   const zigbeeRevisitSeconds = $derived(
     projectedContinuousZigbeeLightCount / Math.max(1, continuousCommandsPerSecond),
   );
-  const zigbeeUpdatesPerCycle = $derived(
-    zigbeeRevisitSeconds > 0 ? previewCycleSeconds / zigbeeRevisitSeconds : 0,
-  );
   const zigbeeMotionBands = $derived(
-    dynamicZigbeeLightCount === 0 ? 3 : Math.min(3, Math.floor(zigbeeUpdatesPerCycle / 4)),
+    dynamicZigbeeLightCount === 0 ? 3 : motionBands(previewCycleSeconds, zigbeeRevisitSeconds),
   );
+  const minimumCycle = $derived(minimumMovingCycle(zigbeeRevisitSeconds));
 
-  function formatRevisit(seconds: number): string {
-    const value = seconds < 1 ? Math.round(seconds * 10) / 10 : Math.round(seconds);
-    return formatShortDuration(value, "second", locale.currentLanguage);
-  }
   const targetDrawerGroups = $derived.by((): DrawerGroup<DirectTargetKind>[] => {
     void locale.currentLanguage;
     const existing = new Set(
@@ -450,6 +467,12 @@
 
   function updateStateOverride(deviceId: string, patch: Partial<DesiredSceneState>) {
     const state = cleanState({ ...stateOverride(deviceId), ...patch });
+    if (patch.color || patch.colorTemp) delete state.zones;
+    if (patch.zones) {
+      delete state.color;
+      delete state.colorTemp;
+      delete state.brightness;
+    }
     if (stateEmpty(state)) clearOverride(deviceId);
     else setOverride({ kind: "state", deviceId, state });
   }
@@ -568,7 +591,7 @@
   }
 
   function setDynamicSource(dynamicSource: DynamicLighting, nextPreview: ScenePreview) {
-    update({ dynamicSource });
+    update({ dynamicSource, patternId: null });
     onpreviewchange?.(nextPreview);
     vibePickerOpen = false;
   }
@@ -640,7 +663,12 @@
 {#snippet statePicker(device: Device)}
   {@const capabilities = deviceSceneCapabilities(device)}
   {@const state = stateOverride(device.id)}
-  <Popover>
+  {@const zoneCount = device.capabilities.find((c) => c.name === "multizone")?.valueMax ?? 0}
+  <Popover
+    onOpenChange={(v) => {
+      if (!v) zoneTarget = "";
+    }}
+  >
     <PopoverTrigger>
       <Button
         variant={editor.overrides.get(device.id)?.kind === "state" ? "secondary" : "ghost"}
@@ -655,19 +683,51 @@
         <Palette class="size-3.5" />
       </Button>
     </PopoverTrigger>
-    <PopoverContent class="w-72 space-y-3 p-3" align="end">
-      <LightColorPicker
-        color={state.color ?? null}
-        colorTemp={state.colorTemp ?? null}
-        brightness={state.brightness ?? null}
-        hasColor={capabilities.hasColor}
-        hasColorTemp={capabilities.hasColorTemp}
-        hasBrightness={capabilities.hasBrightness}
-        oncolorchange={(color) => setColor(device.id, color)}
-        ontempchange={(colorTemp) => setColorTemp(device.id, colorTemp)}
-        onbrightnesschange={(brightness) => updateStateOverride(device.id, { brightness })}
-        compact
-      />
+    <PopoverContent
+      class="max-h-[78dvh] w-80 max-w-[94vw] space-y-3 overflow-y-auto p-3"
+      align="end"
+    >
+      {#if zoneCount}
+        {#if state.zones?.length}<div
+            class="h-5 rounded-md"
+            style:background={stripBackground(state.zones)}
+          ></div>{/if}
+        {#if zoneTarget === device.id}
+          <PatternEditor bind:pattern={zoneDraft} count={zoneCount} animated={false} />
+          <div class="flex justify-end gap-2">
+            <Button variant="outline" onclick={() => (zoneTarget = "")}>{m.common_cancel()}</Button
+            ><Button
+              onclick={() => {
+                updateStateOverride(device.id, { on: true, zones: frame(zoneDraft, zoneCount) });
+                zoneTarget = "";
+              }}>{m.pattern_apply()}</Button
+            >
+          </div>
+        {:else}
+          <Button
+            variant="outline"
+            class="w-full"
+            onclick={() => {
+              const zones = state.zones ?? device.state?.zones;
+              zoneDraft = zones?.length ? capturedPattern(zones) : defaultPattern();
+              zoneTarget = device.id;
+            }}>{m.pattern_gradient()} · {zoneCount}</Button
+          >
+        {/if}
+      {/if}
+      {#if zoneTarget !== device.id}
+        <LightColorPicker
+          color={state.color ?? null}
+          colorTemp={state.colorTemp ?? null}
+          brightness={state.brightness ?? null}
+          hasColor={capabilities.hasColor}
+          hasColorTemp={capabilities.hasColorTemp}
+          hasBrightness={capabilities.hasBrightness}
+          oncolorchange={(color) => setColor(device.id, color)}
+          ontempchange={(colorTemp) => setColorTemp(device.id, colorTemp)}
+          onbrightnesschange={(brightness) => updateStateOverride(device.id, { brightness })}
+          compact
+        />{/if}
       <div class="flex flex-wrap gap-1 border-t border-border pt-3">
         {#if capabilities.hasOnOff}
           <Button
@@ -983,8 +1043,34 @@
         ></Button
       >
     </div>
-    <div class="ml-auto flex items-center gap-2">
-      {#if showAddVibeInTargets && !editor.dynamicSource}<Button
+    <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+      {#if patterns.length && !editor.dynamicSource}
+        {@const none = m.pattern_none({}, locale.messageOptions())}
+        <Select
+          type="single"
+          value={editor.patternId ?? ""}
+          onValueChange={(id) => update({ patternId: id || null, dynamicSource: null })}
+        >
+          <SelectTrigger
+            size="sm"
+            class="max-w-40"
+            aria-label={m.pattern_name({}, locale.messageOptions())}
+          >
+            <span class="truncate"
+              >{patterns.find((p) => p.id === editor.patternId)?.name ?? none}</span
+            >
+          </SelectTrigger>
+          <SelectContent align="end" class="max-w-[min(20rem,90vw)]">
+            <SelectItem value="">{none}</SelectItem>
+            {#each patterns as p (p.id)}
+              <SelectItem value={p.id} label={p.name}
+                ><span class="truncate">{p.name}</span></SelectItem
+              >
+            {/each}
+          </SelectContent>
+        </Select>
+      {/if}
+      {#if showAddVibeInTargets && !editor.dynamicSource && !editor.patternId}<Button
           variant="outline"
           size="sm"
           onclick={chooseVibe}
@@ -1031,6 +1117,9 @@
       {/if}
     </div>
   </div>
+  {#if incomplete}
+    <FieldHint warning message={m.scene_incomplete({}, locale.messageOptions())} />
+  {/if}
 {/snippet}
 
 {#snippet supportingToolbar()}
@@ -1247,24 +1336,20 @@
               }}
               disabled={previewMovement === 0}
             />
-            {#if previewMovement > 0 && dynamicZigbeeLightCount > 0}
-              <p class="text-xs text-muted-foreground">
-                {m.scene_editor_output_summary(
-                  {
-                    sceneLights: dynamicZigbeeLightCount,
-                    zigbeeLights: projectedContinuousZigbeeLightCount,
-                    interval: formatRevisit(zigbeeRevisitSeconds),
-                  },
-                  locale.messageOptions(),
-                )}
+            {#if previewMovement > 0 && zigbeeMotionBands === 0}
+              <FieldHint
+                message={minimumCycle === null
+                  ? m.scene_editor_output_overloaded({}, locale.messageOptions())
+                  : m.scene_editor_output_too_fast(
+                      { duration: formatVibeCycle(minimumCycle, locale.currentLanguage) },
+                      locale.messageOptions(),
+                    )}
+              />
+            {:else if previewMovement > 0 && dynamicZigbeeLightCount > 0 && minimumCycle !== null && minimumCycle > pacePositionToCycleSeconds(0)}
+              <p role="status" class="flex items-center gap-2 text-sm text-status-online">
+                <Check class="size-4 shrink-0" aria-hidden="true" />
+                {m.scene_editor_motion_enabled({}, locale.messageOptions())}
               </p>
-              {#if zigbeeMotionBands === 0}
-                <FieldError message={m.scene_editor_output_too_fast({}, locale.messageOptions())} />
-              {:else if zigbeeMotionBands < 3}
-                <p class="text-xs text-muted-foreground">
-                  {m.scene_editor_output_simplified({}, locale.messageOptions())}
-                </p>
-              {/if}
             {/if}
           </div>
           <Button variant="outline" size="sm" onclick={shuffleVibe}

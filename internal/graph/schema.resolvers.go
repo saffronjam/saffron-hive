@@ -244,62 +244,56 @@ func (r *mutationResolver) UpdateDevice(ctx context.Context, id string, input mo
 	return mapDeviceFromReader(r.StateReader, d), nil
 }
 
-// DeleteDevice is the resolver for the deleteDevice field.
-func (r *mutationResolver) DeleteDevice(ctx context.Context, id string) (*model.Device, error) {
-	deviceID := device.DeviceID(id)
-	before, err := r.Store.GetDevice(ctx, deviceID)
-	if err != nil {
-		return nil, fmt.Errorf("device %q not found: %w", id, err)
+// AddDevices is the resolver for the addDevices field.
+func (r *mutationResolver) AddDevices(ctx context.Context, provider string, ids []string) (int, error) {
+	if r.Integrations == nil {
+		return 0, errors.New("device manager unavailable")
 	}
-	d, err := r.Store.MarkDeviceDeleted(ctx, deviceID)
-	if err != nil {
+	return r.Integrations.AddDevices(ctx, provider, ids)
+}
+
+// RemoveDevices is the resolver for the removeDevices field.
+func (r *mutationResolver) RemoveDevices(ctx context.Context, ids []string, confirmation string, snapshot string) (int, error) {
+	if r.Integrations == nil {
+		return 0, errors.New("device manager unavailable")
+	}
+	count, err := r.Integrations.RemoveDevices(ctx, ids, confirmation, snapshot)
+	if err == nil && r.AutomationReloader != nil {
+		err = r.AutomationReloader.Reload()
+	}
+	return count, err
+}
+
+// SetProviderAutoAdd is the resolver for the setProviderAutoAdd field.
+func (r *mutationResolver) SetProviderAutoAdd(ctx context.Context, provider string, enabled bool, expectedRevision int) (bool, error) {
+	if r.InventoryStore == nil {
+		return false, errors.New("inventory unavailable")
+	}
+	err := r.InventoryStore.SetAutoAdd(ctx, provider, enabled, int64(expectedRevision))
+	return err == nil, err
+}
+
+// UpdateLifxConfig is the resolver for the updateLifxConfig field.
+func (r *mutationResolver) UpdateLifxConfig(ctx context.Context, enabled bool, addresses []string, expectedRevision int) (*model.LifxConfig, error) {
+	if r.Integrations == nil || r.InventoryStore == nil {
+		return nil, errors.New("device manager unavailable")
+	}
+	if err := r.InventoryStore.SetLifxConfig(ctx, store.LifxConfig{Enabled: enabled, Addresses: addresses, Revision: int64(expectedRevision)}); err != nil {
 		return nil, err
 	}
-	if !before.Deleted {
-		r.publishDeviceUpdated(d)
-	}
-	return mapDeviceFromReader(r.StateReader, d), nil
-}
-
-// RestoreDevice is the resolver for the restoreDevice field.
-func (r *mutationResolver) RestoreDevice(ctx context.Context, id string) (*model.Device, error) {
-	deviceID := device.DeviceID(id)
-	before, err := r.Store.GetDevice(ctx, deviceID)
-	if err != nil {
-		return nil, fmt.Errorf("device %q not found: %w", id, err)
-	}
-	d, err := r.Store.RestoreDevice(ctx, deviceID)
-	if err != nil {
+	if err := r.Integrations.ReconnectLIFX(ctx); err != nil {
 		return nil, err
 	}
-	if before.Deleted {
-		r.publishDeviceUpdated(d)
-	}
-	return mapDeviceFromReader(r.StateReader, d), nil
+	return (&queryResolver{r.Resolver}).LifxConfig(ctx)
 }
 
-// BatchDeleteDevices is the resolver for the batchDeleteDevices field.
-func (r *mutationResolver) BatchDeleteDevices(ctx context.Context, ids []string) (int, error) {
-	changed, err := r.Store.BatchMarkDevicesDeleted(ctx, deviceIDs(ids))
-	if err != nil {
-		return 0, err
+// RefreshLifx is the resolver for the refreshLifx field.
+func (r *mutationResolver) RefreshLifx(ctx context.Context) (bool, error) {
+	if r.Integrations == nil {
+		return false, errors.New("device manager unavailable")
 	}
-	for _, d := range changed {
-		r.publishDeviceUpdated(d)
-	}
-	return len(changed), nil
-}
-
-// BatchRestoreDevices is the resolver for the batchRestoreDevices field.
-func (r *mutationResolver) BatchRestoreDevices(ctx context.Context, ids []string) (int, error) {
-	changed, err := r.Store.BatchRestoreDevices(ctx, deviceIDs(ids))
-	if err != nil {
-		return 0, err
-	}
-	for _, d := range changed {
-		r.publishDeviceUpdated(d)
-	}
-	return len(changed), nil
+	err := r.Integrations.RefreshLifx(ctx)
+	return err == nil, err
 }
 
 // SetTargetState is the resolver for the setTargetState field.
@@ -330,7 +324,7 @@ func (r *mutationResolver) SetTargetState(ctx context.Context, target model.Comm
 		}
 	}
 	cmd := device.Command{
-		On:                state.On.Value(),
+		Zones: zoneInput(state.Zones.Value()), On: state.On.Value(),
 		Brightness:        state.Brightness.Value(),
 		Transition:        state.Transition.Value(),
 		TargetTemperature: state.TargetTemperature.Value(),
@@ -1111,7 +1105,7 @@ func (r *mutationResolver) UpdateFloorplan(ctx context.Context, input model.Upda
 		}
 	}
 	for i, p := range input.Placements {
-		params.Placements[i] = store.FloorplanPlacement{
+		params.Placements[i] = store.FloorplanPlacement{Path: lightPath(p.Path.Value()),
 			MemberType: device.TargetType(p.MemberType),
 			MemberID:   p.MemberID,
 			X:          p.X,
@@ -1329,14 +1323,18 @@ func (r *mutationResolver) SyncTuyaDevices(ctx context.Context) ([]*model.Device
 }
 
 // DeleteIntegration is the resolver for the deleteIntegration field.
-func (r *mutationResolver) DeleteIntegration(ctx context.Context, provider string) (int, error) {
+func (r *mutationResolver) DeleteIntegration(ctx context.Context, provider string, removeDevices bool, confirmation string, snapshot string) (int, error) {
 	if provider == "claude" && r.Assistant != nil {
 		return 0, r.Assistant.DeleteConfig(ctx)
 	}
 	if r.Integrations == nil {
 		return 0, errors.New("integration manager is not configured")
 	}
-	return r.Integrations.DeleteIntegration(ctx, provider)
+	count, err := r.Integrations.DeleteIntegration(ctx, provider, removeDevices, confirmation, snapshot)
+	if err == nil && removeDevices && r.AutomationReloader != nil {
+		err = r.AutomationReloader.Reload()
+	}
+	return count, err
 }
 
 // UpdateSetting is the resolver for the updateSetting field. Server-internal
@@ -2155,7 +2153,7 @@ func (r *mutationResolver) CreateEffect(ctx context.Context, input model.CreateE
 		return nil, fmt.Errorf("name is required")
 	}
 	nativeName := input.NativeName.Value()
-	if err := validateEffectInput(input.Kind, nativeName, input.Loop, input.DurationMs, input.Tracks); err != nil {
+	if err := validateEffectInput(input.Kind, nativeName, input.Loop, input.DurationMs, input.Tracks, patternInput(input.Pattern.Value())); err != nil {
 		return nil, err
 	}
 
@@ -2165,7 +2163,7 @@ func (r *mutationResolver) CreateEffect(ctx context.Context, input model.CreateE
 	}
 
 	effectID := uuid.New().String()
-	row, err := r.Store.CreateEffect(ctx, store.CreateEffectParams{
+	row, err := r.Store.CreateEffect(ctx, store.CreateEffectParams{Pattern: patternInput(input.Pattern.Value()),
 		ID:         effectID,
 		Name:       input.Name,
 		Icon:       input.Icon.Value(),
@@ -2235,11 +2233,15 @@ func (r *mutationResolver) UpdateEffect(ctx context.Context, input model.UpdateE
 			effectiveTracks = append(effectiveTracks, &model.EffectTrackInput{Name: track.Name, Clips: clips})
 		}
 	}
-	if err := validateEffectInput(modelKindFromStore(existing.Kind), nativeName, loop, duration, effectiveTracks); err != nil {
+	pattern := existing.Pattern
+	if input.Pattern.IsSet() {
+		pattern = patternInput(input.Pattern.Value())
+	}
+	if err := validateEffectInput(modelKindFromStore(existing.Kind), nativeName, loop, duration, effectiveTracks, pattern); err != nil {
 		return nil, err
 	}
 
-	params := store.UpdateEffectParams{ExpectedRevision: int64(input.ExpectedRevision)}
+	params := store.UpdateEffectParams{Pattern: pattern, ExpectedRevision: int64(input.ExpectedRevision)}
 	if name, ok := input.Name.ValueOK(); ok && name != nil {
 		params.Name = name
 	}
@@ -2408,6 +2410,47 @@ func (r *mutationResolver) StopEffect(ctx context.Context, targetType string, ta
 	}
 	r.EffectRunner.Stop(effect.Target{Type: tt, ID: targetID})
 	return true, nil
+}
+
+// ProviderInventory is the resolver for the providerInventory field.
+func (r *queryResolver) ProviderInventory(ctx context.Context, provider string) (*model.ProviderInventory, error) {
+	if r.InventoryStore == nil {
+		return nil, errors.New("inventory unavailable")
+	}
+	inv, err := r.InventoryStore.Inventory(ctx, provider)
+	if err != nil {
+		return nil, err
+	}
+	out := &model.ProviderInventory{Revision: int(inv.Revision), AutoAdd: inv.AutoAdd}
+	for _, d := range inv.Devices {
+		row := &model.ProviderDevice{ExternalID: d.ExternalID, FriendlyName: d.FriendlyName, Model: d.Model, Type: d.Type, Capabilities: mapCapabilities(d.Capabilities)}
+		if d.Device != nil {
+			row.Device = mapDeviceFromReader(r.StateReader, *d.Device)
+		}
+		out.Devices = append(out.Devices, row)
+	}
+	return out, nil
+}
+
+// DeviceRemovalImpact is the resolver for the deviceRemovalImpact field.
+func (r *queryResolver) DeviceRemovalImpact(ctx context.Context, ids []string) (*model.RemovalImpact, error) {
+	if r.InventoryStore == nil {
+		return nil, errors.New("inventory unavailable")
+	}
+	a, err := r.InventoryStore.RemovalImpact(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	return &model.RemovalImpact{Snapshot: a.Snapshot, Names: a.Names, Dependencies: a.Dependencies}, nil
+}
+
+// LifxConfig is the resolver for the lifxConfig field.
+func (r *queryResolver) LifxConfig(ctx context.Context) (*model.LifxConfig, error) {
+	if r.InventoryStore == nil {
+		return nil, errors.New("inventory unavailable")
+	}
+	c, err := r.InventoryStore.GetLifxConfig(ctx)
+	return &model.LifxConfig{Enabled: c.Enabled, Addresses: c.Addresses, Revision: int(c.Revision)}, err
 }
 
 // DreameConfig is the resolver for the dreameConfig field.
@@ -3047,6 +3090,13 @@ func (r *queryResolver) Integrations(ctx context.Context) ([]*model.Integration,
 			claudeReady = r.Assistant.Ready()
 		}
 	}
+	var lifxConfig store.LifxConfig
+	if r.InventoryStore != nil {
+		lifxConfig, err = r.InventoryStore.GetLifxConfig(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
 	return []*model.Integration{
 		{
 			Kind:        model.IntegrationKindDeviceProvider,
@@ -3066,6 +3116,7 @@ func (r *queryResolver) Integrations(ctx context.Context) ([]*model.Integration,
 			Connected:   tuyaEnabled && r.Tuya != nil && r.Tuya.TuyaConnected(),
 			DeviceCount: countBySource[device.SourceTuya],
 		},
+		{Kind: model.IntegrationKindDeviceProvider, Provider: "lifx", Name: "LIFX", Configured: lifxConfig.Revision > 0, Enabled: lifxConfig.Enabled, Connected: r.Resolver.Integrations != nil && r.Resolver.Integrations.LifxConnected(), DeviceCount: countBySource[device.SourceLIFX]},
 		{Kind: model.IntegrationKindDeviceProvider, Provider: string(device.SourceDreame), Name: "Dreame", Configured: dreameConfigured, Enabled: dreameEnabled, Connected: dreameEnabled && r.DreameIntegration != nil && r.DreameIntegration.DreameConnected(), DeviceCount: countBySource[device.SourceDreame]},
 		{Provider: "claude", Name: "Claude", Kind: model.IntegrationKindAssistant, Configured: claudeConfigured, Enabled: claudeEnabled, Connected: claudeEnabled && claudeReady},
 	}, nil
@@ -3441,6 +3492,7 @@ func (r *queryResolver) NativeEffectOptions(ctx context.Context) ([]*model.Nativ
 	}
 
 	type statusCounts struct {
+		source      string
 		confirmed   int
 		untested    int
 		unsupported int
@@ -3468,6 +3520,7 @@ func (r *queryResolver) NativeEffectOptions(ctx context.Context) ([]*model.Nativ
 					return nil, err
 				}
 				count := counts[v]
+				count.source = string(d.Source)
 				switch status {
 				case device.NativeEffectSupportConfirmed:
 					count.confirmed++
@@ -3486,7 +3539,7 @@ func (r *queryResolver) NativeEffectOptions(ctx context.Context) ([]*model.Nativ
 		out = append(out, &model.NativeEffectOption{
 			Name:                   name,
 			DisplayName:            sentenceCase(name),
-			Source:                 string(device.SourceZigbee2MQTT),
+			Source:                 count.source,
 			ConfirmedDeviceCount:   count.confirmed,
 			UntestedDeviceCount:    count.untested,
 			UnsupportedDeviceCount: count.unsupported,

@@ -63,11 +63,11 @@ func (s *DB) GetGroup(ctx context.Context, id string) (Group, error) {
 		Icon:            row.Icon,
 		Tags:            tags,
 		Provider:        row.Provider,
-		ProviderGroupID: row.ProviderGroupID,
-		Removed:         row.Removed,
-		CreatedAt:       row.CreatedAt,
-		UpdatedAt:       row.UpdatedAt,
-		CreatedBy:       userRefFromPtrs(row.CreatorID, row.CreatorUsername, row.CreatorName),
+		ProviderGroupID: row.ProviderGroupID, MulticastBlocked: row.MulticastBlocked,
+		Removed:   row.Removed,
+		CreatedAt: row.CreatedAt,
+		UpdatedAt: row.UpdatedAt,
+		CreatedBy: userRefFromPtrs(row.CreatorID, row.CreatorUsername, row.CreatorName),
 	}, nil
 }
 
@@ -446,8 +446,17 @@ func (s *DB) SyncProviderGroups(ctx context.Context, snapshot device.ProviderGro
 			if err := q.DeleteProviderGroupMembers(ctx, id); err != nil {
 				return fmt.Errorf("replace provider group members %s: %w", id, err)
 			}
+			blocked := false
 			seenMembers := make(map[string]struct{}, len(group.Members))
 			for _, member := range group.Members {
+				entry, err := q.GetInventory(ctx, sqlite.GetInventoryParams{Provider: snapshot.Provider, ExternalID: string(member.DeviceID)})
+				if err == nil && entry.DeviceID == nil {
+					blocked = true
+					continue
+				}
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					return err
+				}
 				endpoint := int64(member.Endpoint)
 				memberKey := string(member.DeviceID) + "\x00" + strconv.FormatInt(endpoint, 10)
 				if _, duplicate := seenMembers[memberKey]; duplicate {
@@ -462,6 +471,9 @@ func (s *DB) SyncProviderGroups(ctx context.Context, snapshot device.ProviderGro
 				}); err != nil {
 					return fmt.Errorf("insert provider group member %s: %w", member.DeviceID, err)
 				}
+			}
+			if err := q.SetMulticastBlocked(ctx, sqlite.SetMulticastBlockedParams{ID: id, Blocked: blocked}); err != nil {
+				return err
 			}
 		}
 

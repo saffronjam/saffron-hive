@@ -12,15 +12,20 @@
   }
 
   let { count, onclear, actions }: Props = $props();
+  let lastCount = $state(0);
+  $effect.pre(() => {
+    if (count > 0) lastCount = count;
+  });
 </script>
 
 <div
   class="flex h-9 items-center gap-3 whitespace-nowrap rounded-md shadow-card bg-card pl-3 pr-1"
   role="toolbar"
+  inert={count === 0}
   aria-label={m.shared_batch_actions({}, locale.messageOptions())}
 >
   <span class="text-sm font-medium">
-    {m.shared_selected_count({ count }, locale.messageOptions())}
+    {m.shared_selected_count({ count: count || lastCount }, locale.messageOptions())}
   </span>
   <div class="flex items-center gap-1">
     {@render actions()}

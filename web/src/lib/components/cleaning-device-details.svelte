@@ -3,7 +3,7 @@
   import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card";
   import { slide } from "svelte/transition";
   import { prefersReducedMotion } from "svelte/motion";
-  import { TriangleAlert, Loader2 } from "@lucide/svelte";
+  import { Clock, TriangleAlert, Loader2 } from "@lucide/svelte";
   import RobotVacuumIcon from "$lib/components/icons/robot-vacuum-icon.svelte";
   import ProgressBar from "$lib/components/progress-bar.svelte";
   import CleaningHistory from "$lib/components/cleaning-history.svelte";
@@ -130,14 +130,15 @@
             label={`${cleaningConsumableLabel(item.name)} — ${m.cleaning_remaining({}, options)}`}
             warnLow
           />
-          {#if item.percent <= 10}<div
+          {#if item.percent <= 10}
+            {@const Icon = item.percent > 0 ? Clock : TriangleAlert}
+            <div
               transition:slide={{ duration: prefersReducedMotion.current ? 0 : 200 }}
               class="flex flex-wrap items-center justify-between gap-3"
             >
-              <p class="flex items-center gap-2 text-sm text-yellow-500">
-                <TriangleAlert class="size-4 shrink-0" />{cleaningMaintenanceAction(
-                  item.name,
-                )}{item.percent > 0 ? ` · ${m.cleaning_due_soon({}, options)}` : ""}
+              <p class="flex items-center gap-1.5 text-sm text-amber-800 dark:text-amber-300">
+                <Icon class="size-4 shrink-0" aria-hidden="true" />
+                {cleaningMaintenanceAction(item.name, item.percent > 0)}
               </p>
               {#if task}<Button
                   variant="outline"
@@ -161,7 +162,6 @@
 {#if robot}
   <Card>
     <CardHeader><CardTitle>{m.cleaning_history({}, options)}</CardTitle></CardHeader>
-    <CardContent><CleaningHistory deviceId={device.id} collapsible={false} limit={3} /></CardContent
-    >
+    <CardContent><CleaningHistory deviceId={device.id} limit={3} /></CardContent>
   </Card>
 {/if}

@@ -101,10 +101,10 @@ func TestEnabledDevicesExcludesHub(t *testing.T) {
 	}
 }
 
-func TestEnabledDevicesExcludesDeletedDevice(t *testing.T) {
+func TestEnabledDevicesExcludesDetachedDevice(t *testing.T) {
 	devices := []Device{
 		{ID: "active", Type: Light},
-		{ID: "deleted", Type: Light, Deleted: true},
+		{ID: "detached", Type: Light, Detached: true},
 	}
 	got := EnabledDevices(devices)
 	if len(got) != 1 || got[0].ID != "active" {

@@ -47,7 +47,7 @@ FROM floorplan_rooms
 WHERE floorplan_id = sqlc.arg('floorplan_id');
 
 -- name: ListFloorplanPlacements :many
-SELECT floorplan_id, member_type, member_id, x, y
+SELECT floorplan_id, member_type, member_id, x, y, path
 FROM floorplan_placements
 WHERE floorplan_id = sqlc.arg('floorplan_id');
 
@@ -77,8 +77,8 @@ INSERT INTO floorplan_rooms (id, floorplan_id, name, room_id, vertex_ids)
 VALUES (sqlc.arg('id'), sqlc.arg('floorplan_id'), sqlc.narg('name'), sqlc.narg('room_id'), sqlc.arg('vertex_ids'));
 
 -- name: CreateFloorplanPlacement :exec
-INSERT INTO floorplan_placements (floorplan_id, member_type, member_id, x, y)
-VALUES (sqlc.arg('floorplan_id'), sqlc.arg('member_type'), sqlc.arg('member_id'), sqlc.arg('x'), sqlc.arg('y'));
+INSERT INTO floorplan_placements (floorplan_id, member_type, member_id, x, y, path)
+VALUES (sqlc.arg('floorplan_id'), sqlc.arg('member_type'), sqlc.arg('member_id'), sqlc.arg('x'), sqlc.arg('y'), sqlc.narg('path'));
 
 -- name: CreateFloorplanFurniture :exec
 INSERT INTO floorplan_furniture (id, floorplan_id, kind, x, y, width, height, rotation, occluder)
@@ -114,16 +114,9 @@ WHERE id = sqlc.arg('id') AND floorplan_id = sqlc.arg('floorplan_id');
 -- name: DeleteFloorplanPlacementsByFloorplan :exec
 DELETE FROM floorplan_placements WHERE floorplan_id = sqlc.arg('floorplan_id');
 
--- DeleteFloorplanPlacementsByMember drops the map placement of a device or
--- group being deleted. The runtime connection does not enforce foreign keys,
--- so this sweep runs inside the PurgeDevice / DeleteGroup / BatchDeleteGroups
--- transactions rather than relying on a cascade.
 -- name: DeleteFloorplanPlacementsByMember :exec
 DELETE FROM floorplan_placements
 WHERE member_type = sqlc.arg('member_type') AND member_id = sqlc.arg('member_id');
-
--- name: DeleteFloorplanDoorBindingsByDevice :exec
-DELETE FROM floorplan_door_bindings WHERE device_id = sqlc.arg('device_id');
 
 -- UnlinkFloorplanRoomsByRoom clears the Hive-room link on the faces that point
 -- at a room being deleted. COALESCE copies the room's name into faces that have

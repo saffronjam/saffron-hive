@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { fly } from "svelte/transition";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -242,7 +241,7 @@
   });
 </script>
 
-<div class="flex flex-col gap-4" in:fly={{ y: -4, duration: 150 }}>
+<div class="page-enter flex flex-col gap-4">
   <div class="flex items-stretch gap-2">
     <div class="min-w-0 flex-1">
       <HiveSearchbar

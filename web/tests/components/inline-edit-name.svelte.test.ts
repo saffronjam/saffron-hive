@@ -74,3 +74,33 @@ it("keeps linked names out of double-click editing and restores link focus after
   await vi.waitFor(() => expect(document.activeElement).toBe(host!.querySelector("a")));
   expect(save).not.toHaveBeenCalled();
 });
+
+it("edits a linked device in place and clears the name override on blur", async () => {
+  const { client } = createMockClient();
+  host = document.createElement("div");
+  document.body.append(host);
+  const save = vi.fn();
+  component = mount(InlineEditName, {
+    target: host,
+    context: new Map([["$$_urql", client]]),
+    props: {
+      name: "Study",
+      href: "/devices/light-1",
+      showRenameButton: true,
+      resetName: "Desk lamp",
+      onsave: save,
+    },
+  });
+  flushSync();
+  host.querySelector("button")!.click();
+  flushSync();
+  const input = host.querySelector("input")!;
+  expect(input.value).toBe("Study");
+  input.value = " ";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("blur"));
+  flushSync();
+  expect(save).toHaveBeenCalledExactlyOnceWith("");
+  expect(host.querySelector("input")).toBeNull();
+  expect(host.querySelector("a")?.getAttribute("href")).toBe("/devices/light-1");
+});

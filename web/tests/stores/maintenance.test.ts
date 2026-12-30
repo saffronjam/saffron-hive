@@ -21,7 +21,7 @@ const task = {
     type: "sensor",
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     roles: { contact: null },
   },
 };
@@ -87,7 +87,7 @@ describe("maintenanceStore", () => {
     const mock = createMockClient();
     mock.queueResult({
       data: {
-        maintenanceTasks: [{ ...task, device: { ...task.device, disabled: true, deleted: true } }],
+        maintenanceTasks: [{ ...task, device: { ...task.device, disabled: true, detached: true } }],
       },
     });
     await fresh.maintenanceStore.start(mock.client);

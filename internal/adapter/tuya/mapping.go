@@ -27,7 +27,6 @@ func mapDevice(info DeviceInfo, functions []Function) device.Device {
 		Source:       device.SourceTuya,
 		Type:         mapDeviceType(info),
 		Capabilities: mapCapabilities(functions),
-		Available:    info.Online,
 	}
 }
 

@@ -154,7 +154,10 @@
 </script>
 
 <UnsavedGuard {dirty} />
-{#if guard.conflict}<ExternalChangeBanner onreload={() => void guard.refresh(true)} />{/if}
+{#if guard.conflict}<ExternalChangeBanner
+    class="mb-4"
+    onreload={() => void guard.refresh(true)}
+  />{/if}
 
 {#if !loaded}<p class="text-sm text-muted-foreground">
     {m.common_loading({}, options)}

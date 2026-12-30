@@ -178,6 +178,9 @@ func ValidateSceneDefinition(definition SceneDefinition) error {
 	if len(definition.Targets) == 0 && len(definition.Supporting) == 0 {
 		return errors.New("Scene requires a lighting target or supporting state")
 	}
+	if definition.Lighting.PatternID != nil && definition.Lighting.Dynamic != nil {
+		return errors.New("choose one lighting design")
+	}
 	if dynamic := definition.Lighting.Dynamic; dynamic != nil {
 		if err := dynamic.Field.Validate(); err != nil {
 			return fmt.Errorf("dynamic field: %w", err)
@@ -254,13 +257,18 @@ func ValidateSceneDefinition(definition SceneDefinition) error {
 }
 
 func desiredStateEmpty(state DesiredState) bool {
-	return state.On == nil && state.Brightness == nil && state.ColorTemp == nil && state.Color == nil &&
+	return state.Zones == nil && state.On == nil && state.Brightness == nil && state.ColorTemp == nil && state.Color == nil &&
 		state.Transition == nil && state.TargetTemperature == nil && state.HvacMode == nil &&
 		state.FanMode == nil && state.Swing == nil
 }
 
 // ValidateDesiredState checks the ranges and consistency of explicit desired state.
 func ValidateDesiredState(state DesiredState) error {
+	if state.Zones != nil {
+		if err := state.Zones.Validate(); err != nil {
+			return err
+		}
+	}
 	if state.Brightness != nil && (*state.Brightness < 0 || *state.Brightness > 254) {
 		return errors.New("brightness must be between 0 and 254")
 	}
@@ -281,6 +289,15 @@ func ValidateDesiredState(state DesiredState) error {
 }
 
 func replaceSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID string, definition SceneDefinition) error {
+	if definition.Lighting.PatternID != nil {
+		p, err := readPattern(ctx, q, *definition.Lighting.PatternID)
+		if err != nil || p == nil {
+			return errors.New("unknown Pattern effect")
+		}
+	}
+	if err := q.SetScenePattern(ctx, sqlite.SetScenePatternParams{ID: sceneID, PatternID: definition.Lighting.PatternID}); err != nil {
+		return err
+	}
 	existingOverrides, err := q.ListSceneLightOverrides(ctx, sceneID)
 	if err != nil {
 		return err
@@ -388,6 +405,9 @@ func replaceSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID stri
 	}
 	for _, override := range definition.Lighting.Overrides {
 		params := lightOverrideParams(sceneID, override)
+		if override.State != nil && override.State.Zones != nil {
+			params.Zones = encodeLighting(override.State.Zones)
+		}
 		if err := q.InsertSceneLightOverride(ctx, params); err != nil {
 			return fmt.Errorf("insert Scene light override for %s: %w", override.DeviceID, err)
 		}
@@ -407,6 +427,18 @@ func loadSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID string)
 		return SceneDefinition{}, err
 	}
 	definition := SceneDefinition{Targets: make([]SceneTarget, len(rows))}
+	meta, err := q.GetScenePattern(ctx, sceneID)
+	if err != nil {
+		return definition, err
+	}
+	definition.Incomplete = meta.Incomplete
+	definition.Lighting.PatternID = meta.PatternID
+	if meta.PatternID != nil {
+		definition.Lighting.Pattern, err = readPattern(ctx, q, *meta.PatternID)
+		if err != nil {
+			return definition, err
+		}
+	}
 	for i, row := range rows {
 		definition.Targets[i] = SceneTarget{
 			EntryID: row.ID,
@@ -436,7 +468,14 @@ func loadSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID string)
 				row.OnState, row.Brightness, row.ColorTemp, row.ColorR, row.ColorG, row.ColorB,
 				row.ColorX, row.ColorY, row.Transition, row.TargetTemperature, row.HvacMode, row.FanMode, row.Swing,
 			)
+			state.Zones = decodeLighting[device.ZoneFrame](row.Zones)
 			override.State = &state
+		}
+		if override.Kind == SceneLightOverrideEffect {
+			override.Pattern, err = readPattern(ctx, q, override.EffectID)
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return definition, err
+			}
 		}
 		definition.Lighting.Overrides[i] = override
 	}
@@ -456,8 +495,10 @@ func loadSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID string)
 			),
 		}
 	}
-	if err := ValidateSceneDefinition(definition); err != nil {
-		return SceneDefinition{}, err
+	if !definition.Incomplete {
+		if err := ValidateSceneDefinition(definition); err != nil {
+			return SceneDefinition{}, err
+		}
 	}
 	return definition, nil
 }
@@ -705,7 +746,7 @@ func activeSceneMemberParams(sceneID string, member ActiveSceneMember) sqlite.In
 		ExpectedColorG: expected.ExpectedColorG, ExpectedColorB: expected.ExpectedColorB,
 		ExpectedColorX: expected.ExpectedColorX, ExpectedColorY: expected.ExpectedColorY,
 		ExpectedTemperature: expected.ExpectedTemperature, ExpectedHvacMode: expected.ExpectedHvacMode,
-		ExpectedFanMode: expected.ExpectedFanMode, ExpectedSwing: expected.ExpectedSwing,
+		ExpectedFanMode: expected.ExpectedFanMode, ExpectedSwing: expected.ExpectedSwing, ExpectedZones: expected.ExpectedZones,
 		EffectRunID: optionalText(member.EffectRunID),
 	}
 }
@@ -714,7 +755,7 @@ func activeExpectedParams(expected DesiredState) sqlite.UpdateActiveSceneMemberE
 	params := sqlite.UpdateActiveSceneMemberExpectedParams{
 		ExpectedOn: boolToNullInt64(expected.On), ExpectedBrightness: intPtrToNullInt64(expected.Brightness),
 		ExpectedColorTemp: intPtrToNullInt64(expected.ColorTemp), ExpectedTemperature: expected.TargetTemperature,
-		ExpectedHvacMode: expected.HvacMode, ExpectedFanMode: expected.FanMode, ExpectedSwing: expected.Swing,
+		ExpectedHvacMode: expected.HvacMode, ExpectedFanMode: expected.FanMode, ExpectedSwing: expected.Swing, ExpectedZones: encodeLighting(expected.Zones),
 	}
 	setColorParams(expected.Color, &params.ExpectedColorR, &params.ExpectedColorG, &params.ExpectedColorB, &params.ExpectedColorX, &params.ExpectedColorY)
 	return params
@@ -736,6 +777,7 @@ func activeSceneMemberFromRow(row sqlite.ActiveSceneMember) ActiveSceneMember {
 		),
 		EffectRunID: textValue(row.EffectRunID),
 	}
+	member.Expected.Zones = decodeLighting[device.ZoneFrame](row.ExpectedZones)
 	return member
 }
 

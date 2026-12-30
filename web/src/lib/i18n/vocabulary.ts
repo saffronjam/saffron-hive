@@ -169,6 +169,8 @@ export function historyFieldLabel(field: string, fallbackLabel?: string | null):
 export function chipLabel(type: string): string {
   const options = locale.messageOptions();
   switch (type) {
+    case "hive":
+      return "Hive";
     case "vacuum":
       return m.cleaning_robot({}, options);
     case "light":
@@ -214,6 +216,8 @@ export function chipLabel(type: string): string {
       return historyFieldLabel(type);
     case "new":
       return m.field_new({}, options);
+    case "online":
+      return m.devices_online({}, options);
     case "offline":
       return m.devices_offline({}, options);
     case "cleaning":

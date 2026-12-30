@@ -2,7 +2,10 @@
   import { Popover as PopoverPrimitive } from "bits-ui";
   import PopoverPortal from "./popover-portal.svelte";
   import { cn, type WithoutChildrenOrChild } from "$lib/utils.js";
-  import type { ComponentProps } from "svelte";
+  import { setContext, type ComponentProps } from "svelte";
+  import { POPOVER_CONTENT } from "$lib/popover-guard";
+
+  setContext(POPOVER_CONTENT, true);
 
   let {
     ref = $bindable(null),

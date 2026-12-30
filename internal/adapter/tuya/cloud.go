@@ -45,7 +45,6 @@ type DeviceInfo struct {
 	ProductID   string `json:"productId"`
 	Model       string `json:"model"`
 	Category    string `json:"category"`
-	Online      bool   `json:"isOnline"`
 }
 
 type Status struct {

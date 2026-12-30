@@ -14,6 +14,22 @@ graphql(`
     icon
     kind
     nativeName
+    pattern {
+      stops {
+        position
+        color
+        brightness
+      }
+      motion
+      arrangement
+      angle
+      reverse
+      mirror
+      repeat
+      speed
+      width
+      brightness
+    }
     loop
     durationMs
     requiredCapabilities
@@ -70,7 +86,7 @@ const BATCH_DELETE_EFFECTS = graphql(`
 
 const base = createEntityStore<Effect, EffectsStoreQuery>({
   name: "effects",
-  version: 3,
+  version: 4,
   query: EFFECTS_QUERY,
   select: (data) => data.effects,
 });

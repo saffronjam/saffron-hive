@@ -4,7 +4,7 @@ import { createDeviceStore, deviceStore, devicesHydrated } from "$lib/stores/dev
 import { cacheKey, saveSnapshot } from "$lib/entity-cache";
 
 const SNAPSHOT = "devices";
-const VERSION = 5;
+const VERSION = 6;
 
 function makeDevice(id: string, name: string) {
   return {
@@ -20,7 +20,7 @@ function makeDevice(id: string, name: string) {
     capabilities: [],
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     friendlyName: name,
     seen: true,
     lastSeen: "2026-01-01T00:00:00Z",

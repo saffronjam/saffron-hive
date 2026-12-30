@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 import { flushSync, mount, unmount } from "svelte";
 import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
-import NodeTypeSelect from "$lib/components/graph/node-type-select.svelte";
+import HiveOptionSelect from "$lib/components/hive-option-select.svelte";
 import { triggerOptions } from "$lib/components/graph/automation-node-options";
 
 let instance: ReturnType<typeof mount> | null = null;
@@ -46,7 +46,7 @@ describe("confirmation dismissal", () => {
 describe("saved node selection", () => {
   it("displays a saved Custom value without offering it as a choice", () => {
     createHost();
-    instance = mount(NodeTypeSelect, {
+    instance = mount(HiveOptionSelect, {
       target: host,
       props: {
         value: "custom",

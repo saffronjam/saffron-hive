@@ -13,6 +13,7 @@
 let lastDismissedAt = 0;
 
 export const POPOVER_DISMISS_GUARD_MS = 250;
+export const POPOVER_CONTENT = Symbol("popover-content");
 export const DISMISS_POPOVERS_EVENT = "hive:dismiss-popovers";
 
 export function dismissPopovers(): void {

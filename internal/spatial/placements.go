@@ -10,14 +10,15 @@ import (
 )
 
 type floorTopology struct {
+	paths      map[string][]lightfield.Point
 	placements map[structuralNode]lightfield.Point
 	rooms      map[string][]polygon
 }
 
 func buildFloorTopology(floorplan *store.Floorplan) *floorTopology {
 	topology := &floorTopology{
-		placements: map[structuralNode]lightfield.Point{},
-		rooms:      map[string][]polygon{},
+		placements: map[structuralNode]lightfield.Point{}, paths: map[string][]lightfield.Point{},
+		rooms: map[string][]polygon{},
 	}
 	if floorplan == nil {
 		return topology
@@ -34,8 +35,18 @@ func buildFloorTopology(floorplan *store.Floorplan) *floorTopology {
 			world = append(world, worldPoint{x: placement.X, y: placement.Y})
 		}
 	}
+	for _, p := range floorplan.Placements {
+		for _, v := range p.Path {
+			world = append(world, worldPoint{x: p.X + v.X, y: p.Y + v.Y})
+		}
+	}
 	bounds := worldBounds(world)
 	for _, placement := range floorplan.Placements {
+		if placement.MemberType == device.TargetDevice {
+			for _, v := range placement.Path {
+				topology.paths[placement.MemberID] = append(topology.paths[placement.MemberID], bounds.normalize(worldPoint{x: placement.X + v.X, y: placement.Y + v.Y}))
+			}
+		}
 		topology.placements[structuralNode{kind: placement.MemberType, id: placement.MemberID}] = bounds.normalize(worldPoint{x: placement.X, y: placement.Y})
 	}
 	for _, room := range floorplan.Rooms {

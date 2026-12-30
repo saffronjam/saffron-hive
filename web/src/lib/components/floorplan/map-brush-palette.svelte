@@ -307,7 +307,8 @@
     <div
       class="ml-1 flex shrink-0 items-center transition-opacity duration-300 ease-out"
       style="opacity: {armed ? 1 : 0.35}"
-      title={swatchLabel}
+      role="img"
+      aria-label={swatchLabel}
     >
       {#if armed?.kind === "power"}
         {#if armed.on}

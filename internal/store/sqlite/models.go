@@ -44,6 +44,7 @@ type ActiveSceneMember struct {
 	ExpectedFanMode     *string
 	ExpectedSwing       *string
 	EffectRunID         *string
+	ExpectedZones       *string
 }
 
 type ActiveSceneRun struct {
@@ -276,8 +277,9 @@ type Device struct {
 	DisplayBrightness  *int64
 	ControlledLoadRole *string
 	ContactRole        *string
-	Deleted            bool
 	Revision           int64
+	Detached           bool
+	Playback           *string
 }
 
 type DeviceStateSample struct {
@@ -310,7 +312,6 @@ type Effect struct {
 	ID         string
 	Name       string
 	Icon       *string
-	Kind       string
 	NativeName *string
 	Loop       int64
 	CreatedBy  *string
@@ -318,6 +319,8 @@ type Effect struct {
 	UpdatedAt  time.Time
 	DurationMs int64
 	Revision   int64
+	Pattern    *string
+	Kind       string
 }
 
 type EffectClip struct {
@@ -380,6 +383,7 @@ type FloorplanPlacement struct {
 	MemberID    string
 	X           float64
 	Y           float64
+	Path        *string
 }
 
 type FloorplanRoom struct {
@@ -408,17 +412,18 @@ type FloorplanWall struct {
 }
 
 type Group struct {
-	ID              string
-	FriendlyName    string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	Icon            *string
-	CreatedBy       *string
-	Provider        string
-	ProviderGroupID *string
-	Removed         bool
-	Name            *string
-	Revision        int64
+	ID               string
+	FriendlyName     string
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	Icon             *string
+	CreatedBy        *string
+	Provider         string
+	ProviderGroupID  *string
+	Removed          bool
+	Name             *string
+	Revision         int64
+	MulticastBlocked bool
 }
 
 type GroupMember struct {
@@ -441,6 +446,13 @@ type Guest struct {
 	ExpiresAt      time.Time
 	CreatedAt      time.Time
 	Language       string
+}
+
+type LifxConfig struct {
+	ID        int64
+	Revision  int64
+	Enabled   bool
+	Addresses string
 }
 
 type LocalizedName struct {
@@ -491,6 +503,22 @@ type Passkey struct {
 	LastUsedAt   *time.Time
 }
 
+type ProviderInventory struct {
+	Provider     string
+	ExternalID   string
+	DeviceID     *string
+	FriendlyName string
+	Type         string
+	Model        string
+	Capabilities string
+}
+
+type ProviderPreference struct {
+	Provider string
+	AutoAdd  bool
+	Revision int64
+}
+
 type Room struct {
 	ID        string
 	Name      string
@@ -509,13 +537,15 @@ type RoomMember struct {
 }
 
 type Scene struct {
-	ID        string
-	Name      string
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Icon      *string
-	CreatedBy *string
-	Revision  int64
+	ID         string
+	Name       string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+	Icon       *string
+	CreatedBy  *string
+	Revision   int64
+	PatternID  *string
+	Incomplete bool
 }
 
 type SceneDynamicSample struct {
@@ -561,6 +591,7 @@ type SceneLightOverride struct {
 	Swing             *string
 	EffectID          *string
 	NativeEffectName  *string
+	Zones             *string
 }
 
 type SceneSupportingState struct {

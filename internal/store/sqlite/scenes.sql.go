@@ -224,9 +224,9 @@ const insertSceneLightOverride = `-- name: InsertSceneLightOverride :exec
 INSERT INTO scene_light_overrides (
     scene_id, device_id, kind, on_state, brightness, color_temp,
     color_r, color_g, color_b, color_x, color_y, transition,
-    target_temperature, hvac_mode, fan_mode, swing, effect_id, native_effect_name
+    target_temperature, hvac_mode, fan_mode, swing, effect_id, native_effect_name, zones
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type InsertSceneLightOverrideParams struct {
@@ -248,6 +248,7 @@ type InsertSceneLightOverrideParams struct {
 	Swing             *string
 	EffectID          *string
 	NativeEffectName  *string
+	Zones             *string
 }
 
 func (q *Queries) InsertSceneLightOverride(ctx context.Context, arg InsertSceneLightOverrideParams) error {
@@ -270,6 +271,7 @@ func (q *Queries) InsertSceneLightOverride(ctx context.Context, arg InsertSceneL
 		arg.Swing,
 		arg.EffectID,
 		arg.NativeEffectName,
+		arg.Zones,
 	)
 	return err
 }
@@ -386,7 +388,7 @@ func (q *Queries) ListSceneDynamicSamples(ctx context.Context, sceneID string) (
 }
 
 const listSceneLightOverrides = `-- name: ListSceneLightOverrides :many
-SELECT scene_id, device_id, kind, on_state, brightness, color_temp, color_r, color_g, color_b, color_x, color_y, transition, target_temperature, hvac_mode, fan_mode, swing, effect_id, native_effect_name FROM scene_light_overrides WHERE scene_id = ? ORDER BY device_id
+SELECT scene_id, device_id, kind, on_state, brightness, color_temp, color_r, color_g, color_b, color_x, color_y, transition, target_temperature, hvac_mode, fan_mode, swing, effect_id, native_effect_name, zones FROM scene_light_overrides WHERE scene_id = ? ORDER BY device_id
 `
 
 func (q *Queries) ListSceneLightOverrides(ctx context.Context, sceneID string) ([]SceneLightOverride, error) {
@@ -417,6 +419,7 @@ func (q *Queries) ListSceneLightOverrides(ctx context.Context, sceneID string) (
 			&i.Swing,
 			&i.EffectID,
 			&i.NativeEffectName,
+			&i.Zones,
 		); err != nil {
 			return nil, err
 		}

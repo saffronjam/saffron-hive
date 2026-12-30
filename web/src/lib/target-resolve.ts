@@ -7,7 +7,7 @@ import {
   type Capability,
   type Device,
 } from "$lib/gql/graphql";
-import { isHiveVisibleDevice, isRuntimeEnabledDevice } from "$lib/stores/devices";
+import { isRuntimeEnabledDevice } from "$lib/stores/devices";
 import { historyFieldLabel } from "$lib/i18n/vocabulary";
 import { m } from "$lib/i18n/messages";
 import { locale } from "$lib/i18n/locale.svelte";
@@ -235,7 +235,7 @@ export function evaluateExpression(
  *
  * Runtime-disabled devices are dropped, mirroring
  * `store.ResolveTargetDeviceIDs`. Editor surfaces that render a disabled
- * member greyed pass `{ includeDisabled: true }`; deleted devices stay hidden.
+ * member greyed pass `{ includeDisabled: true }`; detached devices stay hidden.
  */
 export function resolveTargetDevices(
   target: { type: TargetKind; id: string },
@@ -245,7 +245,7 @@ export function resolveTargetDevices(
   opts?: { includeDisabled?: boolean },
 ): Device[] {
   const pool = opts?.includeDisabled
-    ? allDevices.filter(isHiveVisibleDevice)
+    ? allDevices.filter((d) => !d.detached)
     : selectable(allDevices);
   const deviceByID = new Map(pool.map((d) => [d.id, d]));
   const groupByID = new Map(groups.map((g) => [g.id, g]));

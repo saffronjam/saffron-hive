@@ -19,7 +19,7 @@
   import { Card, CardHeader, CardContent, CardTitle } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
-  import FieldError from "$lib/components/field-error.svelte";
+  import { toast } from "svelte-sonner";
   import {
     Dialog,
     DialogContent,
@@ -71,7 +71,6 @@
   let password = $state("");
   let usePassword = $state(true);
   let saving = $state(false);
-  let error = $state<string | null>(null);
   let request = 0;
   let disposed = false;
   const loader = delayedLoading(() => loading, 300);
@@ -123,7 +122,6 @@
     action = next;
     name = next.mode === "rename" ? (next.key.name ?? "") : "";
     password = "";
-    error = null;
     usePassword = !canVerify;
     open = true;
   }
@@ -143,7 +141,6 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (submitDisabled) return;
-    error = null;
     saving = true;
     try {
       if (action.mode === "rename") {
@@ -171,13 +168,16 @@
       open = false;
       await load();
     } catch (e) {
-      error = passkeyError(
+      const error = passkeyError(
         e,
         action.mode === "add"
           ? m.passkey_save_failed({}, options)
           : m.common_error_generic({}, options),
       );
-      if (error) void load();
+      if (error) {
+        toast.error(error);
+        void load();
+      }
     } finally {
       saving = false;
     }
@@ -306,7 +306,6 @@
               autocomplete="current-password"
               required
               disabled={saving}
-              oninput={() => (error = null)}
             />
           </form>
         {:else}
@@ -323,7 +322,6 @@
             onclick={() => {
               usePassword = !usePassword;
               password = "";
-              error = null;
             }}
           >
             {usePassword
@@ -332,7 +330,6 @@
           </Button>
         {/if}
       {/if}
-      <FieldError message={error} />
       <form bind:this={actionForm} onsubmit={submit}>
         <DialogFooter>
           <Button variant="outline" type="button" onclick={close} disabled={saving}

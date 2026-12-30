@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Badge } from "$lib/components/ui/badge/index.js";
+  import HiveLogo from "./icons/hive-logo.svelte";
   import DynamicIcon from "$lib/components/icons/dynamic-icon.svelte";
   import { semanticIcon } from "$lib/utils.js";
   import { ContactRole } from "$lib/gql/graphql";
@@ -39,6 +40,7 @@
         return "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30";
       case "color":
         return "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30";
+      case "online":
       case "plug":
         return "bg-green-500/10 text-green-700 dark:text-green-300 border-green-500/30";
       case "speaker":
@@ -112,6 +114,8 @@
         {/if}
       {/snippet}
     </DynamicIcon>
+  {:else if type === "hive"}
+    <HiveLogo class="size-3 text-current" aria-hidden="true" />
   {:else if FallbackIcon}
     <FallbackIcon class="size-3" />
   {/if}

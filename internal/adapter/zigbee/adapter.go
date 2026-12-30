@@ -76,6 +76,7 @@ type OutputObserver interface {
 // ZigbeeAdapter connects to zigbee2mqtt via MQTT and translates messages
 // into domain events.
 type ZigbeeAdapter struct {
+	Admit       device.AdmitFunc
 	mqtt        MQTTClient
 	bus         eventbus.EventBus
 	stateWriter StateWriter
@@ -334,7 +335,7 @@ func (a *ZigbeeAdapter) BridgeConnected() bool {
 func (a *ZigbeeAdapter) acceptsCommand(deviceID device.DeviceID) bool {
 	dev, found := a.stateReader.GetDevice(deviceID)
 	if !found {
-		return true
+		return a.Admit == nil
 	}
 	if dev.RuntimeDisabled() {
 		return false

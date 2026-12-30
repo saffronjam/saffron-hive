@@ -103,9 +103,7 @@
   />
 {/snippet}
 {#snippet actionText(entry: AuditRow)}
-  <span class="block min-w-0 truncate" title={auditActionLabel(entry)}
-    >{auditActionLabel(entry)}</span
-  >
+  <span class="block min-w-0 truncate">{auditActionLabel(entry)}</span>
 {/snippet}
 {#snippet resultChip(entry: AuditRow)}
   <HiveChip

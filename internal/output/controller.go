@@ -975,6 +975,9 @@ func (c *Controller) providerGroupCommand(ctx context.Context, request device.Ta
 	if err != nil || group.Provider != store.GroupProviderZigbee2MQTT || group.ProviderGroupID == nil || group.Removed {
 		return device.ProviderGroupCommand{}, false
 	}
+	if group.MulticastBlocked {
+		return device.ProviderGroupCommand{}, false
+	}
 	members, err := c.store.ListGroupMembers(ctx, group.ID)
 	if err != nil || len(members) == 0 {
 		return device.ProviderGroupCommand{}, false
@@ -1135,6 +1138,9 @@ func mergeReported(reader device.StateReader, id device.DeviceID, patch device.D
 	if current, ok := reader.GetDeviceState(id); ok && current != nil {
 		result = *current
 	}
+	if patch.Zones != nil {
+		result.Zones = patch.Zones
+	}
 	if patch.On != nil {
 		result.On = patch.On
 	}
@@ -1163,13 +1169,16 @@ func mergeReported(reader device.StateReader, id device.DeviceID, patch device.D
 }
 
 func reportedTouches(reported device.DeviceState, desired device.Command) bool {
-	return (reported.On != nil && desired.On != nil) || (reported.Brightness != nil && desired.Brightness != nil) ||
+	return (reported.Zones != nil && desired.Zones != nil) || (reported.On != nil && desired.On != nil) || (reported.Brightness != nil && desired.Brightness != nil) ||
 		(reported.ColorTemp != nil && desired.ColorTemp != nil) || (reported.Color != nil && desired.Color != nil) ||
 		(reported.TargetTemperature != nil && desired.TargetTemperature != nil) || (reported.HvacMode != nil && desired.HvacMode != nil) ||
 		(reported.FanMode != nil && desired.FanMode != nil) || (reported.Swing != nil && desired.Swing != nil)
 }
 
 func commandMatches(command device.Command, state device.DeviceState) bool {
+	if command.Zones != nil && !command.Zones.Matches(state.Zones) {
+		return false
+	}
 	if command.On != nil && (state.On == nil || *command.On != *state.On) {
 		return false
 	}
@@ -1228,6 +1237,14 @@ func absInt(value int) int {
 }
 
 func mergeCommand(base, patch device.Command) device.Command {
+	if patch.Zones != nil {
+		base.Zones = patch.Zones
+		base.Color = nil
+		base.ColorTemp = nil
+		base.Brightness = nil
+	} else if patch.Color != nil || patch.ColorTemp != nil {
+		base.Zones = nil
+	}
 	if patch.DeviceID != "" {
 		base.DeviceID = patch.DeviceID
 	}
@@ -1267,6 +1284,7 @@ func acceptsCommand(dev device.Device, command device.Command) bool {
 		set        bool
 		capability string
 	}{
+		{command.Zones != nil, device.CapMultizone},
 		{command.On != nil, device.CapOnOff},
 		{command.Brightness != nil, device.CapBrightness},
 		{command.ColorTemp != nil, device.CapColorTemp},
@@ -1316,7 +1334,7 @@ func filterCommand(command device.Command, dev device.Device) device.Command {
 }
 
 func emptyCommand(command device.Command) bool {
-	return command.On == nil && command.Brightness == nil && command.ColorTemp == nil && command.Color == nil &&
+	return command.Zones == nil && command.On == nil && command.Brightness == nil && command.ColorTemp == nil && command.Color == nil &&
 		command.TargetTemperature == nil && command.HvacMode == nil && command.FanMode == nil && command.Swing == nil
 }
 
@@ -1368,4 +1386,13 @@ func stringCompare(left, right string) int {
 		return 1
 	}
 	return 0
+}
+
+func (c *Controller) ForgetDevice(id device.DeviceID) {
+	c.mu.Lock()
+	c.nextGenerationLocked(id)
+	delete(c.deliveries, id)
+	delete(c.configurationDelivery, id)
+	c.mu.Unlock()
+	c.owners.ForeignCommand([]device.DeviceID{id}, device.CommandOrigin{})
 }

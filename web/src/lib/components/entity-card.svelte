@@ -2,6 +2,8 @@
   lang="ts"
   generics="T extends { id: string; name?: string | null; friendlyName?: string | null; icon?: string | null }"
 >
+  import type { LightZone } from "$lib/gql/graphql";
+  import ZoneTint from "./zone-tint.svelte";
   import { goto } from "$app/navigation";
   import { onDestroy, tick, type Snippet, type Component } from "svelte";
   import { brightnessDrag, type BrightnessDragOpts } from "$lib/actions/brightness-drag";
@@ -51,6 +53,7 @@
     tagRoomsLabel?: string;
     leadingActions?: Snippet;
     tintColors?: string[] | null;
+    tintZones?: LightZone[] | null;
     /**
      * Palette used by the icon while `tintInactive` is true. This lets a card
      * retain its configured appearance while its live tint is absent.
@@ -174,6 +177,7 @@
     tagRoomsLabel,
     leadingActions,
     tintColors = null,
+    tintZones = null,
     inactiveTintColors = null,
     tintStrength = 1,
     tintTransitionSeconds = 0.3,
@@ -351,7 +355,13 @@
   bind:this={cardElement}
   class="relative flex flex-col overflow-hidden shadow-card bg-card {dragOpts
     ? 'dashboard-drag-lift select-none touch-pan-y'
-    : 'transition-all'} {sizeClass} {useFill ? fillClass : showTint ? tintClass : ''} {onclick
+    : 'transition-all'} {sizeClass} {tintZones?.length
+    ? 'isolate'
+    : useFill
+      ? fillClass
+      : showTint
+        ? tintClass
+        : ''} {onclick
     ? 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
     : ''} {pressFeedback ? 'press-flash' : ''} {extraClass}"
   style={tintStyle}
@@ -369,6 +379,13 @@
     enabled: () => false,
   }}
 >
+  {#if tintZones?.length}
+    <ZoneTint
+      zones={tintZones}
+      strength={tintInactive ? 0 : tintStrength}
+      fill={brightnessFill == null ? 100 : fillPct}
+    />
+  {/if}
   <div class="relative flex items-center justify-between">
     <div class="flex flex-1 min-w-0 items-center gap-3">
       {#if iconArea}

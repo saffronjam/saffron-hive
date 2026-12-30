@@ -1,4 +1,4 @@
-import { afterNavigate, goto } from "$app/navigation";
+import { goto } from "$app/navigation";
 import { page } from "$app/state";
 import { emptySearchState, type SearchState } from "$lib/components/hive-searchbar";
 
@@ -55,21 +55,14 @@ export function createUrlSearchState(options: UrlSearchStateOptions): UrlSearchS
   let value = $state<SearchState>(initial);
   let currentKey = searchStateKey(initial);
 
-  function adoptUrlState(force: boolean): void {
+  $effect(() => {
     if (!options.active()) return;
     const next = searchStateFromUrl(page.url);
     const nextKey = searchStateKey(next);
-    if (!force && nextKey === currentKey) return;
+    if (nextKey === currentKey) return;
     currentKey = nextKey;
     value = next;
-  }
-
-  $effect(() => {
-    void page.url.href;
-    adoptUrlState(false);
   });
-
-  afterNavigate(() => adoptUrlState(true));
 
   return {
     get value() {

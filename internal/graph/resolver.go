@@ -90,9 +90,12 @@ type DreameController interface {
 
 // IntegrationManager owns the provider-agnostic integration lifecycle.
 type IntegrationManager interface {
-	// DeleteIntegration removes a provider's configuration and returns the
-	// number of devices removed alongside it.
-	DeleteIntegration(ctx context.Context, provider string) (int, error)
+	DeleteIntegration(ctx context.Context, provider string, remove bool, confirmation, snapshot string) (int, error)
+	AddDevices(context.Context, string, []string) (int, error)
+	RemoveDevices(context.Context, []string, string, string) (int, error)
+	ReconnectLIFX(context.Context) error
+	LifxConnected() bool
+	RefreshLifx(context.Context) error
 }
 
 // BootstrapTokenChecker guards the first-boot createInitialUser flow.
@@ -139,10 +142,6 @@ type GraphStore interface {
 	UpdateDeviceDisplayBrightness(ctx context.Context, params store.UpdateDeviceDisplayBrightnessParams) (device.Device, error)
 	SetDeviceName(ctx context.Context, id device.DeviceID, name *string) (device.Device, error)
 	SetDeviceDisabled(ctx context.Context, id device.DeviceID, disabled bool) (device.Device, error)
-	MarkDeviceDeleted(ctx context.Context, id device.DeviceID) (device.Device, error)
-	RestoreDevice(ctx context.Context, id device.DeviceID) (device.Device, error)
-	BatchMarkDevicesDeleted(ctx context.Context, ids []device.DeviceID) ([]device.Device, error)
-	BatchRestoreDevices(ctx context.Context, ids []device.DeviceID) ([]device.Device, error)
 	MarkDevicesSeen(ctx context.Context, ids []device.DeviceID) (int64, error)
 	GetZigbeeDeviceMetadata(ctx context.Context, id device.DeviceID) (*zigbeemetadata.Metadata, error)
 	DeviceImageSources(ctx context.Context, id device.DeviceID) ([]string, error)
@@ -250,7 +249,16 @@ type ZigbeeDeviceDocumentationResolver interface {
 
 // Resolver is the root resolver that holds all dependencies required by the
 // GraphQL query, mutation, and subscription resolvers.
+type InventoryStore interface {
+	Inventory(context.Context, string) (store.Inventory, error)
+	RemovalImpact(context.Context, []string) (store.RemovalImpact, error)
+	GetLifxConfig(context.Context) (store.LifxConfig, error)
+	SetLifxConfig(context.Context, store.LifxConfig) error
+	SetAutoAdd(context.Context, string, bool, int64) error
+}
+
 type Resolver struct {
+	InventoryStore      InventoryStore
 	Audit               AuditStore
 	Assistant           *assistant.Service
 	ApplicationChanges  *pubsub.Fanout[int]

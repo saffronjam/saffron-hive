@@ -7,6 +7,9 @@ package device
 // always holds the most recent known value for every capability a device has
 // ever reported.
 func MergeDeviceState(current, update DeviceState) DeviceState {
+	if update.Zones != nil {
+		current.Zones = update.Zones
+	}
 	if update.On != nil {
 		current.On = update.On
 	}

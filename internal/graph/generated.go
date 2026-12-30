@@ -649,13 +649,14 @@ type ComplexityRoot struct {
 		Swing             func(childComplexity int) int
 		TargetTemperature func(childComplexity int) int
 		Transition        func(childComplexity int) int
+		Zones             func(childComplexity int) int
 	}
 
 	Device struct {
 		Attributes        func(childComplexity int) int
 		Available         func(childComplexity int) int
 		Capabilities      func(childComplexity int) int
-		Deleted           func(childComplexity int) int
+		Detached          func(childComplexity int) int
 		Disabled          func(childComplexity int) int
 		DisplayBrightness func(childComplexity int) int
 		DisplayColor      func(childComplexity int) int
@@ -732,6 +733,7 @@ type ComplexityRoot struct {
 		Temperature       func(childComplexity int) int
 		Transition        func(childComplexity int) int
 		Voltage           func(childComplexity int) int
+		Zones             func(childComplexity int) int
 	}
 
 	DeviceStateEvent struct {
@@ -814,6 +816,7 @@ type ComplexityRoot struct {
 		Loop                 func(childComplexity int) int
 		Name                 func(childComplexity int) int
 		NativeName           func(childComplexity int) int
+		Pattern              func(childComplexity int) int
 		RequiredCapabilities func(childComplexity int) int
 		Revision             func(childComplexity int) int
 		Source               func(childComplexity int) int
@@ -921,6 +924,7 @@ type ComplexityRoot struct {
 	FloorplanPlacement struct {
 		MemberID   func(childComplexity int) int
 		MemberType func(childComplexity int) int
+		Path       func(childComplexity int) int
 		X          func(childComplexity int) int
 		Y          func(childComplexity int) int
 	}
@@ -1013,6 +1017,24 @@ type ComplexityRoot struct {
 		Provider    func(childComplexity int) int
 	}
 
+	LifxConfig struct {
+		Addresses func(childComplexity int) int
+		Enabled   func(childComplexity int) int
+		Revision  func(childComplexity int) int
+	}
+
+	LightPoint struct {
+		X func(childComplexity int) int
+		Y func(childComplexity int) int
+	}
+
+	LightZone struct {
+		Brightness func(childComplexity int) int
+		Hue        func(childComplexity int) int
+		Kelvin     func(childComplexity int) int
+		Saturation func(childComplexity int) int
+	}
+
 	LocalizedName struct {
 		Language func(childComplexity int) int
 		Value    func(childComplexity int) int
@@ -1057,6 +1079,7 @@ type ComplexityRoot struct {
 	}
 
 	Mutation struct {
+		AddDevices                  func(childComplexity int, provider string, ids []string) int
 		AddGroupMember              func(childComplexity int, input model.AddGroupMemberInput) int
 		AddRoomMember               func(childComplexity int, input model.AddRoomMemberInput) int
 		ApplyScene                  func(childComplexity int, sceneID string) int
@@ -1064,7 +1087,6 @@ type ComplexityRoot struct {
 		BatchAddRoomMembers         func(childComplexity int, roomID string, members []*model.RoomMemberInput) int
 		BatchDeleteAlarms           func(childComplexity int, alarmIds []string) int
 		BatchDeleteAutomations      func(childComplexity int, ids []string) int
-		BatchDeleteDevices          func(childComplexity int, ids []string) int
 		BatchDeleteEffects          func(childComplexity int, ids []string) int
 		BatchDeleteGroups           func(childComplexity int, ids []string) int
 		BatchDeleteGuests           func(childComplexity int, ids []string) int
@@ -1072,7 +1094,6 @@ type ComplexityRoot struct {
 		BatchDeleteScenes           func(childComplexity int, ids []string) int
 		BatchDeleteUsers            func(childComplexity int, ids []string) int
 		BatchDeleteWebhookEndpoints func(childComplexity int, ids []string) int
-		BatchRestoreDevices         func(childComplexity int, ids []string) int
 		BeginPasskeyLogin           func(childComplexity int) int
 		BeginPasskeyRegistration    func(childComplexity int, proof model.PasskeyProofInput) int
 		BeginPasskeyVerification    func(childComplexity int, removeID *string) int
@@ -1094,11 +1115,10 @@ type ComplexityRoot struct {
 		DeleteAlarm                 func(childComplexity int, alarmID string) int
 		DeleteAssistantConversation func(childComplexity int, id string) int
 		DeleteAutomation            func(childComplexity int, id string) int
-		DeleteDevice                func(childComplexity int, id string) int
 		DeleteEffect                func(childComplexity int, id string) int
 		DeleteGroup                 func(childComplexity int, id string) int
 		DeleteGuest                 func(childComplexity int, id string) int
-		DeleteIntegration           func(childComplexity int, provider string) int
+		DeleteIntegration           func(childComplexity int, provider string, removeDevices bool, confirmation string, snapshot string) int
 		DeleteRoom                  func(childComplexity int, id string) int
 		DeleteScene                 func(childComplexity int, id string) int
 		DeleteUser                  func(childComplexity int, id string) int
@@ -1116,6 +1136,8 @@ type ComplexityRoot struct {
 		PrepareCleaning             func(childComplexity int, input model.CleaningSelectionInput) int
 		RaiseAlarm                  func(childComplexity int, input model.RaiseAlarmInput) int
 		ReadDreameDiagnostics       func(childComplexity int) int
+		RefreshLifx                 func(childComplexity int) int
+		RemoveDevices               func(childComplexity int, ids []string, confirmation string, snapshot string) int
 		RemoveGroupMember           func(childComplexity int, id string) int
 		RemovePasskey               func(childComplexity int, id string, expectedRevision int, proof model.PasskeyProofInput) int
 		RemoveRoomMember            func(childComplexity int, id string) int
@@ -1123,7 +1145,6 @@ type ComplexityRoot struct {
 		RenamePasskey               func(childComplexity int, id string, expectedRevision int, name string) int
 		ResetUserPassword           func(childComplexity int, id string, newPassword string) int
 		RespondToAssistantAction    func(childComplexity int, input model.AssistantActionResponseInput) int
-		RestoreDevice               func(childComplexity int, id string) int
 		RotateWebhookEndpointSecret func(childComplexity int, id string) int
 		RunDeviceCommand            func(childComplexity int, deviceID string, capability string, value string) int
 		RunEffect                   func(childComplexity int, effectID string, targetType string, targetID string) int
@@ -1131,6 +1152,7 @@ type ComplexityRoot struct {
 		ScanZigbee2MqttNetwork      func(childComplexity int) int
 		SendAssistantMessage        func(childComplexity int, input model.AssistantMessageInput) int
 		SetDeviceConfiguration      func(childComplexity int, deviceID string, settings []*model.DeviceAttributeValueInput) int
+		SetProviderAutoAdd          func(childComplexity int, provider string, enabled bool, expectedRevision int) int
 		SetTargetState              func(childComplexity int, target model.CommandTargetInput, state model.DeviceStateInput) int
 		SimulateDeviceAction        func(childComplexity int, deviceID string, action string) int
 		StartCleaning               func(childComplexity int, input model.StartCleaningInput) int
@@ -1154,6 +1176,7 @@ type ComplexityRoot struct {
 		UpdateEffect                func(childComplexity int, input model.UpdateEffectInput) int
 		UpdateFloorplan             func(childComplexity int, input model.UpdateFloorplanInput) int
 		UpdateGroup                 func(childComplexity int, id string, input model.UpdateGroupInput) int
+		UpdateLifxConfig            func(childComplexity int, enabled bool, addresses []string, expectedRevision int) int
 		UpdateLocalizedNameSet      func(childComplexity int, input model.LocalizedNameSetInput) int
 		UpdateRoom                  func(childComplexity int, id string, input model.UpdateRoomInput) int
 		UpdateScene                 func(childComplexity int, id string, input model.UpdateSceneInput) int
@@ -1229,6 +1252,25 @@ type ComplexityRoot struct {
 		Options func(childComplexity int) int
 	}
 
+	Pattern struct {
+		Angle       func(childComplexity int) int
+		Arrangement func(childComplexity int) int
+		Brightness  func(childComplexity int) int
+		Mirror      func(childComplexity int) int
+		Motion      func(childComplexity int) int
+		Repeat      func(childComplexity int) int
+		Reverse     func(childComplexity int) int
+		Speed       func(childComplexity int) int
+		Stops       func(childComplexity int) int
+		Width       func(childComplexity int) int
+	}
+
+	PatternStop struct {
+		Brightness func(childComplexity int) int
+		Color      func(childComplexity int) int
+		Position   func(childComplexity int) int
+	}
+
 	PreviewPixel struct {
 		B func(childComplexity int) int
 		G func(childComplexity int) int
@@ -1239,6 +1281,21 @@ type ComplexityRoot struct {
 		Color func(childComplexity int) int
 		X     func(childComplexity int) int
 		Y     func(childComplexity int) int
+	}
+
+	ProviderDevice struct {
+		Capabilities func(childComplexity int) int
+		Device       func(childComplexity int) int
+		ExternalID   func(childComplexity int) int
+		FriendlyName func(childComplexity int) int
+		Model        func(childComplexity int) int
+		Type         func(childComplexity int) int
+	}
+
+	ProviderInventory struct {
+		AutoAdd  func(childComplexity int) int
+		Devices  func(childComplexity int) int
+		Revision func(childComplexity int) int
 	}
 
 	Query struct {
@@ -1261,6 +1318,7 @@ type ComplexityRoot struct {
 		CurrentGuest                 func(childComplexity int) int
 		DashboardLocalization        func(childComplexity int) int
 		Device                       func(childComplexity int, id string) int
+		DeviceRemovalImpact          func(childComplexity int, ids []string) int
 		Devices                      func(childComplexity int) int
 		DreameConfig                 func(childComplexity int) int
 		Effect                       func(childComplexity int, id string) int
@@ -1271,6 +1329,7 @@ type ComplexityRoot struct {
 		Guests                       func(childComplexity int) int
 		GuidedVibeRound              func(childComplexity int, input model.GuidedVibeRoundInput) int
 		Integrations                 func(childComplexity int) int
+		LifxConfig                   func(childComplexity int) int
 		LocalizedNameSets            func(childComplexity int) int
 		Logs                         func(childComplexity int, search *string, limit *int) int
 		MaintenanceTasks             func(childComplexity int) int
@@ -1281,6 +1340,7 @@ type ComplexityRoot struct {
 		NetworkTopologies            func(childComplexity int) int
 		ObserveEvents                func(childComplexity int, stream model.ObservationStream, after *string, auditFilter *model.AuditFilter, activityFilter *model.ActivityFilter, search *string, waitSeconds *int, limit *int) int
 		PreviewVibe                  func(childComplexity int, input model.PreviewVibeInput) int
+		ProviderInventory            func(childComplexity int, provider string) int
 		Room                         func(childComplexity int, id string) int
 		Rooms                        func(childComplexity int) int
 		Scene                        func(childComplexity int, id string) int
@@ -1298,6 +1358,12 @@ type ComplexityRoot struct {
 		WebhookEndpoint              func(childComplexity int, id string) int
 		WebhookEndpoints             func(childComplexity int) int
 		Zigbee2MqttConfig            func(childComplexity int) int
+	}
+
+	RemovalImpact struct {
+		Dependencies func(childComplexity int) int
+		Names        func(childComplexity int) int
+		Snapshot     func(childComplexity int) int
 	}
 
 	Room struct {
@@ -1324,6 +1390,7 @@ type ComplexityRoot struct {
 		CreatedBy        func(childComplexity int) int
 		ID               func(childComplexity int) int
 		Icon             func(childComplexity int) int
+		Incomplete       func(childComplexity int) int
 		Lighting         func(childComplexity int) int
 		Name             func(childComplexity int) int
 		Preview          func(childComplexity int) int
@@ -1355,6 +1422,7 @@ type ComplexityRoot struct {
 	SceneLighting struct {
 		DynamicSource func(childComplexity int) int
 		Overrides     func(childComplexity int) int
+		PatternID     func(childComplexity int) int
 	}
 
 	ScenePreview struct {
@@ -1653,10 +1721,11 @@ type MutationResolver interface {
 	ReadDreameDiagnostics(ctx context.Context) (*model.DreameDiagnosticsReport, error)
 	UpdateLocalizedNameSet(ctx context.Context, input model.LocalizedNameSetInput) (*model.LocalizedNameSet, error)
 	UpdateDevice(ctx context.Context, id string, input model.UpdateDeviceInput) (*model.Device, error)
-	DeleteDevice(ctx context.Context, id string) (*model.Device, error)
-	RestoreDevice(ctx context.Context, id string) (*model.Device, error)
-	BatchDeleteDevices(ctx context.Context, ids []string) (int, error)
-	BatchRestoreDevices(ctx context.Context, ids []string) (int, error)
+	AddDevices(ctx context.Context, provider string, ids []string) (int, error)
+	RemoveDevices(ctx context.Context, ids []string, confirmation string, snapshot string) (int, error)
+	SetProviderAutoAdd(ctx context.Context, provider string, enabled bool, expectedRevision int) (bool, error)
+	UpdateLifxConfig(ctx context.Context, enabled bool, addresses []string, expectedRevision int) (*model.LifxConfig, error)
+	RefreshLifx(ctx context.Context) (bool, error)
 	SetTargetState(ctx context.Context, target model.CommandTargetInput, state model.DeviceStateInput) (string, error)
 	SetDeviceConfiguration(ctx context.Context, deviceID string, settings []*model.DeviceAttributeValueInput) (string, error)
 	RunDeviceCommand(ctx context.Context, deviceID string, capability string, value string) (string, error)
@@ -1694,7 +1763,7 @@ type MutationResolver interface {
 	UpdateTuyaConfig(ctx context.Context, input model.TuyaConfigInput, expectedRevision int) (*model.TuyaConfigResult, error)
 	TestTuyaConnection(ctx context.Context, input model.TuyaConfigInput) (*model.ConnectionTestResult, error)
 	SyncTuyaDevices(ctx context.Context) ([]*model.Device, error)
-	DeleteIntegration(ctx context.Context, provider string) (int, error)
+	DeleteIntegration(ctx context.Context, provider string, removeDevices bool, confirmation string, snapshot string) (int, error)
 	UpdateSetting(ctx context.Context, key string, value string, expectedRevision int) (*model.Setting, error)
 	Login(ctx context.Context, input model.LoginInput) (*model.AuthPayload, error)
 	BeginPasskeyLogin(ctx context.Context) (*model.PasskeyChallenge, error)
@@ -1749,6 +1818,9 @@ type MutationResolver interface {
 	RespondToAssistantAction(ctx context.Context, input model.AssistantActionResponseInput) (*model.AssistantConversation, error)
 }
 type QueryResolver interface {
+	ProviderInventory(ctx context.Context, provider string) (*model.ProviderInventory, error)
+	DeviceRemovalImpact(ctx context.Context, ids []string) (*model.RemovalImpact, error)
+	LifxConfig(ctx context.Context) (*model.LifxConfig, error)
 	DreameConfig(ctx context.Context) (*model.DreameConfig, error)
 	CleaningDevices(ctx context.Context) ([]*model.CleaningDevice, error)
 	CleaningDevice(ctx context.Context, deviceID string) (*model.CleaningDevice, error)
@@ -4354,6 +4426,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DesiredSceneState.Transition(childComplexity), true
+	case "DesiredSceneState.zones":
+		if e.ComplexityRoot.DesiredSceneState.Zones == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DesiredSceneState.Zones(childComplexity), true
 
 	case "Device.attributes":
 		if e.ComplexityRoot.Device.Attributes == nil {
@@ -4373,12 +4451,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Device.Capabilities(childComplexity), true
-	case "Device.deleted":
-		if e.ComplexityRoot.Device.Deleted == nil {
+	case "Device.detached":
+		if e.ComplexityRoot.Device.Detached == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Device.Deleted(childComplexity), true
+		return e.ComplexityRoot.Device.Detached(childComplexity), true
 	case "Device.disabled":
 		if e.ComplexityRoot.Device.Disabled == nil {
 			break
@@ -4716,6 +4794,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DeviceState.Voltage(childComplexity), true
+	case "DeviceState.zones":
+		if e.ComplexityRoot.DeviceState.Zones == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DeviceState.Zones(childComplexity), true
 
 	case "DeviceStateEvent.deviceId":
 		if e.ComplexityRoot.DeviceStateEvent.DeviceID == nil {
@@ -5038,6 +5122,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Effect.NativeName(childComplexity), true
+	case "Effect.pattern":
+		if e.ComplexityRoot.Effect.Pattern == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Effect.Pattern(childComplexity), true
 	case "Effect.requiredCapabilities":
 		if e.ComplexityRoot.Effect.RequiredCapabilities == nil {
 			break
@@ -5425,6 +5515,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FloorplanPlacement.MemberType(childComplexity), true
+	case "FloorplanPlacement.path":
+		if e.ComplexityRoot.FloorplanPlacement.Path == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FloorplanPlacement.Path(childComplexity), true
 	case "FloorplanPlacement.x":
 		if e.ComplexityRoot.FloorplanPlacement.X == nil {
 			break
@@ -5779,6 +5875,63 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Integration.Provider(childComplexity), true
 
+	case "LifxConfig.addresses":
+		if e.ComplexityRoot.LifxConfig.Addresses == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LifxConfig.Addresses(childComplexity), true
+	case "LifxConfig.enabled":
+		if e.ComplexityRoot.LifxConfig.Enabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LifxConfig.Enabled(childComplexity), true
+	case "LifxConfig.revision":
+		if e.ComplexityRoot.LifxConfig.Revision == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LifxConfig.Revision(childComplexity), true
+
+	case "LightPoint.x":
+		if e.ComplexityRoot.LightPoint.X == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LightPoint.X(childComplexity), true
+	case "LightPoint.y":
+		if e.ComplexityRoot.LightPoint.Y == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LightPoint.Y(childComplexity), true
+
+	case "LightZone.brightness":
+		if e.ComplexityRoot.LightZone.Brightness == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LightZone.Brightness(childComplexity), true
+	case "LightZone.hue":
+		if e.ComplexityRoot.LightZone.Hue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LightZone.Hue(childComplexity), true
+	case "LightZone.kelvin":
+		if e.ComplexityRoot.LightZone.Kelvin == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LightZone.Kelvin(childComplexity), true
+	case "LightZone.saturation":
+		if e.ComplexityRoot.LightZone.Saturation == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LightZone.Saturation(childComplexity), true
+
 	case "LocalizedName.language":
 		if e.ComplexityRoot.LocalizedName.Language == nil {
 			break
@@ -5935,6 +6088,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.MqttBrokerDiscovery.Brokers(childComplexity), true
 
+	case "Mutation.addDevices":
+		if e.ComplexityRoot.Mutation.AddDevices == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addDevices_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddDevices(childComplexity, args["provider"].(string), args["ids"].([]string)), true
 	case "Mutation.addGroupMember":
 		if e.ComplexityRoot.Mutation.AddGroupMember == nil {
 			break
@@ -6012,17 +6176,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.BatchDeleteAutomations(childComplexity, args["ids"].([]string)), true
-	case "Mutation.batchDeleteDevices":
-		if e.ComplexityRoot.Mutation.BatchDeleteDevices == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_batchDeleteDevices_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.BatchDeleteDevices(childComplexity, args["ids"].([]string)), true
 	case "Mutation.batchDeleteEffects":
 		if e.ComplexityRoot.Mutation.BatchDeleteEffects == nil {
 			break
@@ -6100,17 +6253,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.BatchDeleteWebhookEndpoints(childComplexity, args["ids"].([]string)), true
-	case "Mutation.batchRestoreDevices":
-		if e.ComplexityRoot.Mutation.BatchRestoreDevices == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_batchRestoreDevices_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.BatchRestoreDevices(childComplexity, args["ids"].([]string)), true
 	case "Mutation.beginPasskeyLogin":
 		if e.ComplexityRoot.Mutation.BeginPasskeyLogin == nil {
 			break
@@ -6332,17 +6474,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteAutomation(childComplexity, args["id"].(string)), true
-	case "Mutation.deleteDevice":
-		if e.ComplexityRoot.Mutation.DeleteDevice == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_deleteDevice_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.DeleteDevice(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteEffect":
 		if e.ComplexityRoot.Mutation.DeleteEffect == nil {
 			break
@@ -6386,7 +6517,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.DeleteIntegration(childComplexity, args["provider"].(string)), true
+		return e.ComplexityRoot.Mutation.DeleteIntegration(childComplexity, args["provider"].(string), args["removeDevices"].(bool), args["confirmation"].(string), args["snapshot"].(string)), true
 	case "Mutation.deleteRoom":
 		if e.ComplexityRoot.Mutation.DeleteRoom == nil {
 			break
@@ -6564,6 +6695,23 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.ReadDreameDiagnostics(childComplexity), true
+	case "Mutation.refreshLifx":
+		if e.ComplexityRoot.Mutation.RefreshLifx == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.RefreshLifx(childComplexity), true
+	case "Mutation.removeDevices":
+		if e.ComplexityRoot.Mutation.RemoveDevices == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeDevices_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveDevices(childComplexity, args["ids"].([]string), args["confirmation"].(string), args["snapshot"].(string)), true
 	case "Mutation.removeGroupMember":
 		if e.ComplexityRoot.Mutation.RemoveGroupMember == nil {
 			break
@@ -6641,17 +6789,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RespondToAssistantAction(childComplexity, args["input"].(model.AssistantActionResponseInput)), true
-	case "Mutation.restoreDevice":
-		if e.ComplexityRoot.Mutation.RestoreDevice == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_restoreDevice_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.RestoreDevice(childComplexity, args["id"].(string)), true
 	case "Mutation.rotateWebhookEndpointSecret":
 		if e.ComplexityRoot.Mutation.RotateWebhookEndpointSecret == nil {
 			break
@@ -6724,6 +6861,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SetDeviceConfiguration(childComplexity, args["deviceId"].(string), args["settings"].([]*model.DeviceAttributeValueInput)), true
+	case "Mutation.setProviderAutoAdd":
+		if e.ComplexityRoot.Mutation.SetProviderAutoAdd == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setProviderAutoAdd_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetProviderAutoAdd(childComplexity, args["provider"].(string), args["enabled"].(bool), args["expectedRevision"].(int)), true
 	case "Mutation.setTargetState":
 		if e.ComplexityRoot.Mutation.SetTargetState == nil {
 			break
@@ -6972,6 +7120,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateGroup(childComplexity, args["id"].(string), args["input"].(model.UpdateGroupInput)), true
+	case "Mutation.updateLifxConfig":
+		if e.ComplexityRoot.Mutation.UpdateLifxConfig == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateLifxConfig_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateLifxConfig(childComplexity, args["enabled"].(bool), args["addresses"].([]string), args["expectedRevision"].(int)), true
 	case "Mutation.updateLocalizedNameSet":
 		if e.ComplexityRoot.Mutation.UpdateLocalizedNameSet == nil {
 			break
@@ -7276,6 +7435,86 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.PasskeyChallenge.Options(childComplexity), true
 
+	case "Pattern.angle":
+		if e.ComplexityRoot.Pattern.Angle == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Angle(childComplexity), true
+	case "Pattern.arrangement":
+		if e.ComplexityRoot.Pattern.Arrangement == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Arrangement(childComplexity), true
+	case "Pattern.brightness":
+		if e.ComplexityRoot.Pattern.Brightness == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Brightness(childComplexity), true
+	case "Pattern.mirror":
+		if e.ComplexityRoot.Pattern.Mirror == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Mirror(childComplexity), true
+	case "Pattern.motion":
+		if e.ComplexityRoot.Pattern.Motion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Motion(childComplexity), true
+	case "Pattern.repeat":
+		if e.ComplexityRoot.Pattern.Repeat == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Repeat(childComplexity), true
+	case "Pattern.reverse":
+		if e.ComplexityRoot.Pattern.Reverse == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Reverse(childComplexity), true
+	case "Pattern.speed":
+		if e.ComplexityRoot.Pattern.Speed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Speed(childComplexity), true
+	case "Pattern.stops":
+		if e.ComplexityRoot.Pattern.Stops == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Stops(childComplexity), true
+	case "Pattern.width":
+		if e.ComplexityRoot.Pattern.Width == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Pattern.Width(childComplexity), true
+
+	case "PatternStop.brightness":
+		if e.ComplexityRoot.PatternStop.Brightness == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PatternStop.Brightness(childComplexity), true
+	case "PatternStop.color":
+		if e.ComplexityRoot.PatternStop.Color == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PatternStop.Color(childComplexity), true
+	case "PatternStop.position":
+		if e.ComplexityRoot.PatternStop.Position == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PatternStop.Position(childComplexity), true
+
 	case "PreviewPixel.b":
 		if e.ComplexityRoot.PreviewPixel.B == nil {
 			break
@@ -7313,6 +7552,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.PreviewSwatch.Y(childComplexity), true
+
+	case "ProviderDevice.capabilities":
+		if e.ComplexityRoot.ProviderDevice.Capabilities == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderDevice.Capabilities(childComplexity), true
+	case "ProviderDevice.device":
+		if e.ComplexityRoot.ProviderDevice.Device == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderDevice.Device(childComplexity), true
+	case "ProviderDevice.externalId":
+		if e.ComplexityRoot.ProviderDevice.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderDevice.ExternalID(childComplexity), true
+	case "ProviderDevice.friendlyName":
+		if e.ComplexityRoot.ProviderDevice.FriendlyName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderDevice.FriendlyName(childComplexity), true
+	case "ProviderDevice.model":
+		if e.ComplexityRoot.ProviderDevice.Model == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderDevice.Model(childComplexity), true
+	case "ProviderDevice.type":
+		if e.ComplexityRoot.ProviderDevice.Type == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderDevice.Type(childComplexity), true
+
+	case "ProviderInventory.autoAdd":
+		if e.ComplexityRoot.ProviderInventory.AutoAdd == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderInventory.AutoAdd(childComplexity), true
+	case "ProviderInventory.devices":
+		if e.ComplexityRoot.ProviderInventory.Devices == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderInventory.Devices(childComplexity), true
+	case "ProviderInventory.revision":
+		if e.ComplexityRoot.ProviderInventory.Revision == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProviderInventory.Revision(childComplexity), true
 
 	case "Query.activeEffects":
 		if e.ComplexityRoot.Query.ActiveEffects == nil {
@@ -7488,6 +7783,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Device(childComplexity, args["id"].(string)), true
+	case "Query.deviceRemovalImpact":
+		if e.ComplexityRoot.Query.DeviceRemovalImpact == nil {
+			break
+		}
+
+		args, err := ec.field_Query_deviceRemovalImpact_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.DeviceRemovalImpact(childComplexity, args["ids"].([]string)), true
 	case "Query.devices":
 		if e.ComplexityRoot.Query.Devices == nil {
 			break
@@ -7564,6 +7870,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Query.Integrations(childComplexity), true
 
+	case "Query.lifxConfig":
+		if e.ComplexityRoot.Query.LifxConfig == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.LifxConfig(childComplexity), true
 	case "Query.localizedNameSets":
 		if e.ComplexityRoot.Query.LocalizedNameSets == nil {
 			break
@@ -7644,6 +7956,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.PreviewVibe(childComplexity, args["input"].(model.PreviewVibeInput)), true
+	case "Query.providerInventory":
+		if e.ComplexityRoot.Query.ProviderInventory == nil {
+			break
+		}
+
+		args, err := ec.field_Query_providerInventory_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ProviderInventory(childComplexity, args["provider"].(string)), true
 	case "Query.room":
 		if e.ComplexityRoot.Query.Room == nil {
 			break
@@ -7782,6 +8105,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Query.Zigbee2MqttConfig(childComplexity), true
 
+	case "RemovalImpact.dependencies":
+		if e.ComplexityRoot.RemovalImpact.Dependencies == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemovalImpact.Dependencies(childComplexity), true
+	case "RemovalImpact.names":
+		if e.ComplexityRoot.RemovalImpact.Names == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemovalImpact.Names(childComplexity), true
+	case "RemovalImpact.snapshot":
+		if e.ComplexityRoot.RemovalImpact.Snapshot == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemovalImpact.Snapshot(childComplexity), true
+
 	case "Room.createdBy":
 		if e.ComplexityRoot.Room.CreatedBy == nil {
 			break
@@ -7886,6 +8228,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Scene.Icon(childComplexity), true
+	case "Scene.incomplete":
+		if e.ComplexityRoot.Scene.Incomplete == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Scene.Incomplete(childComplexity), true
 	case "Scene.lighting":
 		if e.ComplexityRoot.Scene.Lighting == nil {
 			break
@@ -8004,6 +8352,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SceneLighting.Overrides(childComplexity), true
+	case "SceneLighting.patternId":
+		if e.ComplexityRoot.SceneLighting.PatternID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SceneLighting.PatternID(childComplexity), true
 
 	case "ScenePreview.height":
 		if e.ComplexityRoot.ScenePreview.Height == nil {
@@ -9319,11 +9673,15 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputGroupMemberInput,
 		ec.unmarshalInputGuidedVibeRecipeInput,
 		ec.unmarshalInputGuidedVibeRoundInput,
+		ec.unmarshalInputLightPointInput,
+		ec.unmarshalInputLightZoneInput,
 		ec.unmarshalInputLocalizedNameInput,
 		ec.unmarshalInputLocalizedNameSetInput,
 		ec.unmarshalInputLoginInput,
 		ec.unmarshalInputPasskeyProofInput,
 		ec.unmarshalInputPasskeyResponseInput,
+		ec.unmarshalInputPatternInput,
+		ec.unmarshalInputPatternStopInput,
 		ec.unmarshalInputPhotoSampleInput,
 		ec.unmarshalInputPresetVibeRecipeInput,
 		ec.unmarshalInputPreviewVibeInput,
@@ -9524,13 +9882,7 @@ type Device {
   it still renders as a member of the rooms, groups and scenes it belongs to.
   """
   disabled: Boolean!
-  """
-  When true the device is hidden from Hive surfaces except the opt-in deleted
-  device list and its direct detail page. Its integration, history, metadata,
-  memberships and other references remain intact. Deleted devices are disabled;
-  restoring one leaves it disabled until the user enables it separately.
-  """
-  deleted: Boolean!
+  detached: Boolean!
   """
   False from the moment an integration discovers a device until the user opens
   the device list, which is what marks it as new in the UI. An adapter re-sync
@@ -9633,6 +9985,7 @@ value. Clients typically branch on Device.type to decide which fields to
 display, but any field may be present on any device.
 """
 type DeviceState {
+  zones: [LightZone!]
   cleaningStatus: String
   on: Boolean
   brightness: Int
@@ -9670,6 +10023,7 @@ type Color {
 }
 
 type Scene {
+  incomplete: Boolean!
   "Runtime outcome when a mutation requests live application."
   application: ApplicationResult
   revision: Int!
@@ -9751,6 +10105,7 @@ type SceneTargetEntry {
 }
 
 type DesiredSceneState {
+  zones: [LightZone!]
   on: Boolean
   brightness: Int
   colorTemp: Int
@@ -9763,6 +10118,7 @@ type DesiredSceneState {
 }
 
 type SceneLighting {
+  patternId: ID
   dynamicSource: DynamicSceneSource
   overrides: [SceneLightOverride!]!
 }
@@ -9941,6 +10297,7 @@ input UpdateWebhookEndpointInput {
 }
 
 enum EffectKind {
+  PATTERN
   TIMELINE
   NATIVE
 }
@@ -9958,6 +10315,7 @@ enum EffectClipKind {
 }
 
 type Effect {
+  pattern: Pattern
   revision: Int!
   id: ID!
   name: String!
@@ -10034,6 +10392,7 @@ input EffectClipInput {
 }
 
 input CreateEffectInput {
+  pattern: PatternInput
   name: String!
   icon: String
   kind: EffectKind!
@@ -10044,6 +10403,7 @@ input CreateEffectInput {
 }
 
 input UpdateEffectInput {
+  pattern: PatternInput
   expectedRevision: Int!
   id: ID!
   name: String
@@ -10296,6 +10656,7 @@ and each ref appears at most once on the map. Which devices belong to a room or
 a group stays in membership — a placement is coordinates only.
 """
 type FloorplanPlacement {
+  path: [LightPoint!]
   memberType: String!
   memberId: ID!
   x: Float!
@@ -10934,6 +11295,7 @@ input TuyaConfigInput {
 }
 
 input DeviceStateInput {
+  zones: [LightZoneInput!]
   on: Boolean
   brightness: Int
   colorTemp: Int
@@ -11021,6 +11383,7 @@ input SceneTargetInput {
 }
 
 input DesiredSceneStateInput {
+  zones: [LightZoneInput!]
   on: Boolean
   brightness: Int
   colorTemp: Int
@@ -11079,6 +11442,7 @@ input SceneSupportingStateInput {
 }
 
 input SceneLightingInput {
+  patternId: ID
   dynamicSource: DynamicSceneSourceInput
   overrides: [SceneLightOverrideInput!]!
 }
@@ -11228,6 +11592,7 @@ input FloorplanRoomInput {
 }
 
 input FloorplanPlacementInput {
+  path: [LightPointInput!]
   memberType: String!
   memberId: ID!
   x: Float!
@@ -11256,7 +11621,23 @@ input UpdateAutomationInput {
   edges: [AutomationEdgeInput!]
 }
 
+
+type ProviderDevice {
+ externalId: ID!
+ friendlyName: String!
+ model: String!
+ type: String!
+ capabilities: [Capability!]!
+ device: Device
+}
+type ProviderInventory { autoAdd: Boolean! revision: Int! devices: [ProviderDevice!]! }
+type RemovalImpact { snapshot: String! names: [String!]! dependencies: [String!]! }
+type LifxConfig { enabled: Boolean! addresses: [String!]! revision: Int! }
+
 type Query {
+  providerInventory(provider: String!): ProviderInventory! @auth
+  deviceRemovalImpact(ids: [ID!]!): RemovalImpact! @auth
+  lifxConfig: LifxConfig! @auth
   dreameConfig: DreameConfig @auth
   cleaningDevices: [CleaningDevice!]! @auth
   cleaningDevice(deviceId: ID!): CleaningDevice @auth
@@ -11323,11 +11704,11 @@ type Mutation {
   readDreameDiagnostics: DreameDiagnosticsReport! @auth
   updateLocalizedNameSet(input: LocalizedNameSetInput!): LocalizedNameSet! @auth
   updateDevice(id: ID!, input: UpdateDeviceInput!): Device! @auth
-  deleteDevice(id: ID!): Device! @auth
-  restoreDevice(id: ID!): Device! @auth
-  batchDeleteDevices(ids: [ID!]!): Int! @auth
-  batchRestoreDevices(ids: [ID!]!): Int! @auth
-  "Operation ID of the accepted request."
+  addDevices(provider: String!, ids: [ID!]!): Int! @auth
+  removeDevices(ids: [ID!]!, confirmation: String!, snapshot: String!): Int! @auth
+  setProviderAutoAdd(provider: String!, enabled: Boolean!, expectedRevision: Int!): Boolean! @auth
+  updateLifxConfig(enabled: Boolean!, addresses: [String!]!, expectedRevision: Int!): LifxConfig! @auth
+  refreshLifx: Boolean! @auth
   setTargetState(target: CommandTargetInput!, state: DeviceStateInput!): ID! @auth(allowGuest: true)
   "Operation ID of the accepted request."
   setDeviceConfiguration(deviceId: ID!, settings: [DeviceAttributeValueInput!]!): ID! @auth
@@ -11401,7 +11782,7 @@ type Mutation {
   updateTuyaConfig(input: TuyaConfigInput!, expectedRevision: Int!): TuyaConfigResult! @auth
   testTuyaConnection(input: TuyaConfigInput!): ConnectionTestResult! @auth
   syncTuyaDevices: [Device!]! @auth
-  deleteIntegration(provider: String!): Int! @auth
+  deleteIntegration(provider: String!, removeDevices: Boolean! = false, confirmation: String! = "", snapshot: String! = ""): Int! @auth
   updateSetting(key: String!, value: String!, expectedRevision: Int!): Setting! @auth
   login(input: LoginInput!): AuthPayload!
   beginPasskeyLogin: PasskeyChallenge!
@@ -11799,6 +12180,18 @@ type CleaningDevice {
   activeTask: CleaningTask
   roomLinks: [CleaningRoomLinks!]!
 }
+
+type LightZone { hue: Float! saturation: Float! brightness: Float! kelvin: Int! }
+input LightZoneInput { hue: Float! saturation: Float! brightness: Float! kelvin: Int! }
+
+type LightPoint { x: Float! y: Float! }
+input LightPointInput { x: Float! y: Float! }
+
+type PatternStop { position: Float! color: String! brightness: Float! }
+input PatternStopInput { position: Float! color: String! brightness: Float! }
+
+type Pattern { stops: [PatternStop!]! motion: String! arrangement: String! angle: Float! reverse: Boolean! mirror: Boolean! repeat: Int! speed: Float! width: Float! brightness: Float! }
+input PatternInput { stops: [PatternStopInput!]! motion: String! arrangement: String! angle: Float! reverse: Boolean! mirror: Boolean! repeat: Int! speed: Float! width: Float! brightness: Float! }
 `, BuiltIn: false},
 	{Name: "../../api/assistant.graphql", Input: `enum IntegrationKind { DEVICE_PROVIDER ASSISTANT }
 extend type Integration { kind: IntegrationKind! }
@@ -12268,6 +12661,22 @@ func (ec *executionContext) dir_auth_args(ctx context.Context, rawArgs map[strin
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_addDevices_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "provider", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["provider"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "ids", ec.unmarshalNID2ᚕstringᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["ids"] = arg1
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_addGroupMember_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -12355,17 +12764,6 @@ func (ec *executionContext) field_Mutation_batchDeleteAutomations_args(ctx conte
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutation_batchDeleteDevices_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids", ec.unmarshalNID2ᚕstringᚄ)
-	if err != nil {
-		return nil, err
-	}
-	args["ids"] = arg0
-	return args, nil
-}
-
 func (ec *executionContext) field_Mutation_batchDeleteEffects_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -12433,17 +12831,6 @@ func (ec *executionContext) field_Mutation_batchDeleteUsers_args(ctx context.Con
 }
 
 func (ec *executionContext) field_Mutation_batchDeleteWebhookEndpoints_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids", ec.unmarshalNID2ᚕstringᚄ)
-	if err != nil {
-		return nil, err
-	}
-	args["ids"] = arg0
-	return args, nil
-}
-
-func (ec *executionContext) field_Mutation_batchRestoreDevices_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids", ec.unmarshalNID2ᚕstringᚄ)
@@ -12668,17 +13055,6 @@ func (ec *executionContext) field_Mutation_deleteAutomation_args(ctx context.Con
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutation_deleteDevice_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNID2string)
-	if err != nil {
-		return nil, err
-	}
-	args["id"] = arg0
-	return args, nil
-}
-
 func (ec *executionContext) field_Mutation_deleteEffect_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -12720,6 +13096,21 @@ func (ec *executionContext) field_Mutation_deleteIntegration_args(ctx context.Co
 		return nil, err
 	}
 	args["provider"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "removeDevices", ec.unmarshalNBoolean2bool)
+	if err != nil {
+		return nil, err
+	}
+	args["removeDevices"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "confirmation", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["confirmation"] = arg2
+	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "snapshot", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["snapshot"] = arg3
 	return args, nil
 }
 
@@ -12903,6 +13294,27 @@ func (ec *executionContext) field_Mutation_raiseAlarm_args(ctx context.Context, 
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_removeDevices_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids", ec.unmarshalNID2ᚕstringᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["ids"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "confirmation", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["confirmation"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "snapshot", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["snapshot"] = arg2
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_removeGroupMember_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -13010,17 +13422,6 @@ func (ec *executionContext) field_Mutation_respondToAssistantAction_args(ctx con
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutation_restoreDevice_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNID2string)
-	if err != nil {
-		return nil, err
-	}
-	args["id"] = arg0
-	return args, nil
-}
-
 func (ec *executionContext) field_Mutation_rotateWebhookEndpointSecret_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -13119,6 +13520,27 @@ func (ec *executionContext) field_Mutation_setDeviceConfiguration_args(ctx conte
 		return nil, err
 	}
 	args["settings"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setProviderAutoAdd_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "provider", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["provider"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "enabled", ec.unmarshalNBoolean2bool)
+	if err != nil {
+		return nil, err
+	}
+	args["enabled"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "expectedRevision", ec.unmarshalNInt2int)
+	if err != nil {
+		return nil, err
+	}
+	args["expectedRevision"] = arg2
 	return args, nil
 }
 
@@ -13414,6 +13836,27 @@ func (ec *executionContext) field_Mutation_updateGroup_args(ctx context.Context,
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_updateLifxConfig_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "enabled", ec.unmarshalNBoolean2bool)
+	if err != nil {
+		return nil, err
+	}
+	args["enabled"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "addresses", ec.unmarshalNString2ᚕstringᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["addresses"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "expectedRevision", ec.unmarshalNInt2int)
+	if err != nil {
+		return nil, err
+	}
+	args["expectedRevision"] = arg2
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_updateLocalizedNameSet_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -13698,6 +14141,17 @@ func (ec *executionContext) field_Query_cleaningHistory_args(ctx context.Context
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_deviceRemovalImpact_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids", ec.unmarshalNID2ᚕstringᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["ids"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_device_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -13818,6 +14272,17 @@ func (ec *executionContext) field_Query_previewVibe_args(ctx context.Context, ra
 		return nil, err
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_providerInventory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "provider", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["provider"] = arg0
 	return args, nil
 }
 
@@ -14128,6 +14593,8 @@ func (ec *executionContext) fieldContext_ActiveEffect_effect(_ context.Context, 
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "pattern":
+				return ec.fieldContext_Effect_pattern(ctx, field)
 			case "revision":
 				return ec.fieldContext_Effect_revision(ctx, field)
 			case "id":
@@ -26396,6 +26863,45 @@ func (ec *executionContext) fieldContext_DashboardLocalization_translateStandard
 	return fc, nil
 }
 
+func (ec *executionContext) _DesiredSceneState_zones(ctx context.Context, field graphql.CollectedField, obj *model.DesiredSceneState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DesiredSceneState_zones,
+		func(ctx context.Context) (any, error) {
+			return obj.Zones, nil
+		},
+		nil,
+		ec.marshalOLightZone2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneᚄ,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_DesiredSceneState_zones(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DesiredSceneState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "hue":
+				return ec.fieldContext_LightZone_hue(ctx, field)
+			case "saturation":
+				return ec.fieldContext_LightZone_saturation(ctx, field)
+			case "brightness":
+				return ec.fieldContext_LightZone_brightness(ctx, field)
+			case "kelvin":
+				return ec.fieldContext_LightZone_kelvin(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type LightZone", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _DesiredSceneState_on(ctx context.Context, field graphql.CollectedField, obj *model.DesiredSceneState) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -27078,14 +27584,14 @@ func (ec *executionContext) fieldContext_Device_disabled(_ context.Context, fiel
 	return fc, nil
 }
 
-func (ec *executionContext) _Device_deleted(ctx context.Context, field graphql.CollectedField, obj *model.Device) (ret graphql.Marshaler) {
+func (ec *executionContext) _Device_detached(ctx context.Context, field graphql.CollectedField, obj *model.Device) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Device_deleted,
+		ec.fieldContext_Device_detached,
 		func(ctx context.Context) (any, error) {
-			return obj.Deleted, nil
+			return obj.Detached, nil
 		},
 		nil,
 		ec.marshalNBoolean2bool,
@@ -27094,7 +27600,7 @@ func (ec *executionContext) _Device_deleted(ctx context.Context, field graphql.C
 	)
 }
 
-func (ec *executionContext) fieldContext_Device_deleted(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Device_detached(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Device",
 		Field:      field,
@@ -27189,6 +27695,8 @@ func (ec *executionContext) fieldContext_Device_state(_ context.Context, field g
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "zones":
+				return ec.fieldContext_DeviceState_zones(ctx, field)
 			case "cleaningStatus":
 				return ec.fieldContext_DeviceState_cleaningStatus(ctx, field)
 			case "on":
@@ -27798,6 +28306,45 @@ func (ec *executionContext) fieldContext_DeviceRoles_contact(_ context.Context, 
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type ContactRole does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DeviceState_zones(ctx context.Context, field graphql.CollectedField, obj *model.DeviceState) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DeviceState_zones,
+		func(ctx context.Context) (any, error) {
+			return obj.Zones, nil
+		},
+		nil,
+		ec.marshalOLightZone2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneᚄ,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_DeviceState_zones(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DeviceState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "hue":
+				return ec.fieldContext_LightZone_hue(ctx, field)
+			case "saturation":
+				return ec.fieldContext_LightZone_saturation(ctx, field)
+			case "brightness":
+				return ec.fieldContext_LightZone_brightness(ctx, field)
+			case "kelvin":
+				return ec.fieldContext_LightZone_kelvin(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type LightZone", field.Name)
 		},
 	}
 	return fc, nil
@@ -28593,6 +29140,8 @@ func (ec *executionContext) fieldContext_DeviceStateEvent_state(_ context.Contex
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "zones":
+				return ec.fieldContext_DeviceState_zones(ctx, field)
 			case "cleaningStatus":
 				return ec.fieldContext_DeviceState_cleaningStatus(ctx, field)
 			case "on":
@@ -29940,6 +30489,57 @@ func (ec *executionContext) fieldContext_DynamicSceneSource_samples(_ context.Co
 				return ec.fieldContext_VibeFieldSample_mireds(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type VibeFieldSample", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Effect_pattern(ctx context.Context, field graphql.CollectedField, obj *model.Effect) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Effect_pattern,
+		func(ctx context.Context) (any, error) {
+			return obj.Pattern, nil
+		},
+		nil,
+		ec.marshalOPattern2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPattern,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_Effect_pattern(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Effect",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "stops":
+				return ec.fieldContext_Pattern_stops(ctx, field)
+			case "motion":
+				return ec.fieldContext_Pattern_motion(ctx, field)
+			case "arrangement":
+				return ec.fieldContext_Pattern_arrangement(ctx, field)
+			case "angle":
+				return ec.fieldContext_Pattern_angle(ctx, field)
+			case "reverse":
+				return ec.fieldContext_Pattern_reverse(ctx, field)
+			case "mirror":
+				return ec.fieldContext_Pattern_mirror(ctx, field)
+			case "repeat":
+				return ec.fieldContext_Pattern_repeat(ctx, field)
+			case "speed":
+				return ec.fieldContext_Pattern_speed(ctx, field)
+			case "width":
+				return ec.fieldContext_Pattern_width(ctx, field)
+			case "brightness":
+				return ec.fieldContext_Pattern_brightness(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Pattern", field.Name)
 		},
 	}
 	return fc, nil
@@ -31547,6 +32147,8 @@ func (ec *executionContext) fieldContext_Floorplan_placements(_ context.Context,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "path":
+				return ec.fieldContext_FloorplanPlacement_path(ctx, field)
 			case "memberType":
 				return ec.fieldContext_FloorplanPlacement_memberType(ctx, field)
 			case "memberId":
@@ -32097,6 +32699,41 @@ func (ec *executionContext) fieldContext_FloorplanOpening_kind(_ context.Context
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type FloorplanOpeningKind does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FloorplanPlacement_path(ctx context.Context, field graphql.CollectedField, obj *model.FloorplanPlacement) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_FloorplanPlacement_path,
+		func(ctx context.Context) (any, error) {
+			return obj.Path, nil
+		},
+		nil,
+		ec.marshalOLightPoint2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPointᚄ,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_FloorplanPlacement_path(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FloorplanPlacement",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "x":
+				return ec.fieldContext_LightPoint_x(ctx, field)
+			case "y":
+				return ec.fieldContext_LightPoint_y(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type LightPoint", field.Name)
 		},
 	}
 	return fc, nil
@@ -32920,8 +33557,8 @@ func (ec *executionContext) fieldContext_Group_resolvedDevices(_ context.Context
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -33115,8 +33752,8 @@ func (ec *executionContext) fieldContext_GroupMember_device(_ context.Context, f
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -34001,6 +34638,267 @@ func (ec *executionContext) fieldContext_Integration_kind(_ context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _LifxConfig_enabled(ctx context.Context, field graphql.CollectedField, obj *model.LifxConfig) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LifxConfig_enabled,
+		func(ctx context.Context) (any, error) {
+			return obj.Enabled, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LifxConfig_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LifxConfig",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LifxConfig_addresses(ctx context.Context, field graphql.CollectedField, obj *model.LifxConfig) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LifxConfig_addresses,
+		func(ctx context.Context) (any, error) {
+			return obj.Addresses, nil
+		},
+		nil,
+		ec.marshalNString2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LifxConfig_addresses(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LifxConfig",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LifxConfig_revision(ctx context.Context, field graphql.CollectedField, obj *model.LifxConfig) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LifxConfig_revision,
+		func(ctx context.Context) (any, error) {
+			return obj.Revision, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LifxConfig_revision(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LifxConfig",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LightPoint_x(ctx context.Context, field graphql.CollectedField, obj *model.LightPoint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LightPoint_x,
+		func(ctx context.Context) (any, error) {
+			return obj.X, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LightPoint_x(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LightPoint",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LightPoint_y(ctx context.Context, field graphql.CollectedField, obj *model.LightPoint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LightPoint_y,
+		func(ctx context.Context) (any, error) {
+			return obj.Y, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LightPoint_y(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LightPoint",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LightZone_hue(ctx context.Context, field graphql.CollectedField, obj *model.LightZone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LightZone_hue,
+		func(ctx context.Context) (any, error) {
+			return obj.Hue, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LightZone_hue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LightZone",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LightZone_saturation(ctx context.Context, field graphql.CollectedField, obj *model.LightZone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LightZone_saturation,
+		func(ctx context.Context) (any, error) {
+			return obj.Saturation, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LightZone_saturation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LightZone",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LightZone_brightness(ctx context.Context, field graphql.CollectedField, obj *model.LightZone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LightZone_brightness,
+		func(ctx context.Context) (any, error) {
+			return obj.Brightness, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LightZone_brightness(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LightZone",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LightZone_kelvin(ctx context.Context, field graphql.CollectedField, obj *model.LightZone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_LightZone_kelvin,
+		func(ctx context.Context) (any, error) {
+			return obj.Kelvin, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_LightZone_kelvin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LightZone",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _LocalizedName_language(ctx context.Context, field graphql.CollectedField, obj *model.LocalizedName) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -34521,8 +35419,8 @@ func (ec *executionContext) fieldContext_MaintenanceTask_device(_ context.Contex
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -35488,8 +36386,8 @@ func (ec *executionContext) fieldContext_Mutation_updateDevice(ctx context.Conte
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -35520,217 +36418,15 @@ func (ec *executionContext) fieldContext_Mutation_updateDevice(ctx context.Conte
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutation_deleteDevice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_addDevices(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_deleteDevice,
+		ec.fieldContext_Mutation_addDevices,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().DeleteDevice(ctx, fc.Args["id"].(string))
-		},
-		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
-			directive0 := next
-
-			directive1 := func(ctx context.Context) (any, error) {
-				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
-				if err != nil {
-					var zeroVal *model.Device
-					return zeroVal, err
-				}
-				if ec.Directives.Auth == nil {
-					var zeroVal *model.Device
-					return zeroVal, errors.New("directive auth is not implemented")
-				}
-				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
-			}
-
-			next = directive1
-			return next
-		},
-		ec.marshalNDevice2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDevice,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Mutation_deleteDevice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "revision":
-				return ec.fieldContext_Device_revision(ctx, field)
-			case "id":
-				return ec.fieldContext_Device_id(ctx, field)
-			case "name":
-				return ec.fieldContext_Device_name(ctx, field)
-			case "friendlyName":
-				return ec.fieldContext_Device_friendlyName(ctx, field)
-			case "icon":
-				return ec.fieldContext_Device_icon(ctx, field)
-			case "displayColor":
-				return ec.fieldContext_Device_displayColor(ctx, field)
-			case "displayBrightness":
-				return ec.fieldContext_Device_displayBrightness(ctx, field)
-			case "source":
-				return ec.fieldContext_Device_source(ctx, field)
-			case "type":
-				return ec.fieldContext_Device_type(ctx, field)
-			case "roles":
-				return ec.fieldContext_Device_roles(ctx, field)
-			case "capabilities":
-				return ec.fieldContext_Device_capabilities(ctx, field)
-			case "available":
-				return ec.fieldContext_Device_available(ctx, field)
-			case "disabled":
-				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
-			case "seen":
-				return ec.fieldContext_Device_seen(ctx, field)
-			case "lastSeen":
-				return ec.fieldContext_Device_lastSeen(ctx, field)
-			case "state":
-				return ec.fieldContext_Device_state(ctx, field)
-			case "attributes":
-				return ec.fieldContext_Device_attributes(ctx, field)
-			case "zigbee2Mqtt":
-				return ec.fieldContext_Device_zigbee2Mqtt(ctx, field)
-			case "image":
-				return ec.fieldContext_Device_image(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Device", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_deleteDevice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_restoreDevice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Mutation_restoreDevice,
-		func(ctx context.Context) (any, error) {
-			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().RestoreDevice(ctx, fc.Args["id"].(string))
-		},
-		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
-			directive0 := next
-
-			directive1 := func(ctx context.Context) (any, error) {
-				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
-				if err != nil {
-					var zeroVal *model.Device
-					return zeroVal, err
-				}
-				if ec.Directives.Auth == nil {
-					var zeroVal *model.Device
-					return zeroVal, errors.New("directive auth is not implemented")
-				}
-				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
-			}
-
-			next = directive1
-			return next
-		},
-		ec.marshalNDevice2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDevice,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Mutation_restoreDevice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "revision":
-				return ec.fieldContext_Device_revision(ctx, field)
-			case "id":
-				return ec.fieldContext_Device_id(ctx, field)
-			case "name":
-				return ec.fieldContext_Device_name(ctx, field)
-			case "friendlyName":
-				return ec.fieldContext_Device_friendlyName(ctx, field)
-			case "icon":
-				return ec.fieldContext_Device_icon(ctx, field)
-			case "displayColor":
-				return ec.fieldContext_Device_displayColor(ctx, field)
-			case "displayBrightness":
-				return ec.fieldContext_Device_displayBrightness(ctx, field)
-			case "source":
-				return ec.fieldContext_Device_source(ctx, field)
-			case "type":
-				return ec.fieldContext_Device_type(ctx, field)
-			case "roles":
-				return ec.fieldContext_Device_roles(ctx, field)
-			case "capabilities":
-				return ec.fieldContext_Device_capabilities(ctx, field)
-			case "available":
-				return ec.fieldContext_Device_available(ctx, field)
-			case "disabled":
-				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
-			case "seen":
-				return ec.fieldContext_Device_seen(ctx, field)
-			case "lastSeen":
-				return ec.fieldContext_Device_lastSeen(ctx, field)
-			case "state":
-				return ec.fieldContext_Device_state(ctx, field)
-			case "attributes":
-				return ec.fieldContext_Device_attributes(ctx, field)
-			case "zigbee2Mqtt":
-				return ec.fieldContext_Device_zigbee2Mqtt(ctx, field)
-			case "image":
-				return ec.fieldContext_Device_image(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Device", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_restoreDevice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_batchDeleteDevices(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Mutation_batchDeleteDevices,
-		func(ctx context.Context) (any, error) {
-			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().BatchDeleteDevices(ctx, fc.Args["ids"].([]string))
+			return ec.Resolvers.Mutation().AddDevices(ctx, fc.Args["provider"].(string), fc.Args["ids"].([]string))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -35757,7 +36453,7 @@ func (ec *executionContext) _Mutation_batchDeleteDevices(ctx context.Context, fi
 	)
 }
 
-func (ec *executionContext) fieldContext_Mutation_batchDeleteDevices(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_addDevices(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -35774,22 +36470,22 @@ func (ec *executionContext) fieldContext_Mutation_batchDeleteDevices(ctx context
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_batchDeleteDevices_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_addDevices_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutation_batchRestoreDevices(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_removeDevices(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_batchRestoreDevices,
+		ec.fieldContext_Mutation_removeDevices,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().BatchRestoreDevices(ctx, fc.Args["ids"].([]string))
+			return ec.Resolvers.Mutation().RemoveDevices(ctx, fc.Args["ids"].([]string), fc.Args["confirmation"].(string), fc.Args["snapshot"].(string))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -35816,7 +36512,7 @@ func (ec *executionContext) _Mutation_batchRestoreDevices(ctx context.Context, f
 	)
 }
 
-func (ec *executionContext) fieldContext_Mutation_batchRestoreDevices(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_removeDevices(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -35833,9 +36529,182 @@ func (ec *executionContext) fieldContext_Mutation_batchRestoreDevices(ctx contex
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_batchRestoreDevices_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_removeDevices_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setProviderAutoAdd(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_setProviderAutoAdd,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetProviderAutoAdd(ctx, fc.Args["provider"].(string), fc.Args["enabled"].(bool), fc.Args["expectedRevision"].(int))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_setProviderAutoAdd(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setProviderAutoAdd_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateLifxConfig(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_updateLifxConfig,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateLifxConfig(ctx, fc.Args["enabled"].(bool), fc.Args["addresses"].([]string), fc.Args["expectedRevision"].(int))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.LifxConfig
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.LifxConfig
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNLifxConfig2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLifxConfig,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_updateLifxConfig(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "enabled":
+				return ec.fieldContext_LifxConfig_enabled(ctx, field)
+			case "addresses":
+				return ec.fieldContext_LifxConfig_addresses(ctx, field)
+			case "revision":
+				return ec.fieldContext_LifxConfig_revision(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type LifxConfig", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateLifxConfig_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_refreshLifx(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_refreshLifx,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().RefreshLifx(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_refreshLifx(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
 	}
 	return fc, nil
 }
@@ -36119,6 +36988,8 @@ func (ec *executionContext) fieldContext_Mutation_applyScene(ctx context.Context
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "incomplete":
+				return ec.fieldContext_Scene_incomplete(ctx, field)
 			case "application":
 				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
@@ -36204,6 +37075,8 @@ func (ec *executionContext) fieldContext_Mutation_deactivateScene(ctx context.Co
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "incomplete":
+				return ec.fieldContext_Scene_incomplete(ctx, field)
 			case "application":
 				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
@@ -36289,6 +37162,8 @@ func (ec *executionContext) fieldContext_Mutation_createScene(ctx context.Contex
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "incomplete":
+				return ec.fieldContext_Scene_incomplete(ctx, field)
 			case "application":
 				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
@@ -36374,6 +37249,8 @@ func (ec *executionContext) fieldContext_Mutation_updateScene(ctx context.Contex
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "incomplete":
+				return ec.fieldContext_Scene_incomplete(ctx, field)
 			case "application":
 				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
@@ -38446,8 +39323,8 @@ func (ec *executionContext) fieldContext_Mutation_syncTuyaDevices(_ context.Cont
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -38475,7 +39352,7 @@ func (ec *executionContext) _Mutation_deleteIntegration(ctx context.Context, fie
 		ec.fieldContext_Mutation_deleteIntegration,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().DeleteIntegration(ctx, fc.Args["provider"].(string))
+			return ec.Resolvers.Mutation().DeleteIntegration(ctx, fc.Args["provider"].(string), fc.Args["removeDevices"].(bool), fc.Args["confirmation"].(string), fc.Args["snapshot"].(string))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -40837,6 +41714,8 @@ func (ec *executionContext) fieldContext_Mutation_createEffect(ctx context.Conte
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "pattern":
+				return ec.fieldContext_Effect_pattern(ctx, field)
 			case "revision":
 				return ec.fieldContext_Effect_revision(ctx, field)
 			case "id":
@@ -40926,6 +41805,8 @@ func (ec *executionContext) fieldContext_Mutation_updateEffect(ctx context.Conte
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "pattern":
+				return ec.fieldContext_Effect_pattern(ctx, field)
 			case "revision":
 				return ec.fieldContext_Effect_revision(ctx, field)
 			case "id":
@@ -43074,6 +43955,391 @@ func (ec *executionContext) fieldContext_PasskeyChallenge_options(_ context.Cont
 	return fc, nil
 }
 
+func (ec *executionContext) _Pattern_stops(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_stops,
+		func(ctx context.Context) (any, error) {
+			return obj.Stops, nil
+		},
+		nil,
+		ec.marshalNPatternStop2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStopᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_stops(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "position":
+				return ec.fieldContext_PatternStop_position(ctx, field)
+			case "color":
+				return ec.fieldContext_PatternStop_color(ctx, field)
+			case "brightness":
+				return ec.fieldContext_PatternStop_brightness(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PatternStop", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_motion(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_motion,
+		func(ctx context.Context) (any, error) {
+			return obj.Motion, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_motion(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_arrangement(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_arrangement,
+		func(ctx context.Context) (any, error) {
+			return obj.Arrangement, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_arrangement(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_angle(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_angle,
+		func(ctx context.Context) (any, error) {
+			return obj.Angle, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_angle(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_reverse(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_reverse,
+		func(ctx context.Context) (any, error) {
+			return obj.Reverse, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_reverse(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_mirror(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_mirror,
+		func(ctx context.Context) (any, error) {
+			return obj.Mirror, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_mirror(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_repeat(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_repeat,
+		func(ctx context.Context) (any, error) {
+			return obj.Repeat, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_repeat(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_speed(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_speed,
+		func(ctx context.Context) (any, error) {
+			return obj.Speed, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_speed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_width(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_width,
+		func(ctx context.Context) (any, error) {
+			return obj.Width, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_width(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Pattern_brightness(ctx context.Context, field graphql.CollectedField, obj *model.Pattern) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Pattern_brightness,
+		func(ctx context.Context) (any, error) {
+			return obj.Brightness, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Pattern_brightness(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Pattern",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PatternStop_position(ctx context.Context, field graphql.CollectedField, obj *model.PatternStop) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PatternStop_position,
+		func(ctx context.Context) (any, error) {
+			return obj.Position, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PatternStop_position(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PatternStop",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PatternStop_color(ctx context.Context, field graphql.CollectedField, obj *model.PatternStop) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PatternStop_color,
+		func(ctx context.Context) (any, error) {
+			return obj.Color, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PatternStop_color(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PatternStop",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PatternStop_brightness(ctx context.Context, field graphql.CollectedField, obj *model.PatternStop) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PatternStop_brightness,
+		func(ctx context.Context) (any, error) {
+			return obj.Brightness, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PatternStop_brightness(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PatternStop",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _PreviewPixel_r(ctx context.Context, field graphql.CollectedField, obj *model.PreviewPixel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -43251,6 +44517,538 @@ func (ec *executionContext) fieldContext_PreviewSwatch_color(_ context.Context, 
 				return ec.fieldContext_PreviewPixel_b(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type PreviewPixel", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderDevice_externalId(ctx context.Context, field graphql.CollectedField, obj *model.ProviderDevice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderDevice_externalId,
+		func(ctx context.Context) (any, error) {
+			return obj.ExternalID, nil
+		},
+		nil,
+		ec.marshalNID2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderDevice_externalId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderDevice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderDevice_friendlyName(ctx context.Context, field graphql.CollectedField, obj *model.ProviderDevice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderDevice_friendlyName,
+		func(ctx context.Context) (any, error) {
+			return obj.FriendlyName, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderDevice_friendlyName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderDevice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderDevice_model(ctx context.Context, field graphql.CollectedField, obj *model.ProviderDevice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderDevice_model,
+		func(ctx context.Context) (any, error) {
+			return obj.Model, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderDevice_model(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderDevice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderDevice_type(ctx context.Context, field graphql.CollectedField, obj *model.ProviderDevice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderDevice_type,
+		func(ctx context.Context) (any, error) {
+			return obj.Type, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderDevice_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderDevice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderDevice_capabilities(ctx context.Context, field graphql.CollectedField, obj *model.ProviderDevice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderDevice_capabilities,
+		func(ctx context.Context) (any, error) {
+			return obj.Capabilities, nil
+		},
+		nil,
+		ec.marshalNCapability2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐCapabilityᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderDevice_capabilities(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderDevice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_Capability_name(ctx, field)
+			case "type":
+				return ec.fieldContext_Capability_type(ctx, field)
+			case "label":
+				return ec.fieldContext_Capability_label(ctx, field)
+			case "description":
+				return ec.fieldContext_Capability_description(ctx, field)
+			case "category":
+				return ec.fieldContext_Capability_category(ctx, field)
+			case "values":
+				return ec.fieldContext_Capability_values(ctx, field)
+			case "valueMin":
+				return ec.fieldContext_Capability_valueMin(ctx, field)
+			case "valueMax":
+				return ec.fieldContext_Capability_valueMax(ctx, field)
+			case "unit":
+				return ec.fieldContext_Capability_unit(ctx, field)
+			case "reportsValue":
+				return ec.fieldContext_Capability_reportsValue(ctx, field)
+			case "canSet":
+				return ec.fieldContext_Capability_canSet(ctx, field)
+			case "canGet":
+				return ec.fieldContext_Capability_canGet(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Capability", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderDevice_device(ctx context.Context, field graphql.CollectedField, obj *model.ProviderDevice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderDevice_device,
+		func(ctx context.Context) (any, error) {
+			return obj.Device, nil
+		},
+		nil,
+		ec.marshalODevice2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDevice,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderDevice_device(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderDevice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "revision":
+				return ec.fieldContext_Device_revision(ctx, field)
+			case "id":
+				return ec.fieldContext_Device_id(ctx, field)
+			case "name":
+				return ec.fieldContext_Device_name(ctx, field)
+			case "friendlyName":
+				return ec.fieldContext_Device_friendlyName(ctx, field)
+			case "icon":
+				return ec.fieldContext_Device_icon(ctx, field)
+			case "displayColor":
+				return ec.fieldContext_Device_displayColor(ctx, field)
+			case "displayBrightness":
+				return ec.fieldContext_Device_displayBrightness(ctx, field)
+			case "source":
+				return ec.fieldContext_Device_source(ctx, field)
+			case "type":
+				return ec.fieldContext_Device_type(ctx, field)
+			case "roles":
+				return ec.fieldContext_Device_roles(ctx, field)
+			case "capabilities":
+				return ec.fieldContext_Device_capabilities(ctx, field)
+			case "available":
+				return ec.fieldContext_Device_available(ctx, field)
+			case "disabled":
+				return ec.fieldContext_Device_disabled(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
+			case "seen":
+				return ec.fieldContext_Device_seen(ctx, field)
+			case "lastSeen":
+				return ec.fieldContext_Device_lastSeen(ctx, field)
+			case "state":
+				return ec.fieldContext_Device_state(ctx, field)
+			case "attributes":
+				return ec.fieldContext_Device_attributes(ctx, field)
+			case "zigbee2Mqtt":
+				return ec.fieldContext_Device_zigbee2Mqtt(ctx, field)
+			case "image":
+				return ec.fieldContext_Device_image(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Device", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderInventory_autoAdd(ctx context.Context, field graphql.CollectedField, obj *model.ProviderInventory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderInventory_autoAdd,
+		func(ctx context.Context) (any, error) {
+			return obj.AutoAdd, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderInventory_autoAdd(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderInventory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderInventory_revision(ctx context.Context, field graphql.CollectedField, obj *model.ProviderInventory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderInventory_revision,
+		func(ctx context.Context) (any, error) {
+			return obj.Revision, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderInventory_revision(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderInventory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProviderInventory_devices(ctx context.Context, field graphql.CollectedField, obj *model.ProviderInventory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ProviderInventory_devices,
+		func(ctx context.Context) (any, error) {
+			return obj.Devices, nil
+		},
+		nil,
+		ec.marshalNProviderDevice2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderDeviceᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ProviderInventory_devices(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProviderInventory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "externalId":
+				return ec.fieldContext_ProviderDevice_externalId(ctx, field)
+			case "friendlyName":
+				return ec.fieldContext_ProviderDevice_friendlyName(ctx, field)
+			case "model":
+				return ec.fieldContext_ProviderDevice_model(ctx, field)
+			case "type":
+				return ec.fieldContext_ProviderDevice_type(ctx, field)
+			case "capabilities":
+				return ec.fieldContext_ProviderDevice_capabilities(ctx, field)
+			case "device":
+				return ec.fieldContext_ProviderDevice_device(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProviderDevice", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_providerInventory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_providerInventory,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().ProviderInventory(ctx, fc.Args["provider"].(string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.ProviderInventory
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.ProviderInventory
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNProviderInventory2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderInventory,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_providerInventory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "autoAdd":
+				return ec.fieldContext_ProviderInventory_autoAdd(ctx, field)
+			case "revision":
+				return ec.fieldContext_ProviderInventory_revision(ctx, field)
+			case "devices":
+				return ec.fieldContext_ProviderInventory_devices(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProviderInventory", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_providerInventory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_deviceRemovalImpact(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_deviceRemovalImpact,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().DeviceRemovalImpact(ctx, fc.Args["ids"].([]string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.RemovalImpact
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.RemovalImpact
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNRemovalImpact2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐRemovalImpact,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_deviceRemovalImpact(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "snapshot":
+				return ec.fieldContext_RemovalImpact_snapshot(ctx, field)
+			case "names":
+				return ec.fieldContext_RemovalImpact_names(ctx, field)
+			case "dependencies":
+				return ec.fieldContext_RemovalImpact_dependencies(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RemovalImpact", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_deviceRemovalImpact_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_lifxConfig(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_lifxConfig,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().LifxConfig(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.LifxConfig
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.LifxConfig
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNLifxConfig2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLifxConfig,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_lifxConfig(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "enabled":
+				return ec.fieldContext_LifxConfig_enabled(ctx, field)
+			case "addresses":
+				return ec.fieldContext_LifxConfig_addresses(ctx, field)
+			case "revision":
+				return ec.fieldContext_LifxConfig_revision(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type LifxConfig", field.Name)
 		},
 	}
 	return fc, nil
@@ -43818,8 +45616,8 @@ func (ec *executionContext) fieldContext_Query_devices(_ context.Context, field 
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -43908,8 +45706,8 @@ func (ec *executionContext) fieldContext_Query_device(ctx context.Context, field
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -43982,6 +45780,8 @@ func (ec *executionContext) fieldContext_Query_scenes(_ context.Context, field g
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "incomplete":
+				return ec.fieldContext_Scene_incomplete(ctx, field)
 			case "application":
 				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
@@ -44056,6 +45856,8 @@ func (ec *executionContext) fieldContext_Query_scene(ctx context.Context, field 
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "incomplete":
+				return ec.fieldContext_Scene_incomplete(ctx, field)
 			case "application":
 				return ec.fieldContext_Scene_application(ctx, field)
 			case "revision":
@@ -46357,6 +48159,8 @@ func (ec *executionContext) fieldContext_Query_effects(_ context.Context, field 
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "pattern":
+				return ec.fieldContext_Effect_pattern(ctx, field)
 			case "revision":
 				return ec.fieldContext_Effect_revision(ctx, field)
 			case "id":
@@ -46435,6 +48239,8 @@ func (ec *executionContext) fieldContext_Query_effect(ctx context.Context, field
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "pattern":
+				return ec.fieldContext_Effect_pattern(ctx, field)
 			case "revision":
 				return ec.fieldContext_Effect_revision(ctx, field)
 			case "id":
@@ -47306,6 +49112,93 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 	return fc, nil
 }
 
+func (ec *executionContext) _RemovalImpact_snapshot(ctx context.Context, field graphql.CollectedField, obj *model.RemovalImpact) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RemovalImpact_snapshot,
+		func(ctx context.Context) (any, error) {
+			return obj.Snapshot, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RemovalImpact_snapshot(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RemovalImpact",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RemovalImpact_names(ctx context.Context, field graphql.CollectedField, obj *model.RemovalImpact) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RemovalImpact_names,
+		func(ctx context.Context) (any, error) {
+			return obj.Names, nil
+		},
+		nil,
+		ec.marshalNString2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RemovalImpact_names(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RemovalImpact",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RemovalImpact_dependencies(ctx context.Context, field graphql.CollectedField, obj *model.RemovalImpact) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RemovalImpact_dependencies,
+		func(ctx context.Context) (any, error) {
+			return obj.Dependencies, nil
+		},
+		nil,
+		ec.marshalNString2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RemovalImpact_dependencies(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RemovalImpact",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Room_revision(ctx context.Context, field graphql.CollectedField, obj *model.Room) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -47513,8 +49406,8 @@ func (ec *executionContext) fieldContext_Room_resolvedDevices(_ context.Context,
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -47708,8 +49601,8 @@ func (ec *executionContext) fieldContext_RoomMember_device(_ context.Context, fi
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -47777,6 +49670,35 @@ func (ec *executionContext) fieldContext_RoomMember_group(_ context.Context, fie
 				return ec.fieldContext_Group_createdBy(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Group", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Scene_incomplete(ctx context.Context, field graphql.CollectedField, obj *model.Scene) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Scene_incomplete,
+		func(ctx context.Context) (any, error) {
+			return obj.Incomplete, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Scene_incomplete(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Scene",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -48043,6 +49965,8 @@ func (ec *executionContext) fieldContext_Scene_lighting(_ context.Context, field
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "patternId":
+				return ec.fieldContext_SceneLighting_patternId(ctx, field)
 			case "dynamicSource":
 				return ec.fieldContext_SceneLighting_dynamicSource(ctx, field)
 			case "overrides":
@@ -48334,6 +50258,8 @@ func (ec *executionContext) fieldContext_SceneAuthoredState_state(_ context.Cont
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "zones":
+				return ec.fieldContext_DesiredSceneState_zones(ctx, field)
 			case "on":
 				return ec.fieldContext_DesiredSceneState_on(ctx, field)
 			case "brightness":
@@ -48441,6 +50367,8 @@ func (ec *executionContext) fieldContext_SceneLightOverride_state(_ context.Cont
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "zones":
+				return ec.fieldContext_DesiredSceneState_zones(ctx, field)
 			case "on":
 				return ec.fieldContext_DesiredSceneState_on(ctx, field)
 			case "brightness":
@@ -48519,6 +50447,35 @@ func (ec *executionContext) fieldContext_SceneLightOverride_nativeEffectName(_ c
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SceneLighting_patternId(ctx context.Context, field graphql.CollectedField, obj *model.SceneLighting) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_SceneLighting_patternId,
+		func(ctx context.Context) (any, error) {
+			return obj.PatternID, nil
+		},
+		nil,
+		ec.marshalOID2ᚖstring,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_SceneLighting_patternId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SceneLighting",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	return fc, nil
@@ -48803,6 +50760,8 @@ func (ec *executionContext) fieldContext_SceneSupportingState_state(_ context.Co
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "zones":
+				return ec.fieldContext_DesiredSceneState_zones(ctx, field)
 			case "on":
 				return ec.fieldContext_DesiredSceneState_on(ctx, field)
 			case "brightness":
@@ -49768,8 +51727,8 @@ func (ec *executionContext) fieldContext_Subscription_deviceAdded(_ context.Cont
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -49857,8 +51816,8 @@ func (ec *executionContext) fieldContext_Subscription_deviceUpdated(_ context.Co
 				return ec.fieldContext_Device_available(ctx, field)
 			case "disabled":
 				return ec.fieldContext_Device_disabled(ctx, field)
-			case "deleted":
-				return ec.fieldContext_Device_deleted(ctx, field)
+			case "detached":
+				return ec.fieldContext_Device_detached(ctx, field)
 			case "seen":
 				return ec.fieldContext_Device_seen(ctx, field)
 			case "lastSeen":
@@ -58975,13 +60934,20 @@ func (ec *executionContext) unmarshalInputCreateEffectInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "icon", "kind", "nativeName", "loop", "durationMs", "tracks"}
+	fieldsInOrder := [...]string{"pattern", "name", "icon", "kind", "nativeName", "loop", "durationMs", "tracks"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "pattern":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pattern"))
+			data, err := ec.unmarshalOPatternInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Pattern = graphql.OmittableOf(data)
 		case "name":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -59351,13 +61317,20 @@ func (ec *executionContext) unmarshalInputDesiredSceneStateInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"on", "brightness", "colorTemp", "color", "transition", "targetTemperature", "hvacMode", "fanMode", "swing"}
+	fieldsInOrder := [...]string{"zones", "on", "brightness", "colorTemp", "color", "transition", "targetTemperature", "hvacMode", "fanMode", "swing"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "zones":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("zones"))
+			data, err := ec.unmarshalOLightZoneInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Zones = graphql.OmittableOf(data)
 		case "on":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("on"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -59488,13 +61461,20 @@ func (ec *executionContext) unmarshalInputDeviceStateInput(ctx context.Context, 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"on", "brightness", "colorTemp", "color", "transition", "targetTemperature", "hvacMode", "fanMode", "swing"}
+	fieldsInOrder := [...]string{"zones", "on", "brightness", "colorTemp", "color", "transition", "targetTemperature", "hvacMode", "fanMode", "swing"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "zones":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("zones"))
+			data, err := ec.unmarshalOLightZoneInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Zones = graphql.OmittableOf(data)
 		case "on":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("on"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -60239,13 +62219,20 @@ func (ec *executionContext) unmarshalInputFloorplanPlacementInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"memberType", "memberId", "x", "y"}
+	fieldsInOrder := [...]string{"path", "memberType", "memberId", "x", "y"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "path":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("path"))
+			data, err := ec.unmarshalOLightPointInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPointInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Path = graphql.OmittableOf(data)
 		case "memberType":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("memberType"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -60564,6 +62551,94 @@ func (ec *executionContext) unmarshalInputGuidedVibeRoundInput(ctx context.Conte
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputLightPointInput(ctx context.Context, obj any) (model.LightPointInput, error) {
+	var it model.LightPointInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"x", "y"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "x":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("x"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.X = data
+		case "y":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("y"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Y = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputLightZoneInput(ctx context.Context, obj any) (model.LightZoneInput, error) {
+	var it model.LightZoneInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"hue", "saturation", "brightness", "kelvin"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "hue":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("hue"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Hue = data
+		case "saturation":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("saturation"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Saturation = data
+		case "brightness":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("brightness"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Brightness = data
+		case "kelvin":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("kelvin"))
+			data, err := ec.unmarshalNInt2int(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Kelvin = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputLocalizedNameInput(ctx context.Context, obj any) (model.LocalizedNameInput, error) {
 	var it model.LocalizedNameInput
 	if obj == nil {
@@ -60765,6 +62840,143 @@ func (ec *executionContext) unmarshalInputPasskeyResponseInput(ctx context.Conte
 				return it, err
 			}
 			it.Credential = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputPatternInput(ctx context.Context, obj any) (model.PatternInput, error) {
+	var it model.PatternInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"stops", "motion", "arrangement", "angle", "reverse", "mirror", "repeat", "speed", "width", "brightness"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "stops":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("stops"))
+			data, err := ec.unmarshalNPatternStopInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStopInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Stops = data
+		case "motion":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("motion"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Motion = data
+		case "arrangement":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("arrangement"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Arrangement = data
+		case "angle":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("angle"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Angle = data
+		case "reverse":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("reverse"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Reverse = data
+		case "mirror":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("mirror"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Mirror = data
+		case "repeat":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("repeat"))
+			data, err := ec.unmarshalNInt2int(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Repeat = data
+		case "speed":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("speed"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Speed = data
+		case "width":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("width"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Width = data
+		case "brightness":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("brightness"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Brightness = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputPatternStopInput(ctx context.Context, obj any) (model.PatternStopInput, error) {
+	var it model.PatternStopInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"position", "color", "brightness"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "position":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("position"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Position = data
+		case "color":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("color"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Color = data
+		case "brightness":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("brightness"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Brightness = data
 		}
 	}
 	return it, nil
@@ -61182,13 +63394,20 @@ func (ec *executionContext) unmarshalInputSceneLightingInput(ctx context.Context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"dynamicSource", "overrides"}
+	fieldsInOrder := [...]string{"patternId", "dynamicSource", "overrides"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "patternId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("patternId"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PatternID = graphql.OmittableOf(data)
 		case "dynamicSource":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dynamicSource"))
 			data, err := ec.unmarshalODynamicSceneSourceInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐDynamicSceneSourceInput(ctx, v)
@@ -61778,13 +63997,20 @@ func (ec *executionContext) unmarshalInputUpdateEffectInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"expectedRevision", "id", "name", "icon", "loop", "durationMs", "nativeName", "tracks"}
+	fieldsInOrder := [...]string{"pattern", "expectedRevision", "id", "name", "icon", "loop", "durationMs", "nativeName", "tracks"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "pattern":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pattern"))
+			data, err := ec.unmarshalOPatternInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Pattern = graphql.OmittableOf(data)
 		case "expectedRevision":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedRevision"))
 			data, err := ec.unmarshalNInt2int(ctx, v)
@@ -66291,6 +68517,8 @@ func (ec *executionContext) _DesiredSceneState(ctx context.Context, sel ast.Sele
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("DesiredSceneState")
+		case "zones":
+			out.Values[i] = ec._DesiredSceneState_zones(ctx, field, obj)
 		case "on":
 			out.Values[i] = ec._DesiredSceneState_on(ctx, field, obj)
 		case "brightness":
@@ -66396,8 +68624,8 @@ func (ec *executionContext) _Device(ctx context.Context, sel ast.SelectionSet, o
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "deleted":
-			out.Values[i] = ec._Device_deleted(ctx, field, obj)
+		case "detached":
+			out.Values[i] = ec._Device_detached(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -66774,6 +69002,8 @@ func (ec *executionContext) _DeviceState(ctx context.Context, sel ast.SelectionS
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("DeviceState")
+		case "zones":
+			out.Values[i] = ec._DeviceState_zones(ctx, field, obj)
 		case "cleaningStatus":
 			out.Values[i] = ec._DeviceState_cleaningStatus(ctx, field, obj)
 		case "on":
@@ -67373,6 +69603,8 @@ func (ec *executionContext) _Effect(ctx context.Context, sel ast.SelectionSet, o
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Effect")
+		case "pattern":
+			out.Values[i] = ec._Effect_pattern(ctx, field, obj)
 		case "revision":
 			out.Values[i] = ec._Effect_revision(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -68201,6 +70433,8 @@ func (ec *executionContext) _FloorplanPlacement(ctx context.Context, sel ast.Sel
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("FloorplanPlacement")
+		case "path":
+			out.Values[i] = ec._FloorplanPlacement_path(ctx, field, obj)
 		case "memberType":
 			out.Values[i] = ec._FloorplanPlacement_memberType(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -68857,6 +71091,153 @@ func (ec *executionContext) _Integration(ctx context.Context, sel ast.SelectionS
 	return out
 }
 
+var lifxConfigImplementors = []string{"LifxConfig"}
+
+func (ec *executionContext) _LifxConfig(ctx context.Context, sel ast.SelectionSet, obj *model.LifxConfig) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, lifxConfigImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("LifxConfig")
+		case "enabled":
+			out.Values[i] = ec._LifxConfig_enabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addresses":
+			out.Values[i] = ec._LifxConfig_addresses(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "revision":
+			out.Values[i] = ec._LifxConfig_revision(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var lightPointImplementors = []string{"LightPoint"}
+
+func (ec *executionContext) _LightPoint(ctx context.Context, sel ast.SelectionSet, obj *model.LightPoint) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, lightPointImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("LightPoint")
+		case "x":
+			out.Values[i] = ec._LightPoint_x(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "y":
+			out.Values[i] = ec._LightPoint_y(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var lightZoneImplementors = []string{"LightZone"}
+
+func (ec *executionContext) _LightZone(ctx context.Context, sel ast.SelectionSet, obj *model.LightZone) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, lightZoneImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("LightZone")
+		case "hue":
+			out.Values[i] = ec._LightZone_hue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "saturation":
+			out.Values[i] = ec._LightZone_saturation(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "brightness":
+			out.Values[i] = ec._LightZone_brightness(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kelvin":
+			out.Values[i] = ec._LightZone_kelvin(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var localizedNameImplementors = []string{"LocalizedName"}
 
 func (ec *executionContext) _LocalizedName(ctx context.Context, sel ast.SelectionSet, obj *model.LocalizedName) graphql.Marshaler {
@@ -69257,30 +71638,37 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "deleteDevice":
+		case "addDevices":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_deleteDevice(ctx, field)
+				return ec._Mutation_addDevices(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "restoreDevice":
+		case "removeDevices":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_restoreDevice(ctx, field)
+				return ec._Mutation_removeDevices(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "batchDeleteDevices":
+		case "setProviderAutoAdd":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_batchDeleteDevices(ctx, field)
+				return ec._Mutation_setProviderAutoAdd(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "batchRestoreDevices":
+		case "updateLifxConfig":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_batchRestoreDevices(ctx, field)
+				return ec._Mutation_updateLifxConfig(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "refreshLifx":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_refreshLifx(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -70452,6 +72840,139 @@ func (ec *executionContext) _PasskeyChallenge(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var patternImplementors = []string{"Pattern"}
+
+func (ec *executionContext) _Pattern(ctx context.Context, sel ast.SelectionSet, obj *model.Pattern) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, patternImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Pattern")
+		case "stops":
+			out.Values[i] = ec._Pattern_stops(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "motion":
+			out.Values[i] = ec._Pattern_motion(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "arrangement":
+			out.Values[i] = ec._Pattern_arrangement(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "angle":
+			out.Values[i] = ec._Pattern_angle(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "reverse":
+			out.Values[i] = ec._Pattern_reverse(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "mirror":
+			out.Values[i] = ec._Pattern_mirror(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "repeat":
+			out.Values[i] = ec._Pattern_repeat(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "speed":
+			out.Values[i] = ec._Pattern_speed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "width":
+			out.Values[i] = ec._Pattern_width(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "brightness":
+			out.Values[i] = ec._Pattern_brightness(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var patternStopImplementors = []string{"PatternStop"}
+
+func (ec *executionContext) _PatternStop(ctx context.Context, sel ast.SelectionSet, obj *model.PatternStop) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, patternStopImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PatternStop")
+		case "position":
+			out.Values[i] = ec._PatternStop_position(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "color":
+			out.Values[i] = ec._PatternStop_color(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "brightness":
+			out.Values[i] = ec._PatternStop_brightness(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var previewPixelImplementors = []string{"PreviewPixel"}
 
 func (ec *executionContext) _PreviewPixel(ctx context.Context, sel ast.SelectionSet, obj *model.PreviewPixel) graphql.Marshaler {
@@ -70550,6 +73071,116 @@ func (ec *executionContext) _PreviewSwatch(ctx context.Context, sel ast.Selectio
 	return out
 }
 
+var providerDeviceImplementors = []string{"ProviderDevice"}
+
+func (ec *executionContext) _ProviderDevice(ctx context.Context, sel ast.SelectionSet, obj *model.ProviderDevice) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, providerDeviceImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProviderDevice")
+		case "externalId":
+			out.Values[i] = ec._ProviderDevice_externalId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "friendlyName":
+			out.Values[i] = ec._ProviderDevice_friendlyName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "model":
+			out.Values[i] = ec._ProviderDevice_model(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "type":
+			out.Values[i] = ec._ProviderDevice_type(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "capabilities":
+			out.Values[i] = ec._ProviderDevice_capabilities(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "device":
+			out.Values[i] = ec._ProviderDevice_device(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var providerInventoryImplementors = []string{"ProviderInventory"}
+
+func (ec *executionContext) _ProviderInventory(ctx context.Context, sel ast.SelectionSet, obj *model.ProviderInventory) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, providerInventoryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProviderInventory")
+		case "autoAdd":
+			out.Values[i] = ec._ProviderInventory_autoAdd(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "revision":
+			out.Values[i] = ec._ProviderInventory_revision(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "devices":
+			out.Values[i] = ec._ProviderInventory_devices(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var queryImplementors = []string{"Query"}
 
 func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -70569,6 +73200,72 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
+		case "providerInventory":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_providerInventory(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "deviceRemovalImpact":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_deviceRemovalImpact(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "lifxConfig":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_lifxConfig(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "dreameConfig":
 			field := field
 
@@ -71784,6 +74481,55 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 	return out
 }
 
+var removalImpactImplementors = []string{"RemovalImpact"}
+
+func (ec *executionContext) _RemovalImpact(ctx context.Context, sel ast.SelectionSet, obj *model.RemovalImpact) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, removalImpactImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RemovalImpact")
+		case "snapshot":
+			out.Values[i] = ec._RemovalImpact_snapshot(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "names":
+			out.Values[i] = ec._RemovalImpact_names(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "dependencies":
+			out.Values[i] = ec._RemovalImpact_dependencies(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var roomImplementors = []string{"Room", "SceneTarget"}
 
 func (ec *executionContext) _Room(ctx context.Context, sel ast.SelectionSet, obj *model.Room) graphql.Marshaler {
@@ -71911,6 +74657,11 @@ func (ec *executionContext) _Scene(ctx context.Context, sel ast.SelectionSet, ob
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Scene")
+		case "incomplete":
+			out.Values[i] = ec._Scene_incomplete(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "application":
 			out.Values[i] = ec._Scene_application(ctx, field, obj)
 		case "revision":
@@ -72133,6 +74884,8 @@ func (ec *executionContext) _SceneLighting(ctx context.Context, sel ast.Selectio
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("SceneLighting")
+		case "patternId":
+			out.Values[i] = ec._SceneLighting_patternId(ctx, field, obj)
 		case "dynamicSource":
 			out.Values[i] = ec._SceneLighting_dynamicSource(ctx, field, obj)
 		case "overrides":
@@ -77100,6 +79853,50 @@ func (ec *executionContext) marshalNLanguage2githubᚗcomᚋsaffronjamᚋsaffron
 	return v
 }
 
+func (ec *executionContext) marshalNLifxConfig2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLifxConfig(ctx context.Context, sel ast.SelectionSet, v model.LifxConfig) graphql.Marshaler {
+	return ec._LifxConfig(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNLifxConfig2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLifxConfig(ctx context.Context, sel ast.SelectionSet, v *model.LifxConfig) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._LifxConfig(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNLightPoint2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPoint(ctx context.Context, sel ast.SelectionSet, v *model.LightPoint) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._LightPoint(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNLightPointInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPointInput(ctx context.Context, v any) (*model.LightPointInput, error) {
+	res, err := ec.unmarshalInputLightPointInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNLightZone2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZone(ctx context.Context, sel ast.SelectionSet, v *model.LightZone) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._LightZone(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNLightZoneInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneInput(ctx context.Context, v any) (*model.LightZoneInput, error) {
+	res, err := ec.unmarshalInputLightZoneInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNLocalizedName2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLocalizedNameᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.LocalizedName) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -77546,6 +80343,52 @@ func (ec *executionContext) unmarshalNPasskeyResponseInput2githubᚗcomᚋsaffro
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNPatternStop2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStopᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.PatternStop) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNPatternStop2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStop(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNPatternStop2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStop(ctx context.Context, sel ast.SelectionSet, v *model.PatternStop) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._PatternStop(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNPatternStopInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStopInputᚄ(ctx context.Context, v any) ([]*model.PatternStopInput, error) {
+	var vSlice []any
+	vSlice = graphql.CoerceList(v)
+	var err error
+	res := make([]*model.PatternStopInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNPatternStopInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStopInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNPatternStopInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternStopInput(ctx context.Context, v any) (*model.PatternStopInput, error) {
+	res, err := ec.unmarshalInputPatternStopInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNPreviewPixel2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPreviewPixelᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.PreviewPixel) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -77603,9 +80446,63 @@ func (ec *executionContext) unmarshalNPreviewVibeInput2githubᚗcomᚋsaffronjam
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNProviderDevice2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderDeviceᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ProviderDevice) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNProviderDevice2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderDevice(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNProviderDevice2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderDevice(ctx context.Context, sel ast.SelectionSet, v *model.ProviderDevice) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ProviderDevice(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNProviderInventory2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderInventory(ctx context.Context, sel ast.SelectionSet, v model.ProviderInventory) graphql.Marshaler {
+	return ec._ProviderInventory(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProviderInventory2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐProviderInventory(ctx context.Context, sel ast.SelectionSet, v *model.ProviderInventory) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ProviderInventory(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNRaiseAlarmInput2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐRaiseAlarmInput(ctx context.Context, v any) (model.RaiseAlarmInput, error) {
 	res, err := ec.unmarshalInputRaiseAlarmInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNRemovalImpact2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐRemovalImpact(ctx context.Context, sel ast.SelectionSet, v model.RemovalImpact) graphql.Marshaler {
+	return ec._RemovalImpact(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRemovalImpact2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐRemovalImpact(ctx context.Context, sel ast.SelectionSet, v *model.RemovalImpact) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._RemovalImpact(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNRoom2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐRoom(ctx context.Context, sel ast.SelectionSet, v model.Room) graphql.Marshaler {
@@ -79598,11 +82495,100 @@ func (ec *executionContext) marshalOLanguage2ᚖgithubᚗcomᚋsaffronjamᚋsaff
 	return v
 }
 
+func (ec *executionContext) marshalOLightPoint2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPointᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.LightPoint) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNLightPoint2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPoint(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOLightPointInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPointInputᚄ(ctx context.Context, v any) ([]*model.LightPointInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var vSlice []any
+	vSlice = graphql.CoerceList(v)
+	var err error
+	res := make([]*model.LightPointInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNLightPointInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightPointInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOLightZone2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.LightZone) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNLightZone2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZone(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOLightZoneInput2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneInputᚄ(ctx context.Context, v any) ([]*model.LightZoneInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var vSlice []any
+	vSlice = graphql.CoerceList(v)
+	var err error
+	res := make([]*model.LightZoneInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNLightZoneInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐLightZoneInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
 func (ec *executionContext) unmarshalOPasskeyResponseInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPasskeyResponseInput(ctx context.Context, v any) (*model.PasskeyResponseInput, error) {
 	if v == nil {
 		return nil, nil
 	}
 	res, err := ec.unmarshalInputPasskeyResponseInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOPattern2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPattern(ctx context.Context, sel ast.SelectionSet, v *model.Pattern) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._Pattern(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOPatternInput2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐPatternInput(ctx context.Context, v any) (*model.PatternInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputPatternInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 

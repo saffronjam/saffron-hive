@@ -40,7 +40,6 @@
   import { profile, type ListView as ListViewMode } from "$lib/stores/profile.svelte";
   import { Plus, Group as GroupIcon, DoorOpen, Info, X } from "@lucide/svelte";
   import { deviceIcon, deviceDisplayName, entityDisplayName, groupDisplayName } from "$lib/utils";
-  import { fly } from "svelte/transition";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { pageHeader } from "$lib/stores/page-header.svelte";
@@ -348,6 +347,7 @@
       ];
       pageHeader.actions = [
         {
+          editAction: true,
           label: m.common_cancel({}, locale.messageOptions()),
           icon: X,
           variant: "outline" as const,
@@ -738,13 +738,12 @@
 <UnsavedGuard dirty={hasPendingChanges} />
 
 <div>
-  {#if refreshGuard.conflict}<ExternalChangeBanner
-      onreload={() => refreshGuard.refresh(true)}
-    />{/if}
-
   {#if editingGroup}
-    <div class="mx-auto max-w-6xl" in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter mx-auto max-w-6xl">
       <div class="space-y-6">
+        {#if refreshGuard.conflict}<ExternalChangeBanner
+            onreload={() => refreshGuard.refresh(true)}
+          />{/if}
         <div class="rounded-lg shadow-card bg-card p-4">
           <div class="mb-2 flex items-center gap-2">
             <label class="block text-sm font-medium text-foreground" for="group-name"
@@ -829,7 +828,7 @@
       />
     {/if}
   {:else if groupsStore.hydrated}
-    <div in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter">
       {#if groups.length === 0}
         <div class="rounded-lg shadow-card bg-card p-12 text-center">
           <div

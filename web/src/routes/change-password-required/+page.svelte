@@ -4,12 +4,11 @@
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
-  import { Input } from "$lib/components/ui/input/index.js";
   import { Loader2 } from "@lucide/svelte";
-  import FieldError from "$lib/components/field-error.svelte";
   import { me } from "$lib/stores/me.svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { toast } from "svelte-sonner";
+  import NewPasswordFields from "$lib/components/new-password-fields.svelte";
   import { validateNewPassword } from "$lib/password";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -26,17 +25,12 @@
   let submitting = $state(false);
   let error = $state<string | null>(null);
   let newPasswordError = $state<string | null>(null);
-  let confirmError = $state<string | null>(null);
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     error = null;
     newPasswordError = validateNewPassword(newPassword);
-    confirmError =
-      newPassword !== confirmPassword
-        ? m.auth_passwords_mismatch({}, locale.messageOptions())
-        : null;
-    if (newPasswordError || confirmError) return;
+    if (newPasswordError || newPassword !== confirmPassword) return;
     submitting = true;
     try {
       const result = await client
@@ -74,40 +68,15 @@
       {/if}
     </p>
     <form class="mt-6 flex flex-col gap-4" onsubmit={submit}>
-      <div class="grid gap-1.5">
-        <label for="cpr-new" class="text-sm font-medium">
-          {m.auth_new_password({}, locale.messageOptions())}
-        </label>
-        <Input
-          id="cpr-new"
-          type="password"
-          bind:value={newPassword}
-          autocomplete="new-password"
-          required
-          minlength={6}
-          aria-invalid={!!newPasswordError}
-          aria-describedby={newPasswordError ? "cpr-new-error" : undefined}
-          oninput={() => (newPasswordError = null)}
-        />
-        <FieldError id="cpr-new-error" message={newPasswordError} />
-      </div>
-      <div class="grid gap-1.5">
-        <label for="cpr-confirm" class="text-sm font-medium">
-          {m.auth_confirm_new_password({}, locale.messageOptions())}
-        </label>
-        <Input
-          id="cpr-confirm"
-          type="password"
-          bind:value={confirmPassword}
-          autocomplete="new-password"
-          required
-          minlength={6}
-          aria-invalid={!!confirmError}
-          aria-describedby={confirmError ? "cpr-confirm-error" : undefined}
-          oninput={() => (confirmError = null)}
-        />
-        <FieldError id="cpr-confirm-error" message={confirmError} />
-      </div>
+      <NewPasswordFields
+        id="cpr-new"
+        confirmId="cpr-confirm"
+        label={m.auth_new_password({}, locale.messageOptions())}
+        confirmLabel={m.auth_confirm_new_password({}, locale.messageOptions())}
+        bind:password={newPassword}
+        bind:confirmation={confirmPassword}
+        bind:error={newPasswordError}
+      />
 
       <Button type="submit" disabled={submitting || !newPassword || !confirmPassword}>
         {#if submitting}

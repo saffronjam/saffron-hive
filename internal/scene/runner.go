@@ -76,15 +76,16 @@ type activeScene struct {
 
 // Runner owns Scene application, drift, dynamic rendering, and persistence.
 type Runner struct {
-	audit     audit.RunRecorder
-	bus       eventbus.EventBus
-	store     RunnerStore
-	resolver  device.TargetResolver
-	commander device.TargetCommander
-	reader    device.StateReader
-	positions PositionResolver
-	effects   EffectController
-	owners    *outputowner.Coordinator
+	ConfirmPlayback func(context.Context, string, device.DeviceID) bool
+	audit           audit.RunRecorder
+	bus             eventbus.EventBus
+	store           RunnerStore
+	resolver        device.TargetResolver
+	commander       device.TargetCommander
+	reader          device.StateReader
+	positions       PositionResolver
+	effects         EffectController
+	owners          *outputowner.Coordinator
 
 	lifecycle sync.Mutex
 	mu        sync.Mutex
@@ -161,6 +162,7 @@ func (r *Runner) Apply(ctx context.Context, sceneID string) (result store.Scene,
 			}
 		}()
 	}
+	storedScene.Definition.StartedAt = startedAt
 	plan, err := BuildApplyPlan(ctx, r.resolver, r.reader, r.positions, runID, storedScene.Definition, startedAt)
 	if err != nil {
 		return store.Scene{}, err
@@ -184,7 +186,7 @@ func (r *Runner) Apply(ctx context.Context, sceneID string) (result store.Scene,
 		return store.Scene{}, err
 	}
 	r.publishActivated(active)
-	if dynamic := storedScene.Definition.Lighting.Dynamic; dynamic != nil && dynamic.Movement > 0 {
+	if moving(storedScene.Definition.Lighting) {
 		r.startContinuous(active)
 	}
 	storedScene.ActivatedAt = &startedAt
@@ -278,6 +280,7 @@ func (r *Runner) Hydrate(ctx context.Context) error {
 			}
 			continue
 		}
+		storedScene.Definition.StartedAt = run.StartedAt
 		plan, err := BuildApplyPlan(runCtx, r.resolver, r.reader, r.positions, run.RunID, storedScene.Definition, r.now().UTC())
 		if err != nil {
 			if err := r.discardHydratedRun(runCtx, run.SceneID); err != nil {
@@ -286,6 +289,14 @@ func (r *Runner) Hydrate(ctx context.Context) error {
 			continue
 		}
 		active := r.newActive(storedScene, run.RunID, run.StartedAt, plan)
+		if r.ConfirmPlayback != nil && slices.ContainsFunc(active.run.Members, func(member store.ActiveSceneMember) bool {
+			return !r.ConfirmPlayback(runCtx, run.RunID, member.DeviceID)
+		}) {
+			if err := r.discardHydratedRun(runCtx, run.SceneID); err != nil {
+				return err
+			}
+			continue
+		}
 		active.auditOrigin = audit.FromContext(runCtx)
 		if len(active.run.Members) == 0 {
 			if err := r.discardHydratedRun(runCtx, run.SceneID); err != nil {
@@ -306,7 +317,7 @@ func (r *Runner) Hydrate(ctx context.Context) error {
 			_ = r.deactivate(runCtx, run.SceneID)
 			continue
 		}
-		if dynamic := storedScene.Definition.Lighting.Dynamic; dynamic != nil && dynamic.Movement > 0 {
+		if moving(storedScene.Definition.Lighting) {
 			r.startContinuous(active)
 		}
 	}
@@ -345,6 +356,9 @@ func (r *Runner) Run(ctx context.Context) {
 }
 
 func (r *Runner) validateDefinition(ctx context.Context, definition store.SceneDefinition) error {
+	if definition.Incomplete {
+		return errors.New("Scene needs repair")
+	}
 	if err := store.ValidateSceneDefinition(definition); err != nil {
 		return err
 	}
@@ -577,7 +591,7 @@ func (r *Runner) sampleContinuous(ctx context.Context, active *activeScene, id d
 		}
 		intent := intentFromCommand(command)
 		previous, exists := active.lastIntents[id]
-		if exists && !lightfield.SignificantDelta(previous, intent, lightfield.DefaultDeltaThresholds) {
+		if exists && command.Zones == nil && !lightfield.SignificantDelta(previous, intent, lightfield.DefaultDeltaThresholds) {
 			return device.Command{}, nil
 		}
 		seconds := transition.Seconds()
@@ -615,7 +629,7 @@ func (r *Runner) renderFrame(ctx context.Context, active *activeScene, at time.T
 		}
 		intent := intentFromCommand(command)
 		previous, exists := active.lastIntents[command.DeviceID]
-		if exists && !lightfield.SignificantDelta(previous, intent, lightfield.DefaultDeltaThresholds) {
+		if exists && command.Zones == nil && !lightfield.SignificantDelta(previous, intent, lightfield.DefaultDeltaThresholds) {
 			continue
 		}
 		command.Transition = &transition
@@ -729,7 +743,7 @@ func (r *Runner) reconcileSettled(ctx context.Context) {
 				continue
 			}
 			// Moving fields continuously advance their expected frame ahead of device reports.
-			if member.Kind == store.SceneMemberField && active.definition.Lighting.Dynamic != nil && active.definition.Lighting.Dynamic.Movement > 0 {
+			if member.Kind == store.SceneMemberField && moving(active.definition.Lighting) {
 				continue
 			}
 			current, _ := r.reader.GetDeviceState(id)
@@ -826,7 +840,7 @@ func (r *Runner) refreshMembership(ctx context.Context, active *activeScene) err
 		return err
 	}
 	r.acquireDynamic(active)
-	if definition.Lighting.Dynamic != nil && definition.Lighting.Dynamic.Movement > 0 {
+	if moving(definition.Lighting) {
 		r.startContinuous(active)
 	} else {
 		r.unregisterContinuous(sceneOwner(active.run.RunID))
@@ -945,7 +959,7 @@ func ownedFields(command device.Command) store.SceneOwnedFields {
 
 func desiredState(command device.Command) store.DesiredState {
 	return store.DesiredState{
-		On: command.On, Brightness: command.Brightness, ColorTemp: command.ColorTemp, Color: command.Color,
+		Zones: command.Zones, On: command.On, Brightness: command.Brightness, ColorTemp: command.ColorTemp, Color: command.Color,
 		TargetTemperature: command.TargetTemperature, HvacMode: command.HvacMode, FanMode: command.FanMode, Swing: command.Swing,
 	}
 }
@@ -965,3 +979,15 @@ func stringCompare(left, right string) int {
 }
 
 func (r *Runner) SetAudit(recorder audit.RunRecorder) { r.audit = recorder }
+
+func moving(l store.SceneLighting) bool {
+	if l.Dynamic != nil && l.Dynamic.Movement > 0 || l.Pattern != nil && l.Pattern.Motion != "static" {
+		return true
+	}
+	for _, o := range l.Overrides {
+		if o.Pattern != nil && o.Pattern.Motion != "static" {
+			return true
+		}
+	}
+	return false
+}

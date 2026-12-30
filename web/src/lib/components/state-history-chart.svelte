@@ -742,7 +742,8 @@
               <div
                 class="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-border/60 bg-muted/40 text-[10px] text-muted-foreground"
                 style:width={`${lane.unknownWidth}%`}
-                title={m.history_unknown_before_first({}, locale.messageOptions())}
+                role="img"
+                aria-label={m.history_unknown_before_first({}, locale.messageOptions())}
               >
                 {#if lane.unknownWidth >= 10}
                   <span class="truncate px-1">
@@ -757,7 +758,8 @@
                 style:left={`${segment.left}%`}
                 style:width={`${segment.width}%`}
                 style:background={`color-mix(in srgb, ${lane.color} ${segment.value ? 12 : 5}%, var(--card))`}
-                title={`${segment.value ? lane.trueLabel : lane.falseLabel} · ${formatTooltip(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTooltip(segment.end, me.user?.timeFormat ?? "24h")}`}
+                role="img"
+                aria-label={`${segment.value ? lane.trueLabel : lane.falseLabel} · ${formatTooltip(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTooltip(segment.end, me.user?.timeFormat ?? "24h")}`}
               ></div>
             {/each}
             <svg
@@ -809,7 +811,8 @@
               <div
                 class="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-border/60 bg-muted/40 text-[10px] text-muted-foreground"
                 style:width={`${lane.unknownWidth}%`}
-                title={m.history_unknown_before_first({}, locale.messageOptions())}
+                role="img"
+                aria-label={m.history_unknown_before_first({}, locale.messageOptions())}
               >
                 {#if lane.unknownWidth >= 10}
                   <span class="truncate px-1">
@@ -824,7 +827,8 @@
                 style:left={`${segment.left}%`}
                 style:width={`${segment.width}%`}
                 style:background={`color-mix(in srgb, ${lane.color} 12%, var(--card))`}
-                title={`${fieldLabel(segment.value)} · ${formatTooltip(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTooltip(segment.end, me.user?.timeFormat ?? "24h")}`}
+                role="img"
+                aria-label={`${fieldLabel(segment.value)} · ${formatTooltip(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTooltip(segment.end, me.user?.timeFormat ?? "24h")}`}
               >
                 {#if segment.width >= 8}<span class="truncate">{fieldLabel(segment.value)}</span
                   >{/if}
@@ -838,10 +842,7 @@
               ></span>
             {/if}
           </div>
-          <span
-            class="truncate text-[10px] text-foreground"
-            title={lane.currentValue ?? m.state_unknown({}, locale.messageOptions())}
-          >
+          <span class="truncate text-[10px] text-foreground">
             {lane.currentValue
               ? identifierLabel(lane.currentValue)
               : m.state_unknown({}, locale.messageOptions())}

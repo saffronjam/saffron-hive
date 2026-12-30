@@ -176,7 +176,7 @@
   });
 </script>
 
-<div class="flex flex-col gap-4 h-full">
+<div class="page-enter flex flex-col gap-4 h-full">
   <div class="flex items-center gap-3">
     <Input
       type="search"

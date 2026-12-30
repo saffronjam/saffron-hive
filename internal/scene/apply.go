@@ -113,6 +113,26 @@ func buildApplyPlan(
 
 	commands := make(map[device.DeviceID]device.Command, len(targetContext.DeviceIDs)+len(definition.Supporting))
 	plan := ApplyPlan{}
+	if pattern := definition.Lighting.Pattern; pattern != nil {
+		points, err := resolvePoints(ctx, positionResolver, targetContext, 0)
+		if err != nil {
+			return ApplyPlan{}, err
+		}
+		var fixtures []lightfield.Fixture
+		for _, p := range points {
+			if d, ok := stateReader.GetDevice(p.DeviceID); ok {
+				fixtures = append(fixtures, lightfield.NewFixture(d, p.Point, p.Path))
+			}
+		}
+		distribution := pattern.Distribute(fixtures)
+		for _, f := range fixtures {
+			d := f.Device
+			if positions, ok := distribution[d.ID]; ok {
+				commands[d.ID] = pattern.Command(d, positions, at.Sub(definition.StartedAt), DefaultTransitionSeconds)
+				plan.DynamicDeviceIDs = append(plan.DynamicDeviceIDs, d.ID)
+			}
+		}
+	}
 	if dynamic := definition.Lighting.Dynamic; dynamic != nil {
 		points, err := resolvePoints(ctx, positionResolver, targetContext, dynamic.Seed)
 		if err != nil {
@@ -126,6 +146,30 @@ func buildApplyPlan(
 		for _, positioned := range points {
 			target, ok := stateReader.GetDevice(positioned.DeviceID)
 			if !ok {
+				continue
+			}
+			if target.ZoneCount() > 0 {
+				fixture := lightfield.NewFixture(target, positioned.Point, positioned.Path)
+				frame := make(device.ZoneFrame, len(fixture.Points))
+				for i, point := range fixture.Points {
+					sample, e := lightfield.SampleAtCadence(dynamic.Field, point, motion, at, cadence)
+					if e != nil {
+						return ApplyPlan{}, e
+					}
+					intent, e := lightfield.Project(target, sample, dynamic.Brightness)
+					if e != nil {
+						return ApplyPlan{}, e
+					}
+					z := device.Zone{Kelvin: 3500, Brightness: dynamic.Brightness}
+					if intent.Color != nil {
+						z.SetRGB(*intent.Color)
+					} else if intent.ColorTemp != nil && *intent.ColorTemp > 0 {
+						z.Kelvin = int(1e6/float64(*intent.ColorTemp) + .5)
+					}
+					frame[i] = z
+				}
+				commands[target.ID] = device.Command{DeviceID: target.ID, Zones: &frame, On: device.Ptr(true), Transition: device.Ptr(DefaultTransitionSeconds)}
+				plan.DynamicDeviceIDs = append(plan.DynamicDeviceIDs, target.ID)
 				continue
 			}
 			sample, err := lightfield.SampleAtCadence(dynamic.Field, positioned.Point, motion, at, cadence)
@@ -149,6 +193,19 @@ func buildApplyPlan(
 		case store.SceneLightOverrideState:
 			commands[override.DeviceID] = mergeCommand(commands[override.DeviceID], commandFromDesired(stateReader, override.DeviceID, *override.State))
 		case store.SceneLightOverrideEffect:
+			if p := override.Pattern; p != nil {
+				d, ok := stateReader.GetDevice(override.DeviceID)
+				if !ok {
+					continue
+				}
+				f := lightfield.NewFixture(d, lightfield.Point{X: .5, Y: .5}, nil)
+				v := p.Distribute([]lightfield.Fixture{f})
+				commands[d.ID] = p.Command(d, v[d.ID], at.Sub(definition.StartedAt), DefaultTransitionSeconds)
+				if !slices.Contains(plan.DynamicDeviceIDs, d.ID) {
+					plan.DynamicDeviceIDs = append(plan.DynamicDeviceIDs, d.ID)
+				}
+				continue
+			}
 			delete(commands, override.DeviceID)
 			plan.DynamicDeviceIDs = deleteDeviceID(plan.DynamicDeviceIDs, override.DeviceID)
 			plan.EffectRuns = append(plan.EffectRuns, EffectRun{DeviceID: override.DeviceID, EffectID: override.EffectID})
@@ -180,6 +237,14 @@ func buildApplyPlan(
 }
 
 func mergeCommand(base, patch device.Command) device.Command {
+	if patch.Zones != nil {
+		base.Zones = patch.Zones
+		base.Brightness = nil
+		base.Color = nil
+		base.ColorTemp = nil
+	} else if patch.Color != nil || patch.ColorTemp != nil {
+		base.Zones = nil
+	}
 	if patch.DeviceID != "" {
 		base.DeviceID = patch.DeviceID
 	}
@@ -324,7 +389,7 @@ func fallbackPoint(id device.DeviceID, seed int64) lightfield.Point {
 }
 
 func isEmptyCommand(command device.Command) bool {
-	return command.On == nil && command.Brightness == nil && command.ColorTemp == nil &&
+	return command.Zones == nil && command.On == nil && command.Brightness == nil && command.ColorTemp == nil &&
 		command.Color == nil && command.TargetTemperature == nil && command.HvacMode == nil &&
 		command.FanMode == nil && command.Swing == nil
 }
@@ -337,6 +402,9 @@ func commandFromDesired(reader device.StateReader, id device.DeviceID, desired s
 	}
 	if desired.On != nil && hasWritableCapability(target, device.CapOnOff) {
 		command.On = clone(desired.On)
+	}
+	if desired.Zones != nil && target.ZoneCount() > 0 {
+		command.Zones = desired.Zones
 	}
 	if desired.Brightness != nil && hasWritableCapability(target, device.CapBrightness) {
 		command.Brightness = clone(desired.Brightness)

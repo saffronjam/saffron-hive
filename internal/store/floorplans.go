@@ -123,7 +123,7 @@ func (s *DB) GetFloorplanGraph(ctx context.Context) (*Floorplan, error) {
 	}
 	fp.Placements = make([]FloorplanPlacement, len(placements))
 	for i, p := range placements {
-		fp.Placements[i] = FloorplanPlacement{MemberType: p.MemberType, MemberID: p.MemberID, X: p.X, Y: p.Y}
+		fp.Placements[i] = FloorplanPlacement{Path: decodePath(p.Path), MemberType: p.MemberType, MemberID: p.MemberID, X: p.X, Y: p.Y}
 	}
 
 	return fp, nil
@@ -262,7 +262,7 @@ func (s *DB) ReplaceFloorplan(ctx context.Context, params ReplaceFloorplanParams
 			}
 		}
 		for _, p := range params.Placements {
-			if err := q.CreateFloorplanPlacement(ctx, sqlite.CreateFloorplanPlacementParams{
+			if err := q.CreateFloorplanPlacement(ctx, sqlite.CreateFloorplanPlacementParams{Path: encodeLighting(p.Path),
 				FloorplanID: params.ID,
 				MemberType:  p.MemberType,
 				MemberID:    p.MemberID,

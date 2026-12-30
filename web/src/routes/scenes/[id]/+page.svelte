@@ -112,6 +112,7 @@
   let vibePickerOpen = $state(false);
   let initializedSceneId = "";
 
+  const incomplete = $derived(scenesStore.byId.get(sceneId)?.incomplete ?? false);
   const active = $derived(scenesStore.byId.get(sceneId)?.activatedAt != null);
   const controllableDeviceCount = $derived(
     editorState ? sceneControllableDeviceCount(editorState, devices, groups, rooms) : 0,
@@ -192,7 +193,7 @@
   }
 
   async function applyOrStop() {
-    if (!editorState || dirty || (!active && controllableDeviceCount === 0)) return;
+    if (!editorState || dirty || (!active && (incomplete || controllableDeviceCount === 0))) return;
     applying = true;
     error = null;
     try {
@@ -251,10 +252,15 @@
         icon: active ? Square : Play,
         variant: "outline",
         onclick: applyOrStop,
-        disabled: applying || dirty || !editorState || (!active && controllableDeviceCount === 0),
+        disabled:
+          applying ||
+          dirty ||
+          !editorState ||
+          (!active && (incomplete || controllableDeviceCount === 0)),
         hideLabelOnMobile: true,
       },
       {
+        editAction: true,
         label: m.common_cancel({}, locale.messageOptions()),
         icon: X,
         variant: "outline",
@@ -265,7 +271,8 @@
         label: m.common_save({}, locale.messageOptions()),
         saving,
         onclick: save,
-        disabled: saving || authoringBusy || externalConflict || !dirty || !name.trim(),
+        disabled:
+          saving || authoringBusy || externalConflict || (!dirty && !incomplete) || !name.trim(),
         hideLabelOnMobile: true,
       },
     ];
@@ -275,14 +282,6 @@
 </script>
 
 <UnsavedGuard {dirty} />
-{#if externalConflict}
-  <ExternalChangeBanner
-    onreload={() => {
-      void refreshExternalScene(true);
-    }}
-  />
-{/if}
-
 {#if loading}
   <div class="rounded-lg shadow-card bg-card p-12 text-center text-muted-foreground">
     {m.scene_loading({}, locale.messageOptions())}
@@ -296,6 +295,13 @@
   </div>
 {:else}
   <div class="mx-auto max-w-[90rem] space-y-6">
+    {#if externalConflict}
+      <ExternalChangeBanner
+        onreload={() => {
+          void refreshExternalScene(true);
+        }}
+      />
+    {/if}
     <div class="flex items-center gap-3 rounded-lg shadow-card bg-card p-4">
       <IconPicker
         value={icon}
@@ -333,6 +339,7 @@
       {/if}
     </div>
     <SceneEditor
+      {incomplete}
       bind:authoringBusy
       editor={editorState}
       {preview}

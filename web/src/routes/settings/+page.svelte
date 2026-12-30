@@ -244,6 +244,7 @@
 </script>
 
 {#if refreshGuard.conflict}<ExternalChangeBanner
+    class="mb-4"
     onreload={() => {
       void refreshGuard.refresh(true);
     }}
@@ -251,7 +252,7 @@
 
 <UnsavedGuard dirty={isDirty} />
 
-<div class="flex flex-col gap-6">
+<div class="page-enter flex flex-col gap-6">
   <div class="rounded-lg shadow-card bg-card p-6">
     <h2 class="text-lg font-semibold mb-4">{m.settings_history({}, locale.messageOptions())}</h2>
     <div class="grid gap-4 max-w-lg">
@@ -300,8 +301,8 @@
     <div class="grid max-w-lg gap-5">
       <div class="grid gap-1.5">
         <div class="flex items-center gap-1.5">
-          <label for="content-language" class="text-sm font-medium"
-            >{m.translation_default_language({}, locale.messageOptions())}</label
+          <span id="content-language-label" class="text-sm font-medium"
+            >{m.translation_default_language({}, locale.messageOptions())}</span
           >
           <Tooltip>
             <TooltipTrigger
@@ -322,7 +323,7 @@
             if (value) defaultContentLanguage = value as Language;
           }}
         >
-          <SelectTrigger id="content-language" class="w-48"
+          <SelectTrigger id="content-language" aria-labelledby="content-language-label" class="w-48"
             >{languageName(defaultContentLanguage, locale.currentLanguage)}</SelectTrigger
           >
           <SelectContent>

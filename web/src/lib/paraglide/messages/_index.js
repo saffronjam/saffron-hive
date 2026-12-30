@@ -117,6 +117,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Assistant_HintInputs */
 /** @typedef {{}} Assistant_HistoryInputs */
 /** @typedef {{}} Assistant_Image_LimitInputs */
+/** @typedef {{}} Assistant_Image_SizeInputs */
 /** @typedef {{}} Assistant_InterruptedInputs */
 /** @typedef {{}} Assistant_Name_HintInputs */
 /** @typedef {{}} Assistant_NewInputs */
@@ -128,9 +129,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Assistant_RejectedInputs */
 /** @typedef {{}} Assistant_Remove_ImageInputs */
 /** @typedef {{}} Assistant_RenameInputs */
+/** @typedef {{}} Assistant_Reply_FailedInputs */
 /** @typedef {{}} Assistant_RetryingInputs */
 /** @typedef {{}} Assistant_RevealInputs */
 /** @typedef {{}} Assistant_SendInputs */
+/** @typedef {{}} Assistant_Send_FailedInputs */
 /** @typedef {{}} Assistant_StaleInputs */
 /** @typedef {{}} Assistant_StopInputs */
 /** @typedef {{}} Assistant_StoppedInputs */
@@ -286,6 +289,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Auth_New_PasswordInputs */
 /** @typedef {{}} Auth_PasswordInputs */
 /** @typedef {{}} Auth_Password_ComplexityInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Auth_Password_HintInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Auth_Password_MinimumInputs */
 /** @typedef {{}} Auth_Password_SetInputs */
 /** @typedef {{}} Auth_Passwords_MismatchInputs */
@@ -300,6 +304,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Auth_Sign_In_TitleInputs */
 /** @typedef {{}} Auth_UsernameInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Auth_Welcome_Choose_PasswordInputs */
+/** @typedef {{}} Auto_Add_DevicesInputs */
 /** @typedef {{}} Automation_Action_Activate_SceneInputs */
 /** @typedef {{}} Automation_Action_Activate_Scene_DescriptionInputs */
 /** @typedef {{}} Automation_Action_Change_ValueInputs */
@@ -318,12 +323,14 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Action_Set_State_DescriptionInputs */
 /** @typedef {{}} Automation_Action_Toggle_StateInputs */
 /** @typedef {{}} Automation_Action_Toggle_State_DescriptionInputs */
+/** @typedef {{}} Automation_Add_TriggerInputs */
 /** @typedef {{}} Automation_Change_DeltaInputs */
 /** @typedef {{}} Automation_Change_No_FieldsInputs */
 /** @typedef {{ minimum: NonNullable<unknown>, maximum: NonNullable<unknown> }} Automation_Change_RangeInputs */
 /** @typedef {{}} Automation_Change_Select_FieldInputs */
 /** @typedef {{}} Automation_Change_ValueInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Automation_Code_Ambiguous_NameInputs */
+/** @typedef {{}} Automation_Code_Check_JsonInputs */
 /** @typedef {{ id: NonNullable<unknown> }} Automation_Code_Duplicate_IdInputs */
 /** @typedef {{}} Automation_Code_Expected_ArrayInputs */
 /** @typedef {{}} Automation_Code_Expected_NumberInputs */
@@ -363,7 +370,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Code_Kind_WebhookInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Automation_Code_Macro_ArgsInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Automation_Code_Missing_KeyInputs */
+/** @typedef {{}} Automation_Code_Needs_TriggerInputs */
 /** @typedef {{ keys: NonNullable<unknown> }} Automation_Code_One_OfInputs */
+/** @typedef {{ rule: NonNullable<unknown> }} Automation_Code_Rule_TriggerInputs */
 /** @typedef {{ value: NonNullable<unknown> }} Automation_Code_Unknown_DayInputs */
 /** @typedef {{ id: NonNullable<unknown> }} Automation_Code_Unknown_IdInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Automation_Code_Unknown_KeyInputs */
@@ -395,7 +404,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Editor_Fire_TriggerInputs */
 /** @typedef {{}} Automation_Editor_FreeInputs */
 /** @typedef {{}} Automation_Editor_Graph_AriaInputs */
-/** @typedef {{}} Automation_Editor_Invalid_ConfigInputs */
 /** @typedef {{}} Automation_Editor_LiveInputs */
 /** @typedef {{}} Automation_Editor_LockInputs */
 /** @typedef {{}} Automation_Editor_Name_PlaceholderInputs */
@@ -487,6 +495,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Operator_TitleInputs */
 /** @typedef {{}} Automation_Panel_CloseInputs */
 /** @typedef {{}} Automation_Panel_Macro_HintInputs */
+/** @typedef {{}} Automation_Review_DefinitionsInputs */
+/** @typedef {{}} Automation_Review_GraphInputs */
+/** @typedef {{}} Automation_Review_NodeInputs */
+/** @typedef {{}} Automation_Review_ReferenceInputs */
 /** @typedef {{ time: NonNullable<unknown>, days: NonNullable<unknown> }} Automation_Schedule_At_DaysInputs */
 /** @typedef {{ time: NonNullable<unknown> }} Automation_Schedule_Every_Day_AtInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Automation_Schedule_Every_HoursInputs */
@@ -537,6 +549,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Trigger_Device_Event_DescriptionInputs */
 /** @typedef {{}} Automation_Trigger_Device_StateInputs */
 /** @typedef {{}} Automation_Trigger_Device_State_DescriptionInputs */
+/** @typedef {{}} Automation_Trigger_PromptInputs */
 /** @typedef {{}} Automation_Trigger_ScheduleInputs */
 /** @typedef {{}} Automation_Trigger_Schedule_DescriptionInputs */
 /** @typedef {{}} Automation_Trigger_WebhookInputs */
@@ -649,27 +662,24 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Claude_Connect_SaveInputs */
 /** @typedef {{}} Claude_Connect_TokenInputs */
 /** @typedef {{}} Claude_ConnectingInputs */
-/** @typedef {{}} Claude_EnabledInputs */
 /** @typedef {{}} Claude_ModelInputs */
 /** @typedef {{}} Claude_Models_FailedInputs */
-/** @typedef {{}} Claude_TestInputs */
 /** @typedef {{}} Claude_TokenInputs */
 /** @typedef {{}} Claude_Token_KeepInputs */
 /** @typedef {{}} Cleaning_Add_LandmarkInputs */
 /** @typedef {{}} Cleaning_AlignInputs */
-/** @typedef {{}} Cleaning_Align_FirstInputs */
 /** @typedef {{}} Cleaning_Alignment_Load_FailedInputs */
 /** @typedef {{}} Cleaning_Alignment_Save_FailedInputs */
 /** @typedef {{}} Cleaning_Area_CleanedInputs */
 /** @typedef {{}} Cleaning_CleanInputs */
 /** @typedef {{}} Cleaning_Clean_SensorsInputs */
+/** @typedef {{}} Cleaning_Clean_Sensors_SoonInputs */
 /** @typedef {{}} Cleaning_ControlInputs */
 /** @typedef {{}} Cleaning_Create_FloorplanInputs */
 /** @typedef {{}} Cleaning_Current_TaskInputs */
 /** @typedef {{}} Cleaning_DiagnosticsInputs */
 /** @typedef {{}} Cleaning_DockInputs */
 /** @typedef {{}} Cleaning_Dreame_RoomsInputs */
-/** @typedef {{}} Cleaning_Due_SoonInputs */
 /** @typedef {{}} Cleaning_ElapsedInputs */
 /** @typedef {{}} Cleaning_Empty_BinInputs */
 /** @typedef {{}} Cleaning_Estimated_ProgressInputs */
@@ -717,8 +727,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Cleaning_RepeatsInputs */
 /** @typedef {{}} Cleaning_ReplaceInputs */
 /** @typedef {{}} Cleaning_Replace_FilterInputs */
+/** @typedef {{}} Cleaning_Replace_Filter_SoonInputs */
 /** @typedef {{}} Cleaning_Replace_Main_BrushInputs */
+/** @typedef {{}} Cleaning_Replace_Main_Brush_SoonInputs */
 /** @typedef {{}} Cleaning_Replace_Side_BrushInputs */
+/** @typedef {{}} Cleaning_Replace_Side_Brush_SoonInputs */
 /** @typedef {{}} Cleaning_Replace_TitleInputs */
 /** @typedef {{}} Cleaning_ResumeInputs */
 /** @typedef {{}} Cleaning_RobotInputs */
@@ -752,7 +765,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Cleaning_StopInputs */
 /** @typedef {{}} Cleaning_StrongInputs */
 /** @typedef {{}} Cleaning_SuctionInputs */
-/** @typedef {{}} Cleaning_TestInputs */
 /** @typedef {{}} Cleaning_TitleInputs */
 /** @typedef {{}} Cleaning_TurboInputs */
 /** @typedef {{}} Cleaning_WaterInputs */
@@ -803,6 +815,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Connection_Authentication_FailedInputs */
 /** @typedef {{}} Connection_ConnectedInputs */
 /** @typedef {{}} Connection_FailedInputs */
+/** @typedef {{}} Connection_TestInputs */
 /** @typedef {{}} Connection_TimeoutInputs */
 /** @typedef {{}} Connection_Tls_FailedInputs */
 /** @typedef {{}} Connection_UnavailableInputs */
@@ -860,6 +873,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Device_Controls_DisabledInputs */
 /** @typedef {{}} Device_Controls_Enable_HelpInputs */
 /** @typedef {{}} Device_Copy_IdInputs */
+/** @typedef {{}} Device_DetachedInputs */
 /** @typedef {{}} Device_DiagnosticsInputs */
 /** @typedef {{}} Device_FanInputs */
 /** @typedef {{}} Device_Flags_AllInputs */
@@ -915,12 +929,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Devices_Add_To_GenericInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Add_To_TitleInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Brightness_NamedInputs */
-/** @typedef {{}} Devices_Delete_FailedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Devices_Delete_Many_DescriptionInputs */
-/** @typedef {{}} Devices_Delete_Many_TitleInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Devices_Delete_NamedInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Devices_Delete_One_DescriptionInputs */
-/** @typedef {{}} Devices_Delete_One_TitleInputs */
 /** @typedef {{}} Devices_DisableInputs */
 /** @typedef {{}} Devices_EditInputs */
 /** @typedef {{}} Devices_EnableInputs */
@@ -929,9 +937,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Devices_NoneInputs */
 /** @typedef {{}} Devices_OfflineInputs */
 /** @typedef {{}} Devices_OnlineInputs */
-/** @typedef {{}} Devices_RestoreInputs */
-/** @typedef {{}} Devices_Restore_FailedInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Devices_Restore_NamedInputs */
 /** @typedef {{}} Devices_SearchInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Trigger_EventInputs */
 /** @typedef {{}} Dreame_Connect_AccountInputs */
@@ -939,7 +944,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Dreame_Connect_SaveInputs */
 /** @typedef {{}} Dreame_ConnectingInputs */
 /** @typedef {{}} Dreame_EmailInputs */
-/** @typedef {{}} Dreame_EnabledInputs */
 /** @typedef {{}} Dreame_PasswordInputs */
 /** @typedef {{}} Dreame_ReadInputs */
 /** @typedef {{}} Dreame_RegionInputs */
@@ -952,6 +956,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Dreame_Region_UsInputs */
 /** @typedef {{}} Editor_Changed_ElsewhereInputs */
 /** @typedef {{}} Editor_Reload_SavedInputs */
+/** @typedef {{}} Editor_Reload_WarningInputs */
 /** @typedef {{}} Effect_Action_RunInputs */
 /** @typedef {{}} Effect_BackInputs */
 /** @typedef {{}} Effect_Cap_BrightnessInputs */
@@ -1026,7 +1031,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Effects_Column_RequiredInputs */
 /** @typedef {{}} Effects_Column_SourceInputs */
 /** @typedef {{}} Effects_CreateInputs */
-/** @typedef {{}} Effects_Create_DescriptionInputs */
 /** @typedef {{}} Effects_Create_FirstInputs */
 /** @typedef {{}} Effects_Create_MoreInputs */
 /** @typedef {{}} Effects_Create_ShortInputs */
@@ -1051,6 +1055,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Effects_No_MatchInputs */
 /** @typedef {{}} Effects_No_Required_CapabilitiesInputs */
 /** @typedef {{}} Effects_OnceInputs */
+/** @typedef {{}} Effects_Pattern_DescriptionInputs */
 /** @typedef {{}} Effects_Picker_DescriptionInputs */
 /** @typedef {{}} Effects_Picker_TitleInputs */
 /** @typedef {{}} Effects_RunInputs */
@@ -1071,6 +1076,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Supported_CountInputs */
 /** @typedef {{}} Effects_Target_UnsupportedInputs */
 /** @typedef {{}} Effects_TimelineInputs */
+/** @typedef {{}} Effects_Timeline_DescriptionInputs */
 /** @typedef {{}} Effects_TitleInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unconfirmed_CountInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Effects_Unsupported_CountInputs */
@@ -1102,7 +1108,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Field_ContactInputs */
 /** @typedef {{}} Field_Created_ByInputs */
 /** @typedef {{}} Field_CurrentInputs */
-/** @typedef {{}} Field_DeletedInputs */
 /** @typedef {{}} Field_DeviceInputs */
 /** @typedef {{}} Field_Device_PostureInputs */
 /** @typedef {{}} Field_DisabledInputs */
@@ -1222,20 +1227,26 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Icon_ClearInputs */
 /** @typedef {{}} Icon_NoneInputs */
 /** @typedef {{}} Icon_SearchInputs */
+/** @typedef {{}} Integration_Sync_DevicesInputs */
 /** @typedef {{}} Integrations_AddInputs */
 /** @typedef {{}} Integrations_Add_DescriptionInputs */
 /** @typedef {{}} Integrations_Add_ShortInputs */
 /** @typedef {{}} Integrations_ConfigureInputs */
 /** @typedef {{}} Integrations_DeleteInputs */
-/** @typedef {{}} Integrations_Delete_Keep_DescriptionInputs */
-/** @typedef {{}} Integrations_Delete_Purge_DescriptionInputs */
+/** @typedef {{}} Integrations_Delete_ClaudeInputs */
+/** @typedef {{}} Integrations_Delete_DreameInputs */
+/** @typedef {{}} Integrations_Delete_FailedInputs */
+/** @typedef {{}} Integrations_Delete_GenericInputs */
+/** @typedef {{}} Integrations_Delete_Keep_DevicesInputs */
+/** @typedef {{}} Integrations_Delete_LifxInputs */
+/** @typedef {{}} Integrations_Delete_Remove_DevicesInputs */
 /** @typedef {{}} Integrations_Delete_TitleInputs */
+/** @typedef {{}} Integrations_Delete_TuyaInputs */
+/** @typedef {{}} Integrations_Delete_Zigbee2mqttInputs */
 /** @typedef {{}} Integrations_Description_DreameInputs */
 /** @typedef {{}} Integrations_Description_GenericInputs */
 /** @typedef {{}} Integrations_Description_TuyaInputs */
 /** @typedef {{}} Integrations_Description_Zigbee2mqttInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Integrations_Devices_DeletedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Integrations_Devices_KeptInputs */
 /** @typedef {{}} Integrations_EmptyInputs */
 /** @typedef {{}} Integrations_No_MatchInputs */
 /** @typedef {{}} Integrations_None_AvailableInputs */
@@ -1243,9 +1254,25 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Integrations_Status_ConfiguredInputs */
 /** @typedef {{}} Integrations_Status_ConnectedInputs */
 /** @typedef {{}} Integrations_Status_DisabledInputs */
+/** @typedef {{}} Inventory_AddInputs */
+/** @typedef {{}} Inventory_CapsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inventory_DetailsInputs */
+/** @typedef {{}} Inventory_EmptyInputs */
+/** @typedef {{}} Inventory_InInputs */
+/** @typedef {{}} Inventory_OutInputs */
+/** @typedef {{}} Inventory_RefreshInputs */
+/** @typedef {{}} Inventory_Save_FailedInputs */
+/** @typedef {{}} Inventory_Sync_FailedInputs */
 /** @typedef {{}} Language_EnglishInputs */
 /** @typedef {{}} Language_RussianInputs */
 /** @typedef {{}} Language_SwedishInputs */
+/** @typedef {{}} Lifx_AddressesInputs */
+/** @typedef {{}} Lifx_Connect_MissingInputs */
+/** @typedef {{}} Lifx_Connect_NetworkInputs */
+/** @typedef {{}} Lifx_Connect_SaveInputs */
+/** @typedef {{}} Lifx_ConnectingInputs */
+/** @typedef {{}} Lifx_DescriptionInputs */
+/** @typedef {{}} Lifx_NameInputs */
 /** @typedef {{}} Logs_LiveInputs */
 /** @typedef {{}} Logs_PausedInputs */
 /** @typedef {{}} Logs_SearchInputs */
@@ -1476,6 +1503,56 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ date: NonNullable<unknown> }} Passkey_UsedInputs */
 /** @typedef {{}} Passkey_VerifyInputs */
 /** @typedef {{}} Passkey_Verify_InsteadInputs */
+/** @typedef {{ span: NonNullable<unknown> }} Path_SpanInputs */
+/** @typedef {{}} Pattern_AddInputs */
+/** @typedef {{}} Pattern_AmberInputs */
+/** @typedef {{}} Pattern_AngleInputs */
+/** @typedef {{}} Pattern_ApplyInputs */
+/** @typedef {{}} Pattern_BendInputs */
+/** @typedef {{}} Pattern_BlossomInputs */
+/** @typedef {{}} Pattern_BounceInputs */
+/** @typedef {{}} Pattern_BreatheInputs */
+/** @typedef {{}} Pattern_ChaseInputs */
+/** @typedef {{}} Pattern_CycleInputs */
+/** @typedef {{}} Pattern_ExpandInputs */
+/** @typedef {{}} Pattern_FillInputs */
+/** @typedef {{}} Pattern_FlowInputs */
+/** @typedef {{}} Pattern_ForestInputs */
+/** @typedef {{}} Pattern_GradientInputs */
+/** @typedef {{}} Pattern_HexInputs */
+/** @typedef {{}} Pattern_LayoutInputs */
+/** @typedef {{}} Pattern_MasterInputs */
+/** @typedef {{}} Pattern_MirrorInputs */
+/** @typedef {{}} Pattern_MotionInputs */
+/** @typedef {{}} Pattern_NameInputs */
+/** @typedef {{}} Pattern_Next_StopInputs */
+/** @typedef {{}} Pattern_NoneInputs */
+/** @typedef {{}} Pattern_OceanInputs */
+/** @typedef {{}} Pattern_PaintInputs */
+/** @typedef {{}} Pattern_Paint_HintInputs */
+/** @typedef {{}} Pattern_PathInputs */
+/** @typedef {{}} Pattern_PauseInputs */
+/** @typedef {{}} Pattern_PlayInputs */
+/** @typedef {{}} Pattern_PositionInputs */
+/** @typedef {{}} Pattern_PositionsInputs */
+/** @typedef {{}} Pattern_PresetsInputs */
+/** @typedef {{}} Pattern_Prev_StopInputs */
+/** @typedef {{}} Pattern_PreviewInputs */
+/** @typedef {{}} Pattern_RainbowInputs */
+/** @typedef {{}} Pattern_Remove_StopInputs */
+/** @typedef {{}} Pattern_RepeatInputs */
+/** @typedef {{}} Pattern_ReverseInputs */
+/** @typedef {{}} Pattern_SaveInputs */
+/** @typedef {{ index: NonNullable<unknown>, total: NonNullable<unknown> }} Pattern_SelectedInputs */
+/** @typedef {{}} Pattern_SolidInputs */
+/** @typedef {{}} Pattern_StaticInputs */
+/** @typedef {{ index: NonNullable<unknown> }} Pattern_StopInputs */
+/** @typedef {{}} Pattern_SunsetInputs */
+/** @typedef {{}} Pattern_SweepInputs */
+/** @typedef {{}} Pattern_WaveInputs */
+/** @typedef {{}} Pattern_WidthInputs */
+/** @typedef {{ index: NonNullable<unknown> }} Pattern_ZoneInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Pattern_Zone_CountInputs */
 /** @typedef {{}} Profile_AccountInputs */
 /** @typedef {{}} Profile_Avatar_Clear_FailedInputs */
 /** @typedef {{ size: NonNullable<unknown> }} Profile_Avatar_HelpInputs */
@@ -1526,6 +1603,13 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Profile_Time_Format_HelpInputs */
 /** @typedef {{}} Profile_Time_Update_FailedInputs */
 /** @typedef {{}} Profile_UsernameInputs */
+/** @typedef {{}} Remove_All_DevicesInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Remove_Device_FailedInputs */
+/** @typedef {{}} Remove_Devices_FailedInputs */
+/** @typedef {{}} Remove_From_HiveInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Remove_ImpactInputs */
+/** @typedef {{ value: NonNullable<unknown> }} Remove_TypeInputs */
+/** @typedef {{}} Remove_WarningInputs */
 /** @typedef {{}} Room_AddInputs */
 /** @typedef {{}} Room_Add_DescriptionInputs */
 /** @typedef {{}} Room_Add_Device_GroupInputs */
@@ -1611,6 +1695,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Editor_LightingInputs */
 /** @typedef {{}} Scene_Editor_LiveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Live_PowerInputs */
+/** @typedef {{}} Scene_Editor_Motion_EnabledInputs */
 /** @typedef {{}} Scene_Editor_MovementInputs */
 /** @typedef {{}} Scene_Editor_Movement_AliveInputs */
 /** @typedef {{}} Scene_Editor_Movement_FlowingInputs */
@@ -1618,9 +1703,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Editor_Movement_StillInputs */
 /** @typedef {{}} Scene_Editor_Nesting_LimitInputs */
 /** @typedef {{}} Scene_Editor_OffInputs */
-/** @typedef {{}} Scene_Editor_Output_SimplifiedInputs */
-/** @typedef {{ sceneLights: NonNullable<unknown>, zigbeeLights: NonNullable<unknown>, interval: NonNullable<unknown> }} Scene_Editor_Output_SummaryInputs */
-/** @typedef {{}} Scene_Editor_Output_Too_FastInputs */
+/** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
+/** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
 /** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
@@ -1638,6 +1722,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Error_SaveInputs */
 /** @typedef {{}} Scene_FallbackInputs */
 /** @typedef {{}} Scene_GenericInputs */
+/** @typedef {{}} Scene_IncompleteInputs */
 /** @typedef {{}} Scene_LoadingInputs */
 /** @typedef {{}} Scene_Name_AriaInputs */
 /** @typedef {{}} Scene_Not_FoundInputs */
@@ -1904,13 +1989,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Translation_Standard_Rooms_HelpInputs */
 /** @typedef {{}} Tuya_Access_IdInputs */
 /** @typedef {{}} Tuya_Access_SecretInputs */
-/** @typedef {{}} Tuya_Check_ConnectionInputs */
 /** @typedef {{}} Tuya_Cloud_KeysInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AccountInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AppInputs */
 /** @typedef {{}} Tuya_Cloud_Step_KeysInputs */
 /** @typedef {{}} Tuya_Cloud_Step_ProjectInputs */
-/** @typedef {{}} Tuya_EnabledInputs */
 /** @typedef {{}} Tuya_RegionInputs */
 /** @typedef {{}} Tuya_Region_CnInputs */
 /** @typedef {{}} Tuya_Region_EuInputs */
@@ -1919,9 +2002,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Tuya_Save_FailedInputs */
 /** @typedef {{}} Tuya_Secret_KeepInputs */
 /** @typedef {{}} Tuya_Select_RegionInputs */
-/** @typedef {{}} Tuya_Sync_DevicesInputs */
-/** @typedef {{}} Tuya_Sync_FailedInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Tuya_SyncedInputs */
 /** @typedef {{}} Users_Cannot_Delete_SelfInputs */
 /** @typedef {{}} Users_Column_ExpiresInputs */
 /** @typedef {{}} Users_Column_NameInputs */
@@ -2045,7 +2125,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Webhooks_Column_Last_RequestInputs */
 /** @typedef {{}} Webhooks_Column_NameInputs */
 /** @typedef {{}} Webhooks_ContentInputs */
-/** @typedef {{}} Webhooks_CopiedInputs */
 /** @typedef {{}} Webhooks_Copy_BodyInputs */
 /** @typedef {{}} Webhooks_Copy_UrlInputs */
 /** @typedef {{}} Webhooks_CreateInputs */
@@ -2077,7 +2156,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Webhooks_HeadersInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Webhooks_Latest_CountInputs */
 /** @typedef {{}} Webhooks_NameInputs */
-/** @typedef {{}} Webhooks_Name_PlaceholderInputs */
 /** @typedef {{}} Webhooks_No_AutomationsInputs */
 /** @typedef {{}} Webhooks_No_Content_TypeInputs */
 /** @typedef {{}} Webhooks_No_MatchInputs */
@@ -2125,10 +2203,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Zigbee_Battery_TypeInputs */
 /** @typedef {{}} Zigbee_Broker_AddressInputs */
 /** @typedef {{ address: NonNullable<unknown> }} Zigbee_Broker_IpInputs */
+/** @typedef {{}} Zigbee_Broker_No_ResponseInputs */
 /** @typedef {{}} Zigbee_Brokers_EmptyInputs */
 /** @typedef {{}} Zigbee_Brokers_UnavailableInputs */
 /** @typedef {{}} Zigbee_ChannelInputs */
-/** @typedef {{}} Zigbee_Check_ConnectionInputs */
 /** @typedef {{}} Zigbee_Command_TrafficInputs */
 /** @typedef {{}} Zigbee_Command_Traffic_AboutInputs */
 /** @typedef {{}} Zigbee_Command_Traffic_HelpInputs */
@@ -2147,7 +2225,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Zigbee_DefinitionInputs */
 /** @typedef {{}} Zigbee_DescriptionInputs */
 /** @typedef {{}} Zigbee_DeviceInputs */
-/** @typedef {{}} Zigbee_EnabledInputs */
 /** @typedef {{}} Zigbee_Extended_Pan_IdInputs */
 /** @typedef {{}} Zigbee_Find_BrokersInputs */
 /** @typedef {{}} Zigbee_FirmwareInputs */
@@ -2193,6 +2270,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ duration: NonNullable<unknown> }} Zigbee_ScanningInputs */
 /** @typedef {{}} Zigbee_Scheduled_ScanInputs */
 /** @typedef {{}} Zigbee_SearchingInputs */
+/** @typedef {{}} Zigbee_Secure_CredentialsInputs */
 /** @typedef {{}} Zigbee_Software_BuildInputs */
 /** @typedef {{}} Zigbee_SupportInputs */
 /** @typedef {{}} Zigbee_TopologyInputs */
@@ -3924,7 +4002,7 @@ export const assistant_history = /** @type {((inputs?: Assistant_HistoryInputs, 
 /**
 * | output |
 * | --- |
-* | "Attach up to four JPEG, PNG or WebP images." |
+* | "Up to 4 images per message (JPEG, PNG or WebP)" |
 *
 * @param {Assistant_Image_LimitInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -3935,6 +4013,21 @@ export const assistant_image_limit = /** @type {((inputs?: Assistant_Image_Limit
 	if (locale === "sv") return __sv.assistant_image_limit(inputs)
 	if (locale === "ru") return __ru.assistant_image_limit(inputs)
 	return __en.assistant_image_limit(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose images of 25 MB or less." |
+*
+* @param {Assistant_Image_SizeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const assistant_image_size = /** @type {((inputs?: Assistant_Image_SizeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Assistant_Image_SizeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.assistant_image_size(inputs)
+	if (locale === "ru") return __ru.assistant_image_size(inputs)
+	return __en.assistant_image_size(inputs)
 });
 /**
 * | output |
@@ -4104,6 +4197,21 @@ export const assistant_rename = /** @type {((inputs?: Assistant_RenameInputs, op
 /**
 * | output |
 * | --- |
+* | "Couldn’t get a reply." |
+*
+* @param {Assistant_Reply_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const assistant_reply_failed = /** @type {((inputs?: Assistant_Reply_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Assistant_Reply_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.assistant_reply_failed(inputs)
+	if (locale === "ru") return __ru.assistant_reply_failed(inputs)
+	return __en.assistant_reply_failed(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Waiting for Claude" |
 *
 * @param {Assistant_RetryingInputs} inputs
@@ -4145,6 +4253,21 @@ export const assistant_send = /** @type {((inputs?: Assistant_SendInputs, option
 	if (locale === "sv") return __sv.assistant_send(inputs)
 	if (locale === "ru") return __ru.assistant_send(inputs)
 	return __en.assistant_send(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Couldn’t send your message. Try again." |
+*
+* @param {Assistant_Send_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const assistant_send_failed = /** @type {((inputs?: Assistant_Send_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Assistant_Send_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.assistant_send_failed(inputs)
+	if (locale === "ru") return __ru.assistant_send_failed(inputs)
+	return __en.assistant_send_failed(inputs)
 });
 /**
 * | output |
@@ -6459,7 +6582,7 @@ export const auth_password = /** @type {((inputs?: Auth_PasswordInputs, options?
 /**
 * | output |
 * | --- |
-* | "Password must include uppercase, lowercase, and a digit." |
+* | "Include an uppercase letter, a lowercase letter and a number." |
 *
 * @param {Auth_Password_ComplexityInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -6470,6 +6593,21 @@ export const auth_password_complexity = /** @type {((inputs?: Auth_Password_Comp
 	if (locale === "sv") return __sv.auth_password_complexity(inputs)
 	if (locale === "ru") return __ru.auth_password_complexity(inputs)
 	return __en.auth_password_complexity(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Use at least {count} characters, including an uppercase letter, a lowercase letter and a number." |
+*
+* @param {Auth_Password_HintInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const auth_password_hint = /** @type {((inputs: Auth_Password_HintInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Auth_Password_HintInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.auth_password_hint(inputs)
+	if (locale === "ru") return __ru.auth_password_hint(inputs)
+	return __en.auth_password_hint(inputs)
 });
 /**
 * | output |
@@ -6504,7 +6642,7 @@ export const auth_password_set = /** @type {((inputs?: Auth_Password_SetInputs, 
 /**
 * | output |
 * | --- |
-* | "Passwords do not match." |
+* | "Passwords don’t match." |
 *
 * @param {Auth_Passwords_MismatchInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -6680,6 +6818,21 @@ export const auth_welcome_choose_password = /** @type {((inputs: Auth_Welcome_Ch
 	if (locale === "sv") return __sv.auth_welcome_choose_password(inputs)
 	if (locale === "ru") return __ru.auth_welcome_choose_password(inputs)
 	return __en.auth_welcome_choose_password(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Auto-add new devices" |
+*
+* @param {Auto_Add_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const auto_add_devices = /** @type {((inputs?: Auto_Add_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Auto_Add_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.auto_add_devices(inputs)
+	if (locale === "ru") return __ru.auto_add_devices(inputs)
+	return __en.auto_add_devices(inputs)
 });
 /**
 * | output |
@@ -6954,6 +7107,21 @@ export const automation_action_toggle_state_description = /** @type {((inputs?: 
 /**
 * | output |
 * | --- |
+* | "Add trigger" |
+*
+* @param {Automation_Add_TriggerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_add_trigger = /** @type {((inputs?: Automation_Add_TriggerInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Add_TriggerInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_add_trigger(inputs)
+	if (locale === "ru") return __ru.automation_add_trigger(inputs)
+	return __en.automation_add_trigger(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Delta" |
 *
 * @param {Automation_Change_DeltaInputs} inputs
@@ -7040,6 +7208,21 @@ export const automation_code_ambiguous_name = /** @type {((inputs: Automation_Co
 	if (locale === "sv") return __sv.automation_code_ambiguous_name(inputs)
 	if (locale === "ru") return __ru.automation_code_ambiguous_name(inputs)
 	return __en.automation_code_ambiguous_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Check the JSON syntax at the marked line." |
+*
+* @param {Automation_Code_Check_JsonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_code_check_json = /** @type {((inputs?: Automation_Code_Check_JsonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Code_Check_JsonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_code_check_json(inputs)
+	if (locale === "ru") return __ru.automation_code_check_json(inputs)
+	return __en.automation_code_check_json(inputs)
 });
 /**
 * | output |
@@ -7629,6 +7812,21 @@ export const automation_code_missing_key = /** @type {((inputs: Automation_Code_
 /**
 * | output |
 * | --- |
+* | "Add a trigger before enabling this automation." |
+*
+* @param {Automation_Code_Needs_TriggerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_code_needs_trigger = /** @type {((inputs?: Automation_Code_Needs_TriggerInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Code_Needs_TriggerInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_code_needs_trigger(inputs)
+	if (locale === "ru") return __ru.automation_code_needs_trigger(inputs)
+	return __en.automation_code_needs_trigger(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Use exactly one of {keys}" |
 *
 * @param {Automation_Code_One_OfInputs} inputs
@@ -7640,6 +7838,21 @@ export const automation_code_one_of = /** @type {((inputs: Automation_Code_One_O
 	if (locale === "sv") return __sv.automation_code_one_of(inputs)
 	if (locale === "ru") return __ru.automation_code_one_of(inputs)
 	return __en.automation_code_one_of(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add a trigger to rule {rule} before enabling it." |
+*
+* @param {Automation_Code_Rule_TriggerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_code_rule_trigger = /** @type {((inputs: Automation_Code_Rule_TriggerInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Code_Rule_TriggerInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_code_rule_trigger(inputs)
+	if (locale === "ru") return __ru.automation_code_rule_trigger(inputs)
+	return __en.automation_code_rule_trigger(inputs)
 });
 /**
 * | output |
@@ -8105,21 +8318,6 @@ export const automation_editor_graph_aria = /** @type {((inputs?: Automation_Edi
 	if (locale === "sv") return __sv.automation_editor_graph_aria(inputs)
 	if (locale === "ru") return __ru.automation_editor_graph_aria(inputs)
 	return __en.automation_editor_graph_aria(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Invalid config:" |
-*
-* @param {Automation_Editor_Invalid_ConfigInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const automation_editor_invalid_config = /** @type {((inputs?: Automation_Editor_Invalid_ConfigInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Editor_Invalid_ConfigInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.automation_editor_invalid_config(inputs)
-	if (locale === "ru") return __ru.automation_editor_invalid_config(inputs)
-	return __en.automation_editor_invalid_config(inputs)
 });
 /**
 * | output |
@@ -9489,6 +9687,66 @@ export const automation_panel_macro_hint = /** @type {((inputs?: Automation_Pane
 /**
 * | output |
 * | --- |
+* | "Check the definitions in Code view." |
+*
+* @param {Automation_Review_DefinitionsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_definitions = /** @type {((inputs?: Automation_Review_DefinitionsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Review_DefinitionsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_review_definitions(inputs)
+	if (locale === "ru") return __ru.automation_review_definitions(inputs)
+	return __en.automation_review_definitions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Check how the steps are connected." |
+*
+* @param {Automation_Review_GraphInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_graph = /** @type {((inputs?: Automation_Review_GraphInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Review_GraphInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_review_graph(inputs)
+	if (locale === "ru") return __ru.automation_review_graph(inputs)
+	return __en.automation_review_graph(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Check the settings for this step." |
+*
+* @param {Automation_Review_NodeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_node = /** @type {((inputs?: Automation_Review_NodeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Review_NodeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_review_node(inputs)
+	if (locale === "ru") return __ru.automation_review_node(inputs)
+	return __en.automation_review_node(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A target is unavailable. Choose another one." |
+*
+* @param {Automation_Review_ReferenceInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_review_reference = /** @type {((inputs?: Automation_Review_ReferenceInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Review_ReferenceInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_review_reference(inputs)
+	if (locale === "ru") return __ru.automation_review_reference(inputs)
+	return __en.automation_review_reference(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "At {time} on {days}" |
 *
 * @param {Automation_Schedule_At_DaysInputs} inputs
@@ -10239,6 +10497,21 @@ export const automation_trigger_device_state_description = /** @type {((inputs?:
 	if (locale === "sv") return __sv.automation_trigger_device_state_description(inputs)
 	if (locale === "ru") return __ru.automation_trigger_device_state_description(inputs)
 	return __en.automation_trigger_device_state_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "When should this automation run?" |
+*
+* @param {Automation_Trigger_PromptInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_trigger_prompt = /** @type {((inputs?: Automation_Trigger_PromptInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Trigger_PromptInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_trigger_prompt(inputs)
+	if (locale === "ru") return __ru.automation_trigger_prompt(inputs)
+	return __en.automation_trigger_prompt(inputs)
 });
 /**
 * | output |
@@ -11928,21 +12201,6 @@ export const claude_connecting = /** @type {((inputs?: Claude_ConnectingInputs, 
 /**
 * | output |
 * | --- |
-* | "Enable Claude" |
-*
-* @param {Claude_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const claude_enabled = /** @type {((inputs?: Claude_EnabledInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_EnabledInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.claude_enabled(inputs)
-	if (locale === "ru") return __ru.claude_enabled(inputs)
-	return __en.claude_enabled(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Assistant model" |
 *
 * @param {Claude_ModelInputs} inputs
@@ -11973,21 +12231,6 @@ export const claude_models_failed = /** @type {((inputs?: Claude_Models_FailedIn
 /**
 * | output |
 * | --- |
-* | "Test connection" |
-*
-* @param {Claude_TestInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const claude_test = /** @type {((inputs?: Claude_TestInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_TestInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.claude_test(inputs)
-	if (locale === "ru") return __ru.claude_test(inputs)
-	return __en.claude_test(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Setup token" |
 *
 * @param {Claude_TokenInputs} inputs
@@ -12003,7 +12246,7 @@ export const claude_token = /** @type {((inputs?: Claude_TokenInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Token saved — leave blank to keep it" |
+* | "Token saved. Leave blank to keep it" |
 *
 * @param {Claude_Token_KeepInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12044,21 +12287,6 @@ export const cleaning_align = /** @type {((inputs?: Cleaning_AlignInputs, option
 	if (locale === "sv") return __sv.cleaning_align(inputs)
 	if (locale === "ru") return __ru.cleaning_align(inputs)
 	return __en.cleaning_align(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Align the maps to enable the overlay." |
-*
-* @param {Cleaning_Align_FirstInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const cleaning_align_first = /** @type {((inputs?: Cleaning_Align_FirstInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_Align_FirstInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.cleaning_align_first(inputs)
-	if (locale === "ru") return __ru.cleaning_align_first(inputs)
-	return __en.cleaning_align_first(inputs)
 });
 /**
 * | output |
@@ -12134,6 +12362,21 @@ export const cleaning_clean_sensors = /** @type {((inputs?: Cleaning_Clean_Senso
 	if (locale === "sv") return __sv.cleaning_clean_sensors(inputs)
 	if (locale === "ru") return __ru.cleaning_clean_sensors(inputs)
 	return __en.cleaning_clean_sensors(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clean the sensors soon" |
+*
+* @param {Cleaning_Clean_Sensors_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_clean_sensors_soon = /** @type {((inputs?: Cleaning_Clean_Sensors_SoonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_Clean_Sensors_SoonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.cleaning_clean_sensors_soon(inputs)
+	if (locale === "ru") return __ru.cleaning_clean_sensors_soon(inputs)
+	return __en.cleaning_clean_sensors_soon(inputs)
 });
 /**
 * | output |
@@ -12224,21 +12467,6 @@ export const cleaning_dreame_rooms = /** @type {((inputs?: Cleaning_Dreame_Rooms
 	if (locale === "sv") return __sv.cleaning_dreame_rooms(inputs)
 	if (locale === "ru") return __ru.cleaning_dreame_rooms(inputs)
 	return __en.cleaning_dreame_rooms(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Due soon" |
-*
-* @param {Cleaning_Due_SoonInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const cleaning_due_soon = /** @type {((inputs?: Cleaning_Due_SoonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_Due_SoonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.cleaning_due_soon(inputs)
-	if (locale === "ru") return __ru.cleaning_due_soon(inputs)
-	return __en.cleaning_due_soon(inputs)
 });
 /**
 * | output |
@@ -12363,7 +12591,7 @@ export const cleaning_high = /** @type {((inputs?: Cleaning_HighInputs, options?
 /**
 * | output |
 * | --- |
-* | "Recent cleaning" |
+* | "Cleaning history" |
 *
 * @param {Cleaning_HistoryInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12948,6 +13176,21 @@ export const cleaning_replace_filter = /** @type {((inputs?: Cleaning_Replace_Fi
 /**
 * | output |
 * | --- |
+* | "Replace the filter soon" |
+*
+* @param {Cleaning_Replace_Filter_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_replace_filter_soon = /** @type {((inputs?: Cleaning_Replace_Filter_SoonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_Replace_Filter_SoonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.cleaning_replace_filter_soon(inputs)
+	if (locale === "ru") return __ru.cleaning_replace_filter_soon(inputs)
+	return __en.cleaning_replace_filter_soon(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Replace main brush" |
 *
 * @param {Cleaning_Replace_Main_BrushInputs} inputs
@@ -12963,6 +13206,21 @@ export const cleaning_replace_main_brush = /** @type {((inputs?: Cleaning_Replac
 /**
 * | output |
 * | --- |
+* | "Replace the main brush soon" |
+*
+* @param {Cleaning_Replace_Main_Brush_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_replace_main_brush_soon = /** @type {((inputs?: Cleaning_Replace_Main_Brush_SoonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_Replace_Main_Brush_SoonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.cleaning_replace_main_brush_soon(inputs)
+	if (locale === "ru") return __ru.cleaning_replace_main_brush_soon(inputs)
+	return __en.cleaning_replace_main_brush_soon(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Replace side brush" |
 *
 * @param {Cleaning_Replace_Side_BrushInputs} inputs
@@ -12974,6 +13232,21 @@ export const cleaning_replace_side_brush = /** @type {((inputs?: Cleaning_Replac
 	if (locale === "sv") return __sv.cleaning_replace_side_brush(inputs)
 	if (locale === "ru") return __ru.cleaning_replace_side_brush(inputs)
 	return __en.cleaning_replace_side_brush(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Replace the side brush soon" |
+*
+* @param {Cleaning_Replace_Side_Brush_SoonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const cleaning_replace_side_brush_soon = /** @type {((inputs?: Cleaning_Replace_Side_Brush_SoonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_Replace_Side_Brush_SoonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.cleaning_replace_side_brush_soon(inputs)
+	if (locale === "ru") return __ru.cleaning_replace_side_brush_soon(inputs)
+	return __en.cleaning_replace_side_brush_soon(inputs)
 });
 /**
 * | output |
@@ -13473,21 +13746,6 @@ export const cleaning_suction = /** @type {((inputs?: Cleaning_SuctionInputs, op
 /**
 * | output |
 * | --- |
-* | "Test connection" |
-*
-* @param {Cleaning_TestInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const cleaning_test = /** @type {((inputs?: Cleaning_TestInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cleaning_TestInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.cleaning_test(inputs)
-	if (locale === "ru") return __ru.cleaning_test(inputs)
-	return __en.cleaning_test(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Cleaning" |
 *
 * @param {Cleaning_TitleInputs} inputs
@@ -13848,7 +14106,7 @@ export const common_error_load_data = /** @type {((inputs?: Common_Error_Load_Da
 /**
 * | output |
 * | --- |
-* | "Could not reach the server." |
+* | "Can’t reach Hive. Check your connection and try again." |
 *
 * @param {Common_Error_Server_UnreachableInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -14208,7 +14466,7 @@ export const connection_authentication_failed = /** @type {((inputs?: Connection
 /**
 * | output |
 * | --- |
-* | "Connected successfully" |
+* | "Connected" |
 *
 * @param {Connection_ConnectedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -14234,6 +14492,21 @@ export const connection_failed = /** @type {((inputs?: Connection_FailedInputs, 
 	if (locale === "sv") return __sv.connection_failed(inputs)
 	if (locale === "ru") return __ru.connection_failed(inputs)
 	return __en.connection_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Test connection" |
+*
+* @param {Connection_TestInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_test = /** @type {((inputs?: Connection_TestInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_TestInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_test(inputs)
+	if (locale === "ru") return __ru.connection_test(inputs)
+	return __en.connection_test(inputs)
 });
 /**
 * | output |
@@ -15120,6 +15393,21 @@ export const device_copy_id = /** @type {((inputs?: Device_Copy_IdInputs, option
 /**
 * | output |
 * | --- |
+* | "Reconnect the integration to enable this device." |
+*
+* @param {Device_DetachedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_detached = /** @type {((inputs?: Device_DetachedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_DetachedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.device_detached(inputs)
+	if (locale === "ru") return __ru.device_detached(inputs)
+	return __en.device_detached(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Diagnostics" |
 *
 * @param {Device_DiagnosticsInputs} inputs
@@ -15945,97 +16233,6 @@ export const devices_brightness_named = /** @type {((inputs: Devices_Brightness_
 /**
 * | output |
 * | --- |
-* | "Could not delete the device." |
-*
-* @param {Devices_Delete_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_failed = /** @type {((inputs?: Devices_Delete_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Delete_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_delete_failed(inputs)
-	if (locale === "ru") return __ru.devices_delete_failed(inputs)
-	return __en.devices_delete_failed(inputs)
-});
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "Delete {count} device from Hive? This hides and disables them in Hive only." |
-* | * | "Delete {count} devices from Hive? This hides and disables them in Hive only." |
-*
-* @param {Devices_Delete_Many_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_many_description = /** @type {((inputs: Devices_Delete_Many_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Delete_Many_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_delete_many_description(inputs)
-	if (locale === "ru") return __ru.devices_delete_many_description(inputs)
-	return __en.devices_delete_many_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Delete devices" |
-*
-* @param {Devices_Delete_Many_TitleInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_many_title = /** @type {((inputs?: Devices_Delete_Many_TitleInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Delete_Many_TitleInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_delete_many_title(inputs)
-	if (locale === "ru") return __ru.devices_delete_many_title(inputs)
-	return __en.devices_delete_many_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Delete {name}" |
-*
-* @param {Devices_Delete_NamedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_named = /** @type {((inputs: Devices_Delete_NamedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Delete_NamedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_delete_named(inputs)
-	if (locale === "ru") return __ru.devices_delete_named(inputs)
-	return __en.devices_delete_named(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Delete “{name}” from Hive? This hides and disables it in Hive only." |
-*
-* @param {Devices_Delete_One_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_one_description = /** @type {((inputs: Devices_Delete_One_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Delete_One_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_delete_one_description(inputs)
-	if (locale === "ru") return __ru.devices_delete_one_description(inputs)
-	return __en.devices_delete_one_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Delete device" |
-*
-* @param {Devices_Delete_One_TitleInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_delete_one_title = /** @type {((inputs?: Devices_Delete_One_TitleInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Delete_One_TitleInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_delete_one_title(inputs)
-	if (locale === "ru") return __ru.devices_delete_one_title(inputs)
-	return __en.devices_delete_one_title(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Disable device" |
 *
 * @param {Devices_DisableInputs} inputs
@@ -16156,51 +16353,6 @@ export const devices_online = /** @type {((inputs?: Devices_OnlineInputs, option
 /**
 * | output |
 * | --- |
-* | "Restore" |
-*
-* @param {Devices_RestoreInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_restore = /** @type {((inputs?: Devices_RestoreInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_RestoreInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_restore(inputs)
-	if (locale === "ru") return __ru.devices_restore(inputs)
-	return __en.devices_restore(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Could not restore the device." |
-*
-* @param {Devices_Restore_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_restore_failed = /** @type {((inputs?: Devices_Restore_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Restore_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_restore_failed(inputs)
-	if (locale === "ru") return __ru.devices_restore_failed(inputs)
-	return __en.devices_restore_failed(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Restore {name}" |
-*
-* @param {Devices_Restore_NamedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const devices_restore_named = /** @type {((inputs: Devices_Restore_NamedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Devices_Restore_NamedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.devices_restore_named(inputs)
-	if (locale === "ru") return __ru.devices_restore_named(inputs)
-	return __en.devices_restore_named(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Search devices…" |
 *
 * @param {Devices_SearchInputs} inputs
@@ -16302,21 +16454,6 @@ export const dreame_email = /** @type {((inputs?: Dreame_EmailInputs, options?: 
 	if (locale === "sv") return __sv.dreame_email(inputs)
 	if (locale === "ru") return __ru.dreame_email(inputs)
 	return __en.dreame_email(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Enable Dreame" |
-*
-* @param {Dreame_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const dreame_enabled = /** @type {((inputs?: Dreame_EnabledInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dreame_EnabledInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.dreame_enabled(inputs)
-	if (locale === "ru") return __ru.dreame_enabled(inputs)
-	return __en.dreame_enabled(inputs)
 });
 /**
 * | output |
@@ -16471,7 +16608,7 @@ export const dreame_region_us = /** @type {((inputs?: Dreame_Region_UsInputs, op
 /**
 * | output |
 * | --- |
-* | "This item changed elsewhere. Your unsaved edits are kept." |
+* | "This item changed elsewhere." |
 *
 * @param {Editor_Changed_ElsewhereInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -16486,7 +16623,7 @@ export const editor_changed_elsewhere = /** @type {((inputs?: Editor_Changed_Els
 /**
 * | output |
 * | --- |
-* | "Reload saved version (discard edits)" |
+* | "Reload saved version" |
 *
 * @param {Editor_Reload_SavedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -16497,6 +16634,21 @@ export const editor_reload_saved = /** @type {((inputs?: Editor_Reload_SavedInpu
 	if (locale === "sv") return __sv.editor_reload_saved(inputs)
 	if (locale === "ru") return __ru.editor_reload_saved(inputs)
 	return __en.editor_reload_saved(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reloading will discard your unsaved edits." |
+*
+* @param {Editor_Reload_WarningInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const editor_reload_warning = /** @type {((inputs?: Editor_Reload_WarningInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Editor_Reload_WarningInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.editor_reload_warning(inputs)
+	if (locale === "ru") return __ru.editor_reload_warning(inputs)
+	return __en.editor_reload_warning(inputs)
 });
 /**
 * | output |
@@ -16666,7 +16818,7 @@ export const effect_name_label = /** @type {((inputs?: Effect_Name_LabelInputs, 
 /**
 * | output |
 * | --- |
-* | "Zigbee effects can't be edited" |
+* | "Device effects can't be edited" |
 *
 * @param {Effect_Native_Read_OnlyInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -16997,7 +17149,7 @@ export const effect_timeline_mireds = /** @type {((inputs: Effect_Timeline_Mired
 /**
 * | output |
 * | --- |
-* | "Zigbee effect" |
+* | "Device effect" |
 *
 * @param {Effect_Timeline_NativeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17012,7 +17164,7 @@ export const effect_timeline_native = /** @type {((inputs?: Effect_Timeline_Nati
 /**
 * | output |
 * | --- |
-* | "(Zigbee effect)" |
+* | "(Device effect)" |
 *
 * @param {Effect_Timeline_Native_FallbackInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17027,7 +17179,7 @@ export const effect_timeline_native_fallback = /** @type {((inputs?: Effect_Time
 /**
 * | output |
 * | --- |
-* | "No Zigbee effects available" |
+* | "No Device effects available" |
 *
 * @param {Effect_Timeline_No_NativeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17613,21 +17765,6 @@ export const effects_create = /** @type {((inputs?: Effects_CreateInputs, option
 /**
 * | output |
 * | --- |
-* | "Give your new effect a name. You can add steps in the editor." |
-*
-* @param {Effects_Create_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const effects_create_description = /** @type {((inputs?: Effects_Create_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Create_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.effects_create_description(inputs)
-	if (locale === "ru") return __ru.effects_create_description(inputs)
-	return __en.effects_create_description(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Create your first effect" |
 *
 * @param {Effects_Create_FirstInputs} inputs
@@ -17899,7 +18036,7 @@ export const effects_loop = /** @type {((inputs?: Effects_LoopInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Managed by Zigbee2MQTT" |
+* | "Managed by the device" |
 *
 * @param {Effects_Managed_ZigbeeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17989,6 +18126,21 @@ export const effects_once = /** @type {((inputs?: Effects_OnceInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Blend colors across lights or strip zones and choose how they move." |
+*
+* @param {Effects_Pattern_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_pattern_description = /** @type {((inputs?: Effects_Pattern_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Pattern_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.effects_pattern_description(inputs)
+	if (locale === "ru") return __ru.effects_pattern_description(inputs)
+	return __en.effects_pattern_description(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Choose an effect to run on this device." |
 *
 * @param {Effects_Picker_DescriptionInputs} inputs
@@ -18049,7 +18201,7 @@ export const effects_run_description = /** @type {((inputs?: Effects_Run_Descrip
 /**
 * | output |
 * | --- |
-* | "Run Zigbee effect" |
+* | "Run Device effect" |
 *
 * @param {Effects_Run_ZigbeeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -18293,6 +18445,21 @@ export const effects_timeline = /** @type {((inputs?: Effects_TimelineInputs, op
 /**
 * | output |
 * | --- |
+* | "Arrange light changes in a sequence and set the timing of each step." |
+*
+* @param {Effects_Timeline_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const effects_timeline_description = /** @type {((inputs?: Effects_Timeline_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Effects_Timeline_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.effects_timeline_description(inputs)
+	if (locale === "ru") return __ru.effects_timeline_description(inputs)
+	return __en.effects_timeline_description(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Effects" |
 *
 * @param {Effects_TitleInputs} inputs
@@ -18338,7 +18505,7 @@ export const effects_unsupported_count = /** @type {((inputs: Effects_Unsupporte
 /**
 * | output |
 * | --- |
-* | "Zigbee effect" |
+* | "Device effect" |
 *
 * @param {Effects_Zigbee_EffectInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -18353,7 +18520,7 @@ export const effects_zigbee_effect = /** @type {((inputs?: Effects_Zigbee_Effect
 /**
 * | output |
 * | --- |
-* | "Zigbee effects" |
+* | "Device effects" |
 *
 * @param {Effects_Zigbee_GroupInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -18754,21 +18921,6 @@ export const field_current = /** @type {((inputs?: Field_CurrentInputs, options?
 	if (locale === "sv") return __sv.field_current(inputs)
 	if (locale === "ru") return __ru.field_current(inputs)
 	return __en.field_current(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Deleted" |
-*
-* @param {Field_DeletedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const field_deleted = /** @type {((inputs?: Field_DeletedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_DeletedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.field_deleted(inputs)
-	if (locale === "ru") return __ru.field_deleted(inputs)
-	return __en.field_deleted(inputs)
 });
 /**
 * | output |
@@ -20562,6 +20714,21 @@ export const icon_search = /** @type {((inputs?: Icon_SearchInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "Sync devices" |
+*
+* @param {Integration_Sync_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integration_sync_devices = /** @type {((inputs?: Integration_Sync_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integration_Sync_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integration_sync_devices(inputs)
+	if (locale === "ru") return __ru.integration_sync_devices(inputs)
+	return __en.integration_sync_devices(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Add integration" |
 *
 * @param {Integrations_AddInputs} inputs
@@ -20637,32 +20804,107 @@ export const integrations_delete = /** @type {((inputs?: Integrations_DeleteInpu
 /**
 * | output |
 * | --- |
-* | "Deleting this integration removes its configuration and disconnects it. Its devices are kept, and reconfiguring it later restores them." |
+* | "Removing Claude will hide the Assistant." |
 *
-* @param {Integrations_Delete_Keep_DescriptionInputs} inputs
+* @param {Integrations_Delete_ClaudeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const integrations_delete_keep_description = /** @type {((inputs?: Integrations_Delete_Keep_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_Keep_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const integrations_delete_claude = /** @type {((inputs?: Integrations_Delete_ClaudeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_ClaudeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.integrations_delete_keep_description(inputs)
-	if (locale === "ru") return __ru.integrations_delete_keep_description(inputs)
-	return __en.integrations_delete_keep_description(inputs)
+	if (locale === "sv") return __sv.integrations_delete_claude(inputs)
+	if (locale === "ru") return __ru.integrations_delete_claude(inputs)
+	return __en.integrations_delete_claude(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "Deleting this integration removes its configuration and all devices connected through it. This cannot be undone." |
+* | "Hive will stop syncing Dreame vacuums and maps." |
 *
-* @param {Integrations_Delete_Purge_DescriptionInputs} inputs
+* @param {Integrations_Delete_DreameInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const integrations_delete_purge_description = /** @type {((inputs?: Integrations_Delete_Purge_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_Purge_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const integrations_delete_dreame = /** @type {((inputs?: Integrations_Delete_DreameInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_DreameInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.integrations_delete_purge_description(inputs)
-	if (locale === "ru") return __ru.integrations_delete_purge_description(inputs)
-	return __en.integrations_delete_purge_description(inputs)
+	if (locale === "sv") return __sv.integrations_delete_dreame(inputs)
+	if (locale === "ru") return __ru.integrations_delete_dreame(inputs)
+	return __en.integrations_delete_dreame(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not delete the integration." |
+*
+* @param {Integrations_Delete_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_failed = /** @type {((inputs?: Integrations_Delete_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_failed(inputs)
+	if (locale === "ru") return __ru.integrations_delete_failed(inputs)
+	return __en.integrations_delete_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive will disconnect from this integration." |
+*
+* @param {Integrations_Delete_GenericInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_generic = /** @type {((inputs?: Integrations_Delete_GenericInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_GenericInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_generic(inputs)
+	if (locale === "ru") return __ru.integrations_delete_generic(inputs)
+	return __en.integrations_delete_generic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive will disable these devices and keep their history." |
+*
+* @param {Integrations_Delete_Keep_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_keep_devices = /** @type {((inputs?: Integrations_Delete_Keep_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_Keep_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_keep_devices(inputs)
+	if (locale === "ru") return __ru.integrations_delete_keep_devices(inputs)
+	return __en.integrations_delete_keep_devices(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "You’ll lose control of your LIFX lights in Hive." |
+*
+* @param {Integrations_Delete_LifxInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_lifx = /** @type {((inputs?: Integrations_Delete_LifxInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_LifxInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_lifx(inputs)
+	if (locale === "ru") return __ru.integrations_delete_lifx(inputs)
+	return __en.integrations_delete_lifx(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive will also delete their settings and history." |
+*
+* @param {Integrations_Delete_Remove_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_remove_devices = /** @type {((inputs?: Integrations_Delete_Remove_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_Remove_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_remove_devices(inputs)
+	if (locale === "ru") return __ru.integrations_delete_remove_devices(inputs)
+	return __en.integrations_delete_remove_devices(inputs)
 });
 /**
 * | output |
@@ -20678,6 +20920,36 @@ export const integrations_delete_title = /** @type {((inputs?: Integrations_Dele
 	if (locale === "sv") return __sv.integrations_delete_title(inputs)
 	if (locale === "ru") return __ru.integrations_delete_title(inputs)
 	return __en.integrations_delete_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive will lose access to your Tuya devices." |
+*
+* @param {Integrations_Delete_TuyaInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_tuya = /** @type {((inputs?: Integrations_Delete_TuyaInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_TuyaInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_tuya(inputs)
+	if (locale === "ru") return __ru.integrations_delete_tuya(inputs)
+	return __en.integrations_delete_tuya(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive will stop receiving updates from Zigbee2MQTT." |
+*
+* @param {Integrations_Delete_Zigbee2mqttInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integrations_delete_zigbee2mqtt = /** @type {((inputs?: Integrations_Delete_Zigbee2mqttInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Delete_Zigbee2mqttInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integrations_delete_zigbee2mqtt(inputs)
+	if (locale === "ru") return __ru.integrations_delete_zigbee2mqtt(inputs)
+	return __en.integrations_delete_zigbee2mqtt(inputs)
 });
 /**
 * | output |
@@ -20738,38 +21010,6 @@ export const integrations_description_zigbee2mqtt = /** @type {((inputs?: Integr
 	if (locale === "sv") return __sv.integrations_description_zigbee2mqtt(inputs)
 	if (locale === "ru") return __ru.integrations_description_zigbee2mqtt(inputs)
 	return __en.integrations_description_zigbee2mqtt(inputs)
-});
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "This will delete {count} device." |
-* | * | "This will delete {count} devices." |
-*
-* @param {Integrations_Devices_DeletedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const integrations_devices_deleted = /** @type {((inputs: Integrations_Devices_DeletedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Devices_DeletedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.integrations_devices_deleted(inputs)
-	if (locale === "ru") return __ru.integrations_devices_deleted(inputs)
-	return __en.integrations_devices_deleted(inputs)
-});
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "{count} device will be kept and marked unavailable." |
-* | * | "{count} devices will be kept and marked unavailable." |
-*
-* @param {Integrations_Devices_KeptInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const integrations_devices_kept = /** @type {((inputs: Integrations_Devices_KeptInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Devices_KeptInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.integrations_devices_kept(inputs)
-	if (locale === "ru") return __ru.integrations_devices_kept(inputs)
-	return __en.integrations_devices_kept(inputs)
 });
 /**
 * | output |
@@ -20879,6 +21119,141 @@ export const integrations_status_disabled = /** @type {((inputs?: Integrations_S
 /**
 * | output |
 * | --- |
+* | "Add to Hive" |
+*
+* @param {Inventory_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_add = /** @type {((inputs?: Inventory_AddInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_AddInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_add(inputs)
+	if (locale === "ru") return __ru.inventory_add(inputs)
+	return __en.inventory_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive capabilities" |
+*
+* @param {Inventory_CapsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_caps = /** @type {((inputs?: Inventory_CapsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_CapsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_caps(inputs)
+	if (locale === "ru") return __ru.inventory_caps(inputs)
+	return __en.inventory_caps(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Details for {name}" |
+*
+* @param {Inventory_DetailsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_details = /** @type {((inputs: Inventory_DetailsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_DetailsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_details(inputs)
+	if (locale === "ru") return __ru.inventory_details(inputs)
+	return __en.inventory_details(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No devices discovered" |
+*
+* @param {Inventory_EmptyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_empty = /** @type {((inputs?: Inventory_EmptyInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_EmptyInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_empty(inputs)
+	if (locale === "ru") return __ru.inventory_empty(inputs)
+	return __en.inventory_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "In Hive" |
+*
+* @param {Inventory_InInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_in = /** @type {((inputs?: Inventory_InInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_InInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_in(inputs)
+	if (locale === "ru") return __ru.inventory_in(inputs)
+	return __en.inventory_in(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Outside Hive" |
+*
+* @param {Inventory_OutInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_out = /** @type {((inputs?: Inventory_OutInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_OutInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_out(inputs)
+	if (locale === "ru") return __ru.inventory_out(inputs)
+	return __en.inventory_out(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Refresh devices" |
+*
+* @param {Inventory_RefreshInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_refresh = /** @type {((inputs?: Inventory_RefreshInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_RefreshInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_refresh(inputs)
+	if (locale === "ru") return __ru.inventory_refresh(inputs)
+	return __en.inventory_refresh(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Couldn’t save these settings. Try again." |
+*
+* @param {Inventory_Save_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_save_failed = /** @type {((inputs?: Inventory_Save_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_Save_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_save_failed(inputs)
+	if (locale === "ru") return __ru.inventory_save_failed(inputs)
+	return __en.inventory_save_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Couldn’t sync devices. Try again." |
+*
+* @param {Inventory_Sync_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const inventory_sync_failed = /** @type {((inputs?: Inventory_Sync_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inventory_Sync_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.inventory_sync_failed(inputs)
+	if (locale === "ru") return __ru.inventory_sync_failed(inputs)
+	return __en.inventory_sync_failed(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "English" |
 *
 * @param {Language_EnglishInputs} inputs
@@ -20920,6 +21295,111 @@ export const language_swedish = /** @type {((inputs?: Language_SwedishInputs, op
 	if (locale === "sv") return __sv.language_swedish(inputs)
 	if (locale === "ru") return __ru.language_swedish(inputs)
 	return __en.language_swedish(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Optional local IPv4 addresses, separated by commas" |
+*
+* @param {Lifx_AddressesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_addresses = /** @type {((inputs?: Lifx_AddressesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_AddressesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_addresses(inputs)
+	if (locale === "ru") return __ru.lifx_addresses(inputs)
+	return __en.lifx_addresses(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "If a light is missing, enter its local IPv4 address and save again." |
+*
+* @param {Lifx_Connect_MissingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connect_missing = /** @type {((inputs?: Lifx_Connect_MissingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_Connect_MissingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_connect_missing(inputs)
+	if (locale === "ru") return __ru.lifx_connect_missing(inputs)
+	return __en.lifx_connect_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect your lights to the same network as Hive." |
+*
+* @param {Lifx_Connect_NetworkInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connect_network = /** @type {((inputs?: Lifx_Connect_NetworkInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_Connect_NetworkInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_connect_network(inputs)
+	if (locale === "ru") return __ru.lifx_connect_network(inputs)
+	return __en.lifx_connect_network(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enable LIFX and save to discover lights automatically." |
+*
+* @param {Lifx_Connect_SaveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connect_save = /** @type {((inputs?: Lifx_Connect_SaveInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_Connect_SaveInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_connect_save(inputs)
+	if (locale === "ru") return __ru.lifx_connect_save(inputs)
+	return __en.lifx_connect_save(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connecting your lights" |
+*
+* @param {Lifx_ConnectingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_connecting = /** @type {((inputs?: Lifx_ConnectingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_ConnectingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_connecting(inputs)
+	if (locale === "ru") return __ru.lifx_connecting(inputs)
+	return __en.lifx_connecting(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Discover and control LIFX lights on your local network." |
+*
+* @param {Lifx_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_description = /** @type {((inputs?: Lifx_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_description(inputs)
+	if (locale === "ru") return __ru.lifx_description(inputs)
+	return __en.lifx_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "LIFX" |
+*
+* @param {Lifx_NameInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const lifx_name = /** @type {((inputs?: Lifx_NameInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_NameInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.lifx_name(inputs)
+	if (locale === "ru") return __ru.lifx_name(inputs)
+	return __en.lifx_name(inputs)
 });
 /**
 * | output |
@@ -24272,7 +24752,7 @@ export const passkey_rename_label = /** @type {((inputs: Passkey_Rename_LabelInp
 /**
 * | output |
 * | --- |
-* | "Couldn’t save the passkey. Try again." |
+* | "Couldn’t save your passkey. Try again." |
 *
 * @param {Passkey_Save_FailedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -24373,6 +24853,757 @@ export const passkey_verify_instead = /** @type {((inputs?: Passkey_Verify_Inste
 	if (locale === "sv") return __sv.passkey_verify_instead(inputs)
 	if (locale === "ru") return __ru.passkey_verify_instead(inputs)
 	return __en.passkey_verify_instead(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{span} m" |
+*
+* @param {Path_SpanInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const path_span = /** @type {((inputs: Path_SpanInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Path_SpanInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.path_span(inputs)
+	if (locale === "ru") return __ru.path_span(inputs)
+	return __en.path_span(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add stop" |
+*
+* @param {Pattern_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_add = /** @type {((inputs?: Pattern_AddInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_AddInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_add(inputs)
+	if (locale === "ru") return __ru.pattern_add(inputs)
+	return __en.pattern_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Amber" |
+*
+* @param {Pattern_AmberInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_amber = /** @type {((inputs?: Pattern_AmberInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_AmberInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_amber(inputs)
+	if (locale === "ru") return __ru.pattern_amber(inputs)
+	return __en.pattern_amber(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Angle" |
+*
+* @param {Pattern_AngleInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_angle = /** @type {((inputs?: Pattern_AngleInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_AngleInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_angle(inputs)
+	if (locale === "ru") return __ru.pattern_angle(inputs)
+	return __en.pattern_angle(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Apply" |
+*
+* @param {Pattern_ApplyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_apply = /** @type {((inputs?: Pattern_ApplyInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_ApplyInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_apply(inputs)
+	if (locale === "ru") return __ru.pattern_apply(inputs)
+	return __en.pattern_apply(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add bend" |
+*
+* @param {Pattern_BendInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_bend = /** @type {((inputs?: Pattern_BendInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_BendInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_bend(inputs)
+	if (locale === "ru") return __ru.pattern_bend(inputs)
+	return __en.pattern_bend(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Blossom" |
+*
+* @param {Pattern_BlossomInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_blossom = /** @type {((inputs?: Pattern_BlossomInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_BlossomInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_blossom(inputs)
+	if (locale === "ru") return __ru.pattern_blossom(inputs)
+	return __en.pattern_blossom(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bounce" |
+*
+* @param {Pattern_BounceInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_bounce = /** @type {((inputs?: Pattern_BounceInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_BounceInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_bounce(inputs)
+	if (locale === "ru") return __ru.pattern_bounce(inputs)
+	return __en.pattern_bounce(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Breathe" |
+*
+* @param {Pattern_BreatheInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_breathe = /** @type {((inputs?: Pattern_BreatheInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_BreatheInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_breathe(inputs)
+	if (locale === "ru") return __ru.pattern_breathe(inputs)
+	return __en.pattern_breathe(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Chase" |
+*
+* @param {Pattern_ChaseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_chase = /** @type {((inputs?: Pattern_ChaseInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_ChaseInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_chase(inputs)
+	if (locale === "ru") return __ru.pattern_chase(inputs)
+	return __en.pattern_chase(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Cycle (seconds)" |
+*
+* @param {Pattern_CycleInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_cycle = /** @type {((inputs?: Pattern_CycleInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_CycleInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_cycle(inputs)
+	if (locale === "ru") return __ru.pattern_cycle(inputs)
+	return __en.pattern_cycle(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Expand" |
+*
+* @param {Pattern_ExpandInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_expand = /** @type {((inputs?: Pattern_ExpandInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_ExpandInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_expand(inputs)
+	if (locale === "ru") return __ru.pattern_expand(inputs)
+	return __en.pattern_expand(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fill" |
+*
+* @param {Pattern_FillInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_fill = /** @type {((inputs?: Pattern_FillInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_FillInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_fill(inputs)
+	if (locale === "ru") return __ru.pattern_fill(inputs)
+	return __en.pattern_fill(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Flow" |
+*
+* @param {Pattern_FlowInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_flow = /** @type {((inputs?: Pattern_FlowInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_FlowInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_flow(inputs)
+	if (locale === "ru") return __ru.pattern_flow(inputs)
+	return __en.pattern_flow(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Forest" |
+*
+* @param {Pattern_ForestInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_forest = /** @type {((inputs?: Pattern_ForestInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_ForestInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_forest(inputs)
+	if (locale === "ru") return __ru.pattern_forest(inputs)
+	return __en.pattern_forest(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Gradient" |
+*
+* @param {Pattern_GradientInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_gradient = /** @type {((inputs?: Pattern_GradientInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_GradientInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_gradient(inputs)
+	if (locale === "ru") return __ru.pattern_gradient(inputs)
+	return __en.pattern_gradient(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hex color" |
+*
+* @param {Pattern_HexInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_hex = /** @type {((inputs?: Pattern_HexInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_HexInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_hex(inputs)
+	if (locale === "ru") return __ru.pattern_hex(inputs)
+	return __en.pattern_hex(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Layout" |
+*
+* @param {Pattern_LayoutInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_layout = /** @type {((inputs?: Pattern_LayoutInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_LayoutInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_layout(inputs)
+	if (locale === "ru") return __ru.pattern_layout(inputs)
+	return __en.pattern_layout(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Overall brightness" |
+*
+* @param {Pattern_MasterInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_master = /** @type {((inputs?: Pattern_MasterInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_MasterInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_master(inputs)
+	if (locale === "ru") return __ru.pattern_master(inputs)
+	return __en.pattern_master(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Mirror" |
+*
+* @param {Pattern_MirrorInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_mirror = /** @type {((inputs?: Pattern_MirrorInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_MirrorInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_mirror(inputs)
+	if (locale === "ru") return __ru.pattern_mirror(inputs)
+	return __en.pattern_mirror(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Motion" |
+*
+* @param {Pattern_MotionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_motion = /** @type {((inputs?: Pattern_MotionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_MotionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_motion(inputs)
+	if (locale === "ru") return __ru.pattern_motion(inputs)
+	return __en.pattern_motion(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pattern" |
+*
+* @param {Pattern_NameInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_name = /** @type {((inputs?: Pattern_NameInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_NameInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_name(inputs)
+	if (locale === "ru") return __ru.pattern_name(inputs)
+	return __en.pattern_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Next stop" |
+*
+* @param {Pattern_Next_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_next_stop = /** @type {((inputs?: Pattern_Next_StopInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_Next_StopInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_next_stop(inputs)
+	if (locale === "ru") return __ru.pattern_next_stop(inputs)
+	return __en.pattern_next_stop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No pattern" |
+*
+* @param {Pattern_NoneInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_none = /** @type {((inputs?: Pattern_NoneInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_NoneInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_none(inputs)
+	if (locale === "ru") return __ru.pattern_none(inputs)
+	return __en.pattern_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Ocean" |
+*
+* @param {Pattern_OceanInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_ocean = /** @type {((inputs?: Pattern_OceanInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_OceanInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_ocean(inputs)
+	if (locale === "ru") return __ru.pattern_ocean(inputs)
+	return __en.pattern_ocean(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Paint zones" |
+*
+* @param {Pattern_PaintInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_paint = /** @type {((inputs?: Pattern_PaintInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PaintInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_paint(inputs)
+	if (locale === "ru") return __ru.pattern_paint(inputs)
+	return __en.pattern_paint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Drag across the strip to select multiple zones." |
+*
+* @param {Pattern_Paint_HintInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_paint_hint = /** @type {((inputs?: Pattern_Paint_HintInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_Paint_HintInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_paint_hint(inputs)
+	if (locale === "ru") return __ru.pattern_paint_hint(inputs)
+	return __en.pattern_paint_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connected path" |
+*
+* @param {Pattern_PathInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_path = /** @type {((inputs?: Pattern_PathInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PathInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_path(inputs)
+	if (locale === "ru") return __ru.pattern_path(inputs)
+	return __en.pattern_path(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pause preview" |
+*
+* @param {Pattern_PauseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_pause = /** @type {((inputs?: Pattern_PauseInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PauseInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_pause(inputs)
+	if (locale === "ru") return __ru.pattern_pause(inputs)
+	return __en.pattern_pause(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Play preview" |
+*
+* @param {Pattern_PlayInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_play = /** @type {((inputs?: Pattern_PlayInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PlayInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_play(inputs)
+	if (locale === "ru") return __ru.pattern_play(inputs)
+	return __en.pattern_play(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Position" |
+*
+* @param {Pattern_PositionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_position = /** @type {((inputs?: Pattern_PositionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PositionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_position(inputs)
+	if (locale === "ru") return __ru.pattern_position(inputs)
+	return __en.pattern_position(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Zones" |
+*
+* @param {Pattern_PositionsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_positions = /** @type {((inputs?: Pattern_PositionsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PositionsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_positions(inputs)
+	if (locale === "ru") return __ru.pattern_positions(inputs)
+	return __en.pattern_positions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Presets" |
+*
+* @param {Pattern_PresetsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_presets = /** @type {((inputs?: Pattern_PresetsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PresetsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_presets(inputs)
+	if (locale === "ru") return __ru.pattern_presets(inputs)
+	return __en.pattern_presets(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Previous stop" |
+*
+* @param {Pattern_Prev_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_prev_stop = /** @type {((inputs?: Pattern_Prev_StopInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_Prev_StopInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_prev_stop(inputs)
+	if (locale === "ru") return __ru.pattern_prev_stop(inputs)
+	return __en.pattern_prev_stop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Preview" |
+*
+* @param {Pattern_PreviewInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_preview = /** @type {((inputs?: Pattern_PreviewInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_PreviewInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_preview(inputs)
+	if (locale === "ru") return __ru.pattern_preview(inputs)
+	return __en.pattern_preview(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rainbow" |
+*
+* @param {Pattern_RainbowInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_rainbow = /** @type {((inputs?: Pattern_RainbowInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_RainbowInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_rainbow(inputs)
+	if (locale === "ru") return __ru.pattern_rainbow(inputs)
+	return __en.pattern_rainbow(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove stop" |
+*
+* @param {Pattern_Remove_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_remove_stop = /** @type {((inputs?: Pattern_Remove_StopInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_Remove_StopInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_remove_stop(inputs)
+	if (locale === "ru") return __ru.pattern_remove_stop(inputs)
+	return __en.pattern_remove_stop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Repeat" |
+*
+* @param {Pattern_RepeatInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_repeat = /** @type {((inputs?: Pattern_RepeatInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_RepeatInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_repeat(inputs)
+	if (locale === "ru") return __ru.pattern_repeat(inputs)
+	return __en.pattern_repeat(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reverse" |
+*
+* @param {Pattern_ReverseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_reverse = /** @type {((inputs?: Pattern_ReverseInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_ReverseInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_reverse(inputs)
+	if (locale === "ru") return __ru.pattern_reverse(inputs)
+	return __en.pattern_reverse(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Save as Pattern" |
+*
+* @param {Pattern_SaveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_save = /** @type {((inputs?: Pattern_SaveInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_SaveInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_save(inputs)
+	if (locale === "ru") return __ru.pattern_save(inputs)
+	return __en.pattern_save(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stop {index} of {total}" |
+*
+* @param {Pattern_SelectedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_selected = /** @type {((inputs: Pattern_SelectedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_SelectedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_selected(inputs)
+	if (locale === "ru") return __ru.pattern_selected(inputs)
+	return __en.pattern_selected(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Solid" |
+*
+* @param {Pattern_SolidInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_solid = /** @type {((inputs?: Pattern_SolidInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_SolidInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_solid(inputs)
+	if (locale === "ru") return __ru.pattern_solid(inputs)
+	return __en.pattern_solid(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Static" |
+*
+* @param {Pattern_StaticInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_static = /** @type {((inputs?: Pattern_StaticInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_StaticInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_static(inputs)
+	if (locale === "ru") return __ru.pattern_static(inputs)
+	return __en.pattern_static(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stop {index}" |
+*
+* @param {Pattern_StopInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_stop = /** @type {((inputs: Pattern_StopInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_StopInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_stop(inputs)
+	if (locale === "ru") return __ru.pattern_stop(inputs)
+	return __en.pattern_stop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Sunset" |
+*
+* @param {Pattern_SunsetInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_sunset = /** @type {((inputs?: Pattern_SunsetInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_SunsetInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_sunset(inputs)
+	if (locale === "ru") return __ru.pattern_sunset(inputs)
+	return __en.pattern_sunset(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Directional sweep" |
+*
+* @param {Pattern_SweepInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_sweep = /** @type {((inputs?: Pattern_SweepInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_SweepInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_sweep(inputs)
+	if (locale === "ru") return __ru.pattern_sweep(inputs)
+	return __en.pattern_sweep(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Wave" |
+*
+* @param {Pattern_WaveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_wave = /** @type {((inputs?: Pattern_WaveInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_WaveInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_wave(inputs)
+	if (locale === "ru") return __ru.pattern_wave(inputs)
+	return __en.pattern_wave(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Width" |
+*
+* @param {Pattern_WidthInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_width = /** @type {((inputs?: Pattern_WidthInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_WidthInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_width(inputs)
+	if (locale === "ru") return __ru.pattern_width(inputs)
+	return __en.pattern_width(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Zone {index}" |
+*
+* @param {Pattern_ZoneInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_zone = /** @type {((inputs: Pattern_ZoneInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_ZoneInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_zone(inputs)
+	if (locale === "ru") return __ru.pattern_zone(inputs)
+	return __en.pattern_zone(inputs)
+});
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} zone" |
+* | * | "{count} zones" |
+*
+* @param {Pattern_Zone_CountInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const pattern_zone_count = /** @type {((inputs: Pattern_Zone_CountInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pattern_Zone_CountInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.pattern_zone_count(inputs)
+	if (locale === "ru") return __ru.pattern_zone_count(inputs)
+	return __en.pattern_zone_count(inputs)
 });
 /**
 * | output |
@@ -25123,6 +26354,111 @@ export const profile_username = /** @type {((inputs?: Profile_UsernameInputs, op
 	if (locale === "sv") return __sv.profile_username(inputs)
 	if (locale === "ru") return __ru.profile_username(inputs)
 	return __en.profile_username(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove all devices" |
+*
+* @param {Remove_All_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_all_devices = /** @type {((inputs?: Remove_All_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_All_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_all_devices(inputs)
+	if (locale === "ru") return __ru.remove_all_devices(inputs)
+	return __en.remove_all_devices(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Couldn’t remove {name}. Try again." |
+*
+* @param {Remove_Device_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_device_failed = /** @type {((inputs: Remove_Device_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_Device_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_device_failed(inputs)
+	if (locale === "ru") return __ru.remove_device_failed(inputs)
+	return __en.remove_device_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Couldn’t remove the selected devices. Try again." |
+*
+* @param {Remove_Devices_FailedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_devices_failed = /** @type {((inputs?: Remove_Devices_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_Devices_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_devices_failed(inputs)
+	if (locale === "ru") return __ru.remove_devices_failed(inputs)
+	return __en.remove_devices_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove from Hive" |
+*
+* @param {Remove_From_HiveInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_from_hive = /** @type {((inputs?: Remove_From_HiveInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_From_HiveInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_from_hive(inputs)
+	if (locale === "ru") return __ru.remove_from_hive(inputs)
+	return __en.remove_from_hive(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Affected items ({count})" |
+*
+* @param {Remove_ImpactInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_impact = /** @type {((inputs: Remove_ImpactInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_ImpactInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_impact(inputs)
+	if (locale === "ru") return __ru.remove_impact(inputs)
+	return __en.remove_impact(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Type “{value}” to confirm" |
+*
+* @param {Remove_TypeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_type = /** @type {((inputs: Remove_TypeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_TypeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_type(inputs)
+	if (locale === "ru") return __ru.remove_type(inputs)
+	return __en.remove_type(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This permanently clears Hive settings, history and references for these devices. Shared automations may need repair. Physical devices stay paired." |
+*
+* @param {Remove_WarningInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const remove_warning = /** @type {((inputs?: Remove_WarningInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Remove_WarningInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.remove_warning(inputs)
+	if (locale === "ru") return __ru.remove_warning(inputs)
+	return __en.remove_warning(inputs)
 });
 /**
 * | output |
@@ -26403,6 +27739,21 @@ export const scene_editor_live_power = /** @type {((inputs: Scene_Editor_Live_Po
 /**
 * | output |
 * | --- |
+* | "Motion enabled" |
+*
+* @param {Scene_Editor_Motion_EnabledInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_editor_motion_enabled = /** @type {((inputs?: Scene_Editor_Motion_EnabledInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Motion_EnabledInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.scene_editor_motion_enabled(inputs)
+	if (locale === "ru") return __ru.scene_editor_motion_enabled(inputs)
+	return __en.scene_editor_motion_enabled(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Movement" |
 *
 * @param {Scene_Editor_MovementInputs} inputs
@@ -26508,46 +27859,28 @@ export const scene_editor_off = /** @type {((inputs?: Scene_Editor_OffInputs, op
 /**
 * | output |
 * | --- |
-* | "Hive will simplify the motion to keep transitions smooth. Choose a longer cycle or increase the continuous command rate for full motion detail." |
+* | "Use fewer Zigbee lights to resume motion." |
 *
-* @param {Scene_Editor_Output_SimplifiedInputs} inputs
+* @param {Scene_Editor_Output_OverloadedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_output_simplified = /** @type {((inputs?: Scene_Editor_Output_SimplifiedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Output_SimplifiedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const scene_editor_output_overloaded = /** @type {((inputs?: Scene_Editor_Output_OverloadedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Output_OverloadedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_output_simplified(inputs)
-	if (locale === "ru") return __ru.scene_editor_output_simplified(inputs)
-	return __en.scene_editor_output_simplified(inputs)
-});
-/**
-* | sceneLightsPlural | zigbeeLightsPlural | output |
-* | --- | --- | --- |
-* | "one" | "one" | "{sceneLights} scene light · {zigbeeLights} Zigbee light sharing continuous output · about {interval} between updates per light." |
-* | * | "one" | "{sceneLights} scene lights · {zigbeeLights} Zigbee light sharing continuous output · about {interval} between updates per light." |
-* | "one" | * | "{sceneLights} scene light · {zigbeeLights} Zigbee lights sharing continuous output · about {interval} between updates per light." |
-* | * | * | "{sceneLights} scene lights · {zigbeeLights} Zigbee lights sharing continuous output · about {interval} between updates per light." |
-*
-* @param {Scene_Editor_Output_SummaryInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_output_summary = /** @type {((inputs: Scene_Editor_Output_SummaryInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Output_SummaryInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_output_summary(inputs)
-	if (locale === "ru") return __ru.scene_editor_output_summary(inputs)
-	return __en.scene_editor_output_summary(inputs)
+	if (locale === "sv") return __sv.scene_editor_output_overloaded(inputs)
+	if (locale === "ru") return __ru.scene_editor_output_overloaded(inputs)
+	return __en.scene_editor_output_overloaded(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "This cycle is too fast for the available continuous output. Hive will hold the motion still to avoid abrupt color jumps. Choose a longer cycle or increase th..." |
+* | "The lights can’t keep up. Set the cycle to at least {duration} to resume motion." |
 *
 * @param {Scene_Editor_Output_Too_FastInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_output_too_fast = /** @type {((inputs?: Scene_Editor_Output_Too_FastInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Output_Too_FastInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const scene_editor_output_too_fast = /** @type {((inputs: Scene_Editor_Output_Too_FastInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Output_Too_FastInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "sv") return __sv.scene_editor_output_too_fast(inputs)
 	if (locale === "ru") return __ru.scene_editor_output_too_fast(inputs)
@@ -26556,7 +27889,7 @@ export const scene_editor_output_too_fast = /** @type {((inputs?: Scene_Editor_O
 /**
 * | output |
 * | --- |
-* | "Pace" |
+* | "Cycle length" |
 *
 * @param {Scene_Editor_PaceInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -26807,6 +28140,21 @@ export const scene_generic = /** @type {((inputs?: Scene_GenericInputs, options?
 	if (locale === "sv") return __sv.scene_generic(inputs)
 	if (locale === "ru") return __ru.scene_generic(inputs)
 	return __en.scene_generic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A device was removed. Review the remaining lights and save the scene." |
+*
+* @param {Scene_IncompleteInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_incomplete = /** @type {((inputs?: Scene_IncompleteInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_IncompleteInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.scene_incomplete(inputs)
+	if (locale === "ru") return __ru.scene_incomplete(inputs)
+	return __en.scene_incomplete(inputs)
 });
 /**
 * | output |
@@ -30813,21 +32161,6 @@ export const tuya_access_secret = /** @type {((inputs?: Tuya_Access_SecretInputs
 /**
 * | output |
 * | --- |
-* | "Check connection" |
-*
-* @param {Tuya_Check_ConnectionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_check_connection = /** @type {((inputs?: Tuya_Check_ConnectionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Check_ConnectionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.tuya_check_connection(inputs)
-	if (locale === "ru") return __ru.tuya_check_connection(inputs)
-	return __en.tuya_check_connection(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Cloud keys" |
 *
 * @param {Tuya_Cloud_KeysInputs} inputs
@@ -30899,21 +32232,6 @@ export const tuya_cloud_step_project = /** @type {((inputs?: Tuya_Cloud_Step_Pro
 	if (locale === "sv") return __sv.tuya_cloud_step_project(inputs)
 	if (locale === "ru") return __ru.tuya_cloud_step_project(inputs)
 	return __en.tuya_cloud_step_project(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Enabled" |
-*
-* @param {Tuya_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_enabled = /** @type {((inputs?: Tuya_EnabledInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_EnabledInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.tuya_enabled(inputs)
-	if (locale === "ru") return __ru.tuya_enabled(inputs)
-	return __en.tuya_enabled(inputs)
 });
 /**
 * | output |
@@ -31008,7 +32326,7 @@ export const tuya_save_failed = /** @type {((inputs?: Tuya_Save_FailedInputs, op
 /**
 * | output |
 * | --- |
-* | "Secret set — leave blank to keep" |
+* | "Secret saved. Leave blank to keep it" |
 *
 * @param {Tuya_Secret_KeepInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -31034,52 +32352,6 @@ export const tuya_select_region = /** @type {((inputs?: Tuya_Select_RegionInputs
 	if (locale === "sv") return __sv.tuya_select_region(inputs)
 	if (locale === "ru") return __ru.tuya_select_region(inputs)
 	return __en.tuya_select_region(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Sync devices" |
-*
-* @param {Tuya_Sync_DevicesInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_sync_devices = /** @type {((inputs?: Tuya_Sync_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Sync_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.tuya_sync_devices(inputs)
-	if (locale === "ru") return __ru.tuya_sync_devices(inputs)
-	return __en.tuya_sync_devices(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Could not sync Tuya devices." |
-*
-* @param {Tuya_Sync_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_sync_failed = /** @type {((inputs?: Tuya_Sync_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Sync_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.tuya_sync_failed(inputs)
-	if (locale === "ru") return __ru.tuya_sync_failed(inputs)
-	return __en.tuya_sync_failed(inputs)
-});
-/**
-* | countPlural | output |
-* | --- | --- |
-* | "one" | "{count} Tuya device synced" |
-* | * | "{count} Tuya devices synced" |
-*
-* @param {Tuya_SyncedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const tuya_synced = /** @type {((inputs: Tuya_SyncedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_SyncedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.tuya_synced(inputs)
-	if (locale === "ru") return __ru.tuya_synced(inputs)
-	return __en.tuya_synced(inputs)
 });
 /**
 * | output |
@@ -32466,7 +33738,7 @@ export const vibe_photo = /** @type {((inputs?: Vibe_PhotoInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "Could not process this image." |
+* | "Couldn’t read this photo. Choose another image." |
 *
 * @param {Vibe_Photo_FailedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -32933,21 +34205,6 @@ export const webhooks_content = /** @type {((inputs?: Webhooks_ContentInputs, op
 /**
 * | output |
 * | --- |
-* | "Copied" |
-*
-* @param {Webhooks_CopiedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const webhooks_copied = /** @type {((inputs?: Webhooks_CopiedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Webhooks_CopiedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.webhooks_copied(inputs)
-	if (locale === "ru") return __ru.webhooks_copied(inputs)
-	return __en.webhooks_copied(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Copy request body" |
 *
 * @param {Webhooks_Copy_BodyInputs} inputs
@@ -33410,21 +34667,6 @@ export const webhooks_name = /** @type {((inputs?: Webhooks_NameInputs, options?
 	if (locale === "sv") return __sv.webhooks_name(inputs)
 	if (locale === "ru") return __ru.webhooks_name(inputs)
 	return __en.webhooks_name(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Pipeline failed" |
-*
-* @param {Webhooks_Name_PlaceholderInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const webhooks_name_placeholder = /** @type {((inputs?: Webhooks_Name_PlaceholderInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Webhooks_Name_PlaceholderInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.webhooks_name_placeholder(inputs)
-	if (locale === "ru") return __ru.webhooks_name_placeholder(inputs)
-	return __en.webhooks_name_placeholder(inputs)
 });
 /**
 * | output |
@@ -34134,7 +35376,22 @@ export const zigbee_broker_ip = /** @type {((inputs: Zigbee_Broker_IpInputs, opt
 /**
 * | output |
 * | --- |
-* | "No brokers found on the Hive server’s network. You can enter the address manually." |
+* | "No response. Check the broker address." |
+*
+* @param {Zigbee_Broker_No_ResponseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_broker_no_response = /** @type {((inputs?: Zigbee_Broker_No_ResponseInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Zigbee_Broker_No_ResponseInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.zigbee_broker_no_response(inputs)
+	if (locale === "ru") return __ru.zigbee_broker_no_response(inputs)
+	return __en.zigbee_broker_no_response(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No brokers found. Enter the broker address manually." |
 *
 * @param {Zigbee_Brokers_EmptyInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -34149,7 +35406,7 @@ export const zigbee_brokers_empty = /** @type {((inputs?: Zigbee_Brokers_EmptyIn
 /**
 * | output |
 * | --- |
-* | "Discovery is unavailable. Check multicast access on the Hive server or enter the address manually." |
+* | "Discovery is unavailable. Enter the broker address manually." |
 *
 * @param {Zigbee_Brokers_UnavailableInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -34175,21 +35432,6 @@ export const zigbee_channel = /** @type {((inputs?: Zigbee_ChannelInputs, option
 	if (locale === "sv") return __sv.zigbee_channel(inputs)
 	if (locale === "ru") return __ru.zigbee_channel(inputs)
 	return __en.zigbee_channel(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Check connection" |
-*
-* @param {Zigbee_Check_ConnectionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const zigbee_check_connection = /** @type {((inputs?: Zigbee_Check_ConnectionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Zigbee_Check_ConnectionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.zigbee_check_connection(inputs)
-	if (locale === "ru") return __ru.zigbee_check_connection(inputs)
-	return __en.zigbee_check_connection(inputs)
 });
 /**
 * | output |
@@ -34460,21 +35702,6 @@ export const zigbee_device = /** @type {((inputs?: Zigbee_DeviceInputs, options?
 	if (locale === "sv") return __sv.zigbee_device(inputs)
 	if (locale === "ru") return __ru.zigbee_device(inputs)
 	return __en.zigbee_device(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Enabled" |
-*
-* @param {Zigbee_EnabledInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const zigbee_enabled = /** @type {((inputs?: Zigbee_EnabledInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Zigbee_EnabledInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.zigbee_enabled(inputs)
-	if (locale === "ru") return __ru.zigbee_enabled(inputs)
-	return __en.zigbee_enabled(inputs)
 });
 /**
 * | output |
@@ -34899,7 +36126,7 @@ export const zigbee_password = /** @type {((inputs?: Zigbee_PasswordInputs, opti
 /**
 * | output |
 * | --- |
-* | "Password set — leave blank to keep" |
+* | "Password saved. Leave blank to keep it" |
 *
 * @param {Zigbee_Password_KeepInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -35150,6 +36377,21 @@ export const zigbee_searching = /** @type {((inputs?: Zigbee_SearchingInputs, op
 	if (locale === "sv") return __sv.zigbee_searching(inputs)
 	if (locale === "ru") return __ru.zigbee_searching(inputs)
 	return __en.zigbee_searching(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "TLS encrypts your credentials and messages." |
+*
+* @param {Zigbee_Secure_CredentialsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const zigbee_secure_credentials = /** @type {((inputs?: Zigbee_Secure_CredentialsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Zigbee_Secure_CredentialsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.zigbee_secure_credentials(inputs)
+	if (locale === "ru") return __ru.zigbee_secure_credentials(inputs)
+	return __en.zigbee_secure_credentials(inputs)
 });
 /**
 * | output |

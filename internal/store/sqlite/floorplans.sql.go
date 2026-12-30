@@ -112,8 +112,8 @@ func (q *Queries) CreateFloorplanOpening(ctx context.Context, arg CreateFloorpla
 }
 
 const createFloorplanPlacement = `-- name: CreateFloorplanPlacement :exec
-INSERT INTO floorplan_placements (floorplan_id, member_type, member_id, x, y)
-VALUES (?1, ?2, ?3, ?4, ?5)
+INSERT INTO floorplan_placements (floorplan_id, member_type, member_id, x, y, path)
+VALUES (?1, ?2, ?3, ?4, ?5, ?6)
 `
 
 type CreateFloorplanPlacementParams struct {
@@ -122,6 +122,7 @@ type CreateFloorplanPlacementParams struct {
 	MemberID    string
 	X           float64
 	Y           float64
+	Path        *string
 }
 
 func (q *Queries) CreateFloorplanPlacement(ctx context.Context, arg CreateFloorplanPlacementParams) error {
@@ -131,6 +132,7 @@ func (q *Queries) CreateFloorplanPlacement(ctx context.Context, arg CreateFloorp
 		arg.MemberID,
 		arg.X,
 		arg.Y,
+		arg.Path,
 	)
 	return err
 }
@@ -209,15 +211,6 @@ func (q *Queries) CreateFloorplanWall(ctx context.Context, arg CreateFloorplanWa
 	return err
 }
 
-const deleteFloorplanDoorBindingsByDevice = `-- name: DeleteFloorplanDoorBindingsByDevice :exec
-DELETE FROM floorplan_door_bindings WHERE device_id = ?1
-`
-
-func (q *Queries) DeleteFloorplanDoorBindingsByDevice(ctx context.Context, deviceID string) error {
-	_, err := q.db.ExecContext(ctx, deleteFloorplanDoorBindingsByDevice, deviceID)
-	return err
-}
-
 const deleteFloorplanDoorBindingsByFloorplan = `-- name: DeleteFloorplanDoorBindingsByFloorplan :exec
 DELETE FROM floorplan_door_bindings WHERE floorplan_id = ?1
 `
@@ -264,10 +257,6 @@ type DeleteFloorplanPlacementsByMemberParams struct {
 	MemberID   string
 }
 
-// DeleteFloorplanPlacementsByMember drops the map placement of a device or
-// group being deleted. The runtime connection does not enforce foreign keys,
-// so this sweep runs inside the PurgeDevice / DeleteGroup / BatchDeleteGroups
-// transactions rather than relying on a cascade.
 func (q *Queries) DeleteFloorplanPlacementsByMember(ctx context.Context, arg DeleteFloorplanPlacementsByMemberParams) error {
 	_, err := q.db.ExecContext(ctx, deleteFloorplanPlacementsByMember, arg.MemberType, arg.MemberID)
 	return err
@@ -470,7 +459,7 @@ func (q *Queries) ListFloorplanOpenings(ctx context.Context, floorplanID string)
 }
 
 const listFloorplanPlacements = `-- name: ListFloorplanPlacements :many
-SELECT floorplan_id, member_type, member_id, x, y
+SELECT floorplan_id, member_type, member_id, x, y, path
 FROM floorplan_placements
 WHERE floorplan_id = ?1
 `
@@ -490,6 +479,7 @@ func (q *Queries) ListFloorplanPlacements(ctx context.Context, floorplanID strin
 			&i.MemberID,
 			&i.X,
 			&i.Y,
+			&i.Path,
 		); err != nil {
 			return nil, err
 		}

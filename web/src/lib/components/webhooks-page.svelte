@@ -2,7 +2,6 @@
   import { toast } from "svelte-sonner";
   import { page } from "$app/state";
   import { getContextClient } from "@urql/svelte";
-  import { fly } from "svelte/transition";
   import { Button } from "$lib/components/ui/button/index.js";
   import {
     Dialog,
@@ -283,7 +282,7 @@
       { name: localizedNamesStore.display("webhook", endpoint.id, endpoint.name) },
       messageOptions,
     )}
-    tooltip={selection.isDisabled(endpoint.id)
+    ariaDescription={selection.isDisabled(endpoint.id)
       ? m.webhooks_used_by_automation({}, messageOptions)
       : undefined}
   />
@@ -366,7 +365,7 @@
 
 <div>
   {#if webhooksStore.hydrated}
-    <div in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter">
       {#if endpoints.length === 0}
         <div class="rounded-lg bg-card p-12 text-center shadow-card">
           <div class="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-muted">
@@ -435,7 +434,7 @@
             <Input
               id="webhook-name"
               bind:value={createName}
-              placeholder={m.webhooks_name_placeholder({}, messageOptions)}
+              placeholder={m.webhooks_name({}, messageOptions)}
               autofocus
             />
           </div>

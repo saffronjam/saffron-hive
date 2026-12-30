@@ -48,7 +48,13 @@
 
   /** A marker on the plan, resolved against live data. */
   export type PlacementView =
-    | { kind: "device"; device: PlanDevice; x: number; y: number }
+    | {
+        kind: "device";
+        device: PlanDevice;
+        path?: { x: number; y: number }[];
+        x: number;
+        y: number;
+      }
     | {
         kind: "group";
         group: PlacementGroup;
@@ -169,6 +175,7 @@
   } from "$lib/floorplan/brush";
   import { newOpeningId, newVertexId, newWallId } from "$lib/floorplan-editable";
   import { deviceHasCapability } from "$lib/stores/devices";
+  import StripLine from "./strip-line.svelte";
   import DeviceMarker from "$lib/components/floorplan/device-marker.svelte";
   import MeshLinks from "$lib/components/floorplan/mesh-links.svelte";
   import type { MeshLinkView } from "$lib/floorplan/connectivity";
@@ -2496,6 +2503,13 @@
 						     light it cast, so both go out together. -->
             <g out:fade={{ duration: 300 }}>
               {#if pl.kind === "device"}
+                {#if deviceHasCapability(pl.device, "multizone")}<StripLine
+                    device={pl.device}
+                    x={pl.x}
+                    y={pl.y}
+                    path={pl.path}
+                    {pxPerM}
+                  />{/if}
                 <DeviceMarker
                   device={pl.device}
                   x={pl.x}

@@ -29,7 +29,7 @@
   } = $props();
 </script>
 
-<div class="flex items-center justify-end gap-1">
+<div class="flex items-center justify-end gap-1 has-[[data-slot=switch]]:gap-3">
   {@render leading?.()}
   {#if editHref || ondelete}
     <DropdownMenu>

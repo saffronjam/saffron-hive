@@ -254,13 +254,16 @@
       {
         label: m.common_save({}, messageOptions),
         icon: Save,
+        hideLabelOnMobile: true,
         saving,
         disabled: externalConflict || !isDirty || !isValid,
         onclick: save,
       },
       {
+        editAction: true,
         label: m.common_delete({}, messageOptions),
         icon: Trash2,
+        hideLabelOnMobile: true,
         variant: "destructive",
         disabled: !draftReady || usedBy.length > 0,
         onclick: () => (deleteConfirm = true),
@@ -375,7 +378,7 @@
   }
 </script>
 
-{#if externalConflict}<ExternalChangeBanner onreload={applyEndpoint} />{/if}
+{#if externalConflict}<ExternalChangeBanner class="mb-4" onreload={applyEndpoint} />{/if}
 
 <UnsavedGuard dirty={isDirty} />
 
@@ -507,7 +510,6 @@
                           size="icon-sm"
                           onclick={() => (selectedDelivery = delivery)}
                           aria-label={m.webhooks_view_body({}, messageOptions)}
-                          title={m.webhooks_view_body({}, messageOptions)}
                         >
                           <Braces class="size-4" />
                         </Button>
@@ -676,9 +678,6 @@
           onclick={copyBody}
           aria-label={bodyCopied
             ? m.webhooks_body_copied({}, messageOptions)
-            : m.webhooks_copy_body({}, messageOptions)}
-          title={bodyCopied
-            ? m.webhooks_copied({}, messageOptions)
             : m.webhooks_copy_body({}, messageOptions)}
         >
           {#if bodyCopied}<Check class="size-4" />{:else}<Copy class="size-4" />{/if}

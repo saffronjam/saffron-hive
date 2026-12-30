@@ -1,7 +1,6 @@
 <script lang="ts">
   import { watchErrorToast } from "$lib/error-toast.svelte";
   import { onMount } from "svelte";
-  import FieldError from "$lib/components/field-error.svelte";
   import { goto } from "$app/navigation";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
@@ -13,6 +12,7 @@
   import { auth } from "$lib/stores/auth.svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
+  import NewPasswordFields from "$lib/components/new-password-fields.svelte";
   import { validateNewPassword } from "$lib/password";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -35,7 +35,6 @@
   const loader = delayedLoading(() => phase === "loading");
   let error = $state<string | null>(null);
   let passwordError = $state<string | null>(null);
-  let confirmError = $state<string | null>(null);
 
   let username = $state("");
   let name = $state("");
@@ -62,11 +61,8 @@
   async function submitUser(event: SubmitEvent) {
     event.preventDefault();
     error = null;
-    const pwErr = validateNewPassword(password);
-    passwordError = pwErr;
-    confirmError =
-      password !== confirmPassword ? m.auth_passwords_mismatch({}, locale.messageOptions()) : null;
-    if (passwordError || confirmError) return;
+    passwordError = validateNewPassword(password);
+    if (passwordError || password !== confirmPassword) return;
     submittingUser = true;
     try {
       const result = await client
@@ -126,38 +122,15 @@
           </label>
           <Input id="setup-username" bind:value={username} autocomplete="username" required />
         </div>
-        <div class="grid gap-1.5">
-          <label for="setup-password" class="text-sm font-medium">
-            {m.auth_password({}, locale.messageOptions())}
-          </label>
-          <Input
-            id="setup-password"
-            type="password"
-            bind:value={password}
-            autocomplete="new-password"
-            required
-            aria-invalid={!!passwordError}
-            aria-describedby={passwordError ? "setup-password-error" : undefined}
-            oninput={() => (passwordError = null)}
-          />
-          <FieldError id="setup-password-error" message={passwordError} />
-        </div>
-        <div class="grid gap-1.5">
-          <label for="setup-confirm" class="text-sm font-medium">
-            {m.auth_confirm_password({}, locale.messageOptions())}
-          </label>
-          <Input
-            id="setup-confirm"
-            type="password"
-            bind:value={confirmPassword}
-            autocomplete="new-password"
-            required
-            aria-invalid={!!confirmError}
-            aria-describedby={confirmError ? "setup-confirm-error" : undefined}
-            oninput={() => (confirmError = null)}
-          />
-          <FieldError id="setup-confirm-error" message={confirmError} />
-        </div>
+        <NewPasswordFields
+          id="setup-password"
+          confirmId="setup-confirm"
+          label={m.auth_password({}, locale.messageOptions())}
+          confirmLabel={m.auth_confirm_password({}, locale.messageOptions())}
+          bind:password
+          bind:confirmation={confirmPassword}
+          bind:error={passwordError}
+        />
         <div class="grid gap-1.5">
           <label for="setup-bootstrap" class="text-sm font-medium">
             {m.auth_bootstrap_token({}, locale.messageOptions())}

@@ -2,7 +2,9 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"github.com/saffronjam/saffron-hive/internal/lightfield"
 
 	"github.com/saffronjam/saffron-hive/internal/effect"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
@@ -25,6 +27,11 @@ func (s *DB) CreateEffect(ctx context.Context, params CreateEffectParams) (Effec
 			CreatedBy:  params.CreatedBy,
 		}); err != nil {
 			return fmt.Errorf("insert effect: %w", err)
+		}
+		if params.Kind == effect.KindPattern || params.Pattern != nil {
+			if err := writePattern(ctx, q, params.ID, params.Pattern); err != nil {
+				return err
+			}
 		}
 		for _, tr := range params.Tracks {
 			if err := q.CreateEffectTrack(ctx, sqlite.CreateEffectTrackParams{
@@ -70,7 +77,15 @@ func (s *DB) GetEffect(ctx context.Context, id string) (Effect, error) {
 	if err != nil {
 		return Effect{}, err
 	}
+	var pattern *lightfield.Pattern
+	if row.Kind == "pattern" {
+		pattern, err = readPattern(ctx, s.q, id)
+		if err != nil {
+			return Effect{}, err
+		}
+	}
 	return Effect{
+		Pattern:    pattern,
 		ID:         row.ID,
 		Revision:   row.Revision,
 		Name:       row.Name,
@@ -101,7 +116,14 @@ func (s *DB) ListEffects(ctx context.Context) ([]Effect, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, Effect{
+		var pattern *lightfield.Pattern
+		if r.Kind == "pattern" {
+			pattern, err = readPattern(ctx, s.q, r.ID)
+			if err != nil {
+				return nil, err
+			}
+		}
+		out = append(out, Effect{Pattern: pattern,
 			ID:         r.ID,
 			Revision:   r.Revision,
 			Name:       r.Name,
@@ -169,6 +191,11 @@ func (s *DB) UpdateEffect(ctx context.Context, id string, params UpdateEffectPar
 					return Effect{}, fmt.Errorf("clear effect native_name: %w", err)
 				}
 			}
+			if params.Pattern != nil {
+				if err := writePattern(ctx, s.q, id, params.Pattern); err != nil {
+					return Effect{}, err
+				}
+			}
 			if params.Tracks != nil {
 				if err := s.saveEffectTracks(ctx, id, *params.Tracks); err != nil {
 					return Effect{}, err
@@ -187,6 +214,9 @@ func (s *DB) UpdateEffect(ctx context.Context, id string, params UpdateEffectPar
 // associated tracks + clips and any active_effects rows pointing at the effect.
 func (s *DB) DeleteEffect(ctx context.Context, id string) error {
 	return s.atomic(ctx, func(s *DB) error {
+		if err := checkPatternDelete(ctx, s.q, id); err != nil {
+			return err
+		}
 		if err := s.q.DeleteEffect(ctx, id); err != nil {
 			return fmt.Errorf("delete effect: %w", err)
 		}
@@ -204,6 +234,11 @@ func (s *DB) BatchDeleteEffects(ctx context.Context, ids []string) (int64, error
 		js, err := marshalStringArray(ids)
 		if err != nil {
 			return 0, fmt.Errorf("batch delete effects: %w", err)
+		}
+		for _, id := range ids {
+			if err := checkPatternDelete(ctx, s.q, id); err != nil {
+				return 0, err
+			}
 		}
 		n, err := s.q.BatchDeleteEffects(ctx, js)
 		if err != nil {
@@ -310,7 +345,7 @@ func (s *DB) LoadEffect(ctx context.Context, id string) (effect.Effect, error) {
 			Clips: clips,
 		})
 	}
-	out := effect.Effect{
+	out := effect.Effect{Pattern: row.Pattern,
 		ID:         row.ID,
 		Name:       row.Name,
 		Kind:       row.Kind,
@@ -446,4 +481,53 @@ func boolToInt64(b bool) int64 {
 		return 1
 	}
 	return 0
+}
+
+func encodeLighting[T any](v T) *string {
+	data, err := json.Marshal(v)
+	if err != nil || string(data) == "null" {
+		return nil
+	}
+	return optionalText(string(data))
+}
+func decodeLighting[T any](raw *string) *T {
+	if raw == nil {
+		return nil
+	}
+	var v T
+	if json.Unmarshal([]byte(*raw), &v) != nil {
+		return nil
+	}
+	return &v
+}
+func decodePath(raw *string) []lightfield.Point {
+	if path := decodeLighting[[]lightfield.Point](raw); path != nil {
+		return *path
+	}
+	return nil
+}
+func writePattern(ctx context.Context, q *sqlite.Queries, id string, p *lightfield.Pattern) error {
+	if err := p.Validate(); err != nil {
+		return err
+	}
+	return q.SavePattern(ctx, sqlite.SavePatternParams{ID: id, Pattern: encodeLighting(p)})
+}
+func readPattern(ctx context.Context, q *sqlite.Queries, id string) (*lightfield.Pattern, error) {
+	raw, err := q.GetPattern(ctx, id)
+	if err != nil || raw == nil {
+		return nil, err
+	}
+	p := decodeLighting[lightfield.Pattern](raw)
+	return p, p.Validate()
+}
+func checkPatternDelete(ctx context.Context, q *sqlite.Queries, id string) error {
+	e, err := q.GetEffect(ctx, id)
+	if err != nil || e.Kind != "pattern" {
+		return nil
+	}
+	used, err := q.PatternInUse(ctx, &id)
+	if used {
+		return fmt.Errorf("Pattern %q is still in use", e.Name)
+	}
+	return err
 }

@@ -20,6 +20,8 @@
     isRuntimeEnabledDevice,
     type Device,
   } from "$lib/stores/devices";
+  import { effectsStore } from "$lib/stores/effects.svelte";
+  import { isLightControlDevice } from "$lib/stores/devices";
   import { roomsStore } from "$lib/stores/rooms.svelte";
   import { groupsStore } from "$lib/stores/groups.svelte";
   import { NativeEffectRunStatus, NativeEffectSupportStatus } from "$lib/gql/graphql";
@@ -159,6 +161,13 @@
     if (mode === "native") {
       return deviceSupportsNativeEffect(device, nativeName!);
     }
+    if (effectId && effectsStore.byId.get(effectId)?.pattern)
+      return (
+        isLightControlDevice(device) &&
+        device.capabilities.some(
+          (c) => c.canSet && ["multizone", "color", "brightness", "color_temp"].includes(c.name),
+        )
+      );
     if (requiredCapabilities.length === 0) return true;
     return deviceSupportsCaps(device, requiredCapabilities);
   }

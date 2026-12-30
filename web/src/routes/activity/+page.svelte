@@ -2,7 +2,6 @@
   import { onMount, onDestroy, untrack } from "svelte";
   import { page } from "$app/state";
   import { deviceDisplayName, entityDisplayName } from "$lib/utils";
-  import { fly } from "svelte/transition";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
   import { onGraphQLRecovered } from "$lib/graphql/app-recovery";
@@ -70,7 +69,7 @@
   `);
 
   const PAGE_SIZE = 50;
-  const ACTIVITY_CACHE_VERSION = 1;
+  const ACTIVITY_CACHE_VERSION = 2;
   const MAX_CACHED_EVENTS = 500;
   const MAX_ACTIVITY_CACHE_BYTES = 2 * 1024 * 1024;
 
@@ -91,12 +90,9 @@
   }
 
   function boundActivityEvents(next: ActivityEvent[]): ActivityEvent[] {
-    const newestFirst = next
-      .slice()
-      .sort((a, b) => (a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0));
     return boundSessionSnapshotList(
       ACTIVITY_CACHE_VERSION,
-      newestFirst,
+      next,
       MAX_CACHED_EVENTS,
       MAX_ACTIVITY_CACHE_BYTES,
     );
@@ -119,7 +115,7 @@
   const initialAdvanced = profile.get("activity.advanced", false);
   let advanced = $state<boolean>(initialAdvanced);
   const restoredEvents = loadActivitySnapshot(initialAdvanced);
-  let events = $state<ActivityEvent[]>(restoredEvents ?? []);
+  let events = $state.raw<ActivityEvent[]>(restoredEvents ?? []);
   const searchController = createUrlSearchState({
     active: () => page.url.pathname === "/activity",
   });
@@ -266,20 +262,19 @@
     });
   });
 
-  const filterSignature = $derived(
-    JSON.stringify(
-      searchController.value.chips
-        .map((c) => `${c.keyword}:${c.value}`)
-        .sort()
-        .concat([`q:${searchController.value.freeText}`]),
-    ),
+  let displayed = $state.raw<ActivityEvent[]>([]);
+  const searching = $derived(
+    !!searchController.value.freeText || searchController.value.chips.length > 0,
   );
 
   $effect(() => {
-    void filterSignature;
-    untrack(() => {
-      selection.pruneTo(filteredEvents.map((e) => e.id));
-    });
+    const matches = filteredEvents;
+    if (searching && hasMore && matches.length < PAGE_SIZE) {
+      if (!loadingMore) untrack(() => void loadMore());
+      return;
+    }
+    displayed = matches;
+    untrack(() => selection.pruneTo(matches.map((event) => event.id)));
   });
 
   function markNew(id: string) {
@@ -320,30 +315,37 @@
 
   async function loadMore() {
     if (loadingMore || !hasMore) return;
+    const mode = advanced;
+    const limit = searching
+      ? Math.min(PAGE_SIZE * 3, MAX_CACHED_EVENTS - events.length)
+      : PAGE_SIZE;
     const oldest = events[events.length - 1];
-    if (!oldest) return;
+    if (!oldest || limit <= 0) return;
     loadingMore = true;
     try {
       const res = await client
         .query<{ activity: ActivityEvent[] }>(
           ACTIVITY_QUERY,
           {
-            filter: { advanced, limit: PAGE_SIZE, before: oldest.id },
+            filter: { advanced, limit, before: oldest.id },
           },
           { requestPolicy: "network-only" },
         )
         .toPromise();
+      if (advanced !== mode) return;
       if (res.data) {
-        // Dedupe defensively in case a live event raced us.
         const seen = new Set(events.map((e) => e.id));
         const fresh = res.data.activity.filter((e) => !seen.has(e.id));
         const combined = [...events, ...fresh];
         events = boundActivityEvents(combined);
         persistActivitySnapshot(advanced, events);
         hasMore =
+          fresh.length > 0 &&
           events.length === combined.length &&
           events.length < MAX_CACHED_EVENTS &&
-          res.data.activity.length === PAGE_SIZE;
+          res.data.activity.length === limit;
+      } else {
+        hasMore = false;
       }
     } finally {
       loadingMore = false;
@@ -379,6 +381,7 @@
     advanced = next;
     profile.set("activity.advanced", next);
     const restored = loadActivitySnapshot(next);
+    hasMore = false;
     events = restored ?? [];
     ready = restored !== null;
     void loadInitial(next);
@@ -408,60 +411,58 @@
   });
 </script>
 
-{#if ready}
-  <div class="flex h-[calc(100vh-8rem)] flex-col gap-4" in:fly={{ y: -4, duration: 150 }}>
-    <div class="flex items-center gap-4">
-      <div class="min-w-0 flex-1">
-        <HiveSearchbar
-          controller={searchController}
-          chips={searchChipConfigs}
-          placeholder={m.activity_search({}, messageOptions)}
-          debounceMs={500}
-          commitOnBlur
-        />
-      </div>
-      <div
-        class="flex shrink-0 items-stretch overflow-hidden transition-[max-width,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
-        style:max-width={selection.count > 0 ? "24rem" : "0px"}
-        style:opacity={selection.count > 0 ? "1" : "0"}
-        aria-hidden={selection.count === 0}
-      >
-        <TableSelectionToolbar count={selection.count} onclear={() => selection.clear()}>
-          {#snippet actions()}
-            <Button variant="secondary" size="sm" onclick={copySelectedAsJson}>
-              <Copy class="mr-1 size-3.5" />
-              {m.common_copy({}, messageOptions)}
-            </Button>
-          {/snippet}
-        </TableSelectionToolbar>
-      </div>
-      <div class="flex items-center gap-2">
-        <Switch id="advanced-toggle" checked={advanced} onCheckedChange={toggleAdvanced} />
-        <label for="advanced-toggle" class="text-sm text-foreground select-none"
-          >{m.activity_advanced({}, messageOptions)}</label
-        >
-      </div>
+<div class="page-enter flex h-[calc(100vh-8rem)] flex-col gap-4">
+  <div class="flex items-center gap-4">
+    <div class="min-w-0 flex-1">
+      <HiveSearchbar
+        controller={searchController}
+        chips={searchChipConfigs}
+        placeholder={m.activity_search({}, messageOptions)}
+        debounceMs={500}
+        commitOnBlur
+      />
     </div>
-
-    {#if events.length === 0}
-      <div class="rounded-lg shadow-card bg-card p-12 text-center">
-        <p class="text-muted-foreground">{m.activity_empty({}, messageOptions)}</p>
-      </div>
-    {:else if filteredEvents.length === 0}
-      <div class="rounded-lg shadow-card bg-card p-12 text-center">
-        <p class="text-muted-foreground">{m.activity_no_match({}, messageOptions)}</p>
-      </div>
-    {:else}
-      <div class="flex-1 min-h-0">
-        <ActivityNavigationTable
-          events={filteredEvents}
-          {recentIds}
-          {hasMore}
-          {loadingMore}
-          {selection}
-          onLoadMore={loadMore}
-        />
-      </div>
-    {/if}
+    <div
+      class="flex shrink-0 items-stretch overflow-hidden transition-[max-width,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+      style:max-width={selection.count > 0 ? "24rem" : "0px"}
+      style:opacity={selection.count > 0 ? "1" : "0"}
+      aria-hidden={selection.count === 0}
+    >
+      <TableSelectionToolbar count={selection.count} onclear={() => selection.clear()}>
+        {#snippet actions()}
+          <Button variant="secondary" size="sm" onclick={copySelectedAsJson}>
+            <Copy class="mr-1 size-3.5" />
+            {m.common_copy({}, messageOptions)}
+          </Button>
+        {/snippet}
+      </TableSelectionToolbar>
+    </div>
+    <div class="flex items-center gap-2">
+      <Switch id="advanced-toggle" checked={advanced} onCheckedChange={toggleAdvanced} />
+      <label for="advanced-toggle" class="text-sm text-foreground select-none"
+        >{m.activity_advanced({}, messageOptions)}</label
+      >
+    </div>
   </div>
-{/if}
+
+  {#if ready && events.length === 0}
+    <div class="rounded-lg shadow-card bg-card p-12 text-center">
+      <p class="text-muted-foreground">{m.activity_empty({}, messageOptions)}</p>
+    </div>
+  {:else if ready && !loadingMore && displayed.length === 0}
+    <div class="rounded-lg shadow-card bg-card p-12 text-center">
+      <p class="text-muted-foreground">{m.activity_no_match({}, messageOptions)}</p>
+    </div>
+  {:else if displayed.length}
+    <div class="flex-1 min-h-0">
+      <ActivityNavigationTable
+        events={displayed}
+        {recentIds}
+        {hasMore}
+        {loadingMore}
+        {selection}
+        onLoadMore={loadMore}
+      />
+    </div>
+  {/if}
+</div>

@@ -34,7 +34,7 @@ var assistantPolicies = map[string]operationPolicy{
 	"testDreameConnection": {Secrets: []assistant.SecretField{{Path: "input.password", Label: "Dreamehome password"}}},
 	"prepareCleaning":      {}, "startCleaning": {Resource: "devices", Confirm: true}, "controlCleaning": {Resource: "devices", Confirm: true},
 	"updateCleaningRoomLinks": {Resource: "devices"}, "updateCleaningCalibration": {Resource: "floorplan"},
-	"updateLocalizedNameSet": {}, "updateDevice": {Resource: "devices"}, "deleteDevice": {Resource: "devices", Destructive: true}, "restoreDevice": {Resource: "devices"}, "batchDeleteDevices": {Resource: "devices", Destructive: true}, "batchRestoreDevices": {Resource: "devices"},
+	"updateLocalizedNameSet": {}, "updateDevice": {Resource: "devices"}, "removeDevices": {Resource: "devices", Destructive: true, Confirm: true}, "addDevices": {Resource: "devices"}, "setProviderAutoAdd": {}, "updateLifxConfig": {}, "refreshLifx": {},
 	"setTargetState": {}, "setDeviceConfiguration": {Resource: "devices"}, "runDeviceCommand": {Resource: "devices", Confirm: true}, "simulateDeviceAction": {Resource: "devices"},
 	"applyScene": {Resource: "scenes"}, "deactivateScene": {Resource: "scenes"}, "createScene": {Resource: "scenes"}, "updateScene": {Resource: "scenes"}, "deleteScene": {Resource: "scenes", Destructive: true}, "batchDeleteScenes": {Resource: "scenes", Destructive: true},
 	"createAutomation": {Resource: "automations"}, "updateAutomation": {Resource: "automations"}, "deleteAutomation": {Resource: "automations", Destructive: true}, "toggleAutomation": {Resource: "automations"}, "fireAutomationTrigger": {Resource: "automations"}, "batchDeleteAutomations": {Resource: "automations", Destructive: true},
@@ -483,7 +483,7 @@ func (g *AssistantGateway) Assess(ctx context.Context, op assistant.Operation) (
 		chosen = append(chosen, snapshot)
 	}
 	if policy.Resource == "integrations" {
-		response, err := g.Query(ctx, `query { devices { id name friendlyName source disabled deleted } zigbee2MqttConfig { broker username enabled } tuyaConfig { accessId region enabled } claudeConfig { enabled model } }`, nil)
+		response, err := g.Query(ctx, `query { devices { id name friendlyName source disabled detached } zigbee2MqttConfig { broker username enabled } tuyaConfig { accessId region enabled } claudeConfig { enabled model } }`, nil)
 		if err != nil {
 			return a, err
 		}
@@ -532,10 +532,11 @@ func (g *AssistantGateway) Assess(ctx context.Context, op assistant.Operation) (
 	if op.Field == "deleteIntegration" {
 		provider := rawString(args["provider"])
 		switch provider {
-		case "tuya":
-			a.Description = "This removes Tuya configuration and purges its devices. Scenes and automations referencing them are affected."
-		case "zigbee2mqtt":
-			a.Description = "This disconnects Zigbee2MQTT and removes its configuration. Device records and references are kept."
+		case "tuya", "zigbee2mqtt", "lifx", "dreame":
+			a.Description = "This disconnects the integration and keeps devices disabled."
+			if string(args["removeDevices"]) == "true" {
+				a.Description = "This removes the integration, its devices, their history and assignments."
+			}
 		case "claude":
 			a.Description = "This removes the Claude token and configuration and stops assistant requests. Conversation history is kept."
 		}

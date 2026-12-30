@@ -329,7 +329,7 @@ func TestUpsertDevicePreservesName(t *testing.T) {
 	err = s.UpsertDevice(ctx, CreateDeviceParams{
 		ID:           "dev-1",
 		FriendlyName: "Adapter Name",
-		Source:       "tuya",
+		Source:       device.SourceZigbee2MQTT,
 		Type:         device.Climate,
 		Capabilities: []device.Capability{
 			{Name: device.CapOnOff, Type: "binary", Access: 7},
@@ -352,8 +352,8 @@ func TestUpsertDevicePreservesName(t *testing.T) {
 	if d.DisplayName() != "User Name" {
 		t.Fatalf("override must win over the adapter name, got %q", d.DisplayName())
 	}
-	if d.Source != "tuya" {
-		t.Fatalf("got source %q, want tuya", d.Source)
+	if d.Source != device.SourceZigbee2MQTT {
+		t.Fatalf("got source %q, want zigbee2mqtt", d.Source)
 	}
 	if d.Type != device.Climate {
 		t.Fatalf("got type %q, want %q", d.Type, device.Climate)

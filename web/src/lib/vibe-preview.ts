@@ -128,6 +128,18 @@ export function pacePositionToCycleSeconds(position: number): number {
   return clamp(Math.round(raw / step) * step, MINIMUM_CYCLE_SECONDS, MAXIMUM_CYCLE_SECONDS);
 }
 
+export function motionBands(cycleSeconds: number, revisitSeconds: number): number {
+  return revisitSeconds > 0 ? Math.min(3, Math.floor(cycleSeconds / revisitSeconds / 4)) : 3;
+}
+
+export function minimumMovingCycle(revisitSeconds: number): number | null {
+  for (let position = 0; position <= 100; position++) {
+    const seconds = pacePositionToCycleSeconds(position);
+    if (motionBands(seconds, revisitSeconds) > 0) return seconds;
+  }
+  return null;
+}
+
 export function formatVibeCycle(cycleSeconds: number, language: Language): string {
   if (cycleSeconds < 60) return formatShortDuration(Math.round(cycleSeconds), "second", language);
   const minutes = cycleSeconds / 60;

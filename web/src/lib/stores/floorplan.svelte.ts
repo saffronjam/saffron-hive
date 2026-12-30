@@ -43,6 +43,10 @@ graphql(`
       vertexIds
     }
     placements {
+      path {
+        x
+        y
+      }
       memberType
       memberId
       x
@@ -81,7 +85,7 @@ const UPDATE_FLOORPLAN = graphql(`
 // same snapshot, refresh and teardown as every other shared store.
 const base = createEntityStore<Floorplan, FloorplanStoreQuery>({
   name: "floorplan",
-  version: 2,
+  version: 3,
   query: FLOORPLAN_QUERY,
   select: (data) => (data.floorplan ? [data.floorplan] : []),
 });

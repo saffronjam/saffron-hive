@@ -38,24 +38,42 @@ func (s *DB) CreateDevice(ctx context.Context, params CreateDeviceParams) (devic
 // It also clears the removed flag on conflict so devices become active when seen again.
 func (s *DB) UpsertDevice(ctx context.Context, params CreateDeviceParams) error {
 	return s.atomic(ctx, func(s *DB) error {
-		capsJSON, err := marshalCapabilities(params.Capabilities)
-		if err != nil {
-			return fmt.Errorf("upsert device: %w", err)
+		row, err := s.q.GetInventory(ctx, sqlite.GetInventoryParams{Provider: string(params.Source), ExternalID: string(params.ID)})
+		if err == nil {
+			if row.DeviceID == nil {
+				return nil
+			}
+			d, e := s.GetDevice(ctx, params.ID)
+			if e != nil {
+				return e
+			}
+			if d.Detached {
+				return nil
+			}
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return err
 		}
-		roles := device.DefaultDeviceRoles(device.Device{Type: params.Type, Capabilities: params.Capabilities})
-		if err := s.q.UpsertDevice(ctx, sqlite.UpsertDeviceParams{
-			ID:                 params.ID,
-			FriendlyName:       params.FriendlyName,
-			Source:             params.Source,
-			Type:               params.Type,
-			Capabilities:       capsJSON,
-			ControlledLoadRole: controlledLoadRoleString(roles.ControlledLoad),
-			ContactRole:        contactRoleString(roles.Contact),
-		}); err != nil {
-			return fmt.Errorf("upsert device: %w", err)
-		}
-		return nil
+		return s.writeDevice(ctx, params)
 	})
+}
+func (s *DB) writeDevice(ctx context.Context, params CreateDeviceParams) error {
+	capsJSON, err := marshalCapabilities(params.Capabilities)
+	if err != nil {
+		return fmt.Errorf("upsert device: %w", err)
+	}
+	roles := device.DefaultDeviceRoles(device.Device{Type: params.Type, Capabilities: params.Capabilities})
+	if err := s.q.UpsertDevice(ctx, sqlite.UpsertDeviceParams{
+		ID:                 params.ID,
+		FriendlyName:       params.FriendlyName,
+		Source:             params.Source,
+		Type:               params.Type,
+		Capabilities:       capsJSON,
+		ControlledLoadRole: controlledLoadRoleString(roles.ControlledLoad),
+		ContactRole:        contactRoleString(roles.Contact),
+	}); err != nil {
+		return fmt.Errorf("upsert device: %w", err)
+	}
+	return nil
 }
 
 // GetDevice retrieves a device by its ID.
@@ -79,7 +97,7 @@ func (s *DB) GetDevice(ctx context.Context, id device.DeviceID) (device.Device, 
 		Available:         row.Available,
 		Removed:           row.Removed,
 		Disabled:          row.Disabled,
-		Deleted:           row.Deleted,
+		Detached:          row.Detached,
 		Seen:              row.Seen,
 		LastSeen:          derefTime(row.LastSeen),
 	}, nil
@@ -108,7 +126,7 @@ func (s *DB) ListDevices(ctx context.Context) ([]device.Device, error) {
 			Available:         r.Available,
 			Removed:           r.Removed,
 			Disabled:          r.Disabled,
-			Deleted:           r.Deleted,
+			Detached:          r.Detached,
 			Seen:              r.Seen,
 			LastSeen:          derefTime(r.LastSeen),
 		})
@@ -139,7 +157,7 @@ func (s *DB) ListDevicesBySource(ctx context.Context, source device.Source) ([]d
 			Available:         r.Available,
 			Removed:           r.Removed,
 			Disabled:          r.Disabled,
-			Deleted:           r.Deleted,
+			Detached:          r.Detached,
 			Seen:              r.Seen,
 			LastSeen:          derefTime(r.LastSeen),
 		})
@@ -242,8 +260,8 @@ func (s *DB) SetDeviceDisabled(ctx context.Context, id device.DeviceID, disabled
 			if err != nil {
 				return device.Device{}, err
 			}
-			if current.Deleted {
-				return device.Device{}, fmt.Errorf("enable device: restore %q before enabling it", current.DisplayName())
+			if current.Detached {
+				return device.Device{}, fmt.Errorf("enable device: reconnect %q before enabling it", current.DisplayName())
 			}
 		}
 		if err := s.q.SetDeviceDisabled(ctx, sqlite.SetDeviceDisabledParams{
@@ -254,83 +272,6 @@ func (s *DB) SetDeviceDisabled(ctx context.Context, id device.DeviceID, disabled
 		}
 		return s.GetDevice(ctx, id)
 	})
-}
-
-// MarkDeviceDeleted hides and disables a device in Hive while retaining its
-// stored row and references.
-func (s *DB) MarkDeviceDeleted(ctx context.Context, id device.DeviceID) (device.Device, error) {
-	return writeTx(s, ctx, func(s *DB) (device.Device, error) {
-		changed, err := s.BatchMarkDevicesDeleted(ctx, []device.DeviceID{id})
-		if err != nil {
-			return device.Device{}, err
-		}
-		if len(changed) > 0 {
-			return changed[0], nil
-		}
-		return s.GetDevice(ctx, id)
-	})
-}
-
-// RestoreDevice makes a deleted device visible while leaving it disabled.
-func (s *DB) RestoreDevice(ctx context.Context, id device.DeviceID) (device.Device, error) {
-	return writeTx(s, ctx, func(s *DB) (device.Device, error) {
-		changed, err := s.BatchRestoreDevices(ctx, []device.DeviceID{id})
-		if err != nil {
-			return device.Device{}, err
-		}
-		if len(changed) > 0 {
-			return changed[0], nil
-		}
-		return s.GetDevice(ctx, id)
-	})
-}
-
-// BatchMarkDevicesDeleted hides and disables existing non-deleted devices and
-// returns the rows that changed.
-func (s *DB) BatchMarkDevicesDeleted(ctx context.Context, ids []device.DeviceID) ([]device.Device, error) {
-	return writeTx(s, ctx, func(s *DB) ([]device.Device, error) {
-		return s.setDevicesDeleted(ctx, ids, true)
-	})
-}
-
-// BatchRestoreDevices restores existing deleted devices and returns the rows
-// that changed. Their disabled flag remains set.
-func (s *DB) BatchRestoreDevices(ctx context.Context, ids []device.DeviceID) ([]device.Device, error) {
-	return writeTx(s, ctx, func(s *DB) ([]device.Device, error) {
-		return s.setDevicesDeleted(ctx, ids, false)
-	})
-}
-
-func (s *DB) setDevicesDeleted(ctx context.Context, ids []device.DeviceID, deleted bool) ([]device.Device, error) {
-	if len(ids) == 0 {
-		return []device.Device{}, nil
-	}
-	raw := make([]string, len(ids))
-	for i, id := range ids {
-		raw[i] = string(id)
-	}
-	js, err := marshalStringArray(raw)
-	if err != nil {
-		return nil, fmt.Errorf("set devices deleted: %w", err)
-	}
-	var changedIDs []device.DeviceID
-	if deleted {
-		changedIDs, err = s.q.MarkDevicesDeleted(ctx, js)
-	} else {
-		changedIDs, err = s.q.RestoreDevices(ctx, js)
-	}
-	if err != nil {
-		return nil, fmt.Errorf("set devices deleted: %w", err)
-	}
-	changed := make([]device.Device, 0, len(changedIDs))
-	for _, id := range changedIDs {
-		d, getErr := s.GetDevice(ctx, id)
-		if getErr != nil {
-			return nil, getErr
-		}
-		changed = append(changed, d)
-	}
-	return changed, nil
 }
 
 // MarkDevicesSeen clears the new-device flag for the given ids and returns how
@@ -457,15 +398,6 @@ func (s *DB) UpdateDeviceDisplayBrightness(ctx context.Context, params UpdateDev
 // PurgeDevice deletes a device and its polymorphic floorplan placement atomically.
 func (s *DB) PurgeDevice(ctx context.Context, id device.DeviceID) error {
 	return s.execTx(ctx, func(q *sqlite.Queries) error {
-		if err := q.DeleteFloorplanPlacementsByMember(ctx, sqlite.DeleteFloorplanPlacementsByMemberParams{
-			MemberType: device.TargetDevice,
-			MemberID:   string(id),
-		}); err != nil {
-			return fmt.Errorf("delete floorplan placement for device: %w", err)
-		}
-		if err := q.DeleteFloorplanDoorBindingsByDevice(ctx, string(id)); err != nil {
-			return fmt.Errorf("delete floorplan door binding for device: %w", err)
-		}
 		if err := q.PurgeDevice(ctx, id); err != nil {
 			return fmt.Errorf("purge device: %w", err)
 		}

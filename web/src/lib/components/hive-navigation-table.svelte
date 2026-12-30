@@ -1,6 +1,7 @@
 <script lang="ts" generics="Row">
   import type { Snippet } from "svelte";
   import { onDestroy } from "svelte";
+  import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { slide } from "svelte/transition";
   import { get } from "svelte/store";
@@ -50,6 +51,7 @@
     class: className,
   }: Props = $props();
 
+  const loadingIndicator = delayedLoading(() => loadingMore);
   const LOAD_THRESHOLD = 10;
   const MENU_CELL_WIDTH = "2.5rem";
   const CHEVRON_CELL_WIDTH = "1.5rem";
@@ -227,7 +229,7 @@
                 tabindex="0"
                 onclick={() => toggleExpand(id)}
                 onkeydown={(e) => onRowKeydown(e, id)}
-                class="grid items-center px-2 text-sm hover:bg-muted/60 focus:outline-none focus:bg-muted/70"
+                class="grid items-center px-2 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:bg-muted/70"
                 style="grid-template-columns: {gridTemplate}; height: {collapsedHeight}px;"
               >
                 <div class="flex items-center">
@@ -271,11 +273,11 @@
         {/if}
       {/each}
     </div>
-    {#if loadingMore}
+    {#if loadingIndicator.visible}
       <div class="py-3 text-center text-xs text-muted-foreground">
         {m.history_loading_more({}, locale.messageOptions())}
       </div>
-    {:else if !hasMore && rows.length > 0}
+    {:else if !loadingMore && !hasMore && rows.length > 0}
       <div class="py-3 text-center text-xs text-muted-foreground">
         {m.history_end({}, locale.messageOptions())}
       </div>

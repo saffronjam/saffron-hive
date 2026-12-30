@@ -47,7 +47,6 @@
   import ListView from "$lib/components/list-view.svelte";
   import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
   import { Plus, Workflow, Zap, GitMerge, Play } from "@lucide/svelte";
-  import { fly } from "svelte/transition";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { profile, type ListView as ListViewMode } from "$lib/stores/profile.svelte";
   import { m } from "$lib/i18n/messages";
@@ -364,7 +363,7 @@
 
 <div>
   {#if automationsStore.hydrated}
-    <div in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter">
       {#if automations.length === 0}
         <div class="rounded-lg shadow-card bg-card p-12 text-center">
           <div
@@ -456,6 +455,7 @@
                     {#snippet leadingActions()}
                       <Switch
                         checked={automation.enabled}
+                        disabled={!automation.enabled && automation.nodes.length === 0}
                         onCheckedChange={(checked) => handleToggle(automation, checked)}
                       />
                     {/snippet}

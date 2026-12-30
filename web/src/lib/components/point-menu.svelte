@@ -10,7 +10,6 @@
     open: boolean;
     /** Where on screen the menu opens, in client pixels. */
     at: { x: number; y: number } | null;
-    /** Fired when the menu closes, so the caller can drop what it was about. */
     /**
      * Fired when the menu closes, so the caller can drop what it was about.
      * A caller whose menu text is derived from that state leaves it in place
@@ -23,12 +22,6 @@
   let { open = $bindable(), at, onclose, children }: Props = $props();
 </script>
 
-<!--
-	A menu for a point on the plan rather than for a control. The trigger is an
-	invisible, unfocusable anchor moved to the click, which is what lets the
-	shadcn menu open in place.
-
--->
 <DropdownMenu
   bind:open
   onOpenChange={(next) => {

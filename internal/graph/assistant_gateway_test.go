@@ -99,15 +99,15 @@ func TestAssistantBulkPolicyAndFingerprint(t *testing.T) {
 	for _, id := range []string{"a", "b"} {
 		env.store.putDevice(device.Device{ID: device.DeviceID(id), FriendlyName: "Light " + id, Type: device.Light})
 	}
-	single := assistant.Operation{Field: "deleteDevice", Arguments: json.RawMessage(`{"id":"a"}`)}
+	single := assistant.Operation{Field: "removeDevices", Arguments: json.RawMessage(`{"ids":["a"],"confirmation":"Light a","snapshot":"v"}`)}
 	a, err := g.Assess(ctx, single)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a.NeedsConfirmation || !a.Destructive || a.Targets[0].Name != "Light a" {
+	if !a.NeedsConfirmation || !a.Destructive || a.Targets[0].Name != "Light a" {
 		t.Fatalf("single: %+v", a)
 	}
-	batch := assistant.Operation{Field: "batchDeleteDevices", Arguments: json.RawMessage(`{"ids":["a","b"]}`)}
+	batch := assistant.Operation{Field: "removeDevices", Arguments: json.RawMessage(`{"ids":["a","b"],"confirmation":"delete 2 devices","snapshot":"v"}`)}
 	b, err := g.Assess(ctx, batch)
 	if err != nil {
 		t.Fatal(err)
@@ -157,7 +157,7 @@ func TestAssistantIntegrationImpactIsAssessed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !a.NeedsConfirmation || !strings.Contains(a.Description, "purges") {
+	if !a.NeedsConfirmation || !strings.Contains(a.Description, "disabled") {
 		t.Fatalf("impact %+v", a)
 	}
 }

@@ -5,12 +5,13 @@
   import ExternalChangeBanner from "$lib/components/external-change-banner.svelte";
   import { page } from "$app/stores";
   import { onDestroy, untrack } from "svelte";
-  import { fly, slide } from "svelte/transition";
+  import { slide } from "svelte/transition";
   import { prefersReducedMotion } from "svelte/motion";
   import type { Device, DeviceState } from "$lib/stores/devices";
   import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card/index.js";
   import IconCell from "$lib/components/table-cells/icon-cell.svelte";
   import { deviceDisplayName, deviceIcon, entityDisplayName, groupDisplayName } from "$lib/utils";
+  import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { deviceStore, devicesHydrated } from "$lib/stores/devices";
   import { roomsStore } from "$lib/stores/rooms.svelte";
   import { groupsStore } from "$lib/stores/groups.svelte";
@@ -40,7 +41,8 @@
   import HiveDrawer from "$lib/components/hive-drawer.svelte";
   import type { DrawerGroup } from "$lib/components/hive-drawer";
   import { membershipRowsForDevice } from "$lib/memberships";
-  import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
+  import RemoveDevices from "$lib/components/remove-devices.svelte";
+  import { goto } from "$app/navigation";
   import DeviceInfoCard from "$lib/components/device-info-card.svelte";
   import ZigbeeDetailsCard from "$lib/components/zigbee-details-card.svelte";
   import {
@@ -57,7 +59,6 @@
     ExternalLink,
     Group as GroupIcon,
     Trash2,
-    Undo2,
   } from "@lucide/svelte";
 
   import { pageHeader } from "$lib/stores/page-header.svelte";
@@ -85,17 +86,17 @@
     );
   const initialDeviceId = $page.params.id ?? "";
   const initialDeviceDetail = loadDeviceDetailSnapshot(initialDeviceId);
-  let deviceImage = $state<{ version: string } | null | undefined>(initialDeviceDetail?.image);
+  let deviceImage = $state.raw<{ version: string } | null | undefined>(initialDeviceDetail?.image);
   const deviceId = $derived($page.params.id ?? "");
 
   // Generic device state remains live in the shared store. Zigbee-specific
   // detail is loaded only on this route.
   const device = $derived($deviceStore[deviceId] ?? null);
-  let zigbeeMetadata = $state<Zigbee2MqttDeviceMetadata | null | undefined>(
+  let zigbeeMetadata = $state.raw<Zigbee2MqttDeviceMetadata | null | undefined>(
     initialDeviceDetail?.metadata,
   );
   let zigbeeFrontendUrl = $state<string | null>(initialDeviceDetail?.frontendUrl ?? null);
-  let zigbeeDocumentation = $state<Zigbee2MqttDeviceDocumentation | null>(
+  let zigbeeDocumentation = $state.raw<Zigbee2MqttDeviceDocumentation | null>(
     initialDeviceDetail?.documentation ?? null,
   );
   let metadataDeviceId = $state("");
@@ -127,9 +128,7 @@
   let savedMetadataDisabled = $state(false);
   const fallbackName = $derived(device ? device.friendlyName || device.id : "");
   let savingMetadata = $state(false);
-  let deleteConfirmOpen = $state(false);
-  let deleteLoading = $state(false);
-  let restoreLoading = $state(false);
+  let removeConfirmOpen = $state(false);
   function rolesEqual(a: DeviceRoles, b: DeviceRoles): boolean {
     return a.controlledLoad === b.controlledLoad && a.contact === b.contact;
   }
@@ -168,27 +167,14 @@
             saving: savingMetadata,
             hideLabelOnMobile: true,
           },
-          ...(device.deleted
-            ? [
-                {
-                  label: m.devices_restore({}, locale.messageOptions()),
-                  icon: Undo2,
-                  variant: "outline" as const,
-                  onclick: restoreDevice,
-                  disabled: restoreLoading,
-                  hideLabelOnMobile: true,
-                },
-              ]
-            : [
-                {
-                  label: m.common_delete({}, locale.messageOptions()),
-                  icon: Trash2,
-                  variant: "destructive" as const,
-                  onclick: () => (deleteConfirmOpen = true),
-                  disabled: deleteLoading,
-                  hideLabelOnMobile: true,
-                },
-              ]),
+          {
+            editAction: true,
+            label: m.common_remove({}, locale.messageOptions()),
+            icon: Trash2,
+            variant: "destructive" as const,
+            onclick: () => (removeConfirmOpen = true),
+            hideLabelOnMobile: true,
+          },
         ]
       : [];
   });
@@ -233,26 +219,6 @@
         disabled
         friendlyName
         seen
-      }
-    }
-  `);
-
-  const DELETE_DEVICE = graphql(`
-    mutation DeviceDetailDeleteDevice($id: ID!) {
-      deleteDevice(id: $id) {
-        id
-        disabled
-        deleted
-      }
-    }
-  `);
-
-  const RESTORE_DEVICE = graphql(`
-    mutation DeviceDetailRestoreDevice($id: ID!) {
-      restoreDevice(id: $id) {
-        id
-        disabled
-        deleted
       }
     }
   `);
@@ -386,8 +352,11 @@
   $effect(() => {
     const id = deviceId;
     if (!id || metadataDeviceId === id) return;
+    const snapshot =
+      !metadataDeviceId && id === initialDeviceId
+        ? initialDeviceDetail
+        : loadDeviceDetailSnapshot(id);
     metadataDeviceId = id;
-    const snapshot = loadDeviceDetailSnapshot(id);
     deviceImage = snapshot?.image;
     zigbeeMetadata = snapshot?.metadata;
     zigbeeFrontendUrl = snapshot?.frontendUrl ?? null;
@@ -587,37 +556,6 @@
     }
   }
 
-  async function deleteDevice() {
-    if (!device || deleteLoading) return;
-    deleteLoading = true;
-    error = null;
-    const result = await clientRef.mutation(DELETE_DEVICE, { id: device.id }).toPromise();
-    deleteLoading = false;
-    if (result.error) {
-      console.error(result.error);
-      error = m.devices_delete_failed({}, locale.messageOptions());
-      return;
-    }
-    deviceStore.updateDeleted(device.id, true);
-    metadataDisabled = true;
-    savedMetadataDisabled = true;
-    deleteConfirmOpen = false;
-  }
-
-  async function restoreDevice() {
-    if (!device || restoreLoading) return;
-    restoreLoading = true;
-    error = null;
-    const result = await clientRef.mutation(RESTORE_DEVICE, { id: device.id }).toPromise();
-    restoreLoading = false;
-    if (result.error) {
-      console.error(result.error);
-      error = m.devices_restore_failed({}, locale.messageOptions());
-      return;
-    }
-    deviceStore.updateDeleted(device.id, false);
-  }
-
   interface CommandInput {
     on?: boolean;
     brightness?: number;
@@ -632,6 +570,7 @@
 
   function handleDeviceCommand(input: CommandInput) {
     if (!clientRef || !device) return;
+    controlIntents.clear([device], "zones");
     void clientRef.mutation(SET_DEVICE_STATE, { deviceId: device.id, state: input }).toPromise();
   }
 
@@ -750,10 +689,18 @@
     refreshGuard.accept(snapshot);
   });
 
+  let historyCard = $state<HTMLDivElement | null>(null);
+  let showHistory = $state(false);
   $effect(() => {
-    if (!device?.deleted) return;
-    metadataDisabled = true;
-    savedMetadataDisabled = true;
+    if (!historyCard || showHistory) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) showHistory = true;
+      },
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(historyCard);
+    return () => observer.disconnect();
   });
 
   let historyFrom = $state<Date>(new Date(Date.now() - 24 * 60 * 60 * 1000));
@@ -764,20 +711,17 @@
   watchErrorToast(() => error);
 </script>
 
-<div>
-  {#if error}
-    {#if refreshGuard.conflict}<ExternalChangeBanner
-        onreload={() => refreshGuard.refresh(true)}
-      />{/if}
-  {/if}
-
+<div class="mx-auto max-w-6xl">
   {#if !$devicesHydrated}
     <div class="space-y-4">
       <div class="h-48 animate-pulse rounded-xl shadow-card bg-card"></div>
       <div class="h-64 animate-pulse rounded-xl shadow-card bg-card"></div>
     </div>
   {:else if device}
-    <div class="space-y-6" in:fly={{ y: -4, duration: 150 }}>
+    <div class="page-enter space-y-6 [--page-start-opacity:0.65]">
+      {#if refreshGuard.conflict}
+        <ExternalChangeBanner onreload={() => refreshGuard.refresh(true)} />
+      {/if}
       <div class="grid grid-cols-1 gap-6 {hasEditableRoles ? 'lg:grid-cols-2' : ''}">
         <div class="rounded-lg shadow-card bg-card p-4">
           <label class="mb-2 block text-sm font-medium text-foreground" for="device-name">
@@ -809,7 +753,7 @@
             <Switch
               id="device-enabled"
               checked={!metadataDisabled}
-              disabled={device.deleted}
+              disabled={device.detached}
               onCheckedChange={(v) => (metadataDisabled = !v)}
             />
           </div>
@@ -891,8 +835,8 @@
         {/if}
       {/snippet}
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr]">
-        <div class="space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="min-w-0 space-y-6">
           <DeviceInfoCard
             {device}
             image={deviceImage}
@@ -926,11 +870,11 @@
           </Card>
         </div>
 
-        <div class="flex flex-col gap-4 {isVacuum ? 'order-first lg:order-last' : ''}">
+        <div class="flex min-w-0 flex-col gap-4 {isVacuum ? 'order-first lg:order-last' : ''}">
           {#if hasPowerControl}<DevicePowerCard
               checked={device.state?.on === true}
               onchange={(on) => handleDeviceCommand({ on })}
-              disabled={device.disabled || device.deleted || !device.available}
+              disabled={device.disabled || device.detached || !device.available}
             />{/if}
           {#if isVacuum}
             <CleaningDeviceDetails
@@ -947,12 +891,14 @@
                   {m.device_controls_disabled({}, locale.messageOptions())}
                 </p>
                 <p class="mt-1 text-sm text-muted-foreground">
-                  {m.device_controls_enable_help({}, locale.messageOptions())}
+                  {device.detached
+                    ? m.device_detached({}, locale.messageOptions())
+                    : m.device_controls_enable_help({}, locale.messageOptions())}
                 </p>
               </CardContent>
             </Card>
           {:else if light}
-            <LightControls lightState={light} oncommand={handleDeviceCommand} />
+            <LightControls {device} lightState={light} oncommand={handleDeviceCommand} />
           {:else if climate}
             <ClimateControls
               deviceState={climate}
@@ -989,24 +935,30 @@
           />
 
           {#if !isButton && !isVacuum}
-            <Card>
-              <CardHeader>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{m.device_history({}, locale.messageOptions())}</CardTitle>
-                  <div class="flex items-center gap-2">
+            <Card bind:ref={historyCard} class={showHistory ? "" : "min-h-80"}>
+              {#if showHistory}
+                <CardHeader class="grid-cols-1">
+                  <div
+                    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 @min-[30rem]/card-header:grid-cols-[auto_minmax(0,1fr)]"
+                  >
+                    <CardTitle class="@min-[30rem]/card-header:col-span-full"
+                      >{m.device_history({}, locale.messageOptions())}</CardTitle
+                    >
                     <BucketResolutionSelect bind:value={historyBucketSeconds} />
-                    <DateRangePicker bind:from={historyFrom} bind:to={historyTo} compact />
+                    <div class="col-span-full min-w-0 @min-[30rem]/card-header:col-span-1">
+                      <DateRangePicker bind:from={historyFrom} bind:to={historyTo} compact />
+                    </div>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <StateHistoryChart
-                  sources={[{ kind: "device", id: device.id }]}
-                  from={historyFrom}
-                  to={historyTo}
-                  bucketSeconds={historyBucketSeconds > 0 ? historyBucketSeconds : undefined}
-                />
-              </CardContent>
+                </CardHeader>
+                <CardContent>
+                  <StateHistoryChart
+                    sources={[{ kind: "device", id: device.id }]}
+                    from={historyFrom}
+                    to={historyTo}
+                    bucketSeconds={historyBucketSeconds > 0 ? historyBucketSeconds : undefined}
+                  />
+                </CardContent>
+              {/if}
             </Card>
           {/if}
         </div>
@@ -1038,16 +990,9 @@
     onselect={handlePickerSelect}
   />
 
-  <ConfirmDialog
-    bind:open={deleteConfirmOpen}
-    title={m.devices_delete_one_title({}, locale.messageOptions())}
-    description={m.devices_delete_one_description(
-      { name: device ? deviceDisplayName(device) : "" },
-      locale.messageOptions(),
-    )}
-    confirmLabel={m.common_delete({}, locale.messageOptions())}
-    loading={deleteLoading}
-    onconfirm={deleteDevice}
-    oncancel={() => (deleteConfirmOpen = false)}
-  />
+  {#if device && removeConfirmOpen}<RemoveDevices
+      ids={[device.id]}
+      oncancel={() => (removeConfirmOpen = false)}
+      onremoved={() => void goto("/devices")}
+    />{/if}
 </div>

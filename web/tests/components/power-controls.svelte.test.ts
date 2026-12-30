@@ -29,7 +29,7 @@ function light(id: string, brightness: number): Device {
     type: "light",
     available: true,
     disabled: false,
-    deleted: false,
+    detached: false,
     seen: true,
     roles: { controlledLoad: null, contact: null },
     attributes: [],
@@ -104,7 +104,6 @@ function render(surface: Surface) {
         onAddTo: vi.fn(),
         ontoggleenabled: vi.fn(),
         ondelete: vi.fn(),
-        onrestore: vi.fn(),
       },
     });
   } else {

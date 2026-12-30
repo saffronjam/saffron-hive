@@ -153,7 +153,10 @@
   $effect(() => mountTimer.tick());
 </script>
 
-<div bind:clientWidth={contentWidth} class="w-full {workstation ? 'h-full min-h-0 flex-1' : ''}">
+<div
+  bind:clientWidth={contentWidth}
+  class="page-enter w-full {workstation ? 'h-full min-h-0 flex-1' : ''}"
+>
   {#if visible}
     {#if workstation}
       <div

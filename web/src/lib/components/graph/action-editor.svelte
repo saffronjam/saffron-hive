@@ -30,7 +30,8 @@
     type TargetKind,
   } from "$lib/target-resolve";
   import TargetSelectorField from "$lib/components/target-selector-field.svelte";
-  import NodeTypeSelect from "./node-type-select.svelte";
+  import { getGraphEditorContext } from "./node-data";
+  import HiveOptionSelect from "../hive-option-select.svelte";
   import DeviceOptionRow from "./device-option-row.svelte";
   import { actionOptions } from "./automation-node-options";
   import { activeCycleIndex as activeCycleIndexFor } from "./automation-summary";
@@ -332,13 +333,13 @@
     for (const d of allDevices) {
       if (
         isCleaning &&
-        (d.disabled || d.deleted || !d.capabilities.some((c) => c.name === "cleaning"))
+        (d.disabled || d.detached || !d.capabilities.some((c) => c.name === "cleaning"))
       )
         continue;
       if (isChangeValue && !supportsChangeValue("device", d.id)) continue;
       if (
         isConfigureDevice &&
-        (d.disabled || d.deleted || writableConfigurationCapabilities(d.capabilities).length === 0)
+        (d.disabled || d.detached || writableConfigurationCapabilities(d.capabilities).length === 0)
       )
         continue;
       items.push({
@@ -455,7 +456,10 @@
     alarmKinds.find((k) => k.value === parsedPayload.kind)?.label ??
       m.automation_node_kind({}, messageOptions),
   );
-  const validationError = $derived(validateActionConfig(data.config));
+  const editor = getGraphEditorContext();
+  const validationError = $derived(
+    editor.deferValidation(id) ? null : validateActionConfig(data.config),
+  );
   const INVALID_CLS = "border-destructive ring-2 ring-destructive/40";
 
   const cycleSceneIds = $derived.by<string[]>(() => {
@@ -485,7 +489,9 @@
       >{m.automation_node_missing_scenes({}, messageOptions)}</Badge
     >
   {/if}
-  <NodeTypeSelect
+  <HiveOptionSelect
+    onemptyblur={() => editor.showValidation(id)}
+    size="sm"
     value={data.config.actionType}
     placeholder={m.automation_node_select_action({}, messageOptions)}
     options={actionTypes}

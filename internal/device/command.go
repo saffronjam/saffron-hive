@@ -15,6 +15,7 @@ package device
 type Command struct {
 	DeviceID          DeviceID      `json:"deviceId"`
 	On                *bool         `json:"on,omitempty"`
+	Zones             *ZoneFrame    `json:"zones,omitempty"`
 	Brightness        *int          `json:"brightness,omitempty"`
 	ColorTemp         *int          `json:"colorTemp,omitempty"`
 	Color             *Color        `json:"color,omitempty"`

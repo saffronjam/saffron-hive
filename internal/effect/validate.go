@@ -8,7 +8,15 @@ import (
 
 // Validate checks the configuration used by both saved effects and the runner.
 func Validate(e Effect) error {
+	if e.Kind != KindPattern && e.Pattern != nil {
+		return fmt.Errorf("pattern requires pattern effect kind")
+	}
 	switch e.Kind {
+	case KindPattern:
+		if len(e.Tracks) > 0 || e.NativeName != "" {
+			return fmt.Errorf("patterns cannot contain tracks or a native effect")
+		}
+		return e.Pattern.Validate()
 	case KindNative:
 		if strings.TrimSpace(e.NativeName) == "" {
 			return fmt.Errorf("native effect requires a non-empty nativeName")

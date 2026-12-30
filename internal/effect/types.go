@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"io"
 	"strings"
 	"time"
@@ -20,6 +21,7 @@ type Kind string
 const (
 	// KindTimeline is a runner-driven multi-track timeline of typed clips.
 	KindTimeline Kind = "timeline"
+	KindPattern  Kind = "pattern"
 	// KindNative is a single named effect program executed on the device.
 	KindNative Kind = "native"
 )
@@ -55,6 +57,7 @@ const (
 // Effect is a named multi-track timeline (or a single named native program)
 // that can be applied to one or more targets.
 type Effect struct {
+	Pattern    *lightfield.Pattern
 	ID         string
 	Name       string
 	Icon       string

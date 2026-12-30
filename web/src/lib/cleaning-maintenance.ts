@@ -18,17 +18,25 @@ export function cleaningConsumableLabel(name: string): string {
   }
 }
 
-export function cleaningMaintenanceAction(name: string): string {
+export function cleaningMaintenanceAction(name: string, soon = false): string {
   const options = locale.messageOptions();
   switch (name) {
     case "main_brush":
-      return m.cleaning_replace_main_brush({}, options);
+      return soon
+        ? m.cleaning_replace_main_brush_soon({}, options)
+        : m.cleaning_replace_main_brush({}, options);
     case "side_brush":
-      return m.cleaning_replace_side_brush({}, options);
+      return soon
+        ? m.cleaning_replace_side_brush_soon({}, options)
+        : m.cleaning_replace_side_brush({}, options);
     case "filter":
-      return m.cleaning_replace_filter({}, options);
+      return soon
+        ? m.cleaning_replace_filter_soon({}, options)
+        : m.cleaning_replace_filter({}, options);
     case "sensors":
-      return m.cleaning_clean_sensors({}, options);
+      return soon
+        ? m.cleaning_clean_sensors_soon({}, options)
+        : m.cleaning_clean_sensors({}, options);
     default:
       return identifierLabel(name);
   }

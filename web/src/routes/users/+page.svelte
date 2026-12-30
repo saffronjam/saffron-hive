@@ -5,7 +5,6 @@
   });
   import { getContextClient } from "@urql/svelte";
   import { page } from "$app/state";
-  import FieldError from "$lib/components/field-error.svelte";
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
@@ -49,6 +48,7 @@
   import { me } from "$lib/stores/me.svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
+  import NewPasswordFields from "$lib/components/new-password-fields.svelte";
   import { validateNewPassword } from "$lib/password";
   import { Check, EllipsisVertical, KeyRound, Link2, Plus, Trash2 } from "@lucide/svelte";
   import { onMount } from "svelte";
@@ -249,9 +249,7 @@
   let createConfirm = $state("");
   let createSaving = $state(false);
   let createPwError = $state<string | null>(null);
-  let createConfirmError = $state<string | null>(null);
   let resetPwError = $state<string | null>(null);
-  let resetConfirmError = $state<string | null>(null);
 
   let resetTarget = $state<UserRow | null>(null);
   let resetPw = $state("");
@@ -367,9 +365,7 @@
   async function submitCreate(e: SubmitEvent) {
     e.preventDefault();
     createPwError = validateNewPassword(createPassword);
-    createConfirmError =
-      createPassword !== createConfirm ? m.auth_passwords_mismatch({}, messageOptions) : null;
-    if (createPwError || createConfirmError) return;
+    if (createPwError || createPassword !== createConfirm) return;
     createSaving = true;
     try {
       const result = await client
@@ -416,9 +412,7 @@
     e.preventDefault();
     if (!resetTarget) return;
     resetPwError = validateNewPassword(resetPw);
-    resetConfirmError =
-      resetPw !== resetConfirm ? m.auth_passwords_mismatch({}, messageOptions) : null;
-    if (resetPwError || resetConfirmError) return;
+    if (resetPwError || resetPw !== resetConfirm) return;
     resetSaving = true;
     try {
       const result = await client
@@ -463,10 +457,6 @@
 
   function isSelf(user: UserRow): boolean {
     return user.id === (me.user?.id ?? auth.user?.id ?? "");
-  }
-
-  function deleteDisabledReason(user: UserRow): string {
-    return isSelf(user) ? m.users_cannot_delete_self({}, messageOptions) : "";
   }
 
   function durationMinutes(
@@ -605,6 +595,7 @@
   }
 </script>
 
+<span id="delete-self-description" hidden>{m.users_cannot_delete_self({}, messageOptions)}</span>
 <div class="space-y-4">
   <div class="flex items-stretch gap-2">
     <div class="min-w-0 flex-1">
@@ -651,11 +642,9 @@
                       @{account.username}
                     </p>
                   {:else}
-                    <p
-                      class="truncate text-xs text-muted-foreground"
-                      title={formatFull(new Date(account.expiresAt))}
-                    >
+                    <p class="truncate text-xs text-muted-foreground">
                       {m.guests_expires({ time: expiryLabel(account.expiresAt) }, messageOptions)}
+                      <span class="sr-only">{formatFull(new Date(account.expiresAt))}</span>
                     </p>
                   {/if}
                 </div>
@@ -686,7 +675,7 @@
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         disabled={isSelf(account)}
-                        title={deleteDisabledReason(account)}
+                        aria-describedby={isSelf(account) ? "delete-self-description" : undefined}
                         onclick={() => !isSelf(account) && startDelete(account)}
                       >
                         <Trash2 class="size-4" />
@@ -734,7 +723,9 @@
                         id={account.id}
                         {selection}
                         orderedIds={filteredIds}
-                        tooltip={account.kind === "user" ? deleteDisabledReason(account) : ""}
+                        ariaDescription={account.kind === "user" && isSelf(account)
+                          ? m.users_cannot_delete_self({}, messageOptions)
+                          : undefined}
                         ariaLabel={m.shared_select_item({ name: account.name }, messageOptions)}
                       />
                     </TableCell>
@@ -750,13 +741,11 @@
                     <TableCell class="font-mono text-xs text-muted-foreground">
                       {account.kind === "user" ? `@${account.username}` : "—"}
                     </TableCell>
-                    <TableCell
-                      class="text-muted-foreground"
-                      title={account.kind === "guest"
-                        ? formatFull(new Date(account.expiresAt))
-                        : undefined}
-                    >
-                      {account.kind === "guest" ? expiryLabel(account.expiresAt) : "—"}
+                    <TableCell class="text-muted-foreground">
+                      {#if account.kind === "guest"}
+                        {expiryLabel(account.expiresAt)}
+                        <span class="sr-only">{formatFull(new Date(account.expiresAt))}</span>
+                      {:else}—{/if}
                     </TableCell>
                     <TableCell class="text-right">
                       {#if account.kind === "guest"}
@@ -790,7 +779,9 @@
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               disabled={isSelf(account)}
-                              title={deleteDisabledReason(account)}
+                              aria-describedby={isSelf(account)
+                                ? "delete-self-description"
+                                : undefined}
                               onclick={() => !isSelf(account) && startDelete(account)}
                             >
                               <Trash2 class="size-4" />
@@ -999,36 +990,15 @@
         >
         <Input id="cu-name" bind:value={createName} required minlength={1} />
       </div>
-      <div class="space-y-2">
-        <label for="cu-pw" class="text-sm font-medium">{m.auth_password({}, messageOptions)}</label>
-        <Input
-          id="cu-pw"
-          type="password"
-          bind:value={createPassword}
-          required
-          minlength={6}
-          aria-invalid={!!createPwError}
-          aria-describedby={createPwError ? "cu-pw-error" : undefined}
-          oninput={() => (createPwError = null)}
-        />
-        <FieldError id="cu-pw-error" message={createPwError} />
-      </div>
-      <div class="space-y-2">
-        <label for="cu-confirm" class="text-sm font-medium"
-          >{m.auth_confirm_password({}, messageOptions)}</label
-        >
-        <Input
-          id="cu-confirm"
-          type="password"
-          bind:value={createConfirm}
-          required
-          minlength={6}
-          aria-invalid={!!createConfirmError}
-          aria-describedby={createConfirmError ? "cu-confirm-error" : undefined}
-          oninput={() => (createConfirmError = null)}
-        />
-        <FieldError id="cu-confirm-error" message={createConfirmError} />
-      </div>
+      <NewPasswordFields
+        id="cu-pw"
+        confirmId="cu-confirm"
+        label={m.auth_password({}, messageOptions)}
+        confirmLabel={m.auth_confirm_password({}, messageOptions)}
+        bind:password={createPassword}
+        bind:confirmation={createConfirm}
+        bind:error={createPwError}
+      />
       <DialogFooter>
         <Button type="button" variant="outline" onclick={() => (createOpen = false)}>
           {m.common_cancel({}, messageOptions)}
@@ -1059,38 +1029,15 @@
       </DialogDescription>
     </DialogHeader>
     <form onsubmit={submitReset} class="space-y-4">
-      <div class="space-y-2">
-        <label for="rp-new" class="text-sm font-medium"
-          >{m.users_new_password({}, messageOptions)}</label
-        >
-        <Input
-          id="rp-new"
-          type="password"
-          bind:value={resetPw}
-          required
-          minlength={6}
-          aria-invalid={!!resetPwError}
-          aria-describedby={resetPwError ? "rp-new-error" : undefined}
-          oninput={() => (resetPwError = null)}
-        />
-        <FieldError id="rp-new-error" message={resetPwError} />
-      </div>
-      <div class="space-y-2">
-        <label for="rp-confirm" class="text-sm font-medium"
-          >{m.auth_confirm_password({}, messageOptions)}</label
-        >
-        <Input
-          id="rp-confirm"
-          type="password"
-          bind:value={resetConfirm}
-          required
-          minlength={6}
-          aria-invalid={!!resetConfirmError}
-          aria-describedby={resetConfirmError ? "rp-confirm-error" : undefined}
-          oninput={() => (resetConfirmError = null)}
-        />
-        <FieldError id="rp-confirm-error" message={resetConfirmError} />
-      </div>
+      <NewPasswordFields
+        id="rp-new"
+        confirmId="rp-confirm"
+        label={m.users_new_password({}, messageOptions)}
+        confirmLabel={m.auth_confirm_password({}, messageOptions)}
+        bind:password={resetPw}
+        bind:confirmation={resetConfirm}
+        bind:error={resetPwError}
+      />
       <DialogFooter>
         <Button type="button" variant="outline" onclick={() => (resetTarget = null)}>
           {m.common_cancel({}, messageOptions)}

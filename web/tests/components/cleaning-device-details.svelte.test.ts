@@ -15,7 +15,7 @@ const device = {
   source: "dreame",
   available: true,
   disabled: false,
-  deleted: false,
+  detached: false,
   state: { battery: 100, cleaningStatus: "docked" },
 } as Device;
 const robot: CleaningRobot = {

@@ -9,6 +9,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/effect"
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
+	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
@@ -17,7 +18,7 @@ import (
 // nativeEffectOptions list so the editor only offers playable programs.
 var nativeEffectTerminators = []string{
 	"stop_effect",
-	"finish_effect",
+	"finish_effect", "OFF",
 	"stop_hue_effect",
 }
 
@@ -82,8 +83,8 @@ func nativeEffectRunStatusToModel(status device.NativeEffectRunStatus) model.Nat
 	}
 }
 
-func validateEffectInput(kind model.EffectKind, nativeName *string, loop bool, durationMs int, tracks []*model.EffectTrackInput) error {
-	e := effect.Effect{Kind: effectKindFromModel(kind), Loop: loop, DurationMs: durationMs}
+func validateEffectInput(kind model.EffectKind, nativeName *string, loop bool, durationMs int, tracks []*model.EffectTrackInput, pattern *lightfield.Pattern) error {
+	e := effect.Effect{Pattern: pattern, Kind: effectKindFromModel(kind), Loop: loop, DurationMs: durationMs}
 	if nativeName != nil {
 		e.NativeName = *nativeName
 	}
@@ -189,7 +190,7 @@ func mapEffect(row store.Effect) *model.Effect {
 	if caps == nil {
 		caps = []string{}
 	}
-	out := &model.Effect{
+	out := &model.Effect{Pattern: mapPattern(row.Pattern),
 		ID:                   row.ID,
 		Revision:             int(row.Revision),
 		Name:                 row.Name,
@@ -221,6 +222,8 @@ func mapActiveEffect(row effect.ActiveEffectRecord, eff store.Effect) *model.Act
 
 func effectKindFromModel(k model.EffectKind) effect.Kind {
 	switch k {
+	case model.EffectKindPattern:
+		return effect.KindPattern
 	case model.EffectKindNative:
 		return effect.KindNative
 	case model.EffectKindTimeline:
@@ -231,6 +234,8 @@ func effectKindFromModel(k model.EffectKind) effect.Kind {
 
 func modelKindFromStore(k effect.Kind) model.EffectKind {
 	switch k {
+	case effect.KindPattern:
+		return model.EffectKindPattern
 	case effect.KindNative:
 		return model.EffectKindNative
 	case effect.KindTimeline:

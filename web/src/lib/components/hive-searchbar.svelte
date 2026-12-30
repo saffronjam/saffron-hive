@@ -20,6 +20,7 @@
     chips?: ChipConfig[];
     placeholder?: string;
     class?: string;
+    surface?: "page" | "card";
     /** When > 0, free-text typing is debounced by this many ms before controller.set runs. Chip commits always run it immediately. */
     debounceMs?: number;
     /** When true, blurring the live input flushes any pending debounced emit. */
@@ -31,6 +32,7 @@
     chips = [],
     placeholder,
     class: className,
+    surface = "page",
     debounceMs = 0,
     commitOnBlur = false,
   }: Props = $props();
@@ -146,7 +148,10 @@
 <div class={cn("relative", className)}>
   <div
     role="presentation"
-    class="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-input bg-background px-2 py-1 text-sm focus-within:border-ring"
+    class={[
+      "flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-input px-2 py-1 text-sm focus-within:border-ring",
+      surface === "card" ? "bg-muted/50 dark:bg-input/30" : "bg-background",
+    ]}
     onclick={focusBar}
   >
     <HiveSearchField

@@ -80,7 +80,7 @@ export function cleaningLinks(robot: MappedRobot) {
 
 export function cleaningCandidates<T extends MappedRobot & { id: string; supported: boolean }>(
   robots: T[],
-  devices: Readonly<Record<string, Pick<Device, "available" | "disabled" | "deleted">>>,
+  devices: Readonly<Record<string, Pick<Device, "available" | "disabled" | "detached">>>,
 ): T[] {
   return robots.filter((robot) => {
     const device = devices[robot.id];
@@ -89,7 +89,7 @@ export function cleaningCandidates<T extends MappedRobot & { id: string; support
       !!robot.activeMapId &&
       device?.available &&
       !device.disabled &&
-      !device.deleted &&
+      !device.detached &&
       cleaningLinks(robot).length > 0
     );
   });

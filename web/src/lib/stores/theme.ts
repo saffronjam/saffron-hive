@@ -13,40 +13,48 @@ function getInitialTheme(): Theme {
   return "light";
 }
 
-const TRANSITION_CLASS = "theme-transitioning";
-const TRANSITION_MS = 280;
-let transitionTimer: ReturnType<typeof setTimeout> | null = null;
-
 /** Status bar tint in the installed app, matching `--background` per theme. */
 const THEME_COLORS: Record<Theme, string> = { dark: "#09090b", light: "#ffffff" };
 
-function applyTheme(theme: Theme, animate = false): void {
+function applyTheme(theme: Theme): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  const current = root.classList.contains("dark") ? "dark" : "light";
-  if (animate && current !== theme) {
-    root.classList.add(TRANSITION_CLASS);
-    if (transitionTimer !== null) clearTimeout(transitionTimer);
-    transitionTimer = setTimeout(() => {
-      root.classList.remove(TRANSITION_CLASS);
-      transitionTimer = null;
-    }, TRANSITION_MS);
+  const dark = theme === "dark";
+  if (root.classList.contains("dark") !== dark) {
+    root.classList.add("theme-switching");
+    root.classList.toggle("dark", dark);
+    // Resolve the palette together before restoring per-control hover transitions.
+    void root.offsetWidth;
+    root.classList.remove("theme-switching");
   }
-  root.classList.toggle("dark", theme === "dark");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
+}
+
+export function transitionTheme(update: () => void) {
+  if (
+    !document.startViewTransition ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    update();
+    return;
+  }
+  const root = document.documentElement;
+  root.classList.add("theme-reveal");
+  const transition = document.startViewTransition(update);
+  void transition.finished.finally(() => root.classList.remove("theme-reveal"));
 }
 
 export function createThemeStore() {
   const initial = getInitialTheme();
   const { subscribe, set, update } = writable<Theme>(initial);
 
-  applyTheme(initial, false);
+  applyTheme(initial);
 
-  function persist(theme: Theme, animate: boolean) {
+  function persist(theme: Theme) {
     if (typeof localStorage !== "undefined") {
       localStorage.setItem(STORAGE_KEY, theme);
     }
-    applyTheme(theme, animate);
+    applyTheme(theme);
     set(theme);
   }
 
@@ -55,14 +63,14 @@ export function createThemeStore() {
 
     /** Set the theme to a specific value and persist locally. */
     setTheme(theme: Theme) {
-      persist(theme, true);
+      persist(theme);
     },
 
     /** Toggle between light and dark themes. */
     toggle() {
       update((current) => {
         const next: Theme = current === "dark" ? "light" : "dark";
-        persist(next, true);
+        persist(next);
         return next;
       });
     },
@@ -74,7 +82,7 @@ export function createThemeStore() {
      * reloads and is used as the pre-auth fallback on the next visit.
      */
     syncFromProfile(theme: Theme) {
-      persist(theme, true);
+      persist(theme);
     },
   };
 }

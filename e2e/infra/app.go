@@ -70,7 +70,7 @@ func StartApp(ctx context.Context, brokerURL string) (*App, error) {
 	dbPath := tmpFile.Name()
 	_ = tmpFile.Close()
 
-	db, err := sql.Open("sqlite", dbPath+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_txlock=immediate")
+	db, err := sql.Open("sqlite", dbPath+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_txlock=immediate")
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
@@ -134,6 +134,7 @@ func StartApp(ctx context.Context, brokerURL string) (*App, error) {
 	go nativeEffectSupport.Run(appCtx, nativeEffectEvents)
 	outputOwners := outputowner.New()
 	outputController := output.New(bus, sqlStore, memStore, nativeEffectSupport, outputOwners)
+	adapter.Admit = sqlStore.Discover
 	adapter.SetOutputObserver(outputController)
 	go outputController.Run(appCtx)
 	if err := adapter.Start(); err != nil {
@@ -217,7 +218,7 @@ func StartApp(ctx context.Context, brokerURL string) (*App, error) {
 	}
 
 	rel := &reloader{engine: engine, ctx: appCtx}
-	resolver := &graph.Resolver{
+	resolver := &graph.Resolver{InventoryStore: sqlStore, Integrations: &integrationHarness{store: sqlStore, mem: memStore},
 		StateReader:         memStore,
 		Store:               sqlStore,
 		EventBus:            bus,

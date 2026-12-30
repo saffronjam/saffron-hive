@@ -2,6 +2,7 @@ package infra
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/saffronjam/saffron-hive/internal/adapter/zigbee"
@@ -41,3 +42,33 @@ func (c *zigbeeController) Zigbee2MQTTScanStartedAt(ctx context.Context) *time.T
 	at := time.Now()
 	return &at
 }
+
+type integrationHarness struct {
+	store *store.DB
+	mem   *device.MemoryStore
+}
+
+func (h *integrationHarness) AddDevices(ctx context.Context, p string, ids []string) (int, error) {
+	ds, err := h.store.AddDevices(ctx, p, ids)
+	if err == nil {
+		for _, d := range ds {
+			h.mem.Register(d)
+		}
+	}
+	return len(ds), err
+}
+func (h *integrationHarness) RemoveDevices(ctx context.Context, ids []string, confirmation, snapshot string) (int, error) {
+	ds, err := h.store.RemoveDevices(ctx, ids, confirmation, snapshot)
+	if err == nil {
+		for _, d := range ds {
+			h.mem.Forget(d.ID)
+		}
+	}
+	return len(ds), err
+}
+func (*integrationHarness) DeleteIntegration(context.Context, string, bool, string, string) (int, error) {
+	return 0, errors.ErrUnsupported
+}
+func (*integrationHarness) ReconnectLIFX(context.Context) error { return errors.ErrUnsupported }
+func (*integrationHarness) LifxConnected() bool                 { return false }
+func (*integrationHarness) RefreshLifx(context.Context) error   { return errors.ErrUnsupported }

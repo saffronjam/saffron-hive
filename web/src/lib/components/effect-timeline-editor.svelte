@@ -1048,7 +1048,6 @@
           size="icon-sm"
           disabled={disabled || !history.canUndo}
           aria-label={m.map_undo({}, locale.messageOptions())}
-          title={m.map_undo({}, locale.messageOptions())}
           onclick={undo}
         >
           <Undo2 class="size-3.5" />
@@ -1058,7 +1057,6 @@
           size="icon-sm"
           disabled={disabled || !history.canRedo}
           aria-label={m.map_redo({}, locale.messageOptions())}
-          title={m.map_redo({}, locale.messageOptions())}
           onclick={redo}
         >
           <Redo2 class="size-3.5" />
@@ -1070,7 +1068,6 @@
           size="icon-sm"
           disabled={disabled || !activeClip}
           aria-label={m.effect_timeline_copy_clip({}, locale.messageOptions())}
-          title={m.effect_timeline_copy_clip({}, locale.messageOptions())}
           onclick={() => {
             if (activeClip) copyClip(activeClip.clip);
           }}
@@ -1082,7 +1079,6 @@
           size="icon-sm"
           disabled={disabled || !clipboardClip || tracks.length === 0}
           aria-label={m.effect_timeline_paste_clip({}, locale.messageOptions())}
-          title={m.effect_timeline_paste_clip({}, locale.messageOptions())}
           onclick={pasteClipOnFirstTrack}
         >
           <ClipboardPaste class="size-3.5" />
@@ -1283,7 +1279,6 @@
                 }}
                 ondblclick={(e: MouseEvent) => e.stopPropagation()}
                 aria-label={m.effect_timeline_edit_clip({}, locale.messageOptions())}
-                title={clipSummaryLabel(clip)}
               >
                 <Icon class="size-3 shrink-0" />
                 {#if widthPx >= CLIP_LABEL_THRESHOLD_PX}
@@ -1435,7 +1430,6 @@
           {disabled}
           onclick={() => copyClip(clip)}
           aria-label={m.effect_timeline_copy_clip({}, locale.messageOptions())}
-          title={m.effect_timeline_copy_clip({}, locale.messageOptions())}
         >
           <Copy class="size-3.5" />
         </Button>

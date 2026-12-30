@@ -1,6 +1,8 @@
 <script lang="ts" generics="Row">
   import { flip } from "svelte/animate";
-  import { onDestroy } from "svelte";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { slide } from "svelte/transition";
+  import { onDestroy, type Snippet } from "svelte";
   import { get } from "svelte/store";
   import { createWindowVirtualizer } from "@tanstack/svelte-virtual";
   import { Table, TableBody, TableHeader, TableRow } from "$lib/components/ui/table/index.js";
@@ -15,10 +17,23 @@
     rows: Row[];
     rowId: (row: Row) => string;
     rowAttrs?: (row: Row) => Record<string, string | null | undefined>;
+    rowDetails?: {
+      visible: (row: Row) => boolean;
+      column?: (row: Row) => string | undefined;
+      content: Snippet<[Row]>;
+    };
     class?: string;
   }
 
-  let { tableState, columns, rows, rowId, rowAttrs, class: className }: Props = $props();
+  let {
+    tableState,
+    columns,
+    rows,
+    rowId,
+    rowAttrs,
+    rowDetails,
+    class: className,
+  }: Props = $props();
 
   const columnByKey = $derived(new Map(columns.map((c) => [c.key, c])));
 
@@ -34,9 +49,7 @@
   let bodyEl = $state<HTMLElement | null>(null);
   const virtualized = $derived(rows.length > VIRTUALIZE_ABOVE);
 
-  // Rows are uniform, so one real measurement beats a guess. Taken from the
-  // first rendered row once it exists; until then the fallback is close
-  // enough that the scrollbar is not visibly wrong.
+  // Use one row to estimate the height of unmounted rows.
   let rowHeight = $state(FALLBACK_ROW_HEIGHT);
   $effect(() => {
     if (!virtualized || !bodyEl) return;
@@ -77,6 +90,24 @@
     estimateSize: () => FALLBACK_ROW_HEIGHT,
     overscan: OVERSCAN,
   });
+
+  // The virtualizer treats a record and its optional details as one item.
+  function measureDetails(index: number) {
+    return (details: HTMLElement) => {
+      const row = details.previousElementSibling;
+      if (!virtualized || !(row instanceof HTMLElement)) return;
+      const observer = new ResizeObserver(() => {
+        if (row.offsetHeight)
+          get(virtualizer).resizeItem(index, row.offsetHeight + details.offsetHeight);
+      });
+      observer.observe(row);
+      observer.observe(details);
+      return () => {
+        observer.disconnect();
+        if (row.offsetHeight) get(virtualizer).resizeItem(index, row.offsetHeight);
+      };
+    };
+  }
 
   $effect(() => {
     get(virtualizer).setOptions({
@@ -377,24 +408,31 @@
         {#each virtualItems as item (item.key)}
           {@const row = rows[item.index]}
           {#if row}
-            {@render bodyRow(row)}
+            {@render bodyRow(row, item.index)}
           {/if}
         {/each}
         {#if padBottom > 0}
           <tr aria-hidden="true" style="height: {padBottom}px;"></tr>
         {/if}
       {:else}
-        {#each rows as row (rowId(row))}
-          {@render bodyRow(row)}
+        {#each rows as row, index (rowId(row))}
+          {@render bodyRow(row, index)}
         {/each}
       {/if}
     </TableBody>
   </Table>
 </div>
 
-{#snippet bodyRow(row: Row)}
+{#snippet bodyRow(row: Row, index: number)}
   {@const extra = rowAttrs?.(row) ?? {}}
-  <TableRow data-virtual-row="" {...extra}>
+  <TableRow
+    data-virtual-row=""
+    {...extra}
+    class={cn(
+      rowDetails && ["even:bg-transparent", index % 2 && "bg-muted/40 even:bg-muted/40"],
+      extra.class,
+    )}
+  >
     {#each visibleColumns as col (col.key)}
       <td
         animate:flipDuringColumnDrag={FLIP_OPTS}
@@ -412,4 +450,17 @@
     {/each}
     <td></td>
   </TableRow>
+  {#if rowDetails?.visible(row)}
+    {@const key = rowDetails.column?.(row)}
+    {@const column = visibleColumns.findIndex((col) => col.key === key)}
+    <tr class={index % 2 ? "bg-muted/40" : undefined} {@attach measureDetails(index)}>
+      {#if column > 0}<td colspan={column}></td>{/if}
+      <td colspan={column < 0 ? visibleColumns.length + 1 : 1} class={column < 0 ? "" : "max-w-0"}>
+        <div transition:slide={{ duration: prefersReducedMotion.current ? 0 : 240 }}>
+          {@render rowDetails.content(row)}
+        </div>
+      </td>
+      {#if column >= 0}<td colspan={visibleColumns.length - column}></td>{/if}
+    </tr>
+  {/if}
 {/snippet}

@@ -67,7 +67,11 @@ func (s *MemoryStore) handleEvent(evt eventbus.Event) {
 			s.UpdateUserFields(d)
 		}
 	case eventbus.EventDeviceRemoved:
-		s.Remove(id)
+		if evt.Payload == PermanentRemoval {
+			s.Forget(id)
+		} else {
+			s.Remove(id)
+		}
 	case eventbus.EventDeviceAvailabilityChanged:
 		if avail, ok := evt.Payload.(bool); ok {
 			s.SetAvailability(id, avail)

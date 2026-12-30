@@ -11,6 +11,7 @@
     selectedFallback?: T | null;
     getValue: (t: T) => string;
     getLabel: (t: T) => string;
+    labelledBy?: string;
     placeholder?: string;
     disabled?: boolean;
     filter?: (t: T, query: string, chips: SearchChip[]) => boolean;
@@ -22,6 +23,7 @@
     separatedItems?: boolean;
     item?: Snippet<[T]>;
     renderSelected?: Snippet<[T]>;
+    onblur?: () => void;
     onchange?: (value: string) => void;
   }
 
@@ -31,6 +33,7 @@
     selectedFallback = null,
     getValue,
     getLabel,
+    labelledBy,
     placeholder = "Select...",
     disabled = false,
     filter,
@@ -42,6 +45,7 @@
     separatedItems = false,
     item,
     renderSelected,
+    onblur,
     onchange,
   }: Props<T> = $props();
 
@@ -134,6 +138,8 @@
 
 <div class={cn("relative", disabled && "opacity-50")}>
   <HiveSearchField
+    {labelledBy}
+    {onblur}
     bind:open
     bind:tokens
     bind:inputRef

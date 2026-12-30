@@ -46,6 +46,11 @@
 
   $effect(() => {
     clearTimeout(debounceTimer);
+    if (!open) {
+      query = "";
+      debouncedQuery = "";
+      return;
+    }
     const q = query;
     debounceTimer = setTimeout(() => {
       debouncedQuery = q;
@@ -91,15 +96,11 @@
   function handleSelect(ref: string) {
     onselect(ref);
     open = false;
-    query = "";
-    debouncedQuery = "";
   }
 
   function handleClear() {
     onselect(null);
     open = false;
-    query = "";
-    debouncedQuery = "";
   }
 </script>
 
@@ -107,7 +108,7 @@
   <PopoverTrigger>
     {@render children()}
   </PopoverTrigger>
-  <PopoverContent class="w-96 p-3" align="start">
+  <PopoverContent class="w-96 max-w-[calc(100vw-1rem)] p-3" align="start">
     <div class="space-y-2">
       <div class="relative">
         <Search class="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -140,7 +141,7 @@
             {#each results as ref (ref)}
               <button
                 type="button"
-                class="flex h-12 w-12 items-center justify-center rounded-md hover:bg-muted transition-colors {ref ===
+                class="flex aspect-square w-full max-w-12 items-center justify-center rounded-md hover:bg-muted transition-colors {ref ===
                 value
                   ? 'bg-muted ring-1 ring-foreground/20'
                   : ''}"

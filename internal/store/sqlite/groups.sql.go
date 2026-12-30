@@ -135,7 +135,7 @@ func (q *Queries) DeleteProviderGroupMembers(ctx context.Context, groupID string
 }
 
 const getGroup = `-- name: GetGroup :one
-SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.removed,
+SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.multicast_blocked, g.removed,
        g.created_at, g.updated_at,
        u.id   AS creator_id,
        u.username AS creator_username,
@@ -146,19 +146,20 @@ WHERE g.id = ?
 `
 
 type GetGroupRow struct {
-	Revision        int64
-	ID              string
-	Name            *string
-	FriendlyName    string
-	Icon            *string
-	Provider        string
-	ProviderGroupID *string
-	Removed         bool
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	CreatorID       *string
-	CreatorUsername *string
-	CreatorName     *string
+	Revision         int64
+	ID               string
+	Name             *string
+	FriendlyName     string
+	Icon             *string
+	Provider         string
+	ProviderGroupID  *string
+	MulticastBlocked bool
+	Removed          bool
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	CreatorID        *string
+	CreatorUsername  *string
+	CreatorName      *string
 }
 
 func (q *Queries) GetGroup(ctx context.Context, id string) (GetGroupRow, error) {
@@ -172,6 +173,7 @@ func (q *Queries) GetGroup(ctx context.Context, id string) (GetGroupRow, error) 
 		&i.Icon,
 		&i.Provider,
 		&i.ProviderGroupID,
+		&i.MulticastBlocked,
 		&i.Removed,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -284,7 +286,7 @@ func (q *Queries) ListGroupMembers(ctx context.Context, groupID string) ([]Group
 }
 
 const listGroups = `-- name: ListGroups :many
-SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.removed,
+SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.multicast_blocked, g.removed,
        g.created_at, g.updated_at,
        u.id   AS creator_id,
        u.username AS creator_username,
@@ -295,19 +297,20 @@ WHERE g.removed = false
 `
 
 type ListGroupsRow struct {
-	Revision        int64
-	ID              string
-	Name            *string
-	FriendlyName    string
-	Icon            *string
-	Provider        string
-	ProviderGroupID *string
-	Removed         bool
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	CreatorID       *string
-	CreatorUsername *string
-	CreatorName     *string
+	Revision         int64
+	ID               string
+	Name             *string
+	FriendlyName     string
+	Icon             *string
+	Provider         string
+	ProviderGroupID  *string
+	MulticastBlocked bool
+	Removed          bool
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	CreatorID        *string
+	CreatorUsername  *string
+	CreatorName      *string
 }
 
 func (q *Queries) ListGroups(ctx context.Context) ([]ListGroupsRow, error) {
@@ -327,6 +330,7 @@ func (q *Queries) ListGroups(ctx context.Context) ([]ListGroupsRow, error) {
 			&i.Icon,
 			&i.Provider,
 			&i.ProviderGroupID,
+			&i.MulticastBlocked,
 			&i.Removed,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -348,7 +352,7 @@ func (q *Queries) ListGroups(ctx context.Context) ([]ListGroupsRow, error) {
 }
 
 const listGroupsContainingMember = `-- name: ListGroupsContainingMember :many
-SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.removed,
+SELECT g.revision, g.id, g.name, g.friendly_name, g.icon, g.provider, g.provider_group_id, g.multicast_blocked, g.removed,
        g.created_at, g.updated_at,
        u.id   AS creator_id,
        u.username AS creator_username,
@@ -365,19 +369,20 @@ type ListGroupsContainingMemberParams struct {
 }
 
 type ListGroupsContainingMemberRow struct {
-	Revision        int64
-	ID              string
-	Name            *string
-	FriendlyName    string
-	Icon            *string
-	Provider        string
-	ProviderGroupID *string
-	Removed         bool
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	CreatorID       *string
-	CreatorUsername *string
-	CreatorName     *string
+	Revision         int64
+	ID               string
+	Name             *string
+	FriendlyName     string
+	Icon             *string
+	Provider         string
+	ProviderGroupID  *string
+	MulticastBlocked bool
+	Removed          bool
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	CreatorID        *string
+	CreatorUsername  *string
+	CreatorName      *string
 }
 
 func (q *Queries) ListGroupsContainingMember(ctx context.Context, arg ListGroupsContainingMemberParams) ([]ListGroupsContainingMemberRow, error) {
@@ -397,6 +402,7 @@ func (q *Queries) ListGroupsContainingMember(ctx context.Context, arg ListGroups
 			&i.Icon,
 			&i.Provider,
 			&i.ProviderGroupID,
+			&i.MulticastBlocked,
 			&i.Removed,
 			&i.CreatedAt,
 			&i.UpdatedAt,

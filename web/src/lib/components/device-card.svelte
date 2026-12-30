@@ -11,6 +11,7 @@
     tintIconGradient,
   } from "$lib/device-tint";
   import { Card, CardContent, CardHeader } from "$lib/components/ui/card/index.js";
+  import ZoneTint from "./zone-tint.svelte";
   import IconCell from "$lib/components/table-cells/icon-cell.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
   import { deviceIcon, deviceDisplayName } from "$lib/utils";
@@ -36,7 +37,6 @@
     Plus,
     TextCursorInput,
     Trash2,
-    Undo2,
   } from "@lucide/svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -56,9 +56,6 @@
     onAddTo: (device: Device) => void;
     ontoggleenabled: (device: Device) => void;
     ondelete: (device: Device) => void;
-    onrestore: (device: Device) => void;
-    /** Set from the list's mount-time snapshot, so the chip does not vanish mid-visit. */
-    isNew?: boolean;
   }
 
   let {
@@ -70,8 +67,6 @@
     onAddTo,
     ontoggleenabled,
     ondelete,
-    onrestore,
-    isNew = false,
   }: Props = $props();
 
   let nameEditor: InlineEditName | undefined = $state();
@@ -97,7 +92,7 @@
 
   // Disabled and offline both mean the card is not actionable right now, so
   // they share one muted treatment. The Ban icon and the offline dot say which.
-  const muted = $derived(device.disabled || device.deleted || !device.available);
+  const muted = $derived(device.disabled || !device.available);
 
   const isSensor = $derived(device.type === "sensor");
   const hasBrightness = $derived(device.state?.brightness != null);
@@ -131,7 +126,8 @@
         }
       : displayDevice,
   );
-  const tintColor = $derived(device.disabled || device.deleted ? null : deviceTintBase(tintDevice));
+  const zones = $derived(device.disabled ? null : tintDevice.state?.zones);
+  const tintColor = $derived(device.disabled ? null : deviceTintBase(tintDevice));
   const tintStrength = $derived.by(() => {
     if (!tintDevice.state?.on) return 0;
     return hasBrightness ? brightnessToTintStrength(tintDevice.state?.brightness ?? 0) : 1;
@@ -149,11 +145,14 @@
 
 <Card
   size="sm"
-  class="h-full min-h-28 transition-all {isNew ? 'ring-new' : 'hover:shadow-card-hover'} {tintColor
-    ? 'tint-1'
-    : ''} {muted ? 'opacity-60' : ''}"
+  class="h-full min-h-28 transition-all hover:shadow-card-hover {zones?.length
+    ? 'relative isolate'
+    : tintColor
+      ? 'tint-1'
+      : ''} {muted ? 'opacity-60' : ''}"
   style={cardStyle}
 >
+  {#if zones?.length}<ZoneTint {zones} strength={tintStrength} />{/if}
   <CardHeader>
     <div class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2">
@@ -174,16 +173,9 @@
           entityId={device.id}
           onsave={(newName) => onrename(device.id, newName)}
         />
-        {#if device.deleted}
-          <Trash2
-            class="size-3.5 shrink-0 text-muted-foreground"
-            title={m.field_deleted({}, locale.messageOptions())}
-            aria-label={m.field_deleted({}, locale.messageOptions())}
-          />
-        {:else if device.disabled}
+        {#if device.disabled}
           <Ban
             class="size-3.5 shrink-0 text-muted-foreground"
-            title={m.field_disabled({}, locale.messageOptions())}
             aria-label={m.field_disabled({}, locale.messageOptions())}
           />
         {:else if !device.available}
@@ -191,14 +183,14 @@
         {/if}
       </div>
       <div class="flex shrink-0 items-center gap-1">
-        {#if !device.disabled && !device.deleted}
+        {#if !device.disabled}
           <DeviceQuickControls {device} />
         {/if}
         <DeviceActionMenu
           deviceId={device.id}
           name={deviceDisplayName(device)}
           actions={actionValues}
-          disabled={device.disabled || device.deleted}
+          disabled={device.disabled}
         />
         {#if !actionsMenuArmed}
           {@render actionsButton({ onclick: openActionsMenu })}
@@ -221,12 +213,7 @@
                 {m.common_rename({}, locale.messageOptions())}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              {#if device.deleted}
-                <DropdownMenuItem onclick={() => onrestore(device)}>
-                  <Undo2 class="size-4" />
-                  {m.devices_restore({}, locale.messageOptions())}
-                </DropdownMenuItem>
-              {:else}
+              {#if !device.detached}
                 <DropdownMenuItem onclick={() => onAddTo(device)}>
                   <Plus class="size-4" />
                   {m.common_add_to({}, locale.messageOptions())}
@@ -240,12 +227,11 @@
                     {m.common_disable({}, locale.messageOptions())}
                   {/if}
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onclick={() => ondelete(device)}>
-                  <Trash2 class="size-4" />
-                  {m.common_delete({}, locale.messageOptions())}
-                </DropdownMenuItem>
-              {/if}
+              {/if}<DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onclick={() => ondelete(device)}>
+                <Trash2 class="size-4" />
+                {m.common_remove({}, locale.messageOptions())}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         {/if}
@@ -294,7 +280,7 @@
         onbrightness={(value) => {
           void commitGroupBrightness(client, [device], value);
         }}
-        disabled={!device.available || device.disabled || device.deleted}
+        disabled={!device.available || device.disabled}
         ariaLabel={m.devices_brightness_named(
           { name: deviceDisplayName(device) },
           locale.messageOptions(),

@@ -7,8 +7,8 @@
 --   - CAST(narg AS TEXT) IS NULL OR col = CAST(narg AS TEXT): optional filter
 --     on a nullable column. The CAST is there to pin the Go type to *string;
 --     without it sqlc emits interface{}.
---   - COALESCE(narg, col): optional filter on a NOT NULL column (timestamp,
---     id). Self-neutral when narg is NULL, since col >= col is always true.
+--   - Both paging directions use the row id for the range and the order.
+--     Providers can deliver timestamps out of sequence.
 --   - IIF(lim > 0, lim, -1): single-query optional LIMIT; SQLite treats -1 as
 --     unbounded.
 
@@ -35,9 +35,9 @@ WHERE
   AND (CAST(sqlc.narg('device_id') AS TEXT) IS NULL OR device_id = CAST(sqlc.narg('device_id') AS TEXT))
   AND (CAST(sqlc.narg('room_id')   AS TEXT) IS NULL OR room_id   = CAST(sqlc.narg('room_id')   AS TEXT))
   AND timestamp >= COALESCE(sqlc.narg('since'),  timestamp)
-  AND id        <  COALESCE(sqlc.narg('before'), id + 1)
-AND id > COALESCE(sqlc.narg('after'),0)
-ORDER BY timestamp DESC, id DESC
+  AND id < COALESCE(sqlc.narg('before'), 9223372036854775807)
+  AND id > COALESCE(sqlc.narg('after'), 0)
+ORDER BY id DESC
 LIMIT IIF(CAST(sqlc.arg('lim') AS INTEGER) > 0, CAST(sqlc.arg('lim') AS INTEGER), -1);
 
 -- name: ReplayActivityEvents :many
@@ -54,8 +54,8 @@ WHERE
   AND (CAST(sqlc.narg('device_id') AS TEXT) IS NULL OR device_id = CAST(sqlc.narg('device_id') AS TEXT))
   AND (CAST(sqlc.narg('room_id')   AS TEXT) IS NULL OR room_id   = CAST(sqlc.narg('room_id')   AS TEXT))
   AND timestamp >= COALESCE(sqlc.narg('since'),  timestamp)
-  AND id        <  COALESCE(sqlc.narg('before'), id + 1)
-AND id > COALESCE(sqlc.narg('after'),0)
+  AND id < COALESCE(sqlc.narg('before'), 9223372036854775807)
+  AND id > COALESCE(sqlc.narg('after'), 0)
 ORDER BY id ASC
 LIMIT IIF(CAST(sqlc.arg('lim') AS INTEGER) > 0, CAST(sqlc.arg('lim') AS INTEGER), -1);
 

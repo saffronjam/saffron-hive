@@ -43,7 +43,7 @@
   });
 
   const groups = $derived.by((): DrawerGroup<"effect">[] => {
-    const timeline = filtered.filter((e) => e.kind === EffectKind.Timeline);
+    const timeline = filtered.filter((e) => e.kind !== EffectKind.Native);
     const native = filtered.filter((e) => e.kind === EffectKind.Native);
     const out: DrawerGroup<"effect">[] = [];
     if (timeline.length > 0) {
@@ -66,7 +66,7 @@
           id: e.id,
           name: e.name,
           icon: Sparkles,
-          badge: "Zigbee",
+          badge: m.effects_zigbee_effect(),
         })),
       });
     }

@@ -14,7 +14,10 @@
   <table
     bind:this={ref}
     data-slot="table"
-    class={cn("w-full caption-bottom text-sm", className)}
+    class={cn(
+      "w-full caption-bottom text-sm [&_td_[data-slot=switch]]:align-middle [&_td_[data-slot=switch]]:after:-inset-x-1",
+      className,
+    )}
     {...restProps}
   >
     {@render children?.()}

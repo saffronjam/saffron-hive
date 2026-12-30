@@ -682,13 +682,14 @@ type CreateAutomationInput struct {
 }
 
 type CreateEffectInput struct {
-	Name       string                     `json:"name"`
-	Icon       graphql.Omittable[*string] `json:"icon,omitempty"`
-	Kind       EffectKind                 `json:"kind"`
-	NativeName graphql.Omittable[*string] `json:"nativeName,omitempty"`
-	Loop       bool                       `json:"loop"`
-	DurationMs int                        `json:"durationMs"`
-	Tracks     []*EffectTrackInput        `json:"tracks"`
+	Pattern    graphql.Omittable[*PatternInput] `json:"pattern,omitempty"`
+	Name       string                           `json:"name"`
+	Icon       graphql.Omittable[*string]       `json:"icon,omitempty"`
+	Kind       EffectKind                       `json:"kind"`
+	NativeName graphql.Omittable[*string]       `json:"nativeName,omitempty"`
+	Loop       bool                             `json:"loop"`
+	DurationMs int                              `json:"durationMs"`
+	Tracks     []*EffectTrackInput              `json:"tracks"`
 }
 
 type CreateGroupInput struct {
@@ -742,27 +743,29 @@ type DashboardLocalization struct {
 }
 
 type DesiredSceneState struct {
-	On                *bool    `json:"on,omitempty"`
-	Brightness        *int     `json:"brightness,omitempty"`
-	ColorTemp         *int     `json:"colorTemp,omitempty"`
-	Color             *Color   `json:"color,omitempty"`
-	Transition        *float64 `json:"transition,omitempty"`
-	TargetTemperature *float64 `json:"targetTemperature,omitempty"`
-	HvacMode          *string  `json:"hvacMode,omitempty"`
-	FanMode           *string  `json:"fanMode,omitempty"`
-	Swing             *string  `json:"swing,omitempty"`
+	Zones             []*LightZone `json:"zones,omitempty"`
+	On                *bool        `json:"on,omitempty"`
+	Brightness        *int         `json:"brightness,omitempty"`
+	ColorTemp         *int         `json:"colorTemp,omitempty"`
+	Color             *Color       `json:"color,omitempty"`
+	Transition        *float64     `json:"transition,omitempty"`
+	TargetTemperature *float64     `json:"targetTemperature,omitempty"`
+	HvacMode          *string      `json:"hvacMode,omitempty"`
+	FanMode           *string      `json:"fanMode,omitempty"`
+	Swing             *string      `json:"swing,omitempty"`
 }
 
 type DesiredSceneStateInput struct {
-	On                graphql.Omittable[*bool]       `json:"on,omitempty"`
-	Brightness        graphql.Omittable[*int]        `json:"brightness,omitempty"`
-	ColorTemp         graphql.Omittable[*int]        `json:"colorTemp,omitempty"`
-	Color             graphql.Omittable[*ColorInput] `json:"color,omitempty"`
-	Transition        graphql.Omittable[*float64]    `json:"transition,omitempty"`
-	TargetTemperature graphql.Omittable[*float64]    `json:"targetTemperature,omitempty"`
-	HvacMode          graphql.Omittable[*string]     `json:"hvacMode,omitempty"`
-	FanMode           graphql.Omittable[*string]     `json:"fanMode,omitempty"`
-	Swing             graphql.Omittable[*string]     `json:"swing,omitempty"`
+	Zones             graphql.Omittable[[]*LightZoneInput] `json:"zones,omitempty"`
+	On                graphql.Omittable[*bool]             `json:"on,omitempty"`
+	Brightness        graphql.Omittable[*int]              `json:"brightness,omitempty"`
+	ColorTemp         graphql.Omittable[*int]              `json:"colorTemp,omitempty"`
+	Color             graphql.Omittable[*ColorInput]       `json:"color,omitempty"`
+	Transition        graphql.Omittable[*float64]          `json:"transition,omitempty"`
+	TargetTemperature graphql.Omittable[*float64]          `json:"targetTemperature,omitempty"`
+	HvacMode          graphql.Omittable[*string]           `json:"hvacMode,omitempty"`
+	FanMode           graphql.Omittable[*string]           `json:"fanMode,omitempty"`
+	Swing             graphql.Omittable[*string]           `json:"swing,omitempty"`
 }
 
 type Device struct {
@@ -793,11 +796,7 @@ type Device struct {
 	// Its row, detail page, live subscriptions and state history are unaffected, and
 	// it still renders as a member of the rooms, groups and scenes it belongs to.
 	Disabled bool `json:"disabled"`
-	// When true the device is hidden from Hive surfaces except the opt-in deleted
-	// device list and its direct detail page. Its integration, history, metadata,
-	// memberships and other references remain intact. Deleted devices are disabled;
-	// restoring one leaves it disabled until the user enables it separately.
-	Deleted bool `json:"deleted"`
+	Detached bool `json:"detached"`
 	// False from the moment an integration discovers a device until the user opens
 	// the device list, which is what marks it as new in the UI. An adapter re-sync
 	// never resets it.
@@ -860,18 +859,19 @@ type DeviceRoles struct {
 // value. Clients typically branch on Device.type to decide which fields to
 // display, but any field may be present on any device.
 type DeviceState struct {
-	CleaningStatus *string  `json:"cleaningStatus,omitempty"`
-	On             *bool    `json:"on,omitempty"`
-	Brightness     *int     `json:"brightness,omitempty"`
-	ColorTemp      *int     `json:"colorTemp,omitempty"`
-	Color          *Color   `json:"color,omitempty"`
-	Transition     *float64 `json:"transition,omitempty"`
-	Temperature    *float64 `json:"temperature,omitempty"`
-	Humidity       *float64 `json:"humidity,omitempty"`
-	Pressure       *float64 `json:"pressure,omitempty"`
-	Illuminance    *float64 `json:"illuminance,omitempty"`
-	Occupancy      *bool    `json:"occupancy,omitempty"`
-	Presence       *bool    `json:"presence,omitempty"`
+	Zones          []*LightZone `json:"zones,omitempty"`
+	CleaningStatus *string      `json:"cleaningStatus,omitempty"`
+	On             *bool        `json:"on,omitempty"`
+	Brightness     *int         `json:"brightness,omitempty"`
+	ColorTemp      *int         `json:"colorTemp,omitempty"`
+	Color          *Color       `json:"color,omitempty"`
+	Transition     *float64     `json:"transition,omitempty"`
+	Temperature    *float64     `json:"temperature,omitempty"`
+	Humidity       *float64     `json:"humidity,omitempty"`
+	Pressure       *float64     `json:"pressure,omitempty"`
+	Illuminance    *float64     `json:"illuminance,omitempty"`
+	Occupancy      *bool        `json:"occupancy,omitempty"`
+	Presence       *bool        `json:"presence,omitempty"`
 	// True means closed; false means open.
 	Contact           *bool    `json:"contact,omitempty"`
 	Orientation       *string  `json:"orientation,omitempty"`
@@ -894,15 +894,16 @@ type DeviceStateEvent struct {
 }
 
 type DeviceStateInput struct {
-	On                graphql.Omittable[*bool]       `json:"on,omitempty"`
-	Brightness        graphql.Omittable[*int]        `json:"brightness,omitempty"`
-	ColorTemp         graphql.Omittable[*int]        `json:"colorTemp,omitempty"`
-	Color             graphql.Omittable[*ColorInput] `json:"color,omitempty"`
-	Transition        graphql.Omittable[*float64]    `json:"transition,omitempty"`
-	TargetTemperature graphql.Omittable[*float64]    `json:"targetTemperature,omitempty"`
-	HvacMode          graphql.Omittable[*string]     `json:"hvacMode,omitempty"`
-	FanMode           graphql.Omittable[*string]     `json:"fanMode,omitempty"`
-	Swing             graphql.Omittable[*string]     `json:"swing,omitempty"`
+	Zones             graphql.Omittable[[]*LightZoneInput] `json:"zones,omitempty"`
+	On                graphql.Omittable[*bool]             `json:"on,omitempty"`
+	Brightness        graphql.Omittable[*int]              `json:"brightness,omitempty"`
+	ColorTemp         graphql.Omittable[*int]              `json:"colorTemp,omitempty"`
+	Color             graphql.Omittable[*ColorInput]       `json:"color,omitempty"`
+	Transition        graphql.Omittable[*float64]          `json:"transition,omitempty"`
+	TargetTemperature graphql.Omittable[*float64]          `json:"targetTemperature,omitempty"`
+	HvacMode          graphql.Omittable[*string]           `json:"hvacMode,omitempty"`
+	FanMode           graphql.Omittable[*string]           `json:"fanMode,omitempty"`
+	Swing             graphql.Omittable[*string]           `json:"swing,omitempty"`
 }
 
 type DiscoveredMqttBroker struct {
@@ -986,6 +987,7 @@ type DynamicSceneSourceInput struct {
 }
 
 type Effect struct {
+	Pattern    *Pattern   `json:"pattern,omitempty"`
 	Revision   int        `json:"revision"`
 	ID         string     `json:"id"`
 	Name       string     `json:"name"`
@@ -1147,17 +1149,19 @@ type FloorplanOpeningInput struct {
 // and each ref appears at most once on the map. Which devices belong to a room or
 // a group stays in membership — a placement is coordinates only.
 type FloorplanPlacement struct {
-	MemberType string  `json:"memberType"`
-	MemberID   string  `json:"memberId"`
-	X          float64 `json:"x"`
-	Y          float64 `json:"y"`
+	Path       []*LightPoint `json:"path,omitempty"`
+	MemberType string        `json:"memberType"`
+	MemberID   string        `json:"memberId"`
+	X          float64       `json:"x"`
+	Y          float64       `json:"y"`
 }
 
 type FloorplanPlacementInput struct {
-	MemberType string  `json:"memberType"`
-	MemberID   string  `json:"memberId"`
-	X          float64 `json:"x"`
-	Y          float64 `json:"y"`
+	Path       graphql.Omittable[[]*LightPointInput] `json:"path,omitempty"`
+	MemberType string                                `json:"memberType"`
+	MemberID   string                                `json:"memberId"`
+	X          float64                               `json:"x"`
+	Y          float64                               `json:"y"`
 }
 
 // A derived face of the wall graph. name is the user's label (null when
@@ -1297,6 +1301,36 @@ type Integration struct {
 	DeviceCount int             `json:"deviceCount"`
 	Message     *string         `json:"message,omitempty"`
 	Kind        IntegrationKind `json:"kind"`
+}
+
+type LifxConfig struct {
+	Enabled   bool     `json:"enabled"`
+	Addresses []string `json:"addresses"`
+	Revision  int      `json:"revision"`
+}
+
+type LightPoint struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+type LightPointInput struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+type LightZone struct {
+	Hue        float64 `json:"hue"`
+	Saturation float64 `json:"saturation"`
+	Brightness float64 `json:"brightness"`
+	Kelvin     int     `json:"kelvin"`
+}
+
+type LightZoneInput struct {
+	Hue        float64 `json:"hue"`
+	Saturation float64 `json:"saturation"`
+	Brightness float64 `json:"brightness"`
+	Kelvin     int     `json:"kelvin"`
 }
 
 type LocalizedName struct {
@@ -1444,6 +1478,44 @@ type PasskeyResponseInput struct {
 	Credential json.RawMessage `json:"credential"`
 }
 
+type Pattern struct {
+	Stops       []*PatternStop `json:"stops"`
+	Motion      string         `json:"motion"`
+	Arrangement string         `json:"arrangement"`
+	Angle       float64        `json:"angle"`
+	Reverse     bool           `json:"reverse"`
+	Mirror      bool           `json:"mirror"`
+	Repeat      int            `json:"repeat"`
+	Speed       float64        `json:"speed"`
+	Width       float64        `json:"width"`
+	Brightness  float64        `json:"brightness"`
+}
+
+type PatternInput struct {
+	Stops       []*PatternStopInput `json:"stops"`
+	Motion      string              `json:"motion"`
+	Arrangement string              `json:"arrangement"`
+	Angle       float64             `json:"angle"`
+	Reverse     bool                `json:"reverse"`
+	Mirror      bool                `json:"mirror"`
+	Repeat      int                 `json:"repeat"`
+	Speed       float64             `json:"speed"`
+	Width       float64             `json:"width"`
+	Brightness  float64             `json:"brightness"`
+}
+
+type PatternStop struct {
+	Position   float64 `json:"position"`
+	Color      string  `json:"color"`
+	Brightness float64 `json:"brightness"`
+}
+
+type PatternStopInput struct {
+	Position   float64 `json:"position"`
+	Color      string  `json:"color"`
+	Brightness float64 `json:"brightness"`
+}
+
 type PhotoSampleInput struct {
 	Domain    VibeFieldDomain `json:"domain"`
 	Seed      string          `json:"seed"`
@@ -1476,6 +1548,21 @@ type PreviewVibeInput struct {
 	CycleSeconds graphql.Omittable[*float64] `json:"cycleSeconds,omitempty"`
 }
 
+type ProviderDevice struct {
+	ExternalID   string        `json:"externalId"`
+	FriendlyName string        `json:"friendlyName"`
+	Model        string        `json:"model"`
+	Type         string        `json:"type"`
+	Capabilities []*Capability `json:"capabilities"`
+	Device       *Device       `json:"device,omitempty"`
+}
+
+type ProviderInventory struct {
+	AutoAdd  bool              `json:"autoAdd"`
+	Revision int               `json:"revision"`
+	Devices  []*ProviderDevice `json:"devices"`
+}
+
 type Query struct {
 }
 
@@ -1485,6 +1572,12 @@ type RaiseAlarmInput struct {
 	Kind     AlarmKind                  `json:"kind"`
 	Message  string                     `json:"message"`
 	Source   graphql.Omittable[*string] `json:"source,omitempty"`
+}
+
+type RemovalImpact struct {
+	Snapshot     string   `json:"snapshot"`
+	Names        []string `json:"names"`
+	Dependencies []string `json:"dependencies"`
 }
 
 type Room struct {
@@ -1513,6 +1606,7 @@ type RoomMemberInput struct {
 }
 
 type Scene struct {
+	Incomplete bool `json:"incomplete"`
 	// Runtime outcome when a mutation requests live application.
 	Application      *ApplicationResult      `json:"application,omitempty"`
 	Revision         int                     `json:"revision"`
@@ -1574,11 +1668,13 @@ type SceneLightOverrideInput struct {
 }
 
 type SceneLighting struct {
+	PatternID     *string               `json:"patternId,omitempty"`
 	DynamicSource *DynamicSceneSource   `json:"dynamicSource,omitempty"`
 	Overrides     []*SceneLightOverride `json:"overrides"`
 }
 
 type SceneLightingInput struct {
+	PatternID     graphql.Omittable[*string]                  `json:"patternId,omitempty"`
 	DynamicSource graphql.Omittable[*DynamicSceneSourceInput] `json:"dynamicSource,omitempty"`
 	Overrides     []*SceneLightOverrideInput                  `json:"overrides"`
 }
@@ -1765,6 +1861,7 @@ type UpdateDeviceRolesInput struct {
 }
 
 type UpdateEffectInput struct {
+	Pattern          graphql.Omittable[*PatternInput]       `json:"pattern,omitempty"`
 	ExpectedRevision int                                    `json:"expectedRevision"`
 	ID               string                                 `json:"id"`
 	Name             graphql.Omittable[*string]             `json:"name,omitempty"`
@@ -2949,18 +3046,20 @@ func (e EffectClipKind) MarshalJSON() ([]byte, error) {
 type EffectKind string
 
 const (
+	EffectKindPattern  EffectKind = "PATTERN"
 	EffectKindTimeline EffectKind = "TIMELINE"
 	EffectKindNative   EffectKind = "NATIVE"
 )
 
 var AllEffectKind = []EffectKind{
+	EffectKindPattern,
 	EffectKindTimeline,
 	EffectKindNative,
 }
 
 func (e EffectKind) IsValid() bool {
 	switch e {
-	case EffectKindTimeline, EffectKindNative:
+	case EffectKindPattern, EffectKindTimeline, EffectKindNative:
 		return true
 	}
 	return false

@@ -493,6 +493,7 @@ const upsertActiveEffect = `-- name: UpsertActiveEffect :exec
 INSERT INTO active_effects (id, effect_id, target_type, target_id, started_at, volatile)
 VALUES (?, ?, ?, ?, ?, ?)
 ON CONFLICT(target_type, target_id) DO UPDATE SET
+    id = excluded.id,
     effect_id  = excluded.effect_id,
     started_at = excluded.started_at,
     volatile   = excluded.volatile

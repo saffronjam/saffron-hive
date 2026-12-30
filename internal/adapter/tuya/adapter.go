@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"sync"
 	"time"
 
@@ -53,6 +54,7 @@ type OutputObserver interface {
 // Adapter bridges Tuya devices to the event bus over the local (LAN) protocol.
 // The cloud is used only to enumerate devices and fetch their local keys.
 type Adapter struct {
+	Admit  device.AdmitFunc
 	client *CloudClient
 	bus    eventbus.EventBus
 	reader device.StateReader
@@ -62,10 +64,8 @@ type Adapter struct {
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
 
-	mu    sync.Mutex
-	conns map[device.DeviceID]*conn
-	// knownDevices holds the adapter-field fingerprint of each device the poll
-	// loop has already reported, keyed by device id.
+	mu           sync.Mutex
+	conns        map[device.DeviceID]*conn
 	knownDevices map[device.DeviceID]string
 	creds        map[device.DeviceID]store.TuyaDevice
 	observer     OutputObserver
@@ -122,7 +122,7 @@ func (a *Adapter) SetOutputObserver(observer OutputObserver) {
 
 // Sync enumerates devices from the cloud, registers them, refreshes their
 // local-control metadata (local key from the cloud, LAN ip/version from UDP
-// discovery), and returns the per-device credentials.
+// discovery), and returns the registered devices.
 func (a *Adapter) Sync(ctx context.Context) ([]device.Device, error) {
 	infos, err := a.client.ListDevices(ctx)
 	if err != nil {
@@ -167,11 +167,23 @@ func (a *Adapter) Sync(ctx context.Context) ([]device.Device, error) {
 
 		dev := mapDevice(info, functions)
 		dev.Capabilities = augmentCapabilities(dev.Capabilities, productID)
-		a.writer.Register(dev)
-		// Sync runs on a poll loop, so only the first sighting is an addition;
-		// afterwards nothing is published unless an adapter-owned field moved.
+		if a.Admit != nil {
+			admitted, e := a.Admit(ctx, dev, productID)
+			if e != nil {
+				return nil, e
+			}
+			if !admitted {
+				continue
+			}
+		}
 		print := device.AdapterFingerprint(dev)
 		a.mu.Lock()
+		// The LAN connection owns availability across cloud syncs.
+		if current, ok := a.reader.GetDevice(dev.ID); ok {
+			dev.Available = current.Available
+			dev.LastSeen = current.LastSeen
+		}
+		a.writer.Register(dev)
 		prevPrint, wasKnown := a.knownDevices[dev.ID]
 		a.knownDevices[dev.ID] = print
 		a.mu.Unlock()
@@ -227,8 +239,9 @@ func ipSource(discoveredIP, storedIP string) string {
 
 func (a *Adapter) startConn(ctx context.Context, id device.DeviceID, cr store.TuyaDevice) {
 	if cr.LANIP == "" || cr.LocalKey == "" {
-		logger.Warn("tuya device not locally reachable; skipping", "device_id", id,
-			"have_ip", cr.LANIP != "", "have_key", cr.LocalKey != "")
+		if cr.LocalKey == "" {
+			logger.Warn("tuya device has no local key", "device_id", id)
+		}
 		a.setAvailability(id, false)
 		return
 	}
@@ -246,7 +259,11 @@ func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.Tuya
 	for ctx.Err() == nil {
 		dev := local.NewDevice(string(id), cr.LANIP, cr.LocalKey, cr.ProtocolVersion)
 		if err := dev.Connect(connectTimeout); err != nil {
-			logger.Warn("tuya local connect failed", "device_id", id, "error", err)
+			if op, ok := errors.AsType[*net.OpError](err); ok && op.Op == "dial" {
+				logger.Debug("tuya device unreachable", "device_id", id, "error", err)
+			} else {
+				logger.Warn("tuya local connect failed", "device_id", id, "error", err)
+			}
 			a.setAvailability(id, false)
 			if !sleepCtx(ctx, backoff) {
 				return
@@ -382,8 +399,10 @@ func (a *Adapter) publishLocalState(id device.DeviceID, dps map[string]any, prod
 // setAvailability records availability and publishes a change only on a
 // transition, so steady state does not flood the activity log.
 func (a *Adapter) setAvailability(id device.DeviceID, online bool) {
+	a.mu.Lock()
 	dev, found := a.reader.GetDevice(id)
 	a.writer.SetAvailability(id, online)
+	a.mu.Unlock()
 	if found && dev.Available == online {
 		return
 	}

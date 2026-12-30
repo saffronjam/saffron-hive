@@ -3,6 +3,8 @@ import type { ListView } from "$lib/stores/profile.svelte";
 
 interface HeaderActionBase {
   label: string;
+  /** Group Cancel and Delete with the editor's Save button. */
+  editAction?: boolean;
   icon?: Component;
   iconClass?: string;
   variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
@@ -37,6 +39,12 @@ class PageHeader {
   breadcrumbs = $state<Breadcrumb[]>([]);
   actions = $state<HeaderAction[]>([]);
   viewToggle = $state<ViewToggle | null>(null);
+
+  separatesActions(index: number): boolean {
+    if (index === 0) return false;
+    const editing = (action: HeaderAction) => action.saving !== undefined || !!action.editAction;
+    return editing(this.actions[index - 1]) !== editing(this.actions[index]);
+  }
 
   get title(): string {
     const last = this.breadcrumbs.at(-1);

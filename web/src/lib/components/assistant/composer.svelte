@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { graphqlErrorMessage } from "$lib/graphql-error";
   import { toast } from "svelte-sonner";
   import FieldError from "$lib/components/field-error.svelte";
   import { Button } from "$lib/components/ui/button";
@@ -27,6 +28,7 @@
   let busy = $state(false);
   let error = $state("");
   let input: HTMLInputElement;
+  let message = $state<HTMLTextAreaElement | null>(null);
   let clientId = crypto.randomUUID();
   const isMobile = new IsMobile();
   let bodyWidth = $state(0);
@@ -41,16 +43,34 @@
     const next = [...files, ...Array.from(selected)];
     if (
       next.length > 4 ||
-      next.some(
-        (f) =>
-          f.size > 25 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(f.type),
-      )
+      next.some((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type))
     ) {
       error = m.assistant_image_limit({}, options);
       return;
     }
+    if (next.some((f) => f.size > 25 * 1024 * 1024)) {
+      error = m.assistant_image_size({}, options);
+      return;
+    }
     files = next;
     error = "";
+    message?.focus({ preventScroll: true });
+  }
+  function pasteImage(event: ClipboardEvent) {
+    if (
+      !message ||
+      message.disabled ||
+      event.defaultPrevented ||
+      !event.clipboardData?.files.length
+    )
+      return;
+    if (
+      event.target !== document.body &&
+      !(event.target instanceof Node && message.form?.contains(event.target))
+    )
+      return;
+    event.preventDefault();
+    attach(event.clipboardData.files);
   }
   async function send() {
     if (busy || disabled || waiting || (!text.trim() && !files.length)) return;
@@ -62,15 +82,17 @@
       files = [];
       clientId = crypto.randomUUID();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : m.assistant_error({}, options));
+      toast.error(graphqlErrorMessage(e, m.assistant_send_failed({}, options)));
     } finally {
       busy = false;
     }
   }
 </script>
 
+<svelte:window onpaste={pasteImage} />
+
 <form
-  class="bg-card shadow-card rounded-2xl p-3 focus-within:ring-1 focus-within:ring-ring"
+  class="bg-card shadow-card rounded-2xl p-3 ring-1 ring-transparent transition-shadow duration-200 ease-[cubic-bezier(0.33,1,0.68,1)] focus-within:ring-ring motion-reduce:transition-none"
   onsubmit={(e) => {
     e.preventDefault();
     void send();
@@ -91,7 +113,10 @@
                 variant="ghost"
                 size="icon-sm"
                 aria-label={m.assistant_remove_image({}, options)}
-                onclick={() => (files = files.filter((_, j) => j !== i))}
+                onclick={() => {
+                  files = files.filter((_, j) => j !== i);
+                  error = "";
+                }}
                 disabled={busy}><X class="size-3" /></Button
               >
             </span>{/each}
@@ -110,6 +135,7 @@
           {text + "\u200b"}
         </div>
         <Textarea
+          bind:ref={message}
           bind:value={text}
           oninput={(event) => {
             event.currentTarget.value = Array.from(event.currentTarget.value)
@@ -127,12 +153,6 @@
             if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
               e.preventDefault();
               void send();
-            }
-          }}
-          onpaste={(e) => {
-            if (e.clipboardData?.files.length) {
-              e.preventDefault();
-              attach(e.clipboardData.files);
             }
           }}
         />
@@ -155,6 +175,7 @@
             variant="ghost"
             size="icon-sm"
             aria-label={m.assistant_attach({}, options)}
+            aria-describedby={error ? attachmentErrorId : undefined}
             disabled={disabled || busy || waiting}
             onclick={() => input.click()}><Paperclip class="size-4" /></Button
           >
@@ -178,7 +199,9 @@
           </Button>
         </div>
       </div>
-      <FieldError id={attachmentErrorId} message={error} />
+      {#if error}
+        <FieldError id={attachmentErrorId} message={error} />
+      {/if}
     </div>
   </div>
 </form>

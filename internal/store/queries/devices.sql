@@ -38,19 +38,20 @@ ON CONFLICT(id) DO UPDATE SET
         WHEN excluded.contact_role IS NULL THEN NULL
         ELSE COALESCE(devices.contact_role, excluded.contact_role)
     END,
-    removed       = false;
+    removed       = false,
+    detached = false WHERE devices.source=excluded.source;
 
 -- name: GetDevice :one
-SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, deleted, seen, last_seen
+SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, detached, seen, last_seen
 FROM devices
 WHERE id = ?;
 
 -- name: ListDevices :many
-SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, deleted, seen, last_seen
+SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, detached, seen, last_seen
 FROM devices;
 
 -- name: ListDevicesBySource :many
-SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, deleted, seen, last_seen
+SELECT revision, id, name, friendly_name, icon, display_color, display_brightness, source, type, controlled_load_role, contact_role, capabilities, available, removed, disabled, detached, seen, last_seen
 FROM devices
 WHERE source = ?;
 
@@ -64,7 +65,7 @@ WHERE id = ?;
 -- UpdateDevice deliberately skips both so MQTT-driven sync (UpsertDevice) and
 -- re-sync don't overwrite what the user set.
 
--- The disabled and deleted flags, name override and seen flag are user-owned.
+-- The disabled and detached flags, name override and seen flag are user-owned.
 -- Their focused mutations keep adapter writes from changing them. UpsertDevice
 -- preserves user-owned values and reconciles role categories against the
 -- adapter-owned type and capabilities.
@@ -82,21 +83,7 @@ SET controlled_load_role = sqlc.narg('controlled_load_role'),
 WHERE id = sqlc.arg('id');
 
 -- name: ListRuntimeDisabledDeviceIDs :many
-SELECT id FROM devices WHERE disabled = true OR deleted = true;
-
--- name: MarkDevicesDeleted :many
-UPDATE devices
-SET deleted = true, disabled = true
-WHERE deleted = false
-  AND id IN (SELECT value FROM json_each(CAST(sqlc.arg('ids_json') AS TEXT)))
-RETURNING id;
-
--- name: RestoreDevices :many
-UPDATE devices
-SET deleted = false
-WHERE deleted = true
-  AND id IN (SELECT value FROM json_each(CAST(sqlc.arg('ids_json') AS TEXT)))
-RETURNING id;
+SELECT id FROM devices WHERE disabled = true OR detached = true;
 
 -- name: MarkDevicesSeen :execrows
 UPDATE devices SET seen = true

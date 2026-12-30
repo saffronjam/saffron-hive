@@ -192,7 +192,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-4">
+<div class="page-enter flex flex-col gap-4">
   <HiveSearchbar
     controller={searchController}
     chips={searchChipConfigs}

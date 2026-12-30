@@ -14,6 +14,7 @@
   import { createTableState, type ColumnDef } from "$lib/utils/table-state.svelte";
   import type { TableSelection } from "$lib/utils/table-selection.svelte";
   import { rowAttrsForSelection } from "$lib/utils/row-attrs";
+  import { patternLabel, frame, stripBackground } from "$lib/pattern";
   import { EffectKind } from "$lib/gql/graphql";
   import { nativeEffectSupportSummary } from "$lib/native-effect";
   import { Play, Sparkles, Zap } from "@lucide/svelte";
@@ -33,6 +34,7 @@
     source: string;
     icon?: string | null;
     kind: EffectKind;
+    pattern?: import("$lib/gql/graphql").PatternInput | null;
     nativeName?: string | null;
     loop: boolean;
     durationMs: number;
@@ -166,7 +168,7 @@
     {selection}
     orderedIds={displayIds}
     ariaLabel={m.effects_select({ name: rowName(row) }, locale.messageOptions())}
-    tooltip={row.kind === "native"
+    ariaDescription={row.kind === "native"
       ? m.effects_managed_zigbee({}, locale.messageOptions())
       : undefined}
   />
@@ -199,13 +201,26 @@
 {#snippet sourceCell(row: EffectTableRow)}
   <HiveChip
     type={row.kind === "timeline" ? "group" : "hub"}
-    label={row.kind === "timeline" ? "Hive" : "Zigbee"}
+    label={row.kind === "timeline"
+      ? row.effect.kind === EffectKind.Pattern
+        ? m.pattern_name()
+        : "Hive"
+      : row.option.source === "lifx"
+        ? "LIFX"
+        : "Zigbee"}
   />
 {/snippet}
 
 {#snippet detailsCell(row: EffectTableRow)}
   <span class="text-sm text-muted-foreground whitespace-nowrap">
-    {#if row.kind === "timeline"}
+    {#if row.kind === "timeline" && row.effect.pattern}
+      <span class="flex items-center gap-2"
+        ><span
+          class="h-4 w-16 rounded-full"
+          style:background={stripBackground(frame(row.effect.pattern, 24))}
+        ></span>{patternLabel(row.effect.pattern)}</span
+      >
+    {:else if row.kind === "timeline"}
       {@const tracks = row.effect.tracks.length}
       {@const clips = clipCount(row.effect)}
       {m.effects_summary(

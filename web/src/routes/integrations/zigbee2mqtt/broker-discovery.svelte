@@ -32,11 +32,9 @@
   type Result = DiscoverMqttBrokersMutation["discoverMqttBrokers"];
   type Broker = Result["brokers"][number];
   let {
-    disabled,
     transportLabels,
     onchoose,
   }: {
-    disabled: boolean;
     transportLabels: Record<MqttTransport, string>;
     onchoose: (broker: Broker) => void;
   } = $props();
@@ -60,7 +58,6 @@
   variant="outline"
   size="xs"
   aria-haspopup="dialog"
-  {disabled}
   onclick={() => {
     result = null;
     open = true;
@@ -110,7 +107,6 @@
                   <button
                     class="cursor-pointer text-left font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
                     type="button"
-                    {disabled}
                     onclick={() => {
                       selected = broker;
                       open = false;

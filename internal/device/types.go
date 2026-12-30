@@ -17,6 +17,7 @@ const (
 	// SourceZigbee2MQTT covers Zigbee devices bridged onto MQTT by zigbee2mqtt.
 	SourceZigbee2MQTT Source = "zigbee2mqtt"
 	// SourceTuya covers devices reached through the Tuya cloud API.
+	SourceLIFX   Source = "lifx"
 	SourceTuya   Source = "tuya"
 	SourceDreame Source = "dreame"
 )
@@ -75,6 +76,7 @@ type DeviceRoles struct {
 
 // Capability constants for known device capabilities.
 const (
+	CapMultizone         = "multizone"
 	CapCleaning          = "cleaning"
 	CapOnOff             = "on_off"
 	CapBrightness        = "brightness"
@@ -193,9 +195,8 @@ type Device struct {
 	// (scenes, automations, effects, staleness alarms) while keeping its row and
 	// its detail page. For seasonal hardware that is unplugged but not gone.
 	Disabled bool `json:"disabled"`
-	// Deleted hides the device from Hive surfaces while retaining its row and
-	// every reference to it. A deleted device is also runtime-disabled.
-	Deleted bool `json:"deleted"`
+	// Detached devices must reconnect to their original provider before enabling.
+	Detached bool `json:"detached"`
 	// Seen is false between a device being discovered and the user opening the
 	// device list, which is what marks it as new in the UI.
 	Seen     bool      `json:"seen"`
@@ -227,10 +228,9 @@ func (d Device) DisplayName() string {
 }
 
 // RuntimeDisabled reports whether Hive must avoid commanding or monitoring a
-// device. Deleted devices remain disabled until they are restored and enabled
-// as two explicit actions.
+// device.
 func (d Device) RuntimeDisabled() bool {
-	return d.Disabled || d.Deleted
+	return d.Disabled || d.Detached
 }
 
 // AdapterFingerprint summarises the adapter-owned fields that belong in the

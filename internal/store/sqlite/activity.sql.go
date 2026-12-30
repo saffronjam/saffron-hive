@@ -63,8 +63,8 @@ type InsertActivityEventParams struct {
 //   - CAST(narg AS TEXT) IS NULL OR col = CAST(narg AS TEXT): optional filter
 //     on a nullable column. The CAST is there to pin the Go type to *string;
 //     without it sqlc emits interface{}.
-//   - COALESCE(narg, col): optional filter on a NOT NULL column (timestamp,
-//     id). Self-neutral when narg is NULL, since col >= col is always true.
+//   - Both paging directions use the row id for the range and the order.
+//     Providers can deliver timestamps out of sequence.
 //   - IIF(lim > 0, lim, -1): single-query optional LIMIT; SQLite treats -1 as
 //     unbounded.
 func (q *Queries) InsertActivityEvent(ctx context.Context, arg InsertActivityEventParams) (int64, error) {
@@ -116,9 +116,9 @@ WHERE
   AND (CAST(?3 AS TEXT) IS NULL OR device_id = CAST(?3 AS TEXT))
   AND (CAST(?4   AS TEXT) IS NULL OR room_id   = CAST(?4   AS TEXT))
   AND timestamp >= COALESCE(?5,  timestamp)
-  AND id        <  COALESCE(?6, id + 1)
-AND id > COALESCE(?7,0)
-ORDER BY timestamp DESC, id DESC
+  AND id < COALESCE(?6, 9223372036854775807)
+  AND id > COALESCE(?7, 0)
+ORDER BY id DESC
 LIMIT IIF(CAST(?8 AS INTEGER) > 0, CAST(?8 AS INTEGER), -1)
 `
 
@@ -195,8 +195,8 @@ WHERE
   AND (CAST(?3 AS TEXT) IS NULL OR device_id = CAST(?3 AS TEXT))
   AND (CAST(?4   AS TEXT) IS NULL OR room_id   = CAST(?4   AS TEXT))
   AND timestamp >= COALESCE(?5,  timestamp)
-  AND id        <  COALESCE(?6, id + 1)
-AND id > COALESCE(?7,0)
+  AND id < COALESCE(?6, 9223372036854775807)
+  AND id > COALESCE(?7, 0)
 ORDER BY id ASC
 LIMIT IIF(CAST(?8 AS INTEGER) > 0, CAST(?8 AS INTEGER), -1)
 `

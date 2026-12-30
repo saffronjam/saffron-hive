@@ -31,13 +31,13 @@ func TestRegisterAndGetDevice(t *testing.T) {
 	}
 }
 
-func TestRegisterPreservesDeleted(t *testing.T) {
+func TestRegisterReattachesDisabled(t *testing.T) {
 	s := NewMemoryStore()
-	s.Register(Device{ID: "l1", FriendlyName: "Lamp", Type: Light, Deleted: true, Disabled: true})
+	s.Register(Device{ID: "l1", FriendlyName: "Lamp", Type: Light, Detached: true, Disabled: true})
 	s.Register(Device{ID: "l1", FriendlyName: "Renamed Lamp", Type: Light})
 
 	got, ok := s.GetDevice("l1")
-	if !ok || !got.Deleted || !got.Disabled || got.FriendlyName != "Renamed Lamp" {
+	if !ok || got.Detached || !got.Disabled || got.FriendlyName != "Renamed Lamp" {
 		t.Fatalf("registered device = %+v, found = %v", got, ok)
 	}
 }
@@ -304,7 +304,7 @@ func TestRemoveDevice(t *testing.T) {
 
 	d, ok := s.GetDevice("l1")
 	if !ok {
-		t.Fatal("expected soft-deleted device still returned by GetDevice")
+		t.Fatal("expected soft-detached device still returned by GetDevice")
 	}
 	if !d.Removed {
 		t.Fatal("expected Removed flag to be true")

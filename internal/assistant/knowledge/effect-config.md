@@ -2,11 +2,12 @@
 
 These are GraphQL input and result types. Use discover for operation arguments and selection sets. Configuration objects contain exactly one matching variant.
 
-<!-- source: api/schema.graphql sha256: b43645d83c8eb76da0ee5154f0527f5abf4b6cc39dff805728fefc91358065fb -->
+<!-- source: api/schema.graphql sha256: 5a3b17a16beb95573ad6f908e2b3eb2d0dbafe47d77fde7abe2efa617b99f236 -->
 <!-- source: api/authoring.graphql sha256: 1f1afd06be8ae7796e17dc3408fdb440171483d99b71948e39e5e39c577b4f3c -->
 
 ```graphql
 input CreateEffectInput {
+	pattern: PatternInput
 	name: String!
 	icon: String
 	kind: EffectKind!
@@ -42,6 +43,7 @@ enum EffectClipKind {
 }
 scalar EffectColorMode
 enum EffectKind {
+	PATTERN
 	TIMELINE
 	NATIVE
 }
@@ -72,7 +74,25 @@ input EffectTrackInput {
 	name: String!
 	clips: [EffectClipInput!]!
 }
+input PatternInput {
+	stops: [PatternStopInput!]!
+	motion: String!
+	arrangement: String!
+	angle: Float!
+	reverse: Boolean!
+	mirror: Boolean!
+	repeat: Int!
+	speed: Float!
+	width: Float!
+	brightness: Float!
+}
+input PatternStopInput {
+	position: Float!
+	color: String!
+	brightness: Float!
+}
 input UpdateEffectInput {
+	pattern: PatternInput
 	expectedRevision: Int!
 	id: ID!
 	name: String

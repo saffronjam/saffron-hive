@@ -1,4 +1,3 @@
-import { revision } from "./revision";
 import { afterAll, beforeAll, describe, expect } from "bun:test";
 import {
   chromium,
@@ -85,17 +84,6 @@ const SEARCH_DEVICES = graphql(`
   }
 `);
 
-const CLEAN_UP_DELETED_DEVICE = graphql(`
-  mutation BrowserSearchCleanUpDeletedDevice($id: ID!, $input: UpdateDeviceInput!) {
-    restoreDevice(id: $id) {
-      id
-    }
-    updateDevice(id: $id, input: $input) {
-      id
-    }
-  }
-`);
-
 interface FixtureIds {
   roomId: string;
   groupId: string;
@@ -117,22 +105,7 @@ let browser: Browser;
 let browserContext: BrowserContext;
 let browserPage: Page;
 let fixtureIds: FixtureIds | null = null;
-let deletedDeviceId: string | null = null;
 const diagnostics = browserDiagnostics("search-state");
-
-async function cleanUpDeletedDevice(): Promise<void> {
-  if (!deletedDeviceId) return;
-  const { graphqlClient } = getContext();
-  await graphqlClient
-    .mutation(CLEAN_UP_DELETED_DEVICE, {
-      id: deletedDeviceId,
-      input: {
-        expectedRevision: await revision(graphqlClient, "device", deletedDeviceId),
-        disabled: false,
-      },
-    })
-    .toPromise();
-}
 
 beforeAll(async () => {
   const { graphqlClient, appUrl, token } = getContext();
@@ -222,17 +195,10 @@ const it = testWithDiagnostics(diagnostics.capture);
 afterAll(async () => {
   await browserContext?.close();
   await browser?.close();
-  await cleanUpDeletedDevice();
   if (!fixtureIds) return;
   const { graphqlClient } = getContext();
   await graphqlClient.mutation(DELETE_SEARCH_FIXTURES, fixtureIds).toPromise();
 });
-
-async function visibleDeviceNameCount(page: Page, text: string): Promise<number> {
-  const matches = await page.getByRole("heading", { level: 3, name: text, exact: true }).all();
-  const visible = await Promise.all(matches.map((match) => match.isVisible()));
-  return visible.filter(Boolean).length;
-}
 
 async function waitForFilteredRow(page: Page, text: string): Promise<void> {
   const matches = page.getByText(text, { exact: true });
@@ -415,57 +381,22 @@ describe("URL-backed search restoration", () => {
     expect(new URL(browserPage.url()).searchParams.getAll("filter")).toEqual(["type:light"]);
   });
 
-  it("deletes through confirmation and restores through the opt-in filter", async () => {
-    const { graphqlClient, appUrl } = getContext();
-    const devices = await graphqlClient
-      .query(SEARCH_DEVICES, {}, { requestPolicy: "network-only" })
-      .toPromise();
-    deletedDeviceId =
-      devices.data?.devices.find((device) => device.friendlyName === "Kitchen Light")?.id ?? null;
-    if (!deletedDeviceId) throw new Error("Kitchen Light was not found");
-    await cleanUpDeletedDevice();
-
-    try {
-      await browserPage.goto(`${appUrl}/devices?q=Kitchen%20Light`, {
-        waitUntil: "domcontentloaded",
-      });
-      await waitForFilteredRow(browserPage, "Kitchen Light");
-      await browserPage.getByRole("button", { name: "Device actions" }).first().click();
-      await browserPage.getByRole("menuitem", { name: "Delete" }).click();
-
-      await expect
-        .poll(() => browserPage.getByText("Delete device", { exact: true }).count())
-        .toBe(1);
-      await expect
-        .poll(() => browserPage.getByText(/hides and disables it in Hive only/).count())
-        .toBe(1);
-      await browserPage.getByRole("button", { name: "Delete", exact: true }).click();
-      await expect
-        .poll(() => visibleDeviceNameCount(browserPage, "Kitchen Light"), { timeout: 10_000 })
-        .toBe(0);
-
-      const deletedUrl = new URL("/devices", appUrl);
-      deletedUrl.searchParams.set("q", "Kitchen Light");
-      deletedUrl.searchParams.set("filter", "deleted:yes");
-      await browserPage.goto(deletedUrl.toString(), { waitUntil: "domcontentloaded" });
-      await waitForFilteredRow(browserPage, "Kitchen Light");
-      await browserPage.getByRole("button", { name: "Device actions" }).first().click();
-      await browserPage.getByRole("menuitem", { name: "Restore" }).click();
-      await expect
-        .poll(() => visibleDeviceNameCount(browserPage, "Kitchen Light"), { timeout: 10_000 })
-        .toBe(0);
-
-      await browserPage.goto(`${appUrl}/devices?q=Kitchen%20Light`, {
-        waitUntil: "domcontentloaded",
-      });
-      await waitForFilteredRow(browserPage, "Kitchen Light");
-      await browserPage.getByRole("button", { name: "Device actions" }).first().click();
-      await expect
-        .poll(() => browserPage.getByRole("menuitem", { name: "Enable" }).count())
-        .toBe(1);
-    } finally {
-      await cleanUpDeletedDevice();
-    }
+  it("requires the device name for removal and can cancel", async () => {
+    const { appUrl } = getContext();
+    await browserPage.goto(`${appUrl}/devices?q=Kitchen%20Light`, {
+      waitUntil: "domcontentloaded",
+    });
+    await waitForFilteredRow(browserPage, "Kitchen Light");
+    await browserPage.getByRole("button", { name: "Device actions" }).first().click();
+    await browserPage.getByRole("menuitem", { name: "Remove" }).click();
+    const dialog = browserPage.getByRole("dialog");
+    const button = dialog.getByRole("button", { name: "Remove", exact: true });
+    await dialog.getByRole("textbox").fill("wrong");
+    expect(await button.isDisabled()).toBe(true);
+    await dialog.getByRole("textbox").fill("Kitchen Light");
+    await expect.poll(() => button.isEnabled()).toBe(true);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await waitForFilteredRow(browserPage, "Kitchen Light");
   });
 
   it("restores every search surface across navigation and reload", async () => {
