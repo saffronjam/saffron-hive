@@ -123,8 +123,8 @@ it("waits for an explicit connection check and shows failed checks and retries i
     Promise.all(
       controls.map((control) => control.evaluate((element) => getComputedStyle(element).opacity)),
     );
-  await expect.poll(() => broker.inputValue()).toBe("old.example:443/mqtt");
   await page.getByText("Secure WebSocket (WSS)", { exact: true }).waitFor();
+  expect(await broker.inputValue()).toBe("old.example:443/mqtt");
   expect(await page.locator("html").getAttribute("data-initial-enabled")).toBe("false");
   expect(await password.getAttribute("placeholder")).toContain(". Leave blank");
   expect(scans).toHaveLength(0);
@@ -259,8 +259,8 @@ it("waits for an explicit connection check and shows failed checks and retries i
   await expect.poll(() => password.getAttribute("placeholder")).toContain(". Leave blank");
   expect(saves).toBe(1);
   await page.reload();
-  await expect.poll(() => broker.inputValue()).toBe("office.local:9883");
   await page.getByText("MQTT over TLS", { exact: true }).waitFor();
+  expect(await broker.inputValue()).toBe("office.local:9883");
   await page.getByText("Hive will connect to 192.0.2.21.").waitFor();
   expect(await username.inputValue()).toBe("corrected-user");
   expect(await password.inputValue()).toBe("");
