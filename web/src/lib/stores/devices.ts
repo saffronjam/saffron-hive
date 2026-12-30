@@ -1,11 +1,7 @@
 import { writable } from "svelte/store";
-import { toast } from "svelte-sonner";
-import { deviceDisplayName } from "$lib/utils";
 import { clearSnapshot, loadSnapshot, saveSnapshot } from "$lib/entity-cache";
 import type { Client } from "@urql/svelte";
 import { graphql } from "$lib/gql";
-import { m } from "$lib/i18n/messages";
-import { locale } from "$lib/i18n/locale.svelte";
 import {
   ControlledLoadRole,
   type Capability,
@@ -527,16 +523,11 @@ export function createDeviceStore() {
     set({ ...current, [deviceId]: { ...device, attributes } });
   }
 
-  /**
-   * Adds a device the server just announced. Returns true only the first time a
-   * given device is seen, so the caller can tell a genuine discovery from a
-   * replay after a reconnect and toast accordingly.
-   */
-  function addDevice(device: Device): boolean {
+  function addDevice(device: Device) {
     const existing = current[device.id];
     if (!existing) {
       set({ ...current, [device.id]: device });
-      return true;
+      return;
     }
     set({
       ...current,
@@ -548,11 +539,9 @@ export function createDeviceStore() {
         displayBrightness: existing.displayBrightness ?? null,
         roles: existing.roles,
         disabled: existing.disabled,
-        detached: device.detached,
         seen: existing.seen,
       },
     });
-    return false;
   }
 
   function markSeen(deviceIds: string[]) {
@@ -712,12 +701,7 @@ export function createDeviceStore() {
       });
       const s3 = client.subscription(DEVICE_ADDED, {}).subscribe((r) => {
         if (!r.data) return;
-        const device = r.data.deviceAdded as Device;
-        if (addDevice(device)) {
-          toast.info(m.activity_device_added_generic({}, locale.messageOptions()), {
-            description: deviceDisplayName(device),
-          });
-        }
+        addDevice(r.data.deviceAdded as Device);
       });
       const s4 = client.subscription(DEVICE_REMOVED, {}).subscribe((r) => {
         if (!r.data) return;
