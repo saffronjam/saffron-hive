@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"regexp"
+	"reflect"
 	"strconv"
 	"strings"
 
@@ -190,7 +190,22 @@ type AuthoringActionPayload struct {
 	Message           *string                 `json:"message,omitempty"`
 }
 
-var authoringField = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+// Structured comparisons accept scalar state fields only. A button action
+// is reported by the adapter, but belongs to the action event payload.
+var authoringStateFields = func() map[string]bool {
+	fields := make(map[string]bool)
+	for _, field := range reflect.VisibleFields(reflect.TypeFor[device.DeviceState]()) {
+		name := field.Tag.Get("expr")
+		if name == "" || field.Type.Kind() != reflect.Pointer {
+			continue
+		}
+		switch field.Type.Elem().Kind() {
+		case reflect.Bool, reflect.String, reflect.Int, reflect.Float64:
+			fields[name] = true
+		}
+	}
+	return fields
+}()
 
 func compareExpr(field, comparator string, value *Literal) (string, error) {
 	if comparator == "" {
@@ -316,8 +331,8 @@ func compileAuthoringTrigger(t AuthoringTrigger) (authoredTriggerWire, error) {
 			w.FilterExpr = "true"
 			break
 		}
-		if !authoringField.MatchString(t.Property) {
-			return authoredTriggerWire{}, fmt.Errorf("invalid state property")
+		if !authoringStateFields[t.Property] {
+			return authoredTriggerWire{}, fmt.Errorf("invalid state property %q", t.Property)
 		}
 		field := "trigger.payload.state." + t.Property
 		cmp, err := compareExpr(field, t.Comparator, t.Value)
@@ -487,8 +502,8 @@ func compileAuthoringCondition(c AuthoringCondition) (string, error) {
 		if c.TargetID == "" || c.Property == "" || c.Value == nil {
 			return "true", nil
 		}
-		if !authoringField.MatchString(c.Property) {
-			return "", fmt.Errorf("invalid state property")
+		if !authoringStateFields[c.Property] {
+			return "", fmt.Errorf("invalid state property %q", c.Property)
 		}
 		switch c.TargetType {
 		case "device", "room", "group":
@@ -727,7 +742,7 @@ func interpretTrigger(w authoredTriggerWire) AuthoringTrigger {
 			}
 		}
 	}
-	if property == "" || !authoringField.MatchString(property) || (w.DeviceID != "" && w.DeviceID != id) {
+	if property == "" || !authoringStateFields[property] || (w.DeviceID != "" && w.DeviceID != id) {
 		return t
 	}
 	candidate := t

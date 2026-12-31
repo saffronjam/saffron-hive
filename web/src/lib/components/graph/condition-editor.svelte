@@ -30,7 +30,7 @@
     type ConditionTargetType,
     validateConditionConfig,
   } from "./condition-expr";
-  import { capabilityToExprProperty, weekdayLabel } from "./trigger-expr";
+  import { capabilityToExprProperty, reportsState, weekdayLabel } from "./trigger-expr";
   import type { GroupLite, RoomLite } from "$lib/target-resolve";
   import { CapabilityCategory } from "$lib/gql/graphql";
 
@@ -194,7 +194,7 @@
     return (data.devices ?? []).find((d) => d.id === data.config.targetId);
   });
 
-  // Devices expose every readable capability; groups/rooms expose only the
+  // Devices expose their reported scalar state fields; groups/rooms expose only the
   // binary `on_off` capability since aggregating non-binary capabilities
   // (max? mean? any?) across a target's members has no clear semantics.
   const availableCapabilities = $derived.by((): Capability[] => {
@@ -202,7 +202,7 @@
       return [ON_OFF_CAPABILITY];
     }
     if (!selectedDevice) return [];
-    return selectedDevice.capabilities.filter((c) => c.reportsValue);
+    return selectedDevice.capabilities.filter(reportsState);
   });
 
   const selectedCapability = $derived.by((): Capability | undefined => {

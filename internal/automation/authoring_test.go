@@ -5,6 +5,9 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/saffronjam/saffron-hive/internal/device"
+	"github.com/saffronjam/saffron-hive/internal/eventbus"
 )
 
 func authoringPtr[T any](v T) *T { return &v }
@@ -226,5 +229,53 @@ func TestCleaningAuthoringRoundTrip(t *testing.T) {
 	roundtrip, err := InterpretAuthoring(NodeAction, result)
 	if err != nil || !reflect.DeepEqual(roundtrip, config) {
 		t.Fatalf("cleaning action did not roundtrip: %s %v", result, err)
+	}
+}
+
+func TestAuthoringRejectsUnsupportedStateFields(t *testing.T) {
+	value := &Literal{StringValue: authoringPtr("on_press")}
+	for _, property := range []string{"action", "unknown_field", "link_quality"} {
+		trigger := &AuthoringTrigger{Mode: "device_state", DeviceID: "button", Property: property, Value: value}
+		if raw, err := CompileAuthoring(NodeTrigger, AuthoringConfig{Trigger: trigger}); err == nil {
+			t.Errorf("accepted %q as trigger state: %s", property, raw)
+		}
+		condition := &AuthoringCondition{Mode: "device_state", TargetType: "device", TargetID: "button", Property: property, Value: value}
+		if raw, err := CompileAuthoring(NodeCondition, AuthoringConfig{Condition: condition}); err == nil {
+			t.Errorf("accepted %q as condition state: %s", property, raw)
+		}
+	}
+}
+
+func TestCopiedButtonEventKeepsItsFilter(t *testing.T) {
+	original := AuthoringTrigger{Mode: "device_event", DeviceID: "bedroom", EventValue: "on_press"}
+	copied := original
+	copied.DeviceID = "living"
+	raw, err := CompileAuthoring(NodeTrigger, AuthoringConfig{Trigger: &copied})
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := InterpretAuthoring(NodeTrigger, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := restored.Trigger; got == nil || got.Mode != "device_event" || got.EventValue != "on_press" || got.DeviceID != "living" {
+		t.Fatalf("reopened as %+v", got)
+	}
+	wire, err := compileAuthoringTrigger(*restored.Trigger)
+	if err != nil || wire.EventType != string(eventbus.EventDeviceActionFired) {
+		t.Fatalf("unexpected event: %+v (%v)", wire, err)
+	}
+	filter, err := compileExpr(wire.FilterExpr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, action string
+		want       bool
+	}{{"living", "on_press", true}, {"living", "off_press", false}, {"bedroom", "on_press", false}} {
+		got, err := evalExpr(filter, ExprEnv{Trigger: TriggerContext{DeviceID: tc.id, Payload: device.Action{Action: tc.action}}})
+		if err != nil || got != tc.want {
+			t.Errorf("%s %s: got %t, want %t (%v)", tc.id, tc.action, got, tc.want, err)
+		}
 	}
 }

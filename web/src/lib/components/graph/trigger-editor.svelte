@@ -43,6 +43,8 @@
     eventTypeForMode,
     capabilityToExprProperty,
     supportsDeviceEvents,
+    reportsState,
+    retargetTrigger,
     validateTriggerConfig,
     timingPresets,
     holdPresets,
@@ -155,14 +157,7 @@
     if (!value) return;
     const dev = (data.devices ?? []).find((d) => d.id === value);
     if (!dev) return;
-    update({
-      deviceId: dev.id,
-      deviceName: deviceDisplayName(dev),
-      property: undefined,
-      comparator: undefined,
-      value: undefined,
-      eventValue: undefined,
-    });
+    data.onConfigChange?.(retargetTrigger(data.config, dev.id, deviceDisplayName(dev)));
   }
 
   function handleWebhookChange(value: string | undefined) {
@@ -194,12 +189,12 @@
 
   const selectedDeviceCapabilities = $derived.by((): Capability[] => {
     if (!selectedDevice) return [];
-    return selectedDevice.capabilities.filter((c) => c.reportsValue);
+    return selectedDevice.capabilities.filter(reportsState);
   });
 
   const selectedCapability = $derived.by((): Capability | undefined => {
-    if (!data.config.property || !selectedDevice) return undefined;
-    return selectedDevice.capabilities.find(
+    if (!data.config.property) return undefined;
+    return selectedDeviceCapabilities.find(
       (c) => capabilityToExprProperty(c.name) === data.config.property,
     );
   });

@@ -5,7 +5,12 @@ import {
   actionPayloadFromAPI,
   actionPayloadToAPI,
 } from "$lib/automation-authoring";
-import type { AutomationConfigInput, AutomationTriggerInput } from "$lib/gql/graphql";
+import type {
+  AutomationConfigInput,
+  AutomationTriggerInput,
+  Capability,
+  DeviceState,
+} from "$lib/gql/graphql";
 import type { Clause } from "$lib/target-resolve";
 import { m } from "$lib/i18n/messages";
 import { locale } from "$lib/i18n/locale.svelte";
@@ -110,16 +115,44 @@ export function formatHoldDuration(ms: number): string {
   return formatShortDuration(Math.ceil(ms / 1000), "second");
 }
 
-const capToExprProperty: Record<string, string> = {
+// Only scalar DeviceState fields can be compared to a literal. The adapter
+// can also report events, settings and diagnostics outside this payload.
+const capToExprProperty: Record<string, keyof DeviceState> = {
   cleaning: "cleaningStatus",
   on_off: "on",
+  brightness: "brightness",
   color_temp: "colorTemp",
+  transition: "transition",
+  temperature: "temperature",
   target_temperature: "targetTemperature",
   hvac_mode: "hvacMode",
   fan_mode: "fanMode",
+  swing: "swing",
+  humidity: "humidity",
+  pressure: "pressure",
+  illuminance: "illuminance",
+  occupancy: "occupancy",
+  presence: "presence",
+  contact: "contact",
+  orientation: "orientation",
   device_posture: "devicePosture",
   link_quality: "linkQuality",
+  battery: "battery",
+  power: "power",
+  voltage: "voltage",
+  current: "current",
+  energy: "energy",
 };
+
+const stateProperties = new Set<string>(Object.values(capToExprProperty));
+
+export function isStateProperty(property: string | undefined): boolean {
+  return !!property && stateProperties.has(property);
+}
+
+export function reportsState(capability: Pick<Capability, "name" | "reportsValue">): boolean {
+  return capability.reportsValue && Object.hasOwn(capToExprProperty, capability.name);
+}
 
 export function capabilityToExprProperty(capName: string): string {
   return capToExprProperty[capName] ?? capName;
@@ -148,6 +181,24 @@ export function eventTypeForMode(mode: TriggerMode): string {
     case "custom":
       return "device.state_changed";
   }
+}
+
+/** Changing the device must not turn a specific press into a match for every action. */
+export function retargetTrigger(
+  config: TriggerConfig,
+  deviceId: string,
+  deviceName: string,
+): TriggerConfig {
+  return {
+    ...config,
+    deviceId,
+    deviceName,
+    property: undefined,
+    comparator: undefined,
+    value: undefined,
+    valueType: undefined,
+    eventValue: config.mode === "device_event" ? config.eventValue : undefined,
+  };
 }
 
 export function defaultTriggerConfig(): TriggerConfig {
@@ -338,7 +389,8 @@ export function validateTriggerConfig(config: TriggerConfig): ValidationError<Tr
   switch (config.mode) {
     case "device_state":
       if (!config.deviceId) return { field: "device", code: "device_required" };
-      if (!config.property) return { field: "property", code: "property_required" };
+      if (!isStateProperty(config.property))
+        return { field: "property", code: "property_required" };
       if (config.value === undefined || (config.value === "" && config.valueType !== "string")) {
         return { field: "value", code: "value_required" };
       }
