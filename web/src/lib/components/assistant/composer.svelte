@@ -122,7 +122,7 @@
             </span>{/each}
         </div>{/if}
       <div
-        class="composer-body relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-2 gap-y-2"
+        class="composer-body relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1"
         class:expanded
         bind:clientWidth={bodyWidth}
       >
@@ -209,7 +209,7 @@
 <style>
   .composer-body.expanded :global(.composer-input) {
     grid-column: 1 / -1;
-    min-height: 4rem;
+    min-height: calc(2lh + 0.5rem);
   }
 
   .composer-body.expanded .composer-attach,

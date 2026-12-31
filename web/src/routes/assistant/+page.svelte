@@ -64,13 +64,9 @@
   function chatName(chat: Chat) {
     return chat.titleOverride || chat.autoTitle || m.assistant_new({}, options);
   }
-  function updateChat({
-    id,
-    autoTitle,
-    titleOverride,
-    revision,
-    updatedAt,
-  }: Omit<Chat, "__typename">) {
+  function updateChat(conversation: AssistantConversationFieldsFragment) {
+    if (!conversation.messages.length) return;
+    const { id, autoTitle, titleOverride, revision, updatedAt } = conversation;
     const chat = { id, autoTitle, titleOverride, revision, updatedAt };
     const current = chats.find((c) => c.id === chat.id);
     if (!current || chat.revision > current.revision) {
@@ -220,7 +216,7 @@
           </Button>
         {/if}
       </div>
-      <div bind:this={historyList} class="min-h-0 space-y-0.5 overflow-y-auto overscroll-contain">
+      <div bind:this={historyList} class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {#each chats as chat (chat.id)}
           <a
             href={`/assistant?chat=${encodeURIComponent(chat.id)}`}
@@ -234,9 +230,13 @@
             data-sveltekit-keepfocus
             oncontextmenu={(event) => showMenu(event, chat)}
             aria-current={chat.id === id ? "page" : undefined}
-            class="block truncate rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-accent/70 hover:text-foreground focus-visible:outline-ring focus-visible:-outline-offset-2 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
-            >{chatName(chat)}</a
+            class="block rounded-md py-2 pl-3 text-sm text-muted-foreground transition-colors duration-200 hover:bg-accent/70 hover:text-foreground focus-visible:outline-ring focus-visible:-outline-offset-2 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
           >
+            <span
+              class="block overflow-hidden pr-4 whitespace-nowrap mask-r-from-[calc(100%-1rem)] mask-r-to-100%"
+              >{chatName(chat)}</span
+            >
+          </a>
         {/each}
       </div>
     </nav>

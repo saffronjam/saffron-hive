@@ -23,7 +23,7 @@ RUN CGO_ENABLED=1 go build -ldflags "-X github.com/saffronjam/saffron-hive/inter
 
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates bash curl libgcc libstdc++ ripgrep
-ARG CLAUDE_VERSION=2.1.296
+ARG CLAUDE_VERSION=2.1.358
 RUN curl -fsSL https://claude.ai/install.sh -o /tmp/install-claude.sh \
     && bash /tmp/install-claude.sh "$CLAUDE_VERSION" \
     && cp -L /root/.local/bin/claude /usr/local/bin/claude \

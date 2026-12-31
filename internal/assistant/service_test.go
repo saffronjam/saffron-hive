@@ -489,6 +489,46 @@ func TestFinalResponseFailureKeepsWorkAndRevokesTools(t *testing.T) {
 	}
 }
 
+func TestConversationHistoryStartsWithFirstMessage(t *testing.T) {
+	s, st, ctx, _ := testService(t, nil)
+	draft, err := s.Create(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rows, err := s.List(ctx); err != nil || len(rows) != 0 {
+		t.Fatalf("empty draft in history: %+v, %v", rows, err)
+	}
+	if _, err := s.Send(ctx, draft.ID, " ", nil, uuid.NewString()); err == nil {
+		t.Fatal("accepted a blank message")
+	}
+	image := store.AssistantAttachment{ID: "image", ConversationID: draft.ID, Name: "light.jpg", MIME: "image/jpeg", Content: []byte("image")}
+	if err := st.CreateAssistantAttachment(ctx, image); err != nil {
+		t.Fatal(err)
+	}
+	if rows, err := s.List(ctx); err != nil || len(rows) != 0 {
+		t.Fatalf("unsent image in history: %+v, %v", rows, err)
+	}
+	if _, err := s.Send(ctx, draft.ID, "", []string{image.ID}, uuid.NewString()); err != nil {
+		t.Fatal(err)
+	}
+	if rows, err := s.List(ctx); err != nil || len(rows) != 1 || rows[0].ID != draft.ID {
+		t.Fatalf("image-only message missing from history: %+v, %v", rows, err)
+	}
+}
+
+func TestConversationAutomaticTitle(t *testing.T) {
+	for _, tt := range []struct{ input, want string }{
+		{"  Nattljus  \n i hallen ", "Nattljus i hallen"},
+		{"Gaming room lighting scene with new fixtures", "Gaming room lighting scene"},
+		{"Köksbelysning och smarta strömbrytare", "Köksbelysning och smarta"},
+		{strings.Repeat("灯", 30), strings.Repeat("灯", 26)},
+	} {
+		if got := automaticTitle(tt.input); got != tt.want {
+			t.Errorf("automaticTitle(%q) = %q, want %q", tt.input, got, tt.want)
+		}
+	}
+}
+
 func TestConversationAutomaticNameAndManualOverride(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})

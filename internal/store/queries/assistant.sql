@@ -9,7 +9,10 @@ ON CONFLICT(id) DO UPDATE SET token = excluded.token, enabled = excluded.enabled
 DELETE FROM claude_config;
 
 -- name: ListAssistantConversations :many
-SELECT id, user_id, auto_title, title_override, revision, updated_at FROM assistant_conversations WHERE user_id = ? ORDER BY updated_at DESC;
+SELECT id, user_id, auto_title, title_override, revision, updated_at
+FROM assistant_conversations
+WHERE user_id = ? AND json_array_length(document, '$.messages') > 0
+ORDER BY updated_at DESC;
 
 -- name: GetAssistantConversation :one
 SELECT * FROM assistant_conversations WHERE id = ? AND user_id = ?;

@@ -61,7 +61,11 @@ func main() {
 		prompt += c.Text
 	}
 	if argument("--json-schema") != "" {
-		output(map[string]any{"type": "result", "subtype": "success", "structured_output": map[string]any{"decision": "allow", "bulkDestructive": strings.Contains(prompt, "Delete both"), "reply": "", "title": "Home lighting"}})
+		title := "Home lighting"
+		if strings.Contains(prompt, "Check the unnamed light") {
+			title = ""
+		}
+		output(map[string]any{"type": "result", "subtype": "success", "structured_output": map[string]any{"decision": "allow", "bulkDestructive": strings.Contains(prompt, "Delete both"), "reply": "", "title": title}})
 		return
 	}
 	if argument("--mcp-config") == "" {

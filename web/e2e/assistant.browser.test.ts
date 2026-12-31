@@ -63,7 +63,7 @@ beforeAll(async () => {
   const { app, appUrl, token } = getContext();
   const version = await app.exec(["claude", "--version"]);
   expect(version.exitCode).toBe(0);
-  expect(version.output).toContain("2.1.296");
+  expect(version.output).toContain("2.1.358");
   const catalog = await api(
     `mutation { discoverClaudeModels(token:"container-catalog-check") { id name } }`,
   );
@@ -231,6 +231,17 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     const { createAssistantConversation: chat } = await api(
       "mutation { createAssistantConversation { id } }",
     );
+    await api(
+      "mutation($input:AssistantMessageInput!) { sendAssistantMessage(input:$input) { id } }",
+      {
+        input: {
+          conversationId: chat.id,
+          clientId: crypto.randomUUID(),
+          text: "Check my bedroom lights",
+          attachmentIds: [],
+        },
+      },
+    );
     await page.reload();
     const row = page.locator(`a[href="/assistant?chat=${chat.id}"]`);
     await row.click({ button: "right" });
@@ -249,7 +260,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     expect(page.url()).toBe(url);
     await page.getByText("Your lights are ready.", { exact: true }).waitFor();
   });
-  it("fits long chat names on mobile and exposes Chat when enabled", async () => {
+  it("fades long chat names on desktop and fits them in the mobile selector", async () => {
     const title =
       "Night light scene and automation for the corridor and another time window with a long conversation title";
     await page.getByRole("button", { name: "Rename chat", exact: true }).click();
@@ -260,6 +271,15 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     const bar = page.locator(".mobile-navigation");
     const history = page.getByLabel("Your chats", { exact: true });
     await expect.poll(() => history.textContent()).toContain(title);
+    const row = history.getByRole("link", { name: title, exact: true });
+    const overflow = await row.getByText(title, { exact: true }).evaluate((el) => ({
+      clipped: el.scrollWidth > el.clientWidth,
+      mask: getComputedStyle(el).maskImage,
+      overflow: getComputedStyle(el).textOverflow,
+    }));
+    expect(overflow.clipped).toBe(true);
+    expect(overflow.mask).toContain("linear-gradient");
+    expect(overflow.overflow).not.toBe("ellipsis");
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       const trigger = await stableBounds(
@@ -339,6 +359,8 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
         .boundingBox())!;
       expect(expandedInput.x).toBeLessThan(expanded.x + 20);
       expect(expandedAttach.y).toBeGreaterThanOrEqual(expandedInput.y + expandedInput.height);
+      const lineHeight = await prompt.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+      expect(expandedAttach.y - expandedInput.y).toBeLessThanOrEqual(2 * lineHeight + 12);
       expect(await prompt.inputValue()).toBe("test\na");
       for (const theme of ["dark", "light"]) {
         await page.evaluate(
@@ -360,6 +382,23 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
         animations: "disabled",
       });
     }
+  });
+  it("keeps an empty draft out of chat history even when opened directly", async () => {
+    await newChat();
+    const history = page.getByRole("navigation", { name: "Your chats" });
+    const count = await history.getByRole("link").count();
+    const { createAssistantConversation: draft } = await api(
+      "mutation { createAssistantConversation { id } }",
+    );
+    await page.goto(`${getContext().appUrl}/assistant?chat=${draft.id}`);
+    await page.waitForURL((url) => url.pathname === "/assistant" && !url.search);
+    await page.getByRole("textbox", { name: "Ask Hive…" }).waitFor();
+    expect(await history.getByRole("link").count()).toBe(count);
+    expect(await page.getByRole("button", { name: "Delete chat", exact: true }).count()).toBe(0);
+    await page.reload();
+    await page.getByRole("textbox", { name: "Ask Hive…" }).waitFor();
+    expect(new URL(page.url()).search).toBe("");
+    expect(await history.getByRole("link").count()).toBe(count);
   });
   it("names chats automatically, restores cleared overrides and localizes unnamed chats", async () => {
     await newChat();
@@ -387,7 +426,9 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     await expect.poll(() => history.textContent()).toContain("Home lighting");
     await page.getByText("Your lights are ready.", { exact: true }).waitFor();
     await newChat();
-    await api("mutation { createAssistantConversation { id } }");
+    await send("Check the unnamed light");
+    await page.getByText("Your lights are ready.", { exact: true }).waitFor();
+    await newChat();
     await api(
       `mutation($revision:Int!) {updateCurrentUser(input:{language:SV,expectedRevision:$revision}) {id}}`,
       { revision: (await api(`query { me { revision } }`)).me.revision },

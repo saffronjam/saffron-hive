@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { authenticatedFetch } from "$lib/graphql/client";
   let { id, name }: { id: string; name: string } = $props();
+  const attachment = $derived(`/api/assistant/attachments/${encodeURIComponent(id)}`);
   let url = $state("");
   $effect(() => {
+    const path = attachment;
     const controller = new AbortController();
     let objectURL = "";
     url = "";
-    void authenticatedFetch(`/api/assistant/attachments/${encodeURIComponent(id)}`, {
-      signal: controller.signal,
-    })
+    void untrack(() => authenticatedFetch(path, { signal: controller.signal }))
       .then(async (r) => {
         if (r.ok) {
           const blob = await r.blob();

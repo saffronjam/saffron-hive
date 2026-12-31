@@ -200,7 +200,10 @@ func (q *Queries) ListAssistantConversationOwners(ctx context.Context) ([]ListAs
 }
 
 const listAssistantConversations = `-- name: ListAssistantConversations :many
-SELECT id, user_id, auto_title, title_override, revision, updated_at FROM assistant_conversations WHERE user_id = ? ORDER BY updated_at DESC
+SELECT id, user_id, auto_title, title_override, revision, updated_at
+FROM assistant_conversations
+WHERE user_id = ? AND json_array_length(document, '$.messages') > 0
+ORDER BY updated_at DESC
 `
 
 type ListAssistantConversationsRow struct {
