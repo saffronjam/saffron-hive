@@ -3,6 +3,7 @@ package graph
 import (
 	"context"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -100,6 +101,59 @@ func TestValidateFloorplanInput_AcceptsValidInput(t *testing.T) {
 	)
 	if err := validateFloorplanInput(context.Background(), st, input); err != nil {
 		t.Fatalf("expected valid, got error: %v", err)
+	}
+}
+
+func TestUpdateFloorplanRoomWithInteriorWall(t *testing.T) {
+	st := newMockStore()
+	seedRoom(t, st, "hall", "Hallway")
+	st.putDevice(device.Device{ID: "strip"})
+	room := linkedRoomInput("face", "hall")
+	room.VertexIds = []string{"a", "b", "tip", "b", "c", "d"}
+	strip := devicePlacement("strip", 2, 1)
+	strip.Path = graphql.OmittableOf([]*model.LightPointInput{{X: -1}, {}, {Y: -0.6}})
+	input := floorplanInput([]*model.FloorplanRoomInput{room}, []*model.FloorplanPlacementInput{strip})
+	input.Vertices = []*model.FloorplanVertexInput{
+		{ID: "a"}, {ID: "b", X: 4}, {ID: "c", X: 4, Y: 3}, {ID: "d", Y: 3}, {ID: "tip", X: 3, Y: 1},
+	}
+	input.Walls = []*model.FloorplanWallInput{
+		{ID: "ab", VertexA: "a", VertexB: "b", Thickness: 0.1},
+		{ID: "bc", VertexA: "b", VertexB: "c", Thickness: 0.1},
+		{ID: "cd", VertexA: "c", VertexB: "d", Thickness: 0.1},
+		{ID: "da", VertexA: "d", VertexB: "a", Thickness: 0.1},
+		{ID: "spur", VertexA: "b", VertexB: "tip", Thickness: 0.1},
+	}
+
+	saved, err := (&mutationResolver{&Resolver{Store: st}}).UpdateFloorplan(context.Background(), input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(saved.Rooms[0].VertexIds, room.VertexIds) {
+		t.Fatalf("room boundary = %v, want %v", saved.Rooms[0].VertexIds, room.VertexIds)
+	}
+	path := saved.Placements[0].Path
+	if len(path) != 3 || path[0].X != -1 || path[1].X != 0 || path[1].Y != 0 || path[2].Y != -0.6 {
+		t.Fatalf("unexpected light path: %+v", path)
+	}
+}
+
+func TestValidateFloorplanInput_RejectsInvalidRoomBoundaries(t *testing.T) {
+	for name, ids := range map[string][]string{
+		"unknown vertex":         {"a", "b", "missing"},
+		"zero length edge":       {"a", "b", "b", "c"},
+		"repeated directed edge": {"a", "b", "c", "a", "b", "d"},
+		"repeated closing edge":  {"a", "b", "c", "a", "d", "c"},
+		"only retraced edges":    {"a", "b", "c", "b"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			input := floorplanInput([]*model.FloorplanRoomInput{{ID: "face", VertexIds: ids}}, nil)
+			input.Vertices = []*model.FloorplanVertexInput{
+				{ID: "a"}, {ID: "b", X: 4}, {ID: "c", X: 4, Y: 3}, {ID: "d", Y: 3},
+			}
+			if err := validateFloorplanInput(context.Background(), newMockStore(), input); err == nil {
+				t.Fatalf("accepted invalid boundary %v", ids)
+			}
+		})
 	}
 }
 

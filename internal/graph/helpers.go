@@ -1761,15 +1761,24 @@ func validateFloorplanInput(ctx context.Context, store GraphStore, input model.U
 			return fmt.Errorf("invalid or duplicate floorplan room %q", room.ID)
 		}
 		rooms[room.ID] = true
-		seen := map[string]bool{}
-		for _, id := range room.VertexIds {
-			if vertices[id] == nil || seen[id] {
-				return fmt.Errorf("room %s has invalid or duplicate vertex %q", room.ID, id)
+		// A face walks both sides of an interior wall, visiting its junction
+		// twice. Each directed edge belongs to the walk at most once.
+		edges := make(map[[2]string]bool, len(room.VertexIds))
+		boundary := 0
+		for i, from := range room.VertexIds {
+			to := room.VertexIds[(i+1)%len(room.VertexIds)]
+			if vertices[from] == nil || from == to || edges[[2]string{from, to}] {
+				return fmt.Errorf("room %s has invalid or duplicate edge %q to %q", room.ID, from, to)
 			}
-			seen[id] = true
+			edges[[2]string{from, to}] = true
+			if edges[[2]string{to, from}] {
+				boundary--
+			} else {
+				boundary++
+			}
 		}
-		if len(room.VertexIds) > 0 && len(room.VertexIds) < 3 {
-			return fmt.Errorf("room %s requires at least three vertices", room.ID)
+		if len(room.VertexIds) > 0 && boundary < 3 {
+			return fmt.Errorf("room %s must have at least three boundary edges", room.ID)
 		}
 	}
 
