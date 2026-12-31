@@ -2,7 +2,7 @@
 SELECT revision, token, enabled, model FROM claude_config WHERE id = 1;
 
 -- name: SaveClaudeConfig :execrows
-INSERT INTO claude_config (revision, id, token, enabled, model) SELECT CAST(sqlc.arg('expected_revision') AS INTEGER)+1, 1, sqlc.arg('token'), sqlc.arg('enabled'), sqlc.arg('model') WHERE CAST(sqlc.arg('expected_revision') AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM claude_config WHERE id=1 AND revision=sqlc.arg('expected_revision'))
+INSERT INTO claude_config (revision, id, token, enabled, model) SELECT CAST(sqlc.arg('expected_revision') AS INTEGER)+1, 1, COALESCE(CAST(sqlc.narg('token') AS TEXT), (SELECT token FROM claude_config WHERE id=1), ''), sqlc.arg('enabled'), sqlc.arg('model') WHERE CAST(sqlc.arg('expected_revision') AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM claude_config WHERE id=1 AND revision=sqlc.arg('expected_revision'))
 ON CONFLICT(id) DO UPDATE SET token = excluded.token, enabled = excluded.enabled, model = excluded.model, revision=claude_config.revision+1 WHERE claude_config.revision=excluded.revision-1;
 
 -- name: DeleteClaudeConfig :exec

@@ -62,7 +62,7 @@ func testService(t *testing.T, runner Runner) (*Service, *store.DB, context.Cont
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	st := store.New(db)
+	st := store.New(db, testdb.Key)
 	user, err := st.CreateUser(t.Context(), store.CreateUserParams{ID: "owner", Username: "owner", Name: "Owner", PasswordHash: "hash"})
 	if err != nil {
 		t.Fatal(err)
@@ -665,5 +665,35 @@ func TestActionOutcomeSurvivesAuditFinishError(t *testing.T) {
 				t.Fatalf("status = %s, executions = %d", c.Actions[0].Status, g.count())
 			}
 		})
+	}
+}
+
+func TestClaudeManagedToken(t *testing.T) {
+	s, st, ctx, _ := testService(t, runnerFunc(func(ctx context.Context, inv Invocation) (Result, error) {
+		if inv.Token != "deployment-token" {
+			return Result{}, errors.New("unexpected Claude token")
+		}
+		return Result{}, nil
+	}))
+	t.Run("managed", func(t *testing.T) {
+		t.Setenv("HIVE_CLAUDE_TOKEN", "deployment-token")
+		if err := s.Test(ctx, "", "opus"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Models(ctx, ""); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Models(ctx, "replacement"); err == nil {
+			t.Fatal("accepted token override")
+		}
+		if err := s.UpdateConfig(ctx, store.ClaudeConfig{Revision: 1, Token: "replacement", Model: "opus"}); err == nil {
+			t.Fatal("accepted managed token edit")
+		}
+		if err := s.UpdateConfig(ctx, store.ClaudeConfig{Revision: 1, Token: "********", Model: "opus"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if cfg, err := st.GetClaudeConfig(ctx); err != nil || cfg.Token != "test-token" || cfg.Revision != 2 {
+		t.Fatal("lost saved Claude token")
 	}
 }

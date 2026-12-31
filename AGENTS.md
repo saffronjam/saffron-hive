@@ -66,9 +66,7 @@ Zigbee adapter (via zigbee2mqtt) is the first and primary adapter.
 
 ### Integrations
 An integration is the user-facing half of an adapter: its credentials, its
-enabled flag, and its lifecycle. Every integration is **opt-in** — nothing is
-configured from environment variables, and a fresh install boots with no adapter
-at all until someone adds one from `/integrations`. The dashboard prompts for the
+enabled flag, and its lifecycle. Every integration is **opt-in**. A fresh install boots without adapters until someone adds one from `/integrations`. Environment-managed credentials lock individual fields. Hive encrypts stored credentials and device keys with `HIVE_SECRET_KEY`. The dashboard prompts for the
 first one.
 
 Each integration owns a singleton config table (`zigbee2mqtt_config`,
@@ -86,7 +84,7 @@ reaching for an abstraction.
 Integrations that supply devices keep a discovery inventory. Auto-add applies to first sightings. Explicit removal excludes a device across rediscovery, purges its Hive configuration and history, and preserves the physical pairing. Deleting the integration can instead keep devices detached and disabled. Reconnecting the matching provider identity clears detached and leaves the device disabled.
 
 Secrets are never returned in the clear. Read resolvers substitute
-`redactedPasswordSentinel`, and update mutations accept that sentinel back as
+`secrets.Redacted`, and update mutations accept that sentinel back as
 "keep the stored value" (frontend side: `web/src/lib/redacted-secret.ts`).
 
 ### Device model

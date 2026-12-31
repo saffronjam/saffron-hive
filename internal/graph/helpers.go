@@ -22,6 +22,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/mqtt"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"golang.org/x/text/unicode/norm"
 )
@@ -489,13 +490,20 @@ func zigbee2MQTTConnection(existing *store.Zigbee2MQTTConfig, input model.Zigbee
 	if _, _, err := cfg.Transport.DialTarget(cfg.Broker, cfg.BrokerIP); err != nil {
 		return store.Zigbee2MQTTConfig{}, err
 	}
-	if cfg.Password == redactedPasswordSentinel {
-		if existing == nil || existing.Broker != cfg.Broker || existing.BrokerIP != cfg.BrokerIP || existing.Transport != cfg.Transport {
+	var saved string
+	if existing != nil {
+		if (secrets.MQTT.Managed() || cfg.Password == secrets.Redacted) && (existing.Broker != cfg.Broker || existing.BrokerIP != cfg.BrokerIP || existing.Transport != cfg.Transport) {
 			return store.Zigbee2MQTTConfig{}, fmt.Errorf("enter the password for this broker")
 		}
-		cfg.Password = existing.Password
+		saved = existing.Password
+	} else if cfg.Password == secrets.Redacted && !secrets.MQTT.Managed() {
+		return store.Zigbee2MQTTConfig{}, fmt.Errorf("enter the password for this broker")
 	}
 	var err error
+	cfg.Password, err = secrets.MQTT.Input(input.Password, saved)
+	if err != nil {
+		return store.Zigbee2MQTTConfig{}, err
+	}
 	cfg.FrontendURL, err = zigbee2MQTTFrontendURL(existing, input)
 	return cfg, err
 }
@@ -565,7 +573,7 @@ func zigbee2MQTTScanSchedule(stored *store.Zigbee2MQTTConfig, input model.Zigbee
 func mapZigbee2MQTTConfig(cfg store.Zigbee2MQTTConfig, scanStartedAt *time.Time, activeContinuousDeviceIDs []device.DeviceID) *model.Zigbee2MqttConfig {
 	password := ""
 	if cfg.Password != "" {
-		password = redactedPasswordSentinel
+		password = secrets.Redacted
 	}
 	activeIDs := make([]string, len(activeContinuousDeviceIDs))
 	for index, id := range activeContinuousDeviceIDs {
@@ -652,7 +660,7 @@ func mapNetworkTopology(topo device.NetworkTopology) *model.NetworkTopology {
 func mapTuyaConfig(cfg store.TuyaConfig) *model.TuyaConfig {
 	secret := ""
 	if cfg.AccessSecret != "" {
-		secret = redactedPasswordSentinel
+		secret = secrets.Redacted
 	}
 	return &model.TuyaConfig{
 		Revision:     int(cfg.Revision),
@@ -1048,12 +1056,6 @@ func temperatureUnitToStore(t model.TemperatureUnit) string {
 // password-setting mutations. Mirrored on the frontend setup form; bump both
 // sides together.
 const MinPasswordLen = 10
-
-// redactedPasswordSentinel is the literal returned in place of a stored
-// integration secret. The matching update mutations accept it back as "leave the
-// existing value alone" so the frontend can submit a form without forcing
-// re-entry of a secret the user cannot see.
-const redactedPasswordSentinel = "********"
 
 // validatePassword enforces length and basic complexity rules shared by every
 // path that accepts a new password (createUser, changePassword,
@@ -2249,4 +2251,22 @@ func userCommandOrigin(ctx context.Context) device.CommandOrigin {
 		origin.AuditID = uuid.NewString()
 	}
 	return origin
+}
+
+func (r *Resolver) tuyaConfigInput(ctx context.Context, input model.TuyaConfigInput) (store.TuyaConfig, error) {
+	var saved string
+	if input.AccessSecret == secrets.Redacted {
+		existing, err := r.Store.GetTuyaConfig(ctx)
+		if err != nil {
+			return store.TuyaConfig{}, err
+		}
+		if existing != nil {
+			saved = existing.AccessSecret
+		}
+	}
+	secret, err := secrets.Tuya.Input(input.AccessSecret, saved)
+	if err != nil {
+		return store.TuyaConfig{}, err
+	}
+	return store.TuyaConfig{AccessID: strings.TrimSpace(input.AccessID), AccessSecret: secret, Region: strings.TrimSpace(input.Region), Enabled: input.Enabled}, nil
 }

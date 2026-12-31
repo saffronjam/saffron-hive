@@ -23,7 +23,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	"github.com/robfig/cron/v3"
-
 	"github.com/saffronjam/saffron-hive/internal/activity"
 	"github.com/saffronjam/saffron-hive/internal/adapter/dreame"
 	"github.com/saffronjam/saffron-hive/internal/adapter/lifx"
@@ -55,6 +54,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/providergroup"
 	"github.com/saffronjam/saffron-hive/internal/pubsub"
 	"github.com/saffronjam/saffron-hive/internal/scene"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/spatial"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/saffronjam/saffron-hive/internal/topology"
@@ -76,6 +76,10 @@ var (
 // Run starts the Saffron Hive application. It blocks until ctx is cancelled,
 // then performs graceful shutdown.
 func Run(ctx context.Context) error {
+	key, err := secrets.Load()
+	if err != nil {
+		return err
+	}
 	cfg := config.Parse()
 
 	levelVar, logBuffer := logging.Setup(slog.LevelInfo)
@@ -92,7 +96,10 @@ func Run(ctx context.Context) error {
 	}
 	defer func() { _ = db.Close() }()
 
-	sqlStore := store.New(db)
+	sqlStore := store.New(db, key)
+	if err := sqlStore.VerifySecrets(ctx); err != nil {
+		return err
+	}
 
 	if err := sqlStore.RecoverAudit(ctx); err != nil {
 		return fmt.Errorf("recover audit operations: %w", err)
@@ -118,10 +125,10 @@ func Run(ctx context.Context) error {
 	if userCount, err := sqlStore.CountUsers(ctx); err != nil {
 		serveLogger.Warn("count users for bootstrap token check failed", "error", err)
 	} else if userCount == 0 {
-		if tok, err := bootstrapTokenStore.EnsureGenerated(); err != nil {
+		if _, err := bootstrapTokenStore.EnsureGenerated(); err != nil {
 			serveLogger.Error("generate bootstrap token failed", "error", err)
 		} else {
-			serveLogger.Info("bootstrap token", "token", tok, "path", filepath.Join(cfg.DataDir, "bootstrap.token"))
+			serveLogger.Info("bootstrap token available", "path", filepath.Join(cfg.DataDir, "bootstrap.token"))
 		}
 	}
 

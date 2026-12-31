@@ -14,7 +14,9 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/auth"
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
 	"github.com/saffronjam/saffron-hive/internal/device"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 type cleaningTestOutput struct {
@@ -38,7 +40,7 @@ func (o *cleaningTestOutput) SubmitCleaning(ctx context.Context, op cleaning.Ope
 func cleaningEnvironment(t *testing.T) (*testEnv, *store.DB, *cleaningTestOutput) {
 	t.Helper()
 	env := newTestEnv(t)
-	storage := store.New(newGraphDatabase(t))
+	storage := store.New(newGraphDatabase(t), testdb.Key)
 	d := device.Device{ID: "robot", Source: device.SourceDreame, Type: device.Vacuum, Available: true, Capabilities: []device.Capability{{Name: device.CapCleaning}}}
 	env.stateReader.addDevice(d)
 	if err := storage.UpsertDevice(t.Context(), store.CreateDeviceParams{ID: d.ID, FriendlyName: "Vacuum", Source: d.Source, Type: d.Type, Capabilities: d.Capabilities}); err != nil {
@@ -148,10 +150,10 @@ func TestDreameConfigRedactsAndKeepsStoredPassword(t *testing.T) {
 	mutation := `mutation($input:DreameConfigInput!,$revision:Int!){updateDreameConfig(input:$input,expectedRevision:$revision){config{revision email password enabled}application{success}}}`
 	input := map[string]any{"email": "owner@example.com", "password": "private-app-password", "region": "eu", "enabled": true}
 	result := env.query(t, mutation, map[string]any{"input": input, "revision": 0})
-	if len(result.Errors) != 0 || strings.Contains(string(result.Data), "private-app-password") || !strings.Contains(string(result.Data), redactedPasswordSentinel) {
+	if len(result.Errors) != 0 || strings.Contains(string(result.Data), "private-app-password") || !strings.Contains(string(result.Data), secrets.Redacted) {
 		t.Fatalf("unsafe config response: %s %+v", result.Data, result.Errors)
 	}
-	input["password"] = redactedPasswordSentinel
+	input["password"] = secrets.Redacted
 	input["enabled"] = false
 	result = env.query(t, mutation, map[string]any{"input": input, "revision": 1})
 	if len(result.Errors) != 0 {

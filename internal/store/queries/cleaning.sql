@@ -3,7 +3,7 @@ SELECT revision, email, password, region, enabled FROM dreame_config WHERE id=1;
 
 -- name: UpsertDreameConfig :execrows
 INSERT INTO dreame_config(id, revision, email, password, region, enabled)
-SELECT 1, CAST(sqlc.arg('expected_revision') AS INTEGER)+1, sqlc.arg('email'), sqlc.arg('password'), sqlc.arg('region'), sqlc.arg('enabled')
+SELECT 1, CAST(sqlc.arg('expected_revision') AS INTEGER)+1, sqlc.arg('email'), COALESCE(CAST(sqlc.narg('password') AS TEXT), (SELECT password FROM dreame_config WHERE id=1), ''), sqlc.arg('region'), sqlc.arg('enabled')
 WHERE CAST(sqlc.arg('expected_revision') AS INTEGER)=0 OR EXISTS(SELECT 1 FROM dreame_config WHERE id=1 AND revision=sqlc.arg('expected_revision'))
 ON CONFLICT(id) DO UPDATE SET revision=excluded.revision, email=excluded.email, password=excluded.password, region=excluded.region, enabled=excluded.enabled
 WHERE dreame_config.revision=excluded.revision-1;

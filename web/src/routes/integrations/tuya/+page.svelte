@@ -25,6 +25,9 @@
 
   const TUYA_CONFIG_QUERY = graphql(`
     query TuyaConfigPage {
+      managedCredentials {
+        tuyaAccessSecret
+      }
       tuyaConfig {
         revision
         accessId
@@ -77,6 +80,7 @@
   const client = getContextClient();
   const messageOptions = $derived(locale.messageOptions());
 
+  let managed = $state(false);
   let loaded = $state(false);
   let saving = $state(false);
   let savedRevision = $state(0);
@@ -126,7 +130,7 @@
   ) {
     savedRevision = config?.revision ?? 0;
     accessId = config?.accessId ?? "";
-    accessSecret = config?.accessSecret ?? "";
+    accessSecret = "";
     region = config?.region || "eu";
     enabled = config?.enabled ?? true;
     hasStoredSecret = secretIsStored(config?.accessSecret);
@@ -139,6 +143,7 @@
         .query(TUYA_CONFIG_QUERY, {}, { requestPolicy: "network-only" })
         .toPromise();
       if (result.error) throw result.error;
+      managed = result.data?.managedCredentials?.tuyaAccessSecret ?? false;
       return result.data?.tuyaConfig ?? null;
     },
     apply: applyConfig,
@@ -241,10 +246,20 @@
     <Input
       id="tuya-access-secret"
       type="password"
+      disabled={managed}
       bind:value={accessSecret}
       autocomplete="off"
-      placeholder={hasStoredSecret ? m.tuya_secret_keep({}, messageOptions) : ""}
+      placeholder={managed
+        ? "••••••••"
+        : hasStoredSecret
+          ? m.tuya_secret_keep({}, messageOptions)
+          : ""}
     />
+    {#if managed}
+      <p class="text-xs text-muted-foreground">
+        {m.integration_managed_credential({}, messageOptions)}
+      </p>
+    {/if}
   </div>
 
   <div class="grid gap-1.5">
@@ -284,7 +299,7 @@
       <li>{m.tuya_cloud_step_app({}, messageOptions)}</li>
       <li>{m.tuya_cloud_step_project({}, messageOptions)}</li>
       <li>{m.tuya_cloud_step_account({}, messageOptions)}</li>
-      <li>{m.tuya_cloud_step_keys({}, messageOptions)}</li>
+      {#if !managed}<li>{m.tuya_cloud_step_keys({}, messageOptions)}</li>{/if}
     </ol>
   {/snippet}
 </IntegrationEditor>

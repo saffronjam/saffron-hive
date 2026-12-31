@@ -627,6 +627,11 @@ type SceneTarget struct {
 	Name       *string
 }
 
+type SecretKeyCheck struct {
+	ID    int64
+	Value string
+}
+
 type Setting struct {
 	Key      string
 	Value    string

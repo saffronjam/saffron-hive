@@ -10,14 +10,11 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
 const (
-	// SettingJWTSecret is the settings-table key under which the JWT signing
-	// secret is persisted. Generated once on first boot; never rotated
-	// automatically — rotating forces all users to log in again.
-	SettingJWTSecret = "jwt.secret"
 	// SettingTokenTTLHours is the settings-table key for the token lifetime
 	// in hours. Users may edit this; defaults to 24 hours.
 	SettingTokenTTLHours = "auth.token_ttl_hours"
@@ -45,18 +42,20 @@ type bootstrapStore interface {
 // (e.g. log_level, retention_days, auth.token_ttl_hours) belongs on the
 // public side.
 func IsInternalSettingKey(key string) bool {
-	return key == SettingJWTSecret
+	return key == secrets.JWT
 }
 
 // LoadOrInitSecret returns the JWT signing secret. On first boot, generates a
-// cryptographically random 32-byte secret and persists it base64-encoded in
-// the settings table.
+// cryptographically random 32-byte secret for encrypted storage.
 func LoadOrInitSecret(ctx context.Context, s bootstrapStore) ([]byte, error) {
-	setting, err := s.GetSetting(ctx, SettingJWTSecret)
+	setting, err := s.GetSetting(ctx, secrets.JWT)
 	if err == nil {
 		decoded, decErr := base64.StdEncoding.DecodeString(setting.Value)
 		if decErr != nil {
 			return nil, fmt.Errorf("decode jwt secret: %w", decErr)
+		}
+		if len(decoded) != secretByteLen {
+			return nil, errors.New("invalid JWT signing secret length")
 		}
 		return decoded, nil
 	}
@@ -69,7 +68,7 @@ func LoadOrInitSecret(ctx context.Context, s bootstrapStore) ([]byte, error) {
 		return nil, fmt.Errorf("generate jwt secret: %w", err)
 	}
 	encoded := base64.StdEncoding.EncodeToString(secret)
-	if err := s.UpsertSetting(ctx, SettingJWTSecret, encoded); err != nil {
+	if err := s.UpsertSetting(ctx, secrets.JWT, encoded); err != nil {
 		return nil, fmt.Errorf("persist jwt secret: %w", err)
 	}
 	return secret, nil

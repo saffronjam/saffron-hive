@@ -18,19 +18,9 @@ func validateModel(model string) error {
 }
 
 func (s *Service) Models(ctx context.Context, token string) ([]AvailableModel, error) {
-	token = strings.TrimSpace(token)
-	if token == "********" {
-		config, err := s.store.GetClaudeConfig(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if config == nil {
-			return nil, errors.New("enter a Claude setup-token")
-		}
-		token = config.Token
-	}
-	if token == "" {
-		return nil, errors.New("enter a Claude setup-token")
+	token, err := s.resolveClaudeToken(ctx, token)
+	if err != nil {
+		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()

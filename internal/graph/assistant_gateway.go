@@ -16,6 +16,7 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/saffronjam/saffron-hive/internal/assistant"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/vektah/gqlparser/v2"
 	"github.com/vektah/gqlparser/v2/ast"
@@ -23,6 +24,7 @@ import (
 )
 
 type operationPolicy struct {
+	Credential  secrets.Field
 	Resource    string
 	Destructive bool
 	Confirm     bool
@@ -30,8 +32,8 @@ type operationPolicy struct {
 }
 
 var assistantPolicies = map[string]operationPolicy{
-	"updateDreameConfig":   {Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.password", Label: "Dreamehome password"}}},
-	"testDreameConnection": {Secrets: []assistant.SecretField{{Path: "input.password", Label: "Dreamehome password"}}},
+	"updateDreameConfig":   {Credential: secrets.Dreame, Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.password", Label: "Dreamehome password"}}},
+	"testDreameConnection": {Credential: secrets.Dreame, Secrets: []assistant.SecretField{{Path: "input.password", Label: "Dreamehome password"}}},
 	"prepareCleaning":      {}, "startCleaning": {Resource: "devices", Confirm: true}, "controlCleaning": {Resource: "devices", Confirm: true},
 	"updateCleaningRoomLinks": {Resource: "devices"}, "updateCleaningCalibration": {Resource: "floorplan"},
 	"updateLocalizedNameSet": {}, "updateDevice": {Resource: "devices"}, "removeDevices": {Resource: "devices", Destructive: true, Confirm: true}, "addDevices": {Resource: "devices"}, "setProviderAutoAdd": {}, "updateLifxConfig": {}, "refreshLifx": {},
@@ -41,9 +43,9 @@ var assistantPolicies = map[string]operationPolicy{
 	"createWebhookEndpoint": {Resource: "webhookEndpoints"}, "updateWebhookEndpoint": {Resource: "webhookEndpoints"}, "rotateWebhookEndpointSecret": {Resource: "webhookEndpoints", Confirm: true}, "deleteWebhookEndpoint": {Resource: "webhookEndpoints", Destructive: true}, "batchDeleteWebhookEndpoints": {Resource: "webhookEndpoints", Destructive: true},
 	"createGroup": {Resource: "groups"}, "updateGroup": {Resource: "groups"}, "deleteGroup": {Resource: "groups", Destructive: true}, "addGroupMember": {Resource: "groups"}, "removeGroupMember": {Resource: "groups", Destructive: true}, "batchDeleteGroups": {Resource: "groups", Destructive: true}, "batchAddGroupDevices": {Resource: "groups"},
 	"createRoom": {Resource: "rooms"}, "updateRoom": {Resource: "rooms"}, "deleteRoom": {Resource: "rooms", Destructive: true}, "addRoomMember": {Resource: "rooms"}, "removeRoomMember": {Resource: "rooms", Destructive: true}, "batchDeleteRooms": {Resource: "rooms", Destructive: true}, "batchAddRoomMembers": {Resource: "rooms"}, "updateFloorplan": {Resource: "floorplan"},
-	"updateZigbee2MqttConfig": {Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.password", Label: "Broker password", Optional: true}}}, "testZigbee2MqttConnection": {Secrets: []assistant.SecretField{{Path: "input.password", Label: "Broker password", Optional: true}}}, "scanZigbee2MqttNetwork": {},
-	"updateTuyaConfig": {Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.accessSecret", Label: "Tuya access secret"}}}, "testTuyaConnection": {Secrets: []assistant.SecretField{{Path: "input.accessSecret", Label: "Tuya access secret"}}}, "syncTuyaDevices": {}, "deleteIntegration": {Resource: "integrations", Confirm: true, Destructive: true},
-	"updateClaudeConfig": {Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.token", Label: "Claude setup-token"}}}, "testClaudeConnection": {Secrets: []assistant.SecretField{{Path: "input.token", Label: "Claude setup-token"}}},
+	"updateZigbee2MqttConfig": {Credential: secrets.MQTT, Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.password", Label: "Broker password", Optional: true}}}, "testZigbee2MqttConnection": {Credential: secrets.MQTT, Secrets: []assistant.SecretField{{Path: "input.password", Label: "Broker password", Optional: true}}}, "scanZigbee2MqttNetwork": {},
+	"updateTuyaConfig": {Credential: secrets.Tuya, Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.accessSecret", Label: "Tuya access secret"}}}, "testTuyaConnection": {Credential: secrets.Tuya, Secrets: []assistant.SecretField{{Path: "input.accessSecret", Label: "Tuya access secret"}}}, "syncTuyaDevices": {}, "deleteIntegration": {Resource: "integrations", Confirm: true, Destructive: true},
+	"updateClaudeConfig": {Credential: secrets.Claude, Resource: "integrations", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.token", Label: "Claude setup-token"}}}, "testClaudeConnection": {Credential: secrets.Claude, Secrets: []assistant.SecretField{{Path: "input.token", Label: "Claude setup-token"}}},
 	"updateSetting": {Resource: "settings"}, "createUser": {Resource: "users", Secrets: []assistant.SecretField{{Path: "input.password", Label: "Password"}}}, "createGuest": {Resource: "guests"}, "extendGuest": {Resource: "guests"}, "deleteGuest": {Resource: "guests", Destructive: true}, "batchDeleteGuests": {Resource: "guests", Destructive: true},
 	"updateCurrentUser": {Resource: "me"}, "changePassword": {Resource: "me", Confirm: true, Secrets: []assistant.SecretField{{Path: "input.oldPassword", Label: "Current password"}, {Path: "input.newPassword", Label: "New password"}}}, "resetUserPassword": {Resource: "users", Confirm: true, Secrets: []assistant.SecretField{{Path: "newPassword", Label: "New password"}}}, "forceLogoutAllSessions": {Resource: "users", Confirm: true}, "deleteUser": {Resource: "users", Destructive: true, Confirm: true}, "batchDeleteUsers": {Resource: "users", Destructive: true, Confirm: true},
 	"raiseAlarm": {Resource: "alarms"}, "deleteAlarm": {Resource: "alarms", Destructive: true}, "batchDeleteAlarms": {Resource: "alarms", Destructive: true}, "completeMaintenanceTasks": {Resource: "maintenanceTasks"}, "markDevicesSeen": {Resource: "devices"},
@@ -403,12 +405,14 @@ func (g *AssistantGateway) Assess(ctx context.Context, op assistant.Operation) (
 	for _, f := range policy.Secrets {
 		value := rawString(argumentPath(args, f.Path))
 		keepSecret := strings.Contains(op.Field, "Config") || strings.HasPrefix(op.Field, "test")
-		if value != "" && (value != "********" || !keepSecret) {
+		if value != "" && (value != secrets.Redacted || !keepSecret) {
 			return a, errors.New("omit secret values; Hive collects them through a private input card")
 		}
 		if value == "" {
-			a.Inputs = append(a.Inputs, f)
-			placeholder, _ := json.Marshal("********")
+			if !policy.Credential.Managed() {
+				a.Inputs = append(a.Inputs, f)
+			}
+			placeholder, _ := json.Marshal(secrets.Redacted)
 			if err := putArgument(args, f.Path, placeholder); err != nil {
 				return a, err
 			}
@@ -495,6 +499,9 @@ func (g *AssistantGateway) Assess(ctx context.Context, op assistant.Operation) (
 		}
 		if cfg, err := g.resolver.Store.GetTuyaConfig(ctx); err == nil && cfg != nil {
 			credentials = append(credentials, cfg.AccessSecret)
+		}
+		if cfg, err := g.resolver.Store.GetDreameConfig(ctx); err == nil && cfg != nil {
+			credentials = append(credentials, cfg.Password)
 		}
 		if g.resolver.Assistant != nil {
 			if cfg, err := g.resolver.Assistant.Config(ctx); err == nil && cfg != nil {
@@ -631,6 +638,16 @@ func (g *AssistantGateway) Execute(ctx context.Context, op assistant.Operation, 
 	args, err := argumentObject(op.Arguments)
 	if err != nil {
 		return assistant.ExecutionResult{}, err
+	}
+	if policy.Credential.Managed() {
+		for _, f := range policy.Secrets {
+			if rawString(argumentPath(args, f.Path)) == "" {
+				placeholder, _ := json.Marshal(secrets.Redacted)
+				if err := putArgument(args, f.Path, placeholder); err != nil {
+					return assistant.ExecutionResult{}, err
+				}
+			}
+		}
 	}
 	for _, value := range values {
 		allowed := false

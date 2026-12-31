@@ -20,7 +20,8 @@ HIVE_TRUST_PROXY=false
 ```
 
 Run `just dev` and open [localhost:5173](http://localhost:5173). Vite proxies API requests to Hive on port 8080.
-Use the bootstrap token printed in the terminal to [set up your home](getting-started.md).
+The Go development recipes use `HIVE_SECRET_KEY` when supplied. Otherwise `scripts/with-dev-env` generates a private key with OpenSSL and reuses it at `$XDG_CONFIG_HOME/saffron-hive/dev.key` (default `$HOME/.config/saffron-hive/dev.key`). Keep this file when moving your development database.
+Use the bootstrap token in `tmp/dev/bootstrap.token` to [set up your home](getting-started.md).
 Press Ctrl+C to stop both servers.
 
 ## Commands
@@ -33,7 +34,7 @@ Press Ctrl+C to stop both servers.
 | `just web` · `just api` | Run either development server separately. |
 | `just migrate-up` | Apply pending migrations before running the API separately. |
 | `just sqlc gqlgen codegen` | Regenerate SQLite queries, Go GraphQL bindings and frontend types. |
-| `HIVE_DB_PATH=tmp/dev/hive.db just mqttprint 'zigbee2mqtt/#'` | Watch broker traffic with the development database's Zigbee2MQTT credentials. |
+| `just mqttprint 'zigbee2mqtt/#'` | Watch broker traffic with the development database's Zigbee2MQTT credentials. |
 | `just prepare-for-commit` | Check generated files, format, lint, type-check and run unit tests. |
 | `just e2e` | Run the Go and browser suites with a container runtime and Chrome. |
 | `just package` | Build a container image with the dashboard embedded in the Go binary. |

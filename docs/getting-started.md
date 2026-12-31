@@ -5,8 +5,8 @@ Start with [Docker](self-hosting.md#docker) or [run from source](development.md)
 
 ## Create your account
 
-Open the dashboard. On first launch, Hive asks for your name, username, password and the bootstrap token from the server log.
-With Docker, run `docker logs hive` or read the token with `docker exec hive cat /data/bootstrap.token`.
+Open the dashboard. On first launch, Hive asks for your name, username, password and the bootstrap token from `$HIVE_DATA_DIR/bootstrap.token`.
+With Docker, read the token with `docker exec hive cat /data/bootstrap.token`.
 
 ## Add a passkey
 

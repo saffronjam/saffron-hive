@@ -47,7 +47,7 @@ func (q *Queries) GetTuyaConfig(ctx context.Context) (GetTuyaConfigRow, error) {
 
 const upsertTuyaConfig = `-- name: UpsertTuyaConfig :execrows
 INSERT INTO tuya_config (revision, id, access_id, access_secret, region, enabled)
-SELECT CAST(?1 AS INTEGER)+1, 1, ?2, ?3, ?4, ?5 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM tuya_config WHERE id=1 AND revision=?1)
+SELECT CAST(?1 AS INTEGER)+1, 1, ?2, COALESCE(CAST(?3 AS TEXT), (SELECT access_secret FROM tuya_config WHERE id=1), ''), ?4, ?5 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM tuya_config WHERE id=1 AND revision=?1)
 ON CONFLICT(id) DO UPDATE SET
     access_id     = excluded.access_id,
     access_secret = excluded.access_secret,
@@ -58,7 +58,7 @@ ON CONFLICT(id) DO UPDATE SET
 type UpsertTuyaConfigParams struct {
 	ExpectedRevision int64
 	AccessID         string
-	AccessSecret     string
+	AccessSecret     *string
 	Region           string
 	Enabled          bool
 }

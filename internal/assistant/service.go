@@ -13,6 +13,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/auth"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/pubsub"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
@@ -125,19 +126,13 @@ func (s *Service) UpdateConfig(ctx context.Context, c store.ClaudeConfig) error 
 	if err := validateModel(c.Model); err != nil {
 		return err
 	}
-	c.Token = strings.TrimSpace(c.Token)
 	old, err := s.store.GetClaudeConfig(ctx)
 	if err != nil {
 		return err
 	}
-	if c.Token == "********" {
-		if old == nil {
-			return errors.New("enter a Claude setup-token")
-		}
-		c.Token = old.Token
-	}
-	if c.Token == "" {
-		return errors.New("enter a Claude setup-token")
+	c.Token, err = claudeToken(c.Token, old)
+	if err != nil {
+		return err
 	}
 	if err := s.store.SaveClaudeConfig(ctx, c); err != nil {
 		return err
@@ -163,18 +158,9 @@ func (s *Service) DeleteConfig(ctx context.Context) error {
 }
 
 func (s *Service) Test(ctx context.Context, token, model string) error {
-	if token == "********" {
-		c, err := s.store.GetClaudeConfig(ctx)
-		if err != nil {
-			return err
-		}
-		if c == nil {
-			return errors.New("enter a Claude setup-token")
-		}
-		token = c.Token
-	}
-	if token == "" {
-		return errors.New("enter a Claude setup-token")
+	token, err := s.resolveClaudeToken(ctx, token)
+	if err != nil {
+		return err
 	}
 	if err := validateModel(model); err != nil {
 		return err
@@ -187,7 +173,7 @@ func (s *Service) Test(ctx context.Context, token, model string) error {
 	case <-ctx.Done():
 		return ctx.Err()
 	}
-	_, err := s.runner.Run(ctx, Invocation{Model: model, Token: token, System: "Reply with OK.", Prompt: "Connection test."})
+	_, err = s.runner.Run(ctx, Invocation{Model: model, Token: token, System: "Reply with OK.", Prompt: "Connection test."})
 	s.mu.Lock()
 	s.ready = err == nil
 	s.mu.Unlock()
@@ -840,3 +826,30 @@ func (s *Service) Watch(ctx context.Context, id string) (<-chan *Conversation, e
 }
 
 func (s *Service) SetAudit(recorder AuditRecorder) { s.audit = recorder }
+
+func claudeToken(input string, cfg *store.ClaudeConfig) (string, error) {
+	var saved string
+	if cfg != nil {
+		saved = cfg.Token
+	}
+	token, err := secrets.Claude.Input(strings.TrimSpace(input), saved)
+	if err != nil {
+		return "", err
+	}
+	if token == "" {
+		return "", errors.New("enter a Claude setup-token")
+	}
+	return token, nil
+}
+
+func (s *Service) resolveClaudeToken(ctx context.Context, input string) (string, error) {
+	var cfg *store.ClaudeConfig
+	if strings.TrimSpace(input) == secrets.Redacted {
+		var err error
+		cfg, err = s.store.GetClaudeConfig(ctx)
+		if err != nil {
+			return "", err
+		}
+	}
+	return claudeToken(input, cfg)
+}

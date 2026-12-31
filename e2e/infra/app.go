@@ -34,6 +34,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/scene"
 	"github.com/saffronjam/saffron-hive/internal/spatial"
 	"github.com/saffronjam/saffron-hive/internal/store"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 	"github.com/saffronjam/saffron-hive/internal/topology"
 	"github.com/saffronjam/saffron-hive/internal/webhook"
 	"github.com/saffronjam/saffron-hive/internal/zigbeemetadata"
@@ -87,7 +88,7 @@ func StartApp(ctx context.Context, brokerURL string) (*App, error) {
 	memStore := device.NewMemoryStore()
 	memStore.RunAsync(appCtx, bus)
 
-	sqlStore := store.New(db)
+	sqlStore := store.New(db, testdb.Key)
 	deviceCh := bus.Subscribe(
 		eventbus.EventDeviceAdded,
 		eventbus.EventDeviceSynced,

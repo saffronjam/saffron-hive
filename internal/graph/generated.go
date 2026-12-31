@@ -1138,6 +1138,13 @@ type ComplexityRoot struct {
 		Value        func(childComplexity int) int
 	}
 
+	ManagedCredentials struct {
+		ClaudeToken      func(childComplexity int) int
+		DreamePassword   func(childComplexity int) int
+		MqttPassword     func(childComplexity int) int
+		TuyaAccessSecret func(childComplexity int) int
+	}
+
 	MqttBrokerDiscovery struct {
 		Available func(childComplexity int) int
 		Brokers   func(childComplexity int) int
@@ -1403,6 +1410,7 @@ type ComplexityRoot struct {
 		LocalizedNameSets            func(childComplexity int) int
 		Logs                         func(childComplexity int, search *string, limit *int) int
 		MaintenanceTasks             func(childComplexity int) int
+		ManagedCredentials           func(childComplexity int) int
 		Me                           func(childComplexity int) int
 		MyPasskeys                   func(childComplexity int) int
 		NativeEffectOptions          func(childComplexity int) int
@@ -1921,6 +1929,7 @@ type QueryResolver interface {
 	StateHistory(ctx context.Context, filter model.StateHistoryFilter) ([]*model.StateSeries, error)
 	AggregatedStateHistory(ctx context.Context, filter model.AggregatedStateHistoryFilter) ([]*model.AggregatedSeries, error)
 	StateHistoryFields(ctx context.Context) ([]string, error)
+	ManagedCredentials(ctx context.Context) (*model.ManagedCredentials, error)
 	Integrations(ctx context.Context) ([]*model.Integration, error)
 	Zigbee2MqttConfig(ctx context.Context) (*model.Zigbee2MqttConfig, error)
 	TuyaConfig(ctx context.Context) (*model.TuyaConfig, error)
@@ -6405,6 +6414,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.MaintenanceTask.Value(childComplexity), true
 
+	case "ManagedCredentials.claudeToken":
+		if e.ComplexityRoot.ManagedCredentials.ClaudeToken == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ManagedCredentials.ClaudeToken(childComplexity), true
+	case "ManagedCredentials.dreamePassword":
+		if e.ComplexityRoot.ManagedCredentials.DreamePassword == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ManagedCredentials.DreamePassword(childComplexity), true
+	case "ManagedCredentials.mqttPassword":
+		if e.ComplexityRoot.ManagedCredentials.MqttPassword == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ManagedCredentials.MqttPassword(childComplexity), true
+	case "ManagedCredentials.tuyaAccessSecret":
+		if e.ComplexityRoot.ManagedCredentials.TuyaAccessSecret == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ManagedCredentials.TuyaAccessSecret(childComplexity), true
+
 	case "MqttBrokerDiscovery.available":
 		if e.ComplexityRoot.MqttBrokerDiscovery.Available == nil {
 			break
@@ -8274,6 +8308,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.MaintenanceTasks(childComplexity), true
+	case "Query.managedCredentials":
+		if e.ComplexityRoot.Query.ManagedCredentials == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.ManagedCredentials(childComplexity), true
 	case "Query.me":
 		if e.ComplexityRoot.Query.Me == nil {
 			break
@@ -11443,6 +11483,14 @@ type Zigbee2MqttConfig {
   activeContinuousDeviceIds: [ID!]!
 }
 
+"""Deployment-managed fields, including those on integrations awaiting setup."""
+type ManagedCredentials {
+  mqttPassword: Boolean!
+  tuyaAccessSecret: Boolean!
+  dreamePassword: Boolean!
+  claudeToken: Boolean!
+}
+
 type Integration {
   provider: String!
   name: String!
@@ -12124,6 +12172,7 @@ type Query {
   stateHistory(filter: StateHistoryFilter!): [StateSeries!]! @auth
   aggregatedStateHistory(filter: AggregatedStateHistoryFilter!): [AggregatedSeries!]! @auth
   stateHistoryFields: [String!]! @auth
+  managedCredentials: ManagedCredentials! @auth
   integrations: [Integration!]! @auth
   zigbee2MqttConfig: Zigbee2MqttConfig @auth
   tuyaConfig: TuyaConfig @auth
@@ -37403,6 +37452,122 @@ func (ec *executionContext) fieldContext_MaintenanceTask_canComplete(_ context.C
 	return fc, nil
 }
 
+func (ec *executionContext) _ManagedCredentials_mqttPassword(ctx context.Context, field graphql.CollectedField, obj *model.ManagedCredentials) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ManagedCredentials_mqttPassword,
+		func(ctx context.Context) (any, error) {
+			return obj.MqttPassword, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ManagedCredentials_mqttPassword(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ManagedCredentials",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ManagedCredentials_tuyaAccessSecret(ctx context.Context, field graphql.CollectedField, obj *model.ManagedCredentials) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ManagedCredentials_tuyaAccessSecret,
+		func(ctx context.Context) (any, error) {
+			return obj.TuyaAccessSecret, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ManagedCredentials_tuyaAccessSecret(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ManagedCredentials",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ManagedCredentials_dreamePassword(ctx context.Context, field graphql.CollectedField, obj *model.ManagedCredentials) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ManagedCredentials_dreamePassword,
+		func(ctx context.Context) (any, error) {
+			return obj.DreamePassword, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ManagedCredentials_dreamePassword(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ManagedCredentials",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ManagedCredentials_claudeToken(ctx context.Context, field graphql.CollectedField, obj *model.ManagedCredentials) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ManagedCredentials_claudeToken,
+		func(ctx context.Context) (any, error) {
+			return obj.ClaudeToken, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ManagedCredentials_claudeToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ManagedCredentials",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _MqttBrokerDiscovery_available(ctx context.Context, field graphql.CollectedField, obj *model.MqttBrokerDiscovery) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -49078,6 +49243,63 @@ func (ec *executionContext) fieldContext_Query_stateHistoryFields(_ context.Cont
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_managedCredentials(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_managedCredentials,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().ManagedCredentials(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.ManagedCredentials
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.ManagedCredentials
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNManagedCredentials2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐManagedCredentials,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_managedCredentials(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "mqttPassword":
+				return ec.fieldContext_ManagedCredentials_mqttPassword(ctx, field)
+			case "tuyaAccessSecret":
+				return ec.fieldContext_ManagedCredentials_tuyaAccessSecret(ctx, field)
+			case "dreamePassword":
+				return ec.fieldContext_ManagedCredentials_dreamePassword(ctx, field)
+			case "claudeToken":
+				return ec.fieldContext_ManagedCredentials_claudeToken(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ManagedCredentials", field.Name)
 		},
 	}
 	return fc, nil
@@ -74263,6 +74485,60 @@ func (ec *executionContext) _MaintenanceTask(ctx context.Context, sel ast.Select
 	return out
 }
 
+var managedCredentialsImplementors = []string{"ManagedCredentials"}
+
+func (ec *executionContext) _ManagedCredentials(ctx context.Context, sel ast.SelectionSet, obj *model.ManagedCredentials) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, managedCredentialsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ManagedCredentials")
+		case "mqttPassword":
+			out.Values[i] = ec._ManagedCredentials_mqttPassword(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "tuyaAccessSecret":
+			out.Values[i] = ec._ManagedCredentials_tuyaAccessSecret(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "dreamePassword":
+			out.Values[i] = ec._ManagedCredentials_dreamePassword(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "claudeToken":
+			out.Values[i] = ec._ManagedCredentials_claudeToken(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var mqttBrokerDiscoveryImplementors = []string{"MqttBrokerDiscovery"}
 
 func (ec *executionContext) _MqttBrokerDiscovery(ctx context.Context, sel ast.SelectionSet, obj *model.MqttBrokerDiscovery) graphql.Marshaler {
@@ -76595,6 +76871,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_stateHistoryFields(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "managedCredentials":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_managedCredentials(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -83079,6 +83377,20 @@ func (ec *executionContext) marshalNMaintenanceTask2ᚖgithubᚗcomᚋsaffronjam
 		return graphql.Null
 	}
 	return ec._MaintenanceTask(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNManagedCredentials2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐManagedCredentials(ctx context.Context, sel ast.SelectionSet, v model.ManagedCredentials) graphql.Marshaler {
+	return ec._ManagedCredentials(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNManagedCredentials2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐManagedCredentials(ctx context.Context, sel ast.SelectionSet, v *model.ManagedCredentials) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ManagedCredentials(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNMqttBrokerDiscovery2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐMqttBrokerDiscovery(ctx context.Context, sel ast.SelectionSet, v model.MqttBrokerDiscovery) graphql.Marshaler {

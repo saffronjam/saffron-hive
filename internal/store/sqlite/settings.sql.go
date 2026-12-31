@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const getSecretKeyCheck = `-- name: GetSecretKeyCheck :one
+SELECT value FROM secret_key_check WHERE id = 1
+`
+
+func (q *Queries) GetSecretKeyCheck(ctx context.Context) (string, error) {
+	row := q.db.QueryRowContext(ctx, getSecretKeyCheck)
+	var value string
+	err := row.Scan(&value)
+	return value, err
+}
+
 const getSetting = `-- name: GetSetting :one
 SELECT key, value, revision FROM settings WHERE key = ?
 `

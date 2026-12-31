@@ -40,14 +40,14 @@ web:
 [group('dev')]
 [doc('Run the Go API on :8080 using .env')]
 api:
-    set -a && . ./.env && set +a && go run ./cmd/saffron-hive serve
+    scripts/with-dev-env go run ./cmd/saffron-hive serve
 
 [group('dev')]
 [doc('Migrate the database, then run the API and the web dev server together; Ctrl-C or either one exiting stops both')]
 dev:
     #!/usr/bin/env bash
     set -uo pipefail
-    (set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate up) || exit
+    (scripts/with-dev-env go run ./cmd/saffron-hive migrate up) || exit
     # Each server runs in its own process group so shutdown reaches its
     # children (go run's binary, vite under bun). A server still running five
     # seconds after SIGTERM, such as vite holding a browser's HMR socket open,
@@ -83,7 +83,7 @@ readme:
 [group('dev')]
 [doc("Print MQTT messages for a topic, e.g. `just mqttprint 'zigbee2mqtt/#'`")]
 mqttprint topic:
-    go run ./cmd/saffron-hive mqttprint '{{ topic }}'
+    scripts/with-dev-env go run ./cmd/saffron-hive mqttprint '{{ topic }}'
 
 [group('check')]
 [doc('Run go vet and bun lint')]
@@ -240,17 +240,17 @@ i18n-audit:
 [group('db')]
 [doc('Run pending migrations (all, or N with `just migrate-up 1`)')]
 migrate-up n="":
-    set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate up {{ n }}
+    scripts/with-dev-env go run ./cmd/saffron-hive migrate up {{ n }}
 
 [group('db')]
 [doc('Roll back N migrations')]
 migrate-down n="1":
-    set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate down {{ n }}
+    scripts/with-dev-env go run ./cmd/saffron-hive migrate down {{ n }}
 
 [group('db')]
 [doc('Print migration version')]
 migrate-version:
-    set -a && . ./.env && set +a && go run ./cmd/saffron-hive migrate version
+    scripts/with-dev-env go run ./cmd/saffron-hive migrate version
 
 [group('build')]
 [doc('Build the Docker image tagged with the current version')]

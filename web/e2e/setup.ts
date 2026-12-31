@@ -272,6 +272,7 @@ export async function setupE2E(): Promise<void> {
     .withCommand(["saffron-hive migrate up && saffron-hive serve"])
     .withEnvironment({
       HIVE_LISTEN_ADDR: ":8080",
+      HIVE_SECRET_KEY: randomBytes(32).toString("hex"),
       HIVE_DB_PATH: "/tmp/test.db",
       HIVE_INIT_USER: "e2e",
       HIVE_INIT_PASSWORD: "e2e-password",

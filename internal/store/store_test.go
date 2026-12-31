@@ -20,5 +20,5 @@ func newTestStore(t testing.TB) *DB {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 
-	return New(db)
+	return New(db, testdb.Key)
 }

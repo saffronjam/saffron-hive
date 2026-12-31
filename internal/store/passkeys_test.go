@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"errors"
 	"testing"
+
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 func TestPasskeyMigration(t *testing.T) {
@@ -16,7 +18,7 @@ func TestPasskeyMigration(t *testing.T) {
 	if err = m.Migrate(119); err != nil {
 		t.Fatal(err)
 	}
-	s := New(db)
+	s := New(db, testdb.Key)
 	ctx := t.Context()
 	u, err := s.CreateUser(ctx, CreateUserParams{ID: "owner", Username: "owner", Name: "Owner", PasswordHash: "kept"})
 	if err != nil {

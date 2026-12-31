@@ -7,6 +7,7 @@ import (
 
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
 	"github.com/saffronjam/saffron-hive/internal/mqtt"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
@@ -61,7 +62,7 @@ func TestMQTTStoredPasswordIsBoundToBrokerAndTransport(t *testing.T) {
 	if _, err := m.UpdateZigbee2MqttConfig(ctx, input, 0); err != nil {
 		t.Fatal(err)
 	}
-	input.Password = redactedPasswordSentinel
+	input.Password = secrets.Redacted
 	for _, change := range []func(*model.Zigbee2MqttConfigInput){
 		func(in *model.Zigbee2MqttConfigInput) { in.Broker = "other.local:2883" },
 		func(in *model.Zigbee2MqttConfigInput) { in.Transport = model.MqttTransportTLS },
@@ -95,7 +96,7 @@ func TestMQTTStoredPasswordIsBoundToBrokerAndTransport(t *testing.T) {
 		t.Fatal("test used wrong credentials or transport")
 	}
 	got, err := m.UpdateZigbee2MqttConfig(ctx, input, 1)
-	if err != nil || controller.reconnects != 2 || got.Config.BrokerIP != input.BrokerIP || got.Config.Transport != model.MqttTransportTLS || got.Config.Password != redactedPasswordSentinel {
+	if err != nil || controller.reconnects != 2 || got.Config.BrokerIP != input.BrokerIP || got.Config.Transport != model.MqttTransportTLS || got.Config.Password != secrets.Redacted {
 		t.Fatalf("save failed: %v", err)
 	}
 }
@@ -105,11 +106,48 @@ func TestMQTTRejectsRedirectedPassword(t *testing.T) {
 	input := z2mInput(false, nil, nil)
 	input.Transport = model.MqttTransportTLS
 	input.Broker = existing.Broker
-	input.Password = redactedPasswordSentinel
+	input.Password = secrets.Redacted
 	for _, addr := range []string{"", "192.0.2.2"} {
 		input.BrokerIP = addr
 		if _, err := zigbee2MQTTConnection(existing, input); err == nil {
 			t.Errorf("accepted stored password with IP %q", addr)
 		}
+	}
+}
+
+func TestManagedCredentialsDuringSetup(t *testing.T) {
+	env := newTestEnv(t)
+	for _, f := range []secrets.Field{secrets.MQTT, secrets.Tuya, secrets.Dreame, secrets.Claude} {
+		t.Setenv(string(f), "managed-credential")
+	}
+	result := env.query(t, `query { managedCredentials { mqttPassword tuyaAccessSecret dreamePassword claudeToken } zigbee2MqttConfig { password } }`, nil)
+	if len(result.Errors) != 0 || string(result.Data) != `{"managedCredentials":{"mqttPassword":true,"tuyaAccessSecret":true,"dreamePassword":true,"claudeToken":true},"zigbee2MqttConfig":null}` {
+		t.Fatalf("setup flags: %+v", result)
+	}
+	controller := &brokerController{}
+	m := &mutationResolver{&Resolver{Store: newMockStore(), Zigbee2MQTT: controller}}
+	input := z2mInput(false, nil, nil)
+	input.Password = ""
+	ctx := t.Context()
+	if _, err := m.TestZigbee2MqttConnection(ctx, input); err != nil || len(controller.tests) != 1 || controller.tests[0].Password != "managed-credential" {
+		t.Fatal("missing environment credential on initial test")
+	}
+	if res, err := m.UpdateZigbee2MqttConfig(ctx, input, 0); err != nil || res.Config.Password != secrets.Redacted {
+		t.Fatal("expected redacted response")
+	}
+	input.Password = "replacement"
+	if _, err := m.UpdateZigbee2MqttConfig(ctx, input, 1); err == nil {
+		t.Fatal("accepted managed password edit")
+	}
+	input.Password = secrets.Redacted
+	input.Broker = "other:1883"
+	if _, err := m.TestZigbee2MqttConnection(ctx, input); err == nil || len(controller.tests) != 1 {
+		t.Fatal("redirected environment password")
+	}
+	if _, err := m.UpdateTuyaConfig(ctx, model.TuyaConfigInput{AccessSecret: "replacement"}, 0); err == nil {
+		t.Fatal("accepted managed Tuya secret edit")
+	}
+	if _, err := m.dreameConfigInput(ctx, model.DreameConfigInput{Email: "owner@example.com", Region: "eu", Password: "replacement"}); err == nil {
+		t.Fatal("accepted managed Dreame password edit")
 	}
 }

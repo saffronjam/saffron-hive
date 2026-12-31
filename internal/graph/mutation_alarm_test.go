@@ -10,12 +10,12 @@ import (
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
-
 	"github.com/saffronjam/saffron-hive/internal/alarms"
 	"github.com/saffronjam/saffron-hive/internal/auth"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/store"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 // newAlarmTestEnv wires a resolver backed by a real SQLite-backed alarm
@@ -23,7 +23,7 @@ import (
 // → store → response.
 func newAlarmTestEnv(t *testing.T) (*testEnv, *alarms.Service) {
 	t.Helper()
-	sqlStore := store.New(newGraphDatabase(t))
+	sqlStore := store.New(newGraphDatabase(t), testdb.Key)
 
 	sr := newMockStateReader()
 	st := newMockStore()

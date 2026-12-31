@@ -20,6 +20,9 @@
   import { locale } from "$lib/i18n/locale.svelte";
   const CONFIG = graphql(`
     query ClaudeIntegrationConfig {
+      managedCredentials {
+        claudeToken
+      }
       claudeConfig {
         revision
         token
@@ -64,6 +67,7 @@
   let stored = $state(false);
   let enabled = $state(true);
   let model = $state("");
+  let managed = $state(false);
   let loaded = $state(false);
   let saving = $state(false);
   let savedRevision = $state(0);
@@ -75,7 +79,7 @@
   let original = $state("");
   let testResult = $state<ConnectionResult | null>(null);
   let discoveryGeneration = 0;
-  const hasToken = $derived(stored || token.trim() !== "");
+  const hasToken = $derived(managed || stored || token.trim() !== "");
   const isDirty = $derived(loaded && (snapshot() !== original || token !== ""));
   function snapshot() {
     return JSON.stringify({ enabled, model });
@@ -115,11 +119,12 @@
     enabled = c?.enabled ?? true;
     model = c?.model ?? "";
     original = snapshot();
-    if (stored) void discoverModels();
+    if (managed || stored) void discoverModels();
   }
   async function readConfig(): Promise<Config> {
     const result = await client.query(CONFIG, {}, { requestPolicy: "network-only" }).toPromise();
     if (result.error) throw result.error;
+    managed = result.data?.managedCredentials?.claudeToken ?? false;
     const c = result.data?.claudeConfig;
     return c ? { revision: c.revision, token: c.token, enabled: c.enabled, model: c.model } : null;
   }
@@ -202,11 +207,12 @@
     <Input
       id="claude-token"
       type="password"
+      disabled={managed}
       bind:value={token}
       autocomplete="new-password"
       data-1p-ignore
       data-lpignore="true"
-      placeholder={stored ? m.claude_token_keep({}, messageOptions) : ""}
+      placeholder={managed ? "••••••••" : stored ? m.claude_token_keep({}, messageOptions) : ""}
       onblur={() => {
         void discoverModels();
       }}
@@ -218,6 +224,11 @@
         testResult = null;
       }}
     />
+    {#if managed}
+      <p class="text-xs text-muted-foreground">
+        {m.integration_managed_credential({}, messageOptions)}
+      </p>
+    {/if}
   </div>
   <div class="grid gap-1.5">
     <div class="flex items-center gap-2">
@@ -248,7 +259,11 @@
   {#snippet help()}
     <h2 class="text-sm font-semibold">{m.claude_connecting({}, messageOptions)}</h2>
     <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>{m.claude_connect_token({}, messageOptions)}</li>
+      <li>
+        {managed
+          ? m.claude_connect_managed({}, messageOptions)
+          : m.claude_connect_token({}, messageOptions)}
+      </li>
       <li>{m.claude_connect_model({}, messageOptions)}</li>
       <li>{m.claude_connect_save({}, messageOptions)}</li>
     </ol>

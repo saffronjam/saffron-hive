@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -f .env ]]; then
+    set -a
+    source ./.env
+    set +a
+fi
+if [[ ! -v HIVE_SECRET_KEY ]]; then
+    key="${XDG_CONFIG_HOME:-$HOME/.config}/saffron-hive/dev.key"
+    if [[ ! -e "$key" ]]; then
+        (
+            umask 077
+            mkdir -p "$(dirname "$key")"
+            temp=$(mktemp "$key.XXXXXXXX")
+            trap 'rm -f "$temp"' EXIT
+            openssl rand -hex 32 > "$temp"
+            ln "$temp" "$key" 2>/dev/null || [[ -f "$key" ]]
+        )
+    fi
+    if [[ ! -f "$key" || -L "$key" || ! -O "$key" || $(stat -c %a "$key" 2>/dev/null || stat -f %Lp "$key") != 600 ]]; then
+        echo "Expected a private development key with mode 600 at $key" >&2
+        exit 1
+    fi
+    HIVE_SECRET_KEY=$(<"$key")
+    export HIVE_SECRET_KEY
+fi
+exec "$@"

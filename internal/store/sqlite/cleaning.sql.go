@@ -645,7 +645,7 @@ func (q *Queries) UpsertCleaningCalibration(ctx context.Context, arg UpsertClean
 
 const upsertDreameConfig = `-- name: UpsertDreameConfig :execrows
 INSERT INTO dreame_config(id, revision, email, password, region, enabled)
-SELECT 1, CAST(?1 AS INTEGER)+1, ?2, ?3, ?4, ?5
+SELECT 1, CAST(?1 AS INTEGER)+1, ?2, COALESCE(CAST(?3 AS TEXT), (SELECT password FROM dreame_config WHERE id=1), ''), ?4, ?5
 WHERE CAST(?1 AS INTEGER)=0 OR EXISTS(SELECT 1 FROM dreame_config WHERE id=1 AND revision=?1)
 ON CONFLICT(id) DO UPDATE SET revision=excluded.revision, email=excluded.email, password=excluded.password, region=excluded.region, enabled=excluded.enabled
 WHERE dreame_config.revision=excluded.revision-1
@@ -654,7 +654,7 @@ WHERE dreame_config.revision=excluded.revision-1
 type UpsertDreameConfigParams struct {
 	ExpectedRevision int64
 	Email            string
-	Password         string
+	Password         *string
 	Region           string
 	Enabled          bool
 }

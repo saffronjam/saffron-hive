@@ -34,6 +34,9 @@
   import { locale } from "$lib/i18n/locale.svelte";
   const QUERY = graphql(`
     query DreameSettings {
+      managedCredentials {
+        dreamePassword
+      }
       dreameConfig {
         revision
         email
@@ -144,6 +147,7 @@
     }
   }
   let original = $state("");
+  let managed = $state(false);
   let loaded = $state(false);
   let saving = $state(false);
   let testing = $state(false);
@@ -186,6 +190,7 @@
   async function read() {
     const res = await client.query(QUERY, {}, { requestPolicy: "network-only" }).toPromise();
     if (res.error) throw res.error;
+    managed = res.data?.managedCredentials?.dreamePassword ?? false;
     return res.data?.dreameConfig ?? null;
   }
   const guard = createEditorRefresh({
@@ -261,7 +266,8 @@
         icon: Save,
         saving,
         onclick: save,
-        disabled: !dirty || guard.conflict || saving || !email.trim() || (!stored && !password),
+        disabled:
+          !dirty || guard.conflict || saving || !email.trim() || (!managed && !stored && !password),
       },
     ];
   });
@@ -288,9 +294,12 @@
       type="password"
       autocomplete="new-password"
       bind:value={password}
-      disabled={saving}
-      placeholder={stored ? "••••••••" : ""}
+      disabled={saving || managed}
+      placeholder={managed ? "••••••••" : stored ? "••••••••" : ""}
     />
+    {#if managed}
+      <p class="text-xs text-muted-foreground">{m.integration_managed_credential({}, options)}</p>
+    {/if}
   </div>
   <div class="grid gap-1.5">
     <span class="text-sm font-medium">{m.dreame_region({}, options)}</span><Select
@@ -307,14 +316,16 @@
   </div>
   <ConnectionTest
     {testing}
-    disabled={saving || !email.trim() || (!stored && !password)}
+    disabled={saving || !email.trim() || (!managed && !stored && !password)}
     {result}
     ontest={test}
   />
   {#snippet help()}
     <h2 class="text-sm font-semibold">{m.dreame_connecting({}, options)}</h2>
     <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>{m.dreame_connect_account({}, options)}</li>
+      <li>
+        {managed ? m.dreame_connect_managed({}, options) : m.dreame_connect_account({}, options)}
+      </li>
       <li>{m.dreame_connect_region({}, options)}</li>
       <li>{m.dreame_connect_save({}, options)}</li>
     </ol>

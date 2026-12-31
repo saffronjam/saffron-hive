@@ -16,6 +16,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/auth"
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
 	"github.com/saffronjam/saffron-hive/internal/store"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 type auditFixture struct {
@@ -186,7 +187,7 @@ func TestAuditMutationAttemptsAndSubmittedFields(t *testing.T) {
 func TestAuditErrorsPreserveMutationOutcome(t *testing.T) {
 	env := newTestEnv(t)
 	db := newGraphDatabase(t)
-	st := store.New(db)
+	st := store.New(db, testdb.Key)
 	env.resolver.Store = st
 	env.resolver.Audit = st
 	ctrl := &mockIntegrationController{}
@@ -233,7 +234,7 @@ func TestAuditErrorsPreserveMutationOutcome(t *testing.T) {
 
 func TestAuditIntegrationSaveOutcomes(t *testing.T) {
 	env := newTestEnv(t)
-	st := store.New(newGraphDatabase(t))
+	st := store.New(newGraphDatabase(t), testdb.Key)
 	env.resolver.Store = st
 	env.resolver.Audit = st
 	call := auditedRequest(t, env)

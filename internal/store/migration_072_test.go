@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/saffronjam/saffron-hive/internal/device"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 	_ "modernc.org/sqlite"
 )
 
@@ -34,7 +35,7 @@ func TestMigration072GroupDisplayNames(t *testing.T) {
 	if err := m.Up(); err != nil {
 		t.Fatal(err)
 	}
-	s := New(db)
+	s := New(db, testdb.Key)
 	ctx := context.Background()
 	hive, err := s.GetGroup(ctx, "hive-group")
 	if err != nil || hive.Name == nil || *hive.Name != "Living room" || hive.FriendlyName != "" {

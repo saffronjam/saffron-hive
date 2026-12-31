@@ -20,11 +20,17 @@ spec:
     spec:
       initContainers:
         - name: migrate
-          image: ghcr.io/saffronjam/saffron-hive:v1.31.2
+          image: ghcr.io/saffronjam/saffron-hive:v3.0.0
           command:
             - saffron-hive
             - migrate
             - up
+          env:
+            - name: HIVE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: saffron-hive-encryption
+                  key: key
           envFrom:
             - configMapRef:
                 name: saffron-hive
@@ -37,13 +43,19 @@ spec:
               memory: 64Mi
       containers:
         - name: saffron-hive
-          image: ghcr.io/saffronjam/saffron-hive:v1.31.2
+          image: ghcr.io/saffronjam/saffron-hive:v3.0.0
           command:
             - saffron-hive
             - serve
           ports:
             - containerPort: 8080
               name: http
+          env:
+            - name: HIVE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: saffron-hive-encryption
+                  key: key
           envFrom:
             - configMapRef:
                 name: saffron-hive

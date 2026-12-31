@@ -1253,6 +1253,14 @@ type Zigbee2MqttConfig {
   activeContinuousDeviceIds: [ID!]!
 }
 
+"""Deployment-managed fields, including those on integrations awaiting setup."""
+type ManagedCredentials {
+  mqttPassword: Boolean!
+  tuyaAccessSecret: Boolean!
+  dreamePassword: Boolean!
+  claudeToken: Boolean!
+}
+
 type Integration {
   provider: String!
   name: String!
@@ -1934,6 +1942,7 @@ type Query {
   stateHistory(filter: StateHistoryFilter!): [StateSeries!]! @auth
   aggregatedStateHistory(filter: AggregatedStateHistoryFilter!): [AggregatedSeries!]! @auth
   stateHistoryFields: [String!]! @auth
+  managedCredentials: ManagedCredentials! @auth
   integrations: [Integration!]! @auth
   zigbee2MqttConfig: Zigbee2MqttConfig @auth
   tuyaConfig: TuyaConfig @auth

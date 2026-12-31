@@ -7,13 +7,15 @@ import (
 	"fmt"
 
 	"github.com/saffronjam/saffron-hive/internal/audit"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
 
 // DB binds sqlc queries to the shared pool or to an active transaction.
 type DB struct {
-	q  *sqlite.Queries
-	db *writePool
+	key *secrets.Cipher
+	q   *sqlite.Queries
+	db  *writePool
 }
 
 // SQLite permits one writer. Queue writes before they occupy connections so
@@ -24,9 +26,9 @@ type writePool struct {
 }
 
 // New creates the shared store for a database.
-func New(db *sql.DB) *DB {
+func New(db *sql.DB, key *secrets.Cipher) *DB {
 	pool := &writePool{DB: db, writing: make(chan struct{}, 1)}
-	return &DB{q: sqlite.New(pool), db: pool}
+	return &DB{q: sqlite.New(pool), db: pool, key: key}
 }
 
 func (p *writePool) acquire(ctx context.Context) error {
@@ -85,7 +87,7 @@ func (s *DB) execTx(ctx context.Context, fn func(*sqlite.Queries) error) error {
 }
 
 func (s *DB) atomic(ctx context.Context, fn func(*DB) error) error {
-	return s.execTx(ctx, func(q *sqlite.Queries) error { return fn(&DB{q: q}) })
+	return s.execTx(ctx, func(q *sqlite.Queries) error { return fn(&DB{q: q, key: s.key}) })
 }
 
 // ErrRevisionConflict prevents a stale snapshot from overwriting a configuration.

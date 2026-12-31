@@ -212,6 +212,7 @@ type Querier interface {
 	GetScene(ctx context.Context, id string) (GetSceneRow, error)
 	GetSceneDynamicSource(ctx context.Context, sceneID string) (SceneDynamicSource, error)
 	GetScenePattern(ctx context.Context, id string) (GetScenePatternRow, error)
+	GetSecretKeyCheck(ctx context.Context) (string, error)
 	GetSetting(ctx context.Context, key string) (Setting, error)
 	GetTuyaConfig(ctx context.Context) (GetTuyaConfigRow, error)
 	GetUserAvatarPath(ctx context.Context, id string) (*string, error)

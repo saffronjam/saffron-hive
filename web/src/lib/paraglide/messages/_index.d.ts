@@ -4445,7 +4445,7 @@ export const audit_type: ((inputs?: Audit_TypeInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Printed to the server logs on first boot, or read {path} on the host." |
+* | "Read the token from {path} on the server." |
 *
 * @param {Auth_Bootstrap_HelpInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -9788,6 +9788,20 @@ export const claude_choose_model: ((inputs?: Claude_Choose_ModelInputs, options?
 /**
 * | output |
 * | --- |
+* | "1. Hive uses the setup token from the environment." |
+*
+* @param {Claude_Connect_ManagedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const claude_connect_managed: ((inputs?: Claude_Connect_ManagedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Claude_Connect_ManagedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "2. Choose a model from the list provided by Claude." |
 *
 * @param {Claude_Connect_ModelInputs} inputs
@@ -13786,6 +13800,20 @@ export const devices_trigger_event: ((inputs: Devices_Trigger_EventInputs, optio
 export const dreame_connect_account: ((inputs?: Dreame_Connect_AccountInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Dreame_Connect_AccountInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "1. Enter your Dreamehome email." |
+*
+* @param {Dreame_Connect_ManagedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const dreame_connect_managed: ((inputs?: Dreame_Connect_ManagedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Dreame_Connect_ManagedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -17828,6 +17856,20 @@ export const icon_none: ((inputs?: Icon_NoneInputs, options?: {
 export const icon_search: ((inputs?: Icon_SearchInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Icon_SearchInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Managed by environment" |
+*
+* @param {Integration_Managed_CredentialInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integration_managed_credential: ((inputs?: Integration_Managed_CredentialInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integration_Managed_CredentialInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -33558,6 +33600,7 @@ export type Button_Last_SeenInputs = {
 };
 export type Button_No_ActionInputs = {};
 export type Claude_Choose_ModelInputs = {};
+export type Claude_Connect_ManagedInputs = {};
 export type Claude_Connect_ModelInputs = {};
 export type Claude_Connect_SaveInputs = {};
 export type Claude_Connect_TokenInputs = {};
@@ -33893,6 +33936,7 @@ export type Devices_Trigger_EventInputs = {
     name: NonNullable<unknown>;
 };
 export type Dreame_Connect_AccountInputs = {};
+export type Dreame_Connect_ManagedInputs = {};
 export type Dreame_Connect_RegionInputs = {};
 export type Dreame_Connect_SaveInputs = {};
 export type Dreame_ConnectingInputs = {};
@@ -34251,6 +34295,7 @@ export type Icon_Change_FailedInputs = {};
 export type Icon_ClearInputs = {};
 export type Icon_NoneInputs = {};
 export type Icon_SearchInputs = {};
+export type Integration_Managed_CredentialInputs = {};
 export type Integration_Sync_DevicesInputs = {};
 export type Integrations_AddInputs = {};
 export type Integrations_Add_DescriptionInputs = {};

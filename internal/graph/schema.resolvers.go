@@ -34,6 +34,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/logging"
 	"github.com/saffronjam/saffron-hive/internal/scene"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/saffronjam/saffron-hive/internal/webhook"
 	"github.com/saffronjam/saffron-hive/internal/zigbeedocs"
@@ -79,8 +80,7 @@ func (r *mutationResolver) UpdateDreameConfig(ctx context.Context, input model.D
 	if r.DreameIntegration == nil {
 		application = &model.ConnectionTestResult{Success: false, Code: model.ConnectionTestCodeUnconfigured}
 	} else if err = r.DreameIntegration.ReconnectDreame(ctx); err != nil {
-		message := err.Error()
-		application = &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &message}
+		application = connectionFailure(err, cfg.Password)
 	}
 	return &model.DreameConfigResult{Config: mapDreameConfig(&cfg), Application: application}, nil
 }
@@ -95,8 +95,7 @@ func (r *mutationResolver) TestDreameConnection(ctx context.Context, input model
 		return nil, err
 	}
 	if err = r.DreameIntegration.TestDreame(ctx, cfg); err != nil {
-		message := err.Error()
-		return &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &message}, nil
+		return connectionFailure(err, cfg.Password), nil
 	}
 	return &model.ConnectionTestResult{Success: true, Code: model.ConnectionTestCodeConnected}, nil
 }
@@ -1205,8 +1204,7 @@ func (r *mutationResolver) UpdateZigbee2MqttConfig(ctx context.Context, input mo
 			r.Zigbee2MQTT.UpdateZigbee2MQTTCommandRates(cfg.Revision, input.InteractiveCommandsPerSecond, input.ContinuousCommandsPerSecond)
 		if !updatedRates {
 			if err := r.Zigbee2MQTT.ReconnectZigbee2MQTT(ctx); err != nil {
-				diagnostic := err.Error()
-				application = &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}
+				application = connectionFailure(err, cfg.Password)
 			}
 		}
 	}
@@ -1227,8 +1225,7 @@ func (r *mutationResolver) TestZigbee2MqttConnection(ctx context.Context, input 
 		return nil, err
 	}
 	if err := r.Zigbee2MQTT.TestZigbee2MQTT(ctx, cfg); err != nil {
-		diagnostic := err.Error()
-		return &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}, nil
+		return connectionFailure(err, cfg.Password), nil
 	}
 	return &model.ConnectionTestResult{Success: true, Code: model.ConnectionTestCodeConnected}, nil
 }
@@ -1246,24 +1243,11 @@ func (r *mutationResolver) ScanZigbee2MqttNetwork(ctx context.Context) (bool, er
 
 // UpdateTuyaConfig is the resolver for the updateTuyaConfig field.
 func (r *mutationResolver) UpdateTuyaConfig(ctx context.Context, input model.TuyaConfigInput, expectedRevision int) (*model.TuyaConfigResult, error) {
-	secret := input.AccessSecret
-	if secret == redactedPasswordSentinel {
-		existing, err := r.Store.GetTuyaConfig(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if existing != nil {
-			secret = existing.AccessSecret
-		} else {
-			secret = ""
-		}
+	cfg, err := r.tuyaConfigInput(ctx, input)
+	if err != nil {
+		return nil, err
 	}
-	cfg := store.TuyaConfig{
-		Revision: int64(expectedRevision), AccessID: strings.TrimSpace(input.AccessID),
-		AccessSecret: secret,
-		Region:       strings.TrimSpace(input.Region),
-		Enabled:      input.Enabled,
-	}
+	cfg.Revision = int64(expectedRevision)
 	if err := r.Store.UpsertTuyaConfig(ctx, cfg); err != nil {
 		return nil, err
 	}
@@ -1271,8 +1255,7 @@ func (r *mutationResolver) UpdateTuyaConfig(ctx context.Context, input model.Tuy
 	application := &model.ConnectionTestResult{Success: true, Code: model.ConnectionTestCodeConnected}
 	if r.Tuya != nil {
 		if err := r.Tuya.ReconnectTuya(ctx); err != nil {
-			diagnostic := err.Error()
-			application = &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}
+			application = connectionFailure(err, cfg.AccessSecret)
 		}
 	}
 	return &model.TuyaConfigResult{Config: mapTuyaConfig(cfg), Application: application}, nil
@@ -1283,25 +1266,12 @@ func (r *mutationResolver) TestTuyaConnection(ctx context.Context, input model.T
 	if r.Tuya == nil {
 		return &model.ConnectionTestResult{Success: false, Code: model.ConnectionTestCodeUnconfigured}, nil
 	}
-	secret := input.AccessSecret
-	if secret == redactedPasswordSentinel {
-		existing, err := r.Store.GetTuyaConfig(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if existing != nil {
-			secret = existing.AccessSecret
-		}
-	}
-	cfg := store.TuyaConfig{
-		AccessID:     strings.TrimSpace(input.AccessID),
-		AccessSecret: secret,
-		Region:       strings.TrimSpace(input.Region),
-		Enabled:      input.Enabled,
+	cfg, err := r.tuyaConfigInput(ctx, input)
+	if err != nil {
+		return nil, err
 	}
 	if err := r.Tuya.TestTuya(ctx, cfg); err != nil {
-		diagnostic := err.Error()
-		return &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}, nil
+		return connectionFailure(err, cfg.AccessSecret), nil
 	}
 	return &model.ConnectionTestResult{Success: true, Code: model.ConnectionTestCodeConnected}, nil
 }
@@ -3043,6 +3013,11 @@ func (r *queryResolver) StateHistoryFields(ctx context.Context) ([]string, error
 	out := make([]string, len(history.AllFields))
 	copy(out, history.AllFields)
 	return out, nil
+}
+
+// ManagedCredentials is the resolver for the managedCredentials field.
+func (r *queryResolver) ManagedCredentials(ctx context.Context) (*model.ManagedCredentials, error) {
+	return &model.ManagedCredentials{MqttPassword: secrets.MQTT.Managed(), TuyaAccessSecret: secrets.Tuya.Managed(), DreamePassword: secrets.Dreame.Managed(), ClaudeToken: secrets.Claude.Managed()}, nil
 }
 
 // Integrations is the resolver for the integrations field. Device counts come

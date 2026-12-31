@@ -11,6 +11,7 @@ import (
 
 	"github.com/saffronjam/saffron-hive/internal/assistant"
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
@@ -49,7 +50,7 @@ func (r *mutationResolver) UpdateClaudeConfig(ctx context.Context, input model.C
 	if err != nil {
 		return nil, err
 	}
-	return &model.ClaudeConfig{Revision: expectedRevision + 1, Token: redactedPasswordSentinel, Enabled: input.Enabled, Model: input.Model, Ready: r.Assistant.Ready()}, nil
+	return &model.ClaudeConfig{Revision: expectedRevision + 1, Token: secrets.Redacted, Enabled: input.Enabled, Model: input.Model, Ready: r.Assistant.Ready()}, nil
 }
 
 // TestClaudeConnection is the resolver for the testClaudeConnection field.
@@ -130,7 +131,7 @@ func (r *queryResolver) ClaudeConfig(ctx context.Context) (*model.ClaudeConfig, 
 	if err != nil || c == nil {
 		return nil, err
 	}
-	return &model.ClaudeConfig{Revision: int(c.Revision), Token: redactedPasswordSentinel, Enabled: c.Enabled, Model: c.Model, Ready: r.Assistant.Ready()}, nil
+	return &model.ClaudeConfig{Revision: int(c.Revision), Token: secrets.Redacted, Enabled: c.Enabled, Model: c.Model, Ready: r.Assistant.Ready()}, nil
 }
 
 // AssistantConversations is the resolver for the assistantConversations field.

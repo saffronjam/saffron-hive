@@ -9,6 +9,7 @@ import (
 
 	"github.com/saffronjam/saffron-hive/internal/audit"
 	"github.com/saffronjam/saffron-hive/internal/device"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 func TestConcurrentWritesDuringAudit(t *testing.T) {
@@ -18,7 +19,7 @@ func TestConcurrentWritesDuringAudit(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	s := New(db)
+	s := New(db, testdb.Key)
 	seedHistoryDevice(t, s, "sensor")
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()

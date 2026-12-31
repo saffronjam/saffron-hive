@@ -3,6 +3,8 @@ package store
 import (
 	"database/sql"
 	"testing"
+
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 func TestMigration105AssistantNames(t *testing.T) {
@@ -15,7 +17,7 @@ func TestMigration105AssistantNames(t *testing.T) {
 	if err := m.Migrate(104); err != nil {
 		t.Fatal(err)
 	}
-	st := New(db)
+	st := New(db, testdb.Key)
 	if _, err := db.Exec(`INSERT INTO users (id,username,name,password_hash) VALUES ('owner','owner','Owner','hash')`); err != nil {
 		t.Fatal(err)
 	}

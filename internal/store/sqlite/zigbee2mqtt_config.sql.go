@@ -64,7 +64,7 @@ func (q *Queries) GetZigbee2MQTTConfig(ctx context.Context) (GetZigbee2MQTTConfi
 
 const upsertZigbee2MQTTConfig = `-- name: UpsertZigbee2MQTTConfig :execrows
 INSERT INTO zigbee2mqtt_config (revision, id, broker, broker_ip, username, password, transport, enabled, scan_schedule_enabled, scan_hour, scan_minute, frontend_url, interactive_commands_per_second, continuous_commands_per_second)
-SELECT CAST(?1 AS INTEGER)+1, 1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM zigbee2mqtt_config WHERE id=1 AND revision=?1)
+SELECT CAST(?1 AS INTEGER)+1, 1, ?2, ?3, ?4, COALESCE(CAST(?5 AS TEXT), (SELECT password FROM zigbee2mqtt_config WHERE id=1), ''), ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM zigbee2mqtt_config WHERE id=1 AND revision=?1)
 ON CONFLICT(id) DO UPDATE SET
     broker                = excluded.broker,
     broker_ip             = excluded.broker_ip,
@@ -85,7 +85,7 @@ type UpsertZigbee2MQTTConfigParams struct {
 	Broker                       string
 	BrokerIp                     string
 	Username                     string
-	Password                     string
+	Password                     *string
 	Transport                    string
 	Enabled                      bool
 	ScanScheduleEnabled          bool

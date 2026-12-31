@@ -31,6 +31,9 @@
 
   const ZIGBEE2MQTT_CONFIG_QUERY = graphql(`
     query Zigbee2MqttConfigPage {
+      managedCredentials {
+        mqttPassword
+      }
       zigbee2MqttConfig {
         revision
         broker
@@ -140,6 +143,7 @@
   const client = getContextClient();
   const messageOptions = $derived(locale.messageOptions());
 
+  let managed = $state(false);
   let loaded = $state(false);
   let saving = $state(false);
   let savedRevision = $state(0);
@@ -192,6 +196,7 @@
   );
   let savedEndpoint = $state("");
   const endpoint = $derived(JSON.stringify([broker.trim(), brokerIp, transport]));
+  const endpointLocked = $derived(managed && savedRevision > 0);
   const canKeepPassword = $derived(storedPassword && endpoint === savedEndpoint);
   let usernameInput = $state<HTMLInputElement | null>(null);
   function chooseBroker(
@@ -308,6 +313,7 @@
         .query(ZIGBEE2MQTT_CONFIG_QUERY, {}, { requestPolicy: "network-only" })
         .toPromise();
       if (result.error) throw result.error;
+      managed = result.data?.managedCredentials?.mqttPassword ?? false;
       return result.data?.zigbee2MqttConfig ?? null;
     },
     apply: applyConfig,
@@ -451,10 +457,11 @@
       <label for="z2m-broker" class="text-sm font-medium"
         >{m.zigbee_broker_address({}, messageOptions)}</label
       >
-      <BrokerDiscovery {transportLabels} onchoose={chooseBroker} />
+      {#if !endpointLocked}<BrokerDiscovery {transportLabels} onchoose={chooseBroker} />{/if}
     </div>
     <Input
       id="z2m-broker"
+      disabled={endpointLocked}
       bind:value={broker}
       autocomplete="off"
       placeholder="mqtt.example.com:1883"
@@ -473,6 +480,7 @@
     >
     <HiveOptionSelect
       labelledBy="z2m-transport-label"
+      disabled={endpointLocked}
       value={transport}
       options={transports}
       placeholder={m.zigbee_transport({}, messageOptions)}
@@ -504,15 +512,23 @@
     <Input
       id="z2m-password"
       type="password"
+      disabled={managed}
       bind:value={password}
       oninput={clearConnectionResult}
       autocomplete="new-password"
       data-1p-ignore
       data-lpignore="true"
-      placeholder={canKeepPassword
-        ? m.zigbee_password_keep({}, messageOptions)
-        : m.zigbee_optional({}, messageOptions)}
+      placeholder={managed
+        ? "••••••••"
+        : canKeepPassword
+          ? m.zigbee_password_keep({}, messageOptions)
+          : m.zigbee_optional({}, messageOptions)}
     />
+    {#if managed}
+      <p class="text-xs text-muted-foreground">
+        {m.integration_managed_credential({}, messageOptions)}
+      </p>
+    {/if}
   </div>
 
   <div class="grid gap-1.5">

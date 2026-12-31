@@ -29,7 +29,7 @@ func newWebhookTestStore(t *testing.T) *store.DB {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	return store.New(db)
+	return store.New(db, testdb.Key)
 }
 
 func createWebhookTestEndpoint(t *testing.T, service *Service, enabled bool) SecretResult {

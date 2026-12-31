@@ -10,7 +10,7 @@
 
 [Start Hive with Docker](docs/self-hosting.md#docker) and open [localhost:8080](http://localhost:8080).
 
-- **First sign-in** — Enter the bootstrap token from `docker logs hive` to create your admin account.
+- **First sign-in** — Enter the bootstrap token from `docker exec hive cat /data/bootstrap.token` to create your admin account.
 - **Devices** — Open **System → Integrations** and connect Zigbee2MQTT, Tuya or Dreame.
 - **Rooms** — Add lights and sensors to a room to see its controls and readings together.
 

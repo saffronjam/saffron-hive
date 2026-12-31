@@ -223,3 +223,15 @@ it("keeps explicit password changes dirty until saved", async () => {
   expect(pageHeader.actions[0].disabled).toBe(true);
   expect(password.value).toBe("");
 });
+
+it("locks an environment password before the account is configured", async () => {
+  const mock = createMockClient();
+  mock.queueResult({ data: { managedCredentials: { dreamePassword: true }, dreameConfig: null } });
+  instance = mount(DreameSettings, { target: host, context: new Map([["$$_urql", mock.client]]) });
+  await vi.waitFor(() => {
+    flushSync();
+    expect(host.querySelector<HTMLInputElement>("#dreame-password")?.disabled).toBe(true);
+    expect(host.querySelector<HTMLInputElement>("#dreame-email")?.disabled).toBe(false);
+    expect(host.textContent).toContain("Managed by environment");
+  });
+});

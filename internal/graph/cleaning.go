@@ -10,6 +10,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
@@ -20,21 +21,26 @@ func mapDreameConfig(cfg *store.DreameConfig) *model.DreameConfig {
 	}
 	secret := ""
 	if cfg.Password != "" {
-		secret = redactedPasswordSentinel
+		secret = secrets.Redacted
 	}
 	return &model.DreameConfig{Revision: int(cfg.Revision), Email: cfg.Email, Password: secret, Region: cfg.Region, Enabled: cfg.Enabled}
 }
 func (r *Resolver) dreameConfigInput(ctx context.Context, input model.DreameConfigInput) (store.DreameConfig, error) {
 	cfg := store.DreameConfig{Email: strings.TrimSpace(input.Email), Password: input.Password, Region: strings.ToLower(strings.TrimSpace(input.Region)), Enabled: input.Enabled}
-	if cfg.Password == redactedPasswordSentinel {
+	var saved string
+	if cfg.Password == secrets.Redacted {
 		existing, err := r.Store.GetDreameConfig(ctx)
 		if err != nil {
 			return cfg, err
 		}
-		cfg.Password = ""
 		if existing != nil {
-			cfg.Password = existing.Password
+			saved = existing.Password
 		}
+	}
+	var err error
+	cfg.Password, err = secrets.Dreame.Input(input.Password, saved)
+	if err != nil {
+		return cfg, err
 	}
 	if _, err := dreame.NewSession(dreame.Credentials{Email: cfg.Email, Password: cfg.Password, Region: cfg.Region}); err != nil {
 		return cfg, err

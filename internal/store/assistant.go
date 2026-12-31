@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
 
@@ -44,7 +45,11 @@ func (s *DB) GetClaudeConfig(ctx context.Context) (*ClaudeConfig, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &ClaudeConfig{Revision: r.Revision, Token: r.Token, Enabled: r.Enabled != 0, Model: r.Model}, nil
+	secret, err := s.key.Read(secrets.Claude, r.Token)
+	if err != nil {
+		return nil, err
+	}
+	return &ClaudeConfig{Revision: r.Revision, Token: secret, Enabled: r.Enabled != 0, Model: r.Model}, nil
 }
 
 func (s *DB) SaveClaudeConfig(ctx context.Context, c ClaudeConfig) error {
@@ -53,7 +58,8 @@ func (s *DB) SaveClaudeConfig(ctx context.Context, c ClaudeConfig) error {
 		if c.Enabled {
 			enabled = 1
 		}
-		n, err := s.q.SaveClaudeConfig(ctx, sqlite.SaveClaudeConfigParams{ExpectedRevision: c.Revision, Token: c.Token, Enabled: enabled, Model: c.Model})
+		sealed := s.key.Write(secrets.Claude, c.Token)
+		n, err := s.q.SaveClaudeConfig(ctx, sqlite.SaveClaudeConfigParams{ExpectedRevision: c.Revision, Token: sealed, Enabled: enabled, Model: c.Model})
 		if err != nil {
 			return err
 		}

@@ -1475,6 +1475,14 @@ type MaintenanceTask struct {
 	CanComplete  bool            `json:"canComplete"`
 }
 
+// Deployment-managed fields, including those on integrations awaiting setup.
+type ManagedCredentials struct {
+	MqttPassword     bool `json:"mqttPassword"`
+	TuyaAccessSecret bool `json:"tuyaAccessSecret"`
+	DreamePassword   bool `json:"dreamePassword"`
+	ClaudeToken      bool `json:"claudeToken"`
+}
+
 type MqttBrokerDiscovery struct {
 	Available bool                    `json:"available"`
 	Brokers   []*DiscoveredMqttBroker `json:"brokers"`

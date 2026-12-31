@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/saffronjam/saffron-hive/internal/graph/model"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 )
 
 func connectionTestCode(err error) model.ConnectionTestCode {
@@ -20,4 +21,12 @@ func connectionTestCode(err error) model.ConnectionTestCode {
 	default:
 		return model.ConnectionTestCodeFailed
 	}
+}
+
+func connectionFailure(err error, credential string) *model.ConnectionTestResult {
+	diagnostic := err.Error()
+	if credential != "" {
+		diagnostic = strings.ReplaceAll(diagnostic, credential, secrets.Redacted)
+	}
+	return &model.ConnectionTestResult{Success: false, Code: connectionTestCode(err), Diagnostic: &diagnostic}
 }

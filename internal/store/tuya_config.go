@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
 
@@ -18,10 +19,14 @@ func (s *DB) GetTuyaConfig(ctx context.Context) (*TuyaConfig, error) {
 	if err != nil {
 		return nil, fmt.Errorf("get tuya config: %w", err)
 	}
+	secret, err := s.key.Read(secrets.Tuya, row.AccessSecret)
+	if err != nil {
+		return nil, err
+	}
 	return &TuyaConfig{
 		Revision:     row.Revision,
 		AccessID:     row.AccessID,
-		AccessSecret: row.AccessSecret,
+		AccessSecret: secret,
 		Region:       row.Region,
 		Enabled:      row.Enabled,
 	}, nil
@@ -30,10 +35,11 @@ func (s *DB) GetTuyaConfig(ctx context.Context) (*TuyaConfig, error) {
 // UpsertTuyaConfig inserts or replaces the singleton Tuya configuration row.
 func (s *DB) UpsertTuyaConfig(ctx context.Context, cfg TuyaConfig) error {
 	return s.atomic(ctx, func(s *DB) error {
+		sealed := s.key.Write(secrets.Tuya, cfg.AccessSecret)
 		n, err := s.q.UpsertTuyaConfig(ctx, sqlite.UpsertTuyaConfigParams{
 			ExpectedRevision: cfg.Revision,
 			AccessID:         cfg.AccessID,
-			AccessSecret:     cfg.AccessSecret,
+			AccessSecret:     sealed,
 			Region:           cfg.Region,
 			Enabled:          cfg.Enabled,
 		})

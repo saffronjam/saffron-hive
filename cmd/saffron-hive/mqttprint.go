@@ -9,6 +9,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/adapter/zigbee"
 	"github.com/saffronjam/saffron-hive/internal/config"
 	"github.com/saffronjam/saffron-hive/internal/logging"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store"
 	_ "modernc.org/sqlite"
 )
@@ -16,6 +17,10 @@ import (
 // printMQTT subscribes to topic using the broker credentials stored by the
 // Zigbee2MQTT integration and prints each message until ctx is cancelled.
 func printMQTT(ctx context.Context, topic string) error {
+	key, err := secrets.Load()
+	if err != nil {
+		return err
+	}
 	if topic == "" {
 		topic = "zigbee2mqtt/#"
 	}
@@ -28,7 +33,11 @@ func printMQTT(ctx context.Context, topic string) error {
 	}
 	defer func() { _ = db.Close() }()
 
-	cfg, err := store.New(db).GetZigbee2MQTTConfig(ctx)
+	st := store.New(db, key)
+	if err := st.VerifySecrets(ctx); err != nil {
+		return err
+	}
+	cfg, err := st.GetZigbee2MQTTConfig(ctx)
 	if err != nil {
 		return fmt.Errorf("read zigbee2mqtt config: %w", err)
 	}

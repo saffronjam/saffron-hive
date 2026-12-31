@@ -19,7 +19,7 @@ func TestRegistryChangesRetainIntegrationAttribution(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	s := store.New(db)
+	s := store.New(db, testdb.Key)
 	dev := device.Device{ID: "lamp", FriendlyName: "Lamp", Source: device.SourceZigbee2MQTT, Type: device.Light}
 	for _, kind := range []eventbus.EventType{eventbus.EventDeviceAdded, eventbus.EventDeviceSynced, eventbus.EventDeviceRemoved} {
 		if kind == eventbus.EventDeviceSynced {
@@ -53,7 +53,7 @@ func TestRegistrySyncReportsCommittedDeviceOnAuditFinishError(t *testing.T) {
 		BEGIN SELECT RAISE(ABORT, 'cannot finish audit'); END`); err != nil {
 		t.Fatal(err)
 	}
-	s := store.New(db)
+	s := store.New(db, testdb.Key)
 	dev := device.Device{ID: "lamp", FriendlyName: "Lamp", Source: device.SourceZigbee2MQTT, Type: device.Light}
 	if err := persistDeviceRegistryEvent(t.Context(), eventbus.Event{Type: eventbus.EventDeviceSynced, Payload: dev}, s); err != nil {
 		t.Errorf("device sync: %v", err)

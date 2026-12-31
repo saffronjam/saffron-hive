@@ -23,7 +23,7 @@ func (s *DB) UpsertTuyaDevice(ctx context.Context, d TuyaDevice) error {
 	return s.atomic(ctx, func(s *DB) error {
 		if err := s.q.UpsertTuyaDevice(ctx, sqlite.UpsertTuyaDeviceParams{
 			DeviceID:        d.DeviceID,
-			LocalKey:        d.LocalKey,
+			LocalKey:        s.key.Seal("tuya.local_key:"+d.DeviceID, d.LocalKey),
 			ProtocolVersion: d.ProtocolVersion,
 			LanIp:           d.LANIP,
 			ProductID:       d.ProductID,
@@ -42,9 +42,13 @@ func (s *DB) ListTuyaDevices(ctx context.Context) ([]TuyaDevice, error) {
 	}
 	out := make([]TuyaDevice, len(rows))
 	for i, r := range rows {
+		key, err := s.key.Open("tuya.local_key:"+r.DeviceID, r.LocalKey)
+		if err != nil {
+			return nil, err
+		}
 		out[i] = TuyaDevice{
 			DeviceID:        r.DeviceID,
-			LocalKey:        r.LocalKey,
+			LocalKey:        key,
 			ProtocolVersion: r.ProtocolVersion,
 			LANIP:           r.LanIp,
 			ProductID:       r.ProductID,

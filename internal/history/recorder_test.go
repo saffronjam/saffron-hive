@@ -25,7 +25,7 @@ func newTestStore(t *testing.T) *store.DB {
 	}
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = db.Close() })
-	s := store.New(db)
+	s := store.New(db, testdb.Key)
 	if _, err := s.CreateDevice(context.Background(), store.CreateDeviceParams{
 		ID:           "sensor-1",
 		FriendlyName: "Sensor",

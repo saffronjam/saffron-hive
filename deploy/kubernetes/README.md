@@ -10,6 +10,12 @@ container. It exposes port 8080 through a Service and probes `/health`. Data mus
 be on storage suitable for SQLite. Host networking and backup jobs are
 environment decisions.
 
+Create a Secret named `saffron-hive-encryption` in the workload namespace with the key `key`.
+Use the same [64-digit hexadecimal key](../../docs/self-hosting.md#credentials) for the lifetime of the database.
+Both containers require this Secret. Keep a separate recovery copy.
+Optional server credentials use individual Secret references in the environment overlay.
+Restart the pod after changing any environment variable.
+
 Render without deploying:
 
 ```sh

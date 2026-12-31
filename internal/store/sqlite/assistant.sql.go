@@ -277,13 +277,13 @@ func (q *Queries) SaveAssistantConversation(ctx context.Context, arg SaveAssista
 }
 
 const saveClaudeConfig = `-- name: SaveClaudeConfig :execrows
-INSERT INTO claude_config (revision, id, token, enabled, model) SELECT CAST(?1 AS INTEGER)+1, 1, ?2, ?3, ?4 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM claude_config WHERE id=1 AND revision=?1)
+INSERT INTO claude_config (revision, id, token, enabled, model) SELECT CAST(?1 AS INTEGER)+1, 1, COALESCE(CAST(?2 AS TEXT), (SELECT token FROM claude_config WHERE id=1), ''), ?3, ?4 WHERE CAST(?1 AS INTEGER) = 0 OR EXISTS (SELECT 1 FROM claude_config WHERE id=1 AND revision=?1)
 ON CONFLICT(id) DO UPDATE SET token = excluded.token, enabled = excluded.enabled, model = excluded.model, revision=claude_config.revision+1 WHERE claude_config.revision=excluded.revision-1
 `
 
 type SaveClaudeConfigParams struct {
 	ExpectedRevision int64
-	Token            string
+	Token            *string
 	Enabled          int64
 	Model            string
 }

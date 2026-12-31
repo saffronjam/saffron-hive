@@ -33,7 +33,7 @@ func newTestStore(t *testing.T) *store.DB {
 	// the file lock and fail with SQLITE_BUSY.
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = db.Close() })
-	return store.New(db)
+	return store.New(db, testdb.Key)
 }
 
 func TestRaisePublishesAndGroups(t *testing.T) {

@@ -8,12 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/google/uuid"
 	"sort"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
 	"github.com/saffronjam/saffron-hive/internal/device"
+	"github.com/saffronjam/saffron-hive/internal/secrets"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
 
@@ -34,11 +35,16 @@ func (s *DB) GetDreameConfig(ctx context.Context) (*DreameConfig, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &DreameConfig{row.Revision, row.Email, row.Password, row.Region, row.Enabled}, nil
+	secret, err := s.key.Read(secrets.Dreame, row.Password)
+	if err != nil {
+		return nil, err
+	}
+	return &DreameConfig{row.Revision, row.Email, secret, row.Region, row.Enabled}, nil
 }
 func (s *DB) UpsertDreameConfig(ctx context.Context, cfg DreameConfig) error {
 	return s.atomic(ctx, func(s *DB) error {
-		n, err := s.q.UpsertDreameConfig(ctx, sqlite.UpsertDreameConfigParams{ExpectedRevision: cfg.Revision, Email: cfg.Email, Password: cfg.Password, Region: cfg.Region, Enabled: cfg.Enabled})
+		sealed := s.key.Write(secrets.Dreame, cfg.Password)
+		n, err := s.q.UpsertDreameConfig(ctx, sqlite.UpsertDreameConfigParams{ExpectedRevision: cfg.Revision, Email: cfg.Email, Password: sealed, Region: cfg.Region, Enabled: cfg.Enabled})
 		if err != nil {
 			return err
 		}

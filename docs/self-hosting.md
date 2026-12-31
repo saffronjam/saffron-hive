@@ -5,15 +5,22 @@
 Run these commands in the same terminal. The first container prepares SQLite in the `hive-data` volume. The second serves the dashboard on localhost.
 
 ```sh
-image=ghcr.io/saffronjam/saffron-hive:v2.0.0
+image=ghcr.io/saffronjam/saffron-hive:v3.0.0
+key_dir="${XDG_CONFIG_HOME:-$HOME/.config}/saffron-hive"
+mkdir -p "$key_dir"
+if [ ! -e "$key_dir/server.env" ]; then
+  (umask 077; set -C; printf 'HIVE_SECRET_KEY=%s\n' "$(openssl rand -hex 32)" > "$key_dir/server.env")
+fi
 
 docker run --rm \
+  --env-file "$key_dir/server.env" \
   -v hive-data:/data \
   -e HIVE_DB_PATH=/data/hive.db \
   "$image" migrate up
 
 docker run -d --name hive \
   -p 127.0.0.1:8080:8080 \
+  --env-file "$key_dir/server.env" \
   -v hive-data:/data \
   -e HIVE_DATA_DIR=/data \
   -e HIVE_DB_PATH=/data/hive.db \
@@ -26,6 +33,29 @@ Open [localhost:8080](http://localhost:8080) and [create your account](getting-s
 The volume holds your database, bootstrap token and user files. Keep it when you replace the container.
 
 For an upgrade, stop Hive and back up the volume. Run `migrate up` with the target image before starting the server with that same image and volume.
+
+## Credentials
+
+`HIVE_SECRET_KEY` is required for `migrate`, `serve` and `mqttprint`. Generate 32 random bytes as 64 hex digits once per database.
+Back up the key separately and restore it with the database. A different key prevents startup.
+Migration 125 encrypts saved integration credentials, Tuya device keys and the JWT signing secret with AES-256-GCM.
+It preserves sessions. Allow space for SQLite to compact the database. For a downgrade across this migration, restore the pre-upgrade backup.
+Protect earlier backups as plaintext. Other database content, including device history, remains readable.
+
+Set any of these variables on the server to manage that field outside Hive.
+
+| Variable | Integration field |
+|---|---|
+| `HIVE_MQTT_PASSWORD` | Zigbee2MQTT broker password |
+| `HIVE_TUYA_ACCESS_SECRET` | Tuya access secret |
+| `HIVE_DREAME_PASSWORD` | Dreame app password |
+| `HIVE_CLAUDE_TOKEN` | Claude setup token |
+
+A variable locks the field even when empty. Configure and enable the integration in Hive.
+Editing other settings preserves its encrypted fallback. Delete an integration to remove its saved configuration.
+Environment values stay with the deployment. Remove a variable and recreate the container to use the saved value or enter one in Hive.
+Only grant administrative access to trusted users. They can choose a broker during initial setup.
+An existing broker endpoint stays locked while its password is managed by the environment.
 
 ## Network access
 

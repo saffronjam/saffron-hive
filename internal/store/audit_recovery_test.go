@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/saffronjam/saffron-hive/internal/audit"
+	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
 func TestDurableAuditOutcome(t *testing.T) {
@@ -24,7 +25,7 @@ func TestDurableAuditOutcome(t *testing.T) {
 	if _, err = s.db.Exec("DROP TRIGGER reject_finish"); err != nil {
 		t.Fatal(err)
 	}
-	reopened := New(s.db.DB)
+	reopened := New(s.db.DB, testdb.Key)
 	if err = reopened.RecoverAudit(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +55,7 @@ func TestAuditRecoveryDistinguishesCommittedWrites(t *testing.T) {
 	if err := m.Migrate(121); err != nil {
 		t.Fatal(err)
 	}
-	s := New(db)
+	s := New(db, testdb.Key)
 	committed, err := s.BeginAudit(t.Context(), "updateSetting", "{}")
 	if err != nil {
 		t.Fatal(err)

@@ -700,6 +700,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ time: NonNullable<unknown> }} Button_Last_SeenInputs */
 /** @typedef {{}} Button_No_ActionInputs */
 /** @typedef {{}} Claude_Choose_ModelInputs */
+/** @typedef {{}} Claude_Connect_ManagedInputs */
 /** @typedef {{}} Claude_Connect_ModelInputs */
 /** @typedef {{}} Claude_Connect_SaveInputs */
 /** @typedef {{}} Claude_Connect_TokenInputs */
@@ -984,6 +985,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Devices_SearchInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Trigger_EventInputs */
 /** @typedef {{}} Dreame_Connect_AccountInputs */
+/** @typedef {{}} Dreame_Connect_ManagedInputs */
 /** @typedef {{}} Dreame_Connect_RegionInputs */
 /** @typedef {{}} Dreame_Connect_SaveInputs */
 /** @typedef {{}} Dreame_ConnectingInputs */
@@ -1272,6 +1274,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Icon_ClearInputs */
 /** @typedef {{}} Icon_NoneInputs */
 /** @typedef {{}} Icon_SearchInputs */
+/** @typedef {{}} Integration_Managed_CredentialInputs */
 /** @typedef {{}} Integration_Sync_DevicesInputs */
 /** @typedef {{}} Integrations_AddInputs */
 /** @typedef {{}} Integrations_Add_DescriptionInputs */
@@ -7096,7 +7099,7 @@ export const audit_type = /** @type {((inputs?: Audit_TypeInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "Printed to the server logs on first boot, or read {path} on the host." |
+* | "Read the token from {path} on the server." |
 *
 * @param {Auth_Bootstrap_HelpInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12820,6 +12823,21 @@ export const claude_choose_model = /** @type {((inputs?: Claude_Choose_ModelInpu
 /**
 * | output |
 * | --- |
+* | "1. Hive uses the setup token from the environment." |
+*
+* @param {Claude_Connect_ManagedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const claude_connect_managed = /** @type {((inputs?: Claude_Connect_ManagedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_Connect_ManagedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.claude_connect_managed(inputs)
+	if (locale === "ru") return __ru.claude_connect_managed(inputs)
+	return __en.claude_connect_managed(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "2. Choose a model from the list provided by Claude." |
 *
 * @param {Claude_Connect_ModelInputs} inputs
@@ -17103,6 +17121,21 @@ export const dreame_connect_account = /** @type {((inputs?: Dreame_Connect_Accou
 	if (locale === "sv") return __sv.dreame_connect_account(inputs)
 	if (locale === "ru") return __ru.dreame_connect_account(inputs)
 	return __en.dreame_connect_account(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1. Enter your Dreamehome email." |
+*
+* @param {Dreame_Connect_ManagedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const dreame_connect_managed = /** @type {((inputs?: Dreame_Connect_ManagedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dreame_Connect_ManagedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.dreame_connect_managed(inputs)
+	if (locale === "ru") return __ru.dreame_connect_managed(inputs)
+	return __en.dreame_connect_managed(inputs)
 });
 /**
 * | output |
@@ -21433,6 +21466,21 @@ export const icon_search = /** @type {((inputs?: Icon_SearchInputs, options?: { 
 	if (locale === "sv") return __sv.icon_search(inputs)
 	if (locale === "ru") return __ru.icon_search(inputs)
 	return __en.icon_search(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Managed by environment" |
+*
+* @param {Integration_Managed_CredentialInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integration_managed_credential = /** @type {((inputs?: Integration_Managed_CredentialInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integration_Managed_CredentialInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integration_managed_credential(inputs)
+	if (locale === "ru") return __ru.integration_managed_credential(inputs)
+	return __en.integration_managed_credential(inputs)
 });
 /**
 * | output |

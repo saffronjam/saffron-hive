@@ -698,6 +698,7 @@
 /** @typedef {{ time: NonNullable<unknown> }} Button_Last_SeenInputs */
 /** @typedef {{}} Button_No_ActionInputs */
 /** @typedef {{}} Claude_Choose_ModelInputs */
+/** @typedef {{}} Claude_Connect_ManagedInputs */
 /** @typedef {{}} Claude_Connect_ModelInputs */
 /** @typedef {{}} Claude_Connect_SaveInputs */
 /** @typedef {{}} Claude_Connect_TokenInputs */
@@ -982,6 +983,7 @@
 /** @typedef {{}} Devices_SearchInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Devices_Trigger_EventInputs */
 /** @typedef {{}} Dreame_Connect_AccountInputs */
+/** @typedef {{}} Dreame_Connect_ManagedInputs */
 /** @typedef {{}} Dreame_Connect_RegionInputs */
 /** @typedef {{}} Dreame_Connect_SaveInputs */
 /** @typedef {{}} Dreame_ConnectingInputs */
@@ -1270,6 +1272,7 @@
 /** @typedef {{}} Icon_ClearInputs */
 /** @typedef {{}} Icon_NoneInputs */
 /** @typedef {{}} Icon_SearchInputs */
+/** @typedef {{}} Integration_Managed_CredentialInputs */
 /** @typedef {{}} Integration_Sync_DevicesInputs */
 /** @typedef {{}} Integrations_AddInputs */
 /** @typedef {{}} Integrations_Add_DescriptionInputs */
@@ -3611,7 +3614,7 @@ export const audit_type = /** @type {(inputs: Audit_TypeInputs) => LocalizedStri
 };
 
 export const auth_bootstrap_help = /** @type {(inputs: Auth_Bootstrap_HelpInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Skrivs ut till servern loggar vid första uppstart, eller läst ${i?.path} på värden.`)
+	return /** @type {LocalizedString} */ (`Läs token från ${i?.path} på servern.`)
 };
 
 export const auth_bootstrap_token = /** @type {(inputs: Auth_Bootstrap_TokenInputs) => LocalizedString} */ () => {
@@ -5152,6 +5155,10 @@ export const claude_choose_model = /** @type {(inputs: Claude_Choose_ModelInputs
 	return /** @type {LocalizedString} */ (`Välj en modell`)
 };
 
+export const claude_connect_managed = /** @type {(inputs: Claude_Connect_ManagedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1. Hive använder den token som anges i miljön.`)
+};
+
 export const claude_connect_model = /** @type {(inputs: Claude_Connect_ModelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`2. Välj en modell från listan som Claude tillhandahåller.`)
 };
@@ -6319,6 +6326,10 @@ export const devices_trigger_event = /** @type {(inputs: Devices_Trigger_EventIn
 
 export const dreame_connect_account = /** @type {(inputs: Dreame_Connect_AccountInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`1. Ange din e-postadress och ditt lösenord för Dreamehome.`)
+};
+
+export const dreame_connect_managed = /** @type {(inputs: Dreame_Connect_ManagedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1. Ange din e-postadress för Dreamehome.`)
 };
 
 export const dreame_connect_region = /** @type {(inputs: Dreame_Connect_RegionInputs) => LocalizedString} */ () => {
@@ -7490,6 +7501,10 @@ export const icon_none = /** @type {(inputs: Icon_NoneInputs) => LocalizedString
 
 export const icon_search = /** @type {(inputs: Icon_SearchInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sök bland ikoner…`)
+};
+
+export const integration_managed_credential = /** @type {(inputs: Integration_Managed_CredentialInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Styrs av miljövariabel`)
 };
 
 export const integration_sync_devices = /** @type {(inputs: Integration_Sync_DevicesInputs) => LocalizedString} */ () => {

@@ -27,7 +27,7 @@ func newTestStore(t *testing.T) *store.DB {
 		t.Fatalf("open db: %v", err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	return store.New(db)
+	return store.New(db, testdb.Key)
 }
 
 type fakeReader struct {
