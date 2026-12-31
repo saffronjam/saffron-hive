@@ -129,10 +129,7 @@
 {/snippet}
 
 {#snippet sourceCell(g: G)}
-  <HiveChip
-    type={g.source === "zigbee2mqtt" ? "hub" : "group"}
-    label={g.source === "zigbee2mqtt" ? "Zigbee" : "Hive"}
-  />
+  <HiveChip type={g.source} />
 {/snippet}
 
 {#snippet membersCell(g: G)}

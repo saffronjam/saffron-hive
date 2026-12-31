@@ -184,13 +184,10 @@
                 {m.field_source({}, locale.messageOptions())}
               </dt>
               <dd>
-                <Badge variant="outline"
-                  >{device.source === "zigbee2mqtt"
-                    ? "Zigbee2MQTT"
-                    : device.source === "lifx"
-                      ? "LIFX"
-                      : device.source.charAt(0).toUpperCase() + device.source.slice(1)}</Badge
-                >
+                <HiveChip
+                  type={device.source}
+                  label={device.source === "zigbee2mqtt" ? "Zigbee2MQTT" : undefined}
+                />
               </dd>
             </div>
             {#if manufacturer}<div class="flex items-center justify-between gap-4">

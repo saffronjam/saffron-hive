@@ -481,7 +481,7 @@
                     {/snippet}
                     {#snippet footer()}
                       <div class="mt-3 flex flex-wrap items-center gap-1.5">
-                        <HiveChip type="hub" label={opt.source === "lifx" ? "LIFX" : "Zigbee"} />
+                        <HiveChip type={opt.source} />
                       </div>
                     {/snippet}
                   </EntityCard>

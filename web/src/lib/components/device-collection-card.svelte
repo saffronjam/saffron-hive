@@ -224,10 +224,7 @@
       <div class="mt-auto flex flex-col gap-2 pt-3">
         {#if source}
           <div>
-            <HiveChip
-              type={source === "zigbee2mqtt" ? "hub" : "group"}
-              label={source === "zigbee2mqtt" ? "Zigbee" : "Hive"}
-            />
+            <HiveChip type={source} />
           </div>
         {/if}
         {#if hasSensors}

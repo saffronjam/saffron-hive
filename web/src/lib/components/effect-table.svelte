@@ -200,14 +200,10 @@
 
 {#snippet sourceCell(row: EffectTableRow)}
   <HiveChip
-    type={row.kind === "timeline" ? "group" : "hub"}
-    label={row.kind === "timeline"
-      ? row.effect.kind === EffectKind.Pattern
-        ? m.pattern_name()
-        : "Hive"
-      : row.option.source === "lifx"
-        ? "LIFX"
-        : "Zigbee"}
+    type={row.kind === "timeline" ? "hive" : row.option.source}
+    label={row.kind === "timeline" && row.effect.kind === EffectKind.Pattern
+      ? m.pattern_name()
+      : undefined}
   />
 {/snippet}
 

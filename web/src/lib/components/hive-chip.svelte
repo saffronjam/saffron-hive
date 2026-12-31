@@ -5,6 +5,7 @@
   import { semanticIcon } from "$lib/utils.js";
   import { ContactRole } from "$lib/gql/graphql";
   import { chipLabel } from "$lib/i18n/vocabulary";
+  import { integrationIcon } from "$lib/integrations";
 
   interface Props {
     type: string;
@@ -97,10 +98,15 @@
   }
 
   const FallbackIcon = $derived(semanticIcon(type, contactRole));
+  const ProviderIcon = $derived(type === "hive" ? HiveLogo : integrationIcon(type));
   const displayLabel = $derived(label ?? chipLabel(type));
 
   const baseClasses = $derived(
-    active === false ? "border-border/70 text-muted-foreground opacity-60" : typeClass(type),
+    active === false
+      ? "border-border/70 text-muted-foreground opacity-60"
+      : ProviderIcon
+        ? "border-border/70 bg-muted text-foreground"
+        : typeClass(type),
   );
   const interactiveClasses = $derived(onclick ? "transition-colors hover:bg-muted" : "");
 </script>
@@ -114,8 +120,10 @@
         {/if}
       {/snippet}
     </DynamicIcon>
-  {:else if type === "hive"}
-    <HiveLogo class="size-3 text-current" aria-hidden="true" />
+  {:else if ProviderIcon}
+    <span aria-hidden="true" class="inline-flex size-3 shrink-0">
+      <ProviderIcon class="size-full" />
+    </span>
   {:else if FallbackIcon}
     <FallbackIcon class="size-3" />
   {/if}

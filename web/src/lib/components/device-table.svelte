@@ -3,7 +3,6 @@
   import { stateSummary } from "$lib/device-state";
   import { aggregateSensorReadings } from "$lib/device-tint";
   import { me } from "$lib/stores/me.svelte";
-  import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import SensorHistoryPopover from "$lib/components/sensor-history-popover.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
@@ -166,7 +165,7 @@
 {/snippet}
 
 {#snippet sourceCell(row: Row)}
-  <Badge variant="outline">{row.device.source}</Badge>
+  <HiveChip type={row.device.source} />
 {/snippet}
 
 {#snippet membershipCell(row: Row)}

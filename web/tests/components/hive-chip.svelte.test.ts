@@ -16,6 +16,25 @@ afterEach(() => {
   host.remove();
 });
 
+describe("HiveChip providers", () => {
+  for (const [type, name, logo] of [
+    ["hive", "Hive", "svg.text-brand"],
+    ["zigbee2mqtt", "Zigbee", "svg[aria-label='Zigbee2MQTT']"],
+    ["lifx", "LIFX", "svg[aria-label='LIFX']"],
+    ["dreame", "Dreame", "img[alt='Dreame']"],
+    ["tuya", "Tuya", "svg[aria-label='Tuya']"],
+    ["claude", "Claude", "svg[aria-label='Claude']"],
+  ] as const) {
+    it(`shows the ${name} logo on a neutral chip`, () => {
+      component = mount(HiveChip, { target: host, props: { type } });
+      expect(host.textContent?.trim()).toBe(name);
+      expect(host.querySelector(logo)?.closest('[aria-hidden="true"]')).toBeTruthy();
+      expect(host.firstElementChild?.classList).toContain("bg-muted");
+      expect(host.firstElementChild?.classList).toContain("text-foreground");
+    });
+  }
+});
+
 describe("HiveChip maintenance kinds", () => {
   const cases = [
     {

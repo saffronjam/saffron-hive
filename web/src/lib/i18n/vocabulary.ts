@@ -171,6 +171,16 @@ export function chipLabel(type: string): string {
   switch (type) {
     case "hive":
       return "Hive";
+    case "lifx":
+      return m.lifx_name({}, options);
+    case "zigbee2mqtt":
+      return "Zigbee";
+    case "tuya":
+      return "Tuya";
+    case "dreame":
+      return "Dreame";
+    case "claude":
+      return "Claude";
     case "vacuum":
       return m.cleaning_robot({}, options);
     case "light":

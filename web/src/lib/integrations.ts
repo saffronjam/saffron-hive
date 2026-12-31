@@ -77,3 +77,8 @@ const FALLBACK: IntegrationMeta = {
 export function integrationMeta(provider: string): IntegrationMeta {
   return META[provider] ?? FALLBACK;
 }
+
+/** Returns a brand icon only for registered integration providers. */
+export function integrationIcon(provider: string) {
+  return Object.hasOwn(META, provider) ? META[provider].icon : null;
+}
