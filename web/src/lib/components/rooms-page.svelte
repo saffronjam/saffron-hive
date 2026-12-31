@@ -720,11 +720,11 @@
 
 <div>
   {#if editingRoom}
-    <div class="page-enter mx-auto max-w-6xl space-y-6">
+    <div class="mx-auto max-w-6xl space-y-6">
       {#if refreshGuard.conflict}<ExternalChangeBanner
           onreload={() => refreshGuard.refresh(true)}
         />{/if}
-      <div class="rounded-lg shadow-card bg-card p-4">
+      <div class="editor-enter rounded-lg shadow-card bg-card p-4">
         <label class="mb-2 block text-sm font-medium text-foreground" for="room-name">
           {m.room_name({}, locale.messageOptions())}
         </label>
@@ -751,7 +751,7 @@
         </div>
       </div>
 
-      <div class="rounded-lg shadow-card bg-card p-4">
+      <div class="editor-enter-body rounded-lg shadow-card bg-card p-4">
         <MemberTable
           rows={memberRows}
           relatedLabel={m.nav_groups({}, locale.messageOptions())}

@@ -399,14 +399,14 @@
 {#if !loaded}<p class="text-sm text-muted-foreground">
     {m.common_loading({}, options)}
   </p>
-{:else if !floorplan || !plan}<Button href="/map" variant="outline"
+{:else if !floorplan || !plan}<Button class="editor-enter" href="/map" variant="outline"
     >{m.cleaning_create_floorplan({}, options)}</Button
   >
-{:else if !map}<p class="text-sm text-muted-foreground">
+{:else if !map}<p class="editor-enter text-sm text-muted-foreground">
     {m.cleaning_position_unavailable({}, options)}
   </p>
 {:else}
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="editor-enter mb-4 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-1">
       <Button
         variant="ghost"
@@ -446,7 +446,7 @@
         ></Select
       >{/if}
   </div>
-  <div class="grid items-start gap-4 lg:grid-cols-2">
+  <div class="editor-enter-body grid items-start gap-4 lg:grid-cols-2">
     <div data-alignment-side="robot" bind:this={panes.robot}>
       <MapViewport
         title={m.cleaning_map_title({}, options)}

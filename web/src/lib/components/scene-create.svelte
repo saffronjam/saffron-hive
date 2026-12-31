@@ -638,10 +638,7 @@
 
 <UnsavedGuard {dirty} />
 
-<div
-  class="mx-auto {stage === 'adjust' ? 'max-w-[90rem]' : 'max-w-5xl'} space-y-6"
-  in:fly={{ y: -4, duration: reducedMotion ? 0 : 150 }}
->
+<div class="editor-enter mx-auto {stage === 'adjust' ? 'max-w-[90rem]' : 'max-w-5xl'} space-y-6">
   {#if stage !== "start"}
     <Button
       variant="ghost"

@@ -739,18 +739,18 @@
 
 <div>
   {#if editingGroup}
-    <div class="page-enter mx-auto max-w-6xl">
+    <div class="mx-auto max-w-6xl">
       <div class="space-y-6">
         {#if refreshGuard.conflict}<ExternalChangeBanner
             onreload={() => refreshGuard.refresh(true)}
           />{/if}
-        <div class="rounded-lg shadow-card bg-card p-4">
+        <div class="editor-enter rounded-lg shadow-card bg-card p-4">
           <div class="mb-2 flex items-center gap-2">
             <label class="block text-sm font-medium text-foreground" for="group-name"
               >{m.group_name({}, locale.messageOptions())}</label
             >
             {#if providerManaged}<HiveChip
-                type="hub"
+                type="zigbee2mqtt"
                 label={m.group_managed_zigbee({}, locale.messageOptions())}
               />{/if}
           </div>
@@ -801,7 +801,7 @@
           </div>
         </div>
 
-        <div class="rounded-lg shadow-card bg-card p-4">
+        <div class="editor-enter-body rounded-lg shadow-card bg-card p-4">
           <MemberTable
             rows={memberRows}
             relatedLabel={m.nav_rooms({}, locale.messageOptions())}

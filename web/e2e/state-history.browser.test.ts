@@ -62,7 +62,7 @@ beforeAll(async () => {
       request.method() === "GET"
         ? new URL(request.url()).searchParams.get("operationName")
         : (request.postDataJSON() as { operationName?: string } | null)?.operationName;
-    if (operation !== "AggregatedStateHistory") {
+    if (operation !== "AggregatedStateHistory" && operation !== "StateHistory") {
       await route.continue();
       return;
     }
@@ -213,4 +213,30 @@ describe("sensor history popover", () => {
       }
     },
   );
+});
+
+describe("device history", () => {
+  it("reserves the chart and power lane while controls stay usable", async () => {
+    await publishDeviceState("Living Room Light", { state: "ON", brightness: 120 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const card = page
+      .locator('[data-slot="card"]')
+      .filter({ has: page.getByText("History", { exact: true }) });
+    const height = () => card.evaluate((node) => node.clientHeight);
+    let loadedHeight: number | undefined;
+    for (let visit = 0; visit < 2; visit++) {
+      await page.goto(`${getContext().appUrl}/devices/0x00158d0001a2b3c4`);
+      await card.scrollIntoViewIfNeeded();
+      await card.getByText("Loading…").waitFor();
+      await expect.poll(() => releases.length).toBe(1);
+      const pendingHeight = await height();
+      if (loadedHeight !== undefined) expect(pendingHeight).toBe(loadedHeight);
+      await page.getByLabel("Device Name", { exact: true }).click();
+      releases.shift()!();
+      await card.locator('[data-slot="chart"]').waitFor();
+      await card.getByRole("button", { name: "Power", exact: true }).waitFor();
+      loadedHeight = await height();
+      expect(loadedHeight).toBe(pendingHeight);
+    }
+  });
 });

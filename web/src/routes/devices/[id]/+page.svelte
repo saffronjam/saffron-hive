@@ -30,9 +30,7 @@
   import DeviceConfigurationEditor from "$lib/components/device-configuration-editor.svelte";
   import DeviceCommands from "$lib/components/device-commands.svelte";
   import DeviceDiagnosticsCard from "$lib/components/device-diagnostics-card.svelte";
-  import StateHistoryChart from "$lib/components/state-history-chart.svelte";
-  import BucketResolutionSelect from "$lib/components/bucket-resolution-select.svelte";
-  import DateRangePicker from "$lib/components/date-range-picker.svelte";
+  import DeviceHistoryCard from "$lib/components/device-history-card.svelte";
   import DeviceBatteryCard from "$lib/components/device-battery-card.svelte";
   import DevicePowerCard from "$lib/components/device-power-card.svelte";
   import MemberTable from "$lib/components/member-table.svelte";
@@ -689,24 +687,6 @@
     refreshGuard.accept(snapshot);
   });
 
-  let historyCard = $state<HTMLDivElement | null>(null);
-  let showHistory = $state(false);
-  $effect(() => {
-    if (!historyCard || showHistory) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) showHistory = true;
-      },
-      { rootMargin: "320px 0px" },
-    );
-    observer.observe(historyCard);
-    return () => observer.disconnect();
-  });
-
-  let historyFrom = $state<Date>(new Date(Date.now() - 24 * 60 * 60 * 1000));
-  let historyTo = $state<Date>(new Date());
-  let historyBucketSeconds = $state<number>(0);
-
   onDestroy(clearConfigurationTimer);
   watchErrorToast(() => error);
 </script>
@@ -718,11 +698,11 @@
       <div class="h-64 animate-pulse rounded-xl shadow-card bg-card"></div>
     </div>
   {:else if device}
-    <div class="page-enter space-y-6 [--page-start-opacity:0.65]">
+    <div class="space-y-6">
       {#if refreshGuard.conflict}
         <ExternalChangeBanner onreload={() => refreshGuard.refresh(true)} />
       {/if}
-      <div class="grid grid-cols-1 gap-6 {hasEditableRoles ? 'lg:grid-cols-2' : ''}">
+      <div class="editor-enter grid grid-cols-1 gap-6 {hasEditableRoles ? 'lg:grid-cols-2' : ''}">
         <div class="rounded-lg shadow-card bg-card p-4">
           <label class="mb-2 block text-sm font-medium text-foreground" for="device-name">
             {m.device_name({}, locale.messageOptions())}
@@ -835,7 +815,7 @@
         {/if}
       {/snippet}
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div class="editor-enter-body grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div class="min-w-0 space-y-6">
           <DeviceInfoCard
             {device}
@@ -937,37 +917,15 @@
           />
 
           {#if !isButton && !isVacuum}
-            <Card bind:ref={historyCard} class={showHistory ? "" : "min-h-80"}>
-              {#if showHistory}
-                <CardHeader class="grid-cols-1">
-                  <div
-                    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 @min-[30rem]/card-header:grid-cols-[auto_minmax(0,1fr)]"
-                  >
-                    <CardTitle class="@min-[30rem]/card-header:col-span-full"
-                      >{m.device_history({}, locale.messageOptions())}</CardTitle
-                    >
-                    <BucketResolutionSelect bind:value={historyBucketSeconds} />
-                    <div class="col-span-full min-w-0 @min-[30rem]/card-header:col-span-1">
-                      <DateRangePicker bind:from={historyFrom} bind:to={historyTo} compact />
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <StateHistoryChart
-                    sources={[{ kind: "device", id: device.id }]}
-                    from={historyFrom}
-                    to={historyTo}
-                    bucketSeconds={historyBucketSeconds > 0 ? historyBucketSeconds : undefined}
-                  />
-                </CardContent>
-              {/if}
-            </Card>
+            {#key device.id}
+              <DeviceHistoryCard {device} />
+            {/key}
           {/if}
         </div>
       </div>
     </div>
   {:else}
-    <Card>
+    <Card class="editor-enter">
       <CardContent class="py-12 text-center">
         <p class="text-lg font-medium text-foreground">
           {m.device_not_found({}, locale.messageOptions())}

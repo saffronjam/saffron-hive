@@ -455,7 +455,7 @@
 {/snippet}
 {#if inventory}
   <section
-    class="page-enter @container mx-auto mt-6 grid min-w-0 max-w-6xl gap-4 rounded-lg bg-card p-4 shadow-card"
+    class="editor-enter-body @container mx-auto mt-6 grid min-w-0 max-w-6xl gap-4 rounded-lg bg-card p-4 shadow-card"
   >
     <div class="flex flex-wrap items-center gap-3">
       <h2 class="mr-auto font-semibold">

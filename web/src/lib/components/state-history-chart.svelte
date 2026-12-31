@@ -50,7 +50,7 @@
   import { ContactRole } from "$lib/gql/graphql";
   import { ChartContainer, type ChartConfig } from "$lib/components/ui/chart/index.js";
   import { LineChart, Spline, ChartClipPath, Tooltip } from "layerchart";
-  import { onDestroy, untrack, type ComponentProps } from "svelte";
+  import { onDestroy, untrack, type ComponentProps, type Snippet } from "svelte";
   import { IsMobile } from "$lib/hooks/is-mobile.svelte.js";
   import { MediaQuery, SvelteSet } from "svelte/reactivity";
   import { createStateHistory } from "$lib/stores/state-history.svelte";
@@ -91,6 +91,7 @@
     to: Date;
     bucketSeconds?: number;
     height?: string;
+    placeholder?: Snippet<[Snippet]>;
     showChips?: boolean;
     rollingSnapshot?: boolean;
     enabled?: boolean;
@@ -112,6 +113,7 @@
     to,
     bucketSeconds,
     height = "h-64",
+    placeholder,
     showChips = true,
     rollingSnapshot = false,
     enabled = true,
@@ -599,20 +601,26 @@
 
 <svelte:window onpointerdown={onWindowPointerDown} onpointerup={onWindowPointerUp} />
 
-{#if history.fetching && !history.loaded}
-  <div class="flex w-full {height} items-center justify-center text-sm text-muted-foreground">
-    {m.common_loading({}, locale.messageOptions())}
-  </div>
-{:else if history.error && !history.loaded}
-  <div class="flex w-full {height} items-center justify-center">
+{#snippet status()}
+  {#if history.error && !history.loaded}
     <Button variant="outline" onclick={retryHistory}
       >{m.common_try_again({}, locale.messageOptions())}</Button
     >
-  </div>
-{:else if !hasSamples}
-  <div class="flex w-full {height} items-center justify-center text-sm text-muted-foreground">
+  {:else if !history.loaded && (history.fetching || placeholder)}
+    {m.common_loading({}, locale.messageOptions())}
+  {:else}
     {m.history_no_samples({}, locale.messageOptions())}
-  </div>
+  {/if}
+{/snippet}
+
+{#if !hasSamples}
+  {#if placeholder}
+    {@render placeholder(status)}
+  {:else}
+    <div class="flex w-full {height} items-center justify-center text-sm text-muted-foreground">
+      {@render status()}
+    </div>
+  {/if}
 {:else if activeSeries.length === 0}
   <div class="flex w-full {height} items-center justify-center text-sm text-muted-foreground">
     {m.history_all_hidden({}, locale.messageOptions())}
@@ -906,7 +914,7 @@
   </div>
 {/if}
 
-{#if showChips}
+{#if showChips && hasSamples}
   <div class="mt-2 flex flex-wrap gap-1.5">
     {#each allSeries as s (s.key)}
       <HiveChip

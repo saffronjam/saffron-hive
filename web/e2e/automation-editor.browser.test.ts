@@ -136,6 +136,43 @@ async function emptyCanvasPoint(): Promise<{
   if (!pane) throw new Error("canvas pane missing");
   return { x: pane.x + pane.width * 0.35, y: pane.y + pane.height - 60 };
 }
+it("keeps the automation header and early edits in place while the graph loads", async () => {
+  const saved = "Compact node editor";
+  await page.getByRole("link", { name: "Automations", exact: true }).first().click();
+  const hold = Promise.withResolvers<void>();
+  const name = page.getByPlaceholder("Automation name", { exact: true });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await page.route("**/graphql*", async (route) => {
+    const request = route.request();
+    const operation =
+      request.method() === "GET"
+        ? new URL(request.url()).searchParams.get("operationName")
+        : request.postDataJSON()?.operationName;
+    if (operation === "Automation") await hold.promise;
+    await route.continue();
+  });
+  try {
+    await page.getByRole("link", { name: saved, exact: true }).click();
+    await name.waitFor();
+    expect(await node(triggerId).count()).toBe(0);
+    expect(await name.inputValue()).toBe(saved);
+    expect(await save.isDisabled()).toBe(true);
+    await name.fill("Quick rename");
+    expect(await save.isDisabled()).toBe(true);
+  } finally {
+    hold.resolve();
+  }
+  await node(triggerId).waitFor();
+  expect(await name.evaluate((input) => input === document.activeElement)).toBe(true);
+  expect(await name.inputValue()).toBe("Quick rename");
+  expect(await save.isEnabled()).toBe(true);
+  await name.blur();
+  await page.keyboard.press("Control+z");
+  expect(await name.inputValue()).toBe(saved);
+  expect(await save.isDisabled()).toBe(true);
+  expect(await node(actionId).count()).toBe(1);
+});
+
 it("dismisses the icon picker on navigation and keeps table actions readable", async () => {
   const name = "Compact node editor";
   await page.getByRole("link", { name: "Automations", exact: true }).first().click();

@@ -376,7 +376,7 @@
 
 {#if loaded && cleaningStore.items.length}
   <section
-    class="page-enter mx-auto mt-6 min-w-0 max-w-6xl space-y-5 rounded-lg bg-card p-6 shadow-card"
+    class="editor-enter-body mx-auto mt-6 min-w-0 max-w-6xl space-y-5 rounded-lg bg-card p-6 shadow-card"
     aria-labelledby="dreame-diagnostics-title"
   >
     <div class="flex items-center justify-between gap-3">

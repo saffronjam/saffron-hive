@@ -54,11 +54,11 @@
 </script>
 
 {#if loaded}
-  <div class="page-enter mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
     {#if guard.conflict}
       <ExternalChangeBanner class="col-span-full" onreload={() => void guard.refresh(true)} />
     {/if}
-    <section class="min-w-0 rounded-lg bg-card p-6 shadow-card" inert={saving}>
+    <section class="editor-enter min-w-0 rounded-lg bg-card p-6 shadow-card" inert={saving}>
       <div class="mb-6 flex items-center gap-3">
         <meta.icon class="size-10 shrink-0" />
         <div>
@@ -75,7 +75,7 @@
       </div>
       {@render extra?.()}
     </section>
-    <aside class="rounded-lg bg-card p-6 shadow-card">
+    <aside class="editor-enter-body rounded-lg bg-card p-6 shadow-card">
       {@render help()}
     </aside>
   </div>

@@ -532,6 +532,15 @@
   .page-enter {
     animation: page-enter 150ms cubic-bezier(0.33, 1, 0.68, 1);
   }
+
+  .editor-enter,
+  .editor-enter-body {
+    animation: page-enter 260ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+
+  .editor-enter-body {
+    animation-delay: 35ms;
+  }
 }
 
 html.theme-switching,

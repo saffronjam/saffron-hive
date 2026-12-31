@@ -162,7 +162,7 @@
 {#if !loaded}<p class="text-sm text-muted-foreground">
     {m.common_loading({}, options)}
   </p>
-{:else if !maps.length}<p class="text-sm text-muted-foreground">
+{:else if !maps.length}<p class="editor-enter text-sm text-muted-foreground">
     {m.cleaning_map({}, options)}: {cleaningStore.byId.get(id)?.mapError ??
       m.cleaning_status_unknown({}, options)}
   </p>
@@ -172,7 +172,7 @@
       value={mapId}
       onValueChange={selectMap}
       disabled={dirty || saving}
-      ><SelectTrigger class="max-w-sm" aria-label={m.cleaning_map({}, options)}
+      ><SelectTrigger class="editor-enter max-w-sm" aria-label={m.cleaning_map({}, options)}
         >{map?.name || mapId}</SelectTrigger
       ><SelectContent
         >{#each maps as item (item.id)}<SelectItem value={String(item.id)}
@@ -180,7 +180,7 @@
           >{/each}</SelectContent
       ></Select
     >{/if}
-  {#if map}<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+  {#if map}<div class="editor-enter-body grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <CleaningMapViewer
         maps={[map]}
         selectedRoomId={Number(selectedArea)}

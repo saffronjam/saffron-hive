@@ -287,7 +287,7 @@
     {m.scene_loading({}, locale.messageOptions())}
   </div>
 {:else if !editorState || !preview}
-  <div class="rounded-lg shadow-card bg-card p-12 text-center">
+  <div class="editor-enter rounded-lg shadow-card bg-card p-12 text-center">
     <p class="text-muted-foreground">{m.scene_not_found({}, locale.messageOptions())}</p>
     <Button class="mt-4" variant="outline" onclick={() => goto("/scenes")}
       ><ArrowLeft class="size-4" /> {m.scene_back({}, locale.messageOptions())}</Button
@@ -302,7 +302,7 @@
         }}
       />
     {/if}
-    <div class="flex items-center gap-3 rounded-lg shadow-card bg-card p-4">
+    <div class="editor-enter flex items-center gap-3 rounded-lg shadow-card bg-card p-4">
       <IconPicker
         value={icon}
         onselect={(value) => {
@@ -338,19 +338,21 @@
         >
       {/if}
     </div>
-    <SceneEditor
-      {incomplete}
-      bind:authoringBusy
-      editor={editorState}
-      {preview}
-      {devices}
-      {groups}
-      {rooms}
-      {effects}
-      onchange={handleEditorChange}
-      onpreviewchange={(value) => (preview = value)}
-      bind:vibePickerOpen
-      showAddVibeInTargets={false}
-    />
+    <div class="editor-enter-body">
+      <SceneEditor
+        {incomplete}
+        bind:authoringBusy
+        editor={editorState}
+        {preview}
+        {devices}
+        {groups}
+        {rooms}
+        {effects}
+        onchange={handleEditorChange}
+        onpreviewchange={(value) => (preview = value)}
+        bind:vibePickerOpen
+        showAddVibeInTargets={false}
+      />
+    </div>
   </div>
 {/if}

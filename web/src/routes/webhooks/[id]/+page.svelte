@@ -384,7 +384,7 @@
 
 {#if endpoint && draftReady}
   <div class="flex flex-col gap-6 lg:h-[calc(100dvh-7rem)] lg:min-h-[32rem]">
-    <section class="shrink-0 rounded-lg bg-card p-6 shadow-card">
+    <section class="editor-enter shrink-0 rounded-lg bg-card p-6 shadow-card">
       <div class="space-y-2">
         <label for="webhook-name" class="text-sm font-medium"
           >{m.webhooks_name({}, messageOptions)}</label
@@ -436,7 +436,9 @@
       </div>
     </section>
 
-    <div class="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(22rem,1fr)]">
+    <div
+      class="editor-enter-body grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(22rem,1fr)]"
+    >
       <section class="flex min-h-0 flex-col overflow-hidden rounded-lg bg-card p-6 shadow-card">
         <div class="mb-4 flex shrink-0 items-center justify-between gap-4">
           <h2 class="text-base font-semibold">{m.webhooks_recent_requests({}, messageOptions)}</h2>

@@ -51,9 +51,15 @@
       externalConflict = true;
       return;
     }
-    automationName = auto.name;
-    automationIcon = auto.icon ?? null;
-    automationEnabled = auto.enabled;
+    applySavedGraph(auto);
+  }
+
+  function applySavedGraph(auto: AutomationData) {
+    // Preserve header edits made while the graph was in flight.
+    const initial = loading ? summary : undefined;
+    if (!initial || automationName === initial.name) automationName = auto.name;
+    if (!initial || automationIcon === (initial.icon ?? null)) automationIcon = auto.icon ?? null;
+    if (!initial || automationEnabled === initial.enabled) automationEnabled = auto.enabled;
     savedAutomationEnabled = auto.enabled;
     automationDefinitions = auto.definitions;
     savedRevision = auto.revision;
@@ -61,14 +67,22 @@
     savedIssues = auto.validation.issues;
     flowNodes = automationNodesToFlowNodes(auto.nodes, auto.edges, editMode, activatedNodes);
     flowEdges = automationEdgesToFlowEdges(auto.edges);
+    if (loading) initialAutoLayoutPending = placementMode === "auto" && flowNodes.length > 0;
+    loading = false;
     jsonString = codeText();
     jsonError = null;
-    history.stack = [];
-    history.cursor = -1;
-    takeSnapshot();
+    history.reset({
+      name: auto.name,
+      icon: auto.icon ?? null,
+      enabled: auto.enabled,
+      definitions: auto.definitions,
+      nodes: cloneNodes(flowNodes),
+      edges: cloneEdges(flowEdges),
+    });
     savedCursor = history.cursor;
+    if (headerChanged(auto)) takeSnapshot();
     savedGraphFingerprint = graphFingerprint(auto);
-    externalConflict = false;
+    externalConflict = !!initial && isDirty && initial.revision !== auto.revision;
   }
   onExternalChanges(() => {
     void refreshExternalGraph();
@@ -83,7 +97,7 @@
   } from "$lib/utils";
   import { goto } from "$app/navigation";
   import { onMount, onDestroy, tick, untrack } from "svelte";
-  import { fly } from "svelte/transition";
+  import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
   import { AUTOMATION_DETAIL_QUERY as AUTOMATION_QUERY } from "$lib/graphql/details";
@@ -385,8 +399,10 @@
   const client = getContextClient();
   const messageOptions = $derived(locale.messageOptions());
 
-  let automationName = $state("");
-  let automationIcon = $state<string | null>(null);
+  const summary = untrack(() => automationsStore.byId.get(automationId));
+  let automationName = $state(summary?.name ?? "");
+  let automationIcon = $state<string | null>(summary?.icon ?? null);
+  let automationEnabled = $state(summary?.enabled ?? false);
   /** The automation's macros in stored form; edited through the Code view. */
   let automationDefinitions = $state("{}");
 
@@ -420,6 +436,8 @@
         saving,
         onclick: handleSave,
         disabled:
+          loading ||
+          !!loadError ||
           !editMode ||
           saving ||
           externalConflict ||
@@ -434,12 +452,11 @@
         icon: Trash2,
         variant: "destructive" as const,
         onclick: () => (deleteConfirmOpen = true),
-        disabled: !editMode,
+        disabled: !editMode || !!loadError,
         hideLabelOnMobile: true,
       },
     ];
   });
-  let automationEnabled = $state(false);
   let savedAutomationEnabled = $state(false);
   let automationValid = $state(false);
   let savedIssues = $state<AutomationData["validation"]["issues"]>([]);
@@ -454,6 +471,8 @@
   let jsonError = $state<string | null>(null);
   let syncSource = $state<"visual" | "code" | null>(null);
   let loading = $state(true);
+  let loadError = $state("");
+  const loader = delayedLoading(() => loading);
   let saving = $state(false);
   let deleteConfirmOpen = $state(false);
   let deleteLoading = $state(false);
@@ -617,7 +636,18 @@
   // initial load and after each successful save. isDirty compares against this
   // so undo/redo back to the saved baseline cleanly turns Save off.
   let savedCursor = $state(0);
-  const isDirty = $derived(history.cursor !== savedCursor || !!jsonError);
+  function headerChanged(saved: Pick<AutomationData, "name" | "icon" | "enabled">) {
+    return (
+      automationName !== saved.name ||
+      automationIcon !== (saved.icon ?? null) ||
+      automationEnabled !== saved.enabled
+    );
+  }
+  const isDirty = $derived(
+    loading || loadError
+      ? !!summary && headerChanged(summary)
+      : history.cursor !== savedCursor || !!jsonError,
+  );
 
   const emptyGraph = $derived(flowNodes.length === 0 && flowEdges.length === 0);
   const hasTrigger = $derived(flowNodes.some((node) => node.type === "trigger"));
@@ -639,6 +669,7 @@
     return [...messages];
   });
   const hasValidationErrors = $derived.by(() => {
+    if (loading) return !summary?.nodes.some((node) => node.type === "trigger");
     if (!hasTrigger || jsonError || connectionErrors.size > 0) return true;
     for (const n of flowNodes) {
       const nodeType = n.type ?? "";
@@ -667,6 +698,7 @@
   }
 
   function takeSnapshot() {
+    if (loading) return;
     takeSnapshotWithNodes(flowNodes);
   }
 
@@ -1911,7 +1943,7 @@
 
   async function handleSave() {
     draftNodeId = null;
-    if (!client || (automationEnabled && hasValidationErrors)) return;
+    if (loading || loadError || !client || (automationEnabled && hasValidationErrors)) return;
     if (saving || externalConflict || jsonError) return;
     saving = true;
 
@@ -2010,25 +2042,14 @@
       .query<AutomationQueryResult>(AUTOMATION_QUERY, { id: automationId })
       .toPromise()
       .then((result) => {
-        if (result.data?.automation) {
-          const auto = result.data.automation;
-          savedGraphFingerprint = graphFingerprint(auto);
-          automationName = auto.name;
-          automationIcon = auto.icon ?? null;
-          automationEnabled = auto.enabled;
-          savedAutomationEnabled = auto.enabled;
-          savedRevision = auto.revision;
-          automationValid = auto.validation.valid;
-          savedIssues = auto.validation.issues;
-          automationDefinitions = auto.definitions;
-          flowNodes = automationNodesToFlowNodes(auto.nodes, auto.edges, editMode, activatedNodes);
-          flowEdges = automationEdgesToFlowEdges(auto.edges);
-          initialAutoLayoutPending = placementMode === "auto" && flowNodes.length > 0;
-
-          jsonString = codeText();
-          takeSnapshot();
+        if (result.error || !result.data?.automation) {
+          loadError = result.error
+            ? graphqlErrorMessage(result.error, m.common_error_load_data({}, messageOptions))
+            : m.error_not_found({}, messageOptions);
+          loading = false;
+          return;
         }
-        loading = false;
+        applySavedGraph(result.data.automation);
       });
 
     client
@@ -2144,10 +2165,8 @@
 {/snippet}
 
 <div class="flex h-[calc(100vh-6rem)] flex-col">
-  <div class="flex flex-wrap items-center gap-2 pb-3">
-    {#if loading}
-      <div class="h-8 w-48 animate-pulse rounded-md bg-muted"></div>
-    {:else}
+  {#if summary || (!loading && !loadError)}
+    <div class="editor-enter flex flex-wrap items-center gap-2 pb-3" inert={!!loadError}>
       <IconPicker
         value={automationIcon}
         onselect={(icon) => {
@@ -2204,7 +2223,7 @@
             class="rounded-l-none border-0"
             onclick={() => {
               if (viewMode === "visual") {
-                syncJsonFromGraph();
+                if (!loading) syncJsonFromGraph();
                 viewMode = "code";
               }
             }}
@@ -2215,13 +2234,23 @@
           </Button>
         </div>
       </div>
-    {/if}
-  </div>
-
-  {#if loading}
-    <div class="flex flex-1 items-center justify-center">
-      <div class="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary"></div>
     </div>
+  {/if}
+
+  {#if loadError}
+    <FieldError message={loadError} />
+  {:else if loading}
+    {#if loader.visible}
+      <div
+        class="flex flex-1 items-center justify-center"
+        role="status"
+        aria-label={m.common_loading({}, messageOptions)}
+      >
+        <div
+          class="h-8 w-8 motion-safe:animate-spin rounded-full border-4 border-muted border-t-primary"
+        ></div>
+      </div>
+    {/if}
   {:else if viewMode === "visual"}
     {#if editMode && !hasTrigger && !emptyGraph}
       {@render triggerPrompt()}
@@ -2231,15 +2260,16 @@
         <FieldError {message} />
       {/each}
     {/if}
-    <div class="relative mt-2 flex-1 overflow-hidden rounded-lg shadow-card">
+    <div class="editor-enter-body relative mt-2 flex-1 overflow-hidden rounded-lg shadow-card">
       <div class="dark absolute inset-0 bg-background">
         <div
-          class="h-full w-full {initialAutoLayoutPending ? 'opacity-0' : ''}"
+          class="h-full w-full motion-safe:transition-opacity motion-safe:duration-200 {initialAutoLayoutPending
+            ? 'opacity-0'
+            : ''}"
           bind:this={flowSurface}
           role="application"
           aria-label={m.automation_editor_graph_aria({}, messageOptions)}
           oncontextmenu={handleFlowSurfaceContextMenu}
-          in:fly={{ y: -4, duration: 150 }}
         >
           <AutomationFlow
             bind:nodes={flowNodes}
@@ -2596,7 +2626,7 @@
       </DropdownMenuContent>
     </DropdownMenu>
   {:else}
-    <div class="flex min-h-0 flex-1 flex-col pt-2" in:fly={{ y: -4, duration: 150 }}>
+    <div class="editor-enter-body flex min-h-0 flex-1 flex-col pt-2">
       <div class="min-h-0 flex-1">
         <JsonEditor
           bind:value={jsonString}

@@ -43,7 +43,6 @@
   import FieldError from "$lib/components/field-error.svelte";
   import { goto } from "$app/navigation";
   import { onMount } from "svelte";
-  import { fly } from "svelte/transition";
   import { getContextClient } from "@urql/svelte";
   import { toast } from "svelte-sonner";
   import { graphql } from "$lib/gql";
@@ -397,10 +396,7 @@
       <div class="h-64 animate-pulse rounded-lg shadow-card bg-card"></div>
     </div>
   {:else if effectData}
-    <div
-      class={["flex flex-col gap-4", pattern && "mx-auto max-w-6xl"]}
-      in:fly={{ y: -4, duration: 150 }}
-    >
+    <div class={["editor-enter flex flex-col gap-4", pattern && "mx-auto max-w-6xl"]}>
       {#if externalConflict}
         <ExternalChangeBanner
           onreload={() => {
@@ -450,7 +446,7 @@
         />{/if}
     </div>
   {:else}
-    <div class="rounded-lg shadow-card bg-card p-12 text-center">
+    <div class="editor-enter rounded-lg shadow-card bg-card p-12 text-center">
       <p class="text-lg font-medium text-foreground">
         {m.effect_not_found({}, locale.messageOptions())}
       </p>
