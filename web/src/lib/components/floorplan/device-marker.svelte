@@ -1,13 +1,10 @@
 <script lang="ts">
   import ChargingIndicator from "$lib/components/charging-indicator.svelte";
   import { deviceChargeState } from "$lib/device-charging";
-  import { getContextClient } from "@urql/svelte";
   import type { Device, DeviceState } from "$lib/gql/graphql";
   import HiveIcon from "$lib/components/hive-icon.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
-  import LightColorPicker from "$lib/components/light-color-picker.svelte";
-  import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
-  import { deviceHasCapability, isLightControlDevice } from "$lib/stores/devices";
+  import { isLightControlDevice } from "$lib/stores/devices";
   import { me } from "$lib/stores/me.svelte";
   import {
     aggregateSensorReadings,
@@ -15,13 +12,11 @@
     deviceTintBase,
     tintCardBg,
   } from "$lib/device-tint";
-  import { commitGroupBrightness, commitGroupColor, commitGroupTemp } from "$lib/group-commands";
-  import { markPopoverDismissed } from "$lib/popover-guard";
-  import { flushThrottle, throttle, type Throttle } from "$lib/throttle";
   import { deviceDisplayName } from "$lib/utils";
-  import { m } from "$lib/i18n/messages";
+  import MarkerLightPicker from "./marker-light-picker.svelte";
 
   interface Props {
+    activePicker?: symbol | null;
     device: Device;
     x: number;
     y: number;
@@ -41,6 +36,7 @@
   }
 
   let {
+    activePicker = $bindable(null),
     device,
     x,
     y,
@@ -52,8 +48,6 @@
     showReading = true,
     onpreviewstate,
   }: Props = $props();
-
-  const client = getContextClient();
 
   const muted = $derived(device.disabled || !device.available);
 
@@ -69,16 +63,6 @@
       : "var(--card)",
   );
 
-  const hasColor = $derived(deviceHasCapability(device, "color"));
-  const hasColorTemp = $derived(deviceHasCapability(device, "color_temp"));
-  const hasSwatch = $derived(
-    live &&
-      !draft &&
-      device.available &&
-      isLightControlDevice(device) &&
-      (hasColor || hasColorTemp),
-  );
-
   const isSensor = $derived(device.type === "sensor");
   const reading = $derived(
     live && showReading && isSensor
@@ -87,33 +71,6 @@
         })[0] ?? null)
       : null,
   );
-
-  let pickerOpen = $state(false);
-  const colorThrottle: Throttle = { lastSent: 0, trailing: null };
-  const tempThrottle: Throttle = { lastSent: 0, trailing: null };
-  const brightnessThrottle: Throttle = { lastSent: 0, trailing: null };
-
-  function handleColorChange(c: { r: number; g: number; b: number }) {
-    onpreviewstate?.({ color: { ...c, x: 0, y: 0 }, on: true });
-    throttle(colorThrottle, () => commitGroupColor(client, [device], c));
-  }
-  function handleTempChange(mired: number) {
-    onpreviewstate?.({ colorTemp: mired, color: null, on: true });
-    throttle(tempThrottle, () => commitGroupTemp(client, [device], mired));
-  }
-  function handleBrightnessChange(v: number) {
-    onpreviewstate?.({ brightness: v, on: v > 0 });
-    throttle(brightnessThrottle, () => commitGroupBrightness(client, [device], v));
-  }
-
-  function onPickerChange(open: boolean) {
-    if (!open) {
-      markPopoverDismissed();
-      flushThrottle(colorThrottle);
-      flushThrottle(tempThrottle);
-      flushThrottle(brightnessThrottle);
-    }
-  }
 </script>
 
 <g
@@ -142,41 +99,16 @@
     </div>
   </foreignObject>
 
-  {#if hasSwatch}
-    <foreignObject x="7" y="-21" width="18" height="18">
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span
-        onpointerdown={(e: PointerEvent) => e.stopPropagation()}
-        onpointerup={(e: PointerEvent) => e.stopPropagation()}
-      >
-        <Popover bind:open={pickerOpen} onOpenChange={onPickerChange}>
-          <PopoverTrigger>
-            {#snippet child({ props })}
-              <button
-                type="button"
-                {...props}
-                class="block size-3.5 rounded-full ring-1 ring-border outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring"
-                style="background: {tintBase ? tintCardBg(tintBase, 70) : 'var(--muted)'}"
-                aria-label={m.room_adjust_color({ name: deviceDisplayName(device) })}
-              ></button>
-            {/snippet}
-          </PopoverTrigger>
-          <PopoverContent class="w-72 p-3" align="start">
-            <LightColorPicker
-              color={device.state?.color ?? null}
-              colorTemp={device.state?.colorTemp ?? null}
-              {hasColor}
-              {hasColorTemp}
-              hasBrightness={device.state?.brightness != null}
-              brightness={device.state?.brightness ?? null}
-              oncolorchange={handleColorChange}
-              ontempchange={handleTempChange}
-              onbrightnesschange={handleBrightnessChange}
-            />
-          </PopoverContent>
-        </Popover>
-      </span>
-    </foreignObject>
+  {#if live && !draft && isLightControlDevice(device)}
+    <MarkerLightPicker
+      type="device"
+      id={device.id}
+      name={deviceDisplayName(device)}
+      devices={[device]}
+      {tintBase}
+      bind:activePicker
+      {onpreviewstate}
+    />
   {/if}
 
   {#if reading}

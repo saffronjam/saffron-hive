@@ -461,15 +461,12 @@ function smoothIndoor(grid: LightmapGrid, values: Float64Array): void {
   }
 }
 
-/**
- * A unit-brightness lamp's light over the grid. Depends only on the lamp's
- * position and the raster — not on brightness or colour — so callers cache the
- * field per position and a lamp state change is a re-combine, not a re-trace.
- */
-export function lampField(grid: LightmapGrid, at: Point): Float32Array {
-  const field = new Float32Array(grid.width * grid.height);
-  const cell = worldToCell(grid, at);
-  if (!cell) return field;
+function traceLight(
+  grid: LightmapGrid,
+  at: Point,
+  visit: (idx: number, distance: number, gain: number) => void,
+) {
+  if (!worldToCell(grid, at)) return;
   const { cellM, originX, originY } = grid;
   const cx0 = Math.max(0, Math.floor((at.x - LAMP_REACH_M - originX) / cellM));
   const cx1 = Math.min(grid.width - 1, Math.floor((at.x + LAMP_REACH_M - originX) / cellM));
@@ -482,15 +479,89 @@ export function lampField(grid: LightmapGrid, at: Point): Float32Array {
       if ((grid.cells[idx] & CELL_KIND_MASK) !== CELL_INDOOR) continue;
       const p = { x: originX + (cx + 0.5) * cellM, y: originY + (cy + 0.5) * cellM };
       const d = Math.hypot(p.x - at.x, p.y - at.y);
-      if (d > LAMP_REACH_M) continue;
+      if (d >= LAMP_REACH_M) continue;
       if (segmentBlocked(grid, p, at)) continue;
       const t = 1 - d / LAMP_REACH_M;
-      field[idx] = LAMP_GAIN * t * t;
+      visit(idx, d, LAMP_GAIN * t * t);
     }
   }
+}
 
+/**
+ * A unit-brightness lamp's light over the grid. Depends only on the lamp's
+ * position and the raster — not on brightness or colour — so callers cache the
+ * field per position and a lamp state change is a re-combine, not a re-trace.
+ */
+export function lampField(grid: LightmapGrid, at: Point): Float32Array {
+  const field = new Float32Array(grid.width * grid.height);
+  traceLight(grid, at, (idx, _distance, gain) => {
+    field[idx] = gain;
+  });
   bounce(grid, field, LAMP_ALBEDO);
   return field;
+}
+
+/** Only store cells visible from each zone. Strip colours can change on every frame. */
+export function createStripField(grid: LightmapGrid, positions: Point[]) {
+  const peak = new Float32Array(grid.width * grid.height);
+  const sum = new Float32Array(peak.length);
+  const fields = positions.map((point) => {
+    const cells: { index: number; weight: number }[] = [];
+    traceLight(grid, point, (index, distance, gain) => {
+      // A low strip casts the strongest local colour close to the floor.
+      const weight = gain / (distance * distance + 0.25 ** 2);
+      cells.push({ index, weight });
+      sum[index] += weight;
+      peak[index] = Math.max(peak[index], gain);
+    });
+    return cells;
+  });
+  // A denser strip of the same length has finer colour detail at the same brightness.
+  for (const cells of fields) {
+    for (const cell of cells) {
+      cell.weight *= peak[cell.index] / sum[cell.index];
+    }
+  }
+  type ZoneLight = { rgb: RGB; opacity: number };
+  let last: ZoneLight[] = [];
+  let sources: LightSource[] = [];
+  return (zones: ZoneLight[]): LightSource[] => {
+    if (
+      last.length === zones.length &&
+      zones.every(({ opacity, rgb }, i) => {
+        const previous = last[i];
+        return (
+          previous.opacity === opacity &&
+          previous.rgb.r === rgb.r &&
+          previous.rgb.g === rgb.g &&
+          previous.rgb.b === rgb.b
+        );
+      })
+    )
+      return sources;
+
+    // Bounce each colour channel once across the whole strip.
+    const r = new Float32Array(grid.width * grid.height);
+    const g = new Float32Array(r.length);
+    const b = new Float32Array(r.length);
+    for (const [i, zone] of zones.entries()) {
+      if (zone.opacity <= 0) continue;
+      const scale = zone.opacity / 255;
+      for (const { index, weight } of fields[i]) {
+        r[index] += weight * scale * zone.rgb.r;
+        g[index] += weight * scale * zone.rgb.g;
+        b[index] += weight * scale * zone.rgb.b;
+      }
+    }
+    for (const channel of [r, g, b]) bounce(grid, channel, LAMP_ALBEDO);
+    last = zones;
+    sources = [
+      { field: r, rgb: { r: 255, g: 0, b: 0 }, intensity: 1 },
+      { field: g, rgb: { r: 0, g: 255, b: 0 }, intensity: 1 },
+      { field: b, rgb: { r: 0, g: 0, b: 255 }, intensity: 1 },
+    ];
+    return sources;
+  };
 }
 
 /** One light source ready to combine: a field, its colour, and its strength. */

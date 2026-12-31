@@ -52,6 +52,7 @@
         kind: "device";
         device: PlanDevice;
         path?: { x: number; y: number }[];
+        strip?: GlowView[];
         x: number;
         y: number;
       }
@@ -420,6 +421,7 @@
 
   const selectedVertexSet = $derived(new Set(selection.vertexIds));
   const selectedWallSet = $derived(new Set(selection.wallIds));
+  let activePicker = $state<symbol | null>(null);
   const selectedKeySet = $derived(new Set(selection.placementKeys));
   const selectedOpeningSet = $derived(new Set(selection.openingIds));
 
@@ -2503,13 +2505,7 @@
 						     light it cast, so both go out together. -->
             <g out:fade={{ duration: 300 }}>
               {#if pl.kind === "device"}
-                {#if deviceHasCapability(pl.device, "multizone")}<StripLine
-                    device={pl.device}
-                    x={pl.x}
-                    y={pl.y}
-                    path={pl.path}
-                    {pxPerM}
-                  />{/if}
+                {#if pl.strip}<StripLine points={pl.strip} {pxPerM} />{/if}
                 <DeviceMarker
                   device={pl.device}
                   x={pl.x}
@@ -2519,6 +2515,7 @@
                   inert={inertKeys.has(key)}
                   selected={!live && selectedKeySet.has(key)}
                   showReading={!hideReadings}
+                  bind:activePicker
                   onpreviewstate={(partial) => onmarkerpreview?.([pl.device.id], partial)}
                 />
               {:else}
@@ -2531,6 +2528,7 @@
                   {live}
                   inert={inertKeys.has(key)}
                   selected={!live && selectedKeySet.has(key)}
+                  bind:activePicker
                   onpreviewstate={(partial) =>
                     onmarkerpreview?.(
                       pl.devices.map((d) => d.id),

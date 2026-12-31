@@ -7,6 +7,7 @@ import {
   CELL_OCCLUDER,
   combineLight,
   lampField,
+  createStripField,
   rasterisePlan,
   worldToCell,
   type LightmapGrid,
@@ -557,5 +558,45 @@ describe("render bleed near a neighbouring room", () => {
         expect(rgba[idx * 4 + 1], `green at ${x.toFixed(2)},${y.toFixed(2)}`).toBe(0);
       }
     }
+  });
+});
+
+describe("strip fields", () => {
+  const grid = build(plan({ x: 0, y: 0, w: 4, h: 3 }, { x: 4, y: 0, w: 3, h: 3 }));
+  const red = { rgb: { r: 255, g: 0, b: 0 }, opacity: 1 };
+  const blue = { rgb: { r: 0, g: 0, b: 255 }, opacity: 1 };
+  function sample(frame: Uint8ClampedArray, x: number, y: number) {
+    const cell = worldToCell(grid, { x, y })!;
+    const index = 4 * (cell.cy * grid.width + cell.cx);
+    return { r: frame[index], b: frame[index + 2] };
+  }
+
+  it("casts local colours around a bend, respects walls and follows changing zone frames", () => {
+    const project = createStripField(grid, [
+      { x: 2.5, y: 2 },
+      { x: 3.5, y: 2 },
+      { x: 3.5, y: 1 },
+    ]);
+    const dark = { ...red, opacity: 0 };
+    const first = combineLight(grid, project([red, dark, blue])).rgba;
+    const left = sample(first, 2.5, 1.8);
+    const top = sample(first, 3.3, 1);
+    expect(left.r).toBeGreaterThan(3 * left.b);
+    expect(top.b).toBeGreaterThan(3 * top.r);
+    expect(sample(first, 3.5, 2).r).toBeLessThan(left.r);
+    expect(sample(first, 4.3, 1)).toEqual({ r: 0, b: 0 });
+    const next = combineLight(grid, project([blue, dark, red])).rgba;
+    expect(sample(next, 2.5, 1.8)).toEqual({ r: left.b, b: left.r });
+  });
+
+  it("keeps overlapping zones from multiplying the brightness of a strip", () => {
+    const render = (count: number) => {
+      const project = createStripField(
+        grid,
+        Array.from({ length: count }, () => ({ x: 2, y: 2 })),
+      );
+      return sample(combineLight(grid, project(Array(count).fill(red))).rgba, 2, 2);
+    };
+    expect(render(24)).toEqual(render(1));
   });
 });

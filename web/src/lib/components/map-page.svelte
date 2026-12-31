@@ -137,10 +137,12 @@
     type ConnectivityNodePosition,
     type ConnectivityPlacementInput,
   } from "$lib/floorplan/connectivity";
-  import { markerGlow } from "$lib/floorplan/glow";
+  import { controlIntents } from "$lib/stores/control-intents.svelte";
+  import { markerGlow, stripGlows } from "$lib/floorplan/glow";
   import {
     combineLight,
     lampField,
+    createStripField,
     rasterisePlan,
     type LightmapGrid,
     type LightSource,
@@ -525,9 +527,22 @@
   const allDevices = $derived(displayed);
   const deviceById = $derived(new Map(allDevices.map((d) => [d.id, d])));
 
+  $effect(() => {
+    for (const id of Object.keys(previewByDevice)) {
+      const device = deviceById.get(id);
+      if (
+        !device ||
+        controlIntents.has([device], "zones") ||
+        controlIntents.has([device], "power")
+      ) {
+        delete previewByDevice[id];
+      }
+    }
+  });
+
   /** Live-surface devices: disabled ones gone, picker previews merged in. */
   const liveDevices = $derived(
-    allDevices.filter(isRuntimeEnabledDevice).map((d) => {
+    controlIntents.devices(allDevices.filter(isRuntimeEnabledDevice)).map((d) => {
       const preview = previewByDevice[d.id];
       return preview ? { ...d, state: { ...d.state, ...preview } } : d;
     }),
@@ -615,7 +630,10 @@
       if (p.memberType === "device") {
         if (boundDoorDeviceIds.has(p.memberId)) return [];
         const device = (editMode ? deviceById : liveDeviceById).get(p.memberId);
-        return device ? [{ kind: "device", device, path: p.path, x: p.x, y: p.y }] : [];
+        if (!device) return [];
+        const count = device.capabilities.find((cap) => cap.name === "multizone")?.valueMax;
+        const strip = count ? stripGlows(device, p, count) : undefined;
+        return [{ kind: "device", device, strip, path: p.path, x: p.x, y: p.y }];
       }
       const group = hiveGroups.find((g) => g.id === p.memberId);
       if (!group) return [];
@@ -783,12 +801,8 @@
    * re-tracing them.
    */
   const lampFieldCache = new Map<string, Float32Array>();
-  let lampFieldGrid: LightmapGrid | null = null;
+  let fieldGrid: LightmapGrid | null = null;
   function lampFieldFor(grid: LightmapGrid, x: number, y: number): Float32Array {
-    if (lampFieldGrid !== grid) {
-      lampFieldCache.clear();
-      lampFieldGrid = grid;
-    }
     const key = `${Math.round(x / grid.cellM)}:${Math.round(y / grid.cellM)}`;
     let field = lampFieldCache.get(key);
     if (!field) {
@@ -832,6 +846,29 @@
     return readings.reduce((sum, t) => sum + t, 0) / readings.length;
   }
 
+  const stripFields = new Map<
+    string,
+    { positions: Point[]; field: ReturnType<typeof createStripField> }
+  >();
+  function stripFieldFor(grid: LightmapGrid, id: string, positions: Point[]) {
+    const cached = stripFields.get(id);
+    if (
+      cached &&
+      cached.positions.length === positions.length &&
+      positions.every((p, i) => p.x === cached.positions[i].x && p.y === cached.positions[i].y)
+    ) {
+      return cached.field;
+    }
+    const field = createStripField(grid, positions);
+    stripFields.set(id, { positions, field });
+    return field;
+  }
+
+  function lightPosition(point: Point, grid: LightmapGrid) {
+    const face = faceContainingPoint(faces, point) ?? nearestFaceWithin(point, 0.5);
+    return face ? nearestPointInFace(point, face, grid.cellM) : null;
+  }
+
   /**
    * Everything the light map draws, summed into one bitmap. The light view
    * sums every in-room lamp; the temperature view swaps that for a heat
@@ -846,6 +883,11 @@
     if (mapView === "connectivity" || mapView === "cleaning") return null;
     const grid = lightGrid;
     if (!grid) return null;
+    if (fieldGrid !== grid) {
+      lampFieldCache.clear();
+      stripFields.clear();
+      fieldGrid = grid;
+    }
     const sources: LightSource[] = [];
     const outside: GlowView[] = [];
     for (const pl of visiblePlacements) {
@@ -853,6 +895,24 @@
       let intensity: number;
       let glow: GlowView | null = null;
       if (mapView === "light") {
+        if (pl.kind === "device" && pl.strip?.length) {
+          const positions: Point[] = [];
+          const zones: GlowView[] = [];
+          for (const zone of pl.strip) {
+            const at = lightPosition(zone, grid);
+            if (at) {
+              positions.push(at);
+              zones.push(zone);
+            } else {
+              outside.push({ ...zone, opacity: zone.opacity / pl.strip.length });
+            }
+          }
+          if (zones.some((zone) => zone.opacity > 0)) {
+            const project = stripFieldFor(grid, pl.device.id, positions);
+            sources.push(...project(zones));
+          }
+          continue;
+        }
         glow = glowForPlacement(pl);
         if (!glow) continue;
         rgb = glow.rgb;
@@ -867,9 +927,8 @@
       // contains its point — it still belongs to the room it hugs, and its
       // light starts just inside so it shines one-sided like a lamp
       // standing against that wall.
-      const face = faceContainingPoint(faces, { x: pl.x, y: pl.y }) ?? nearestFaceWithin(pl, 0.5);
-      if (face) {
-        const at = nearestPointInFace({ x: pl.x, y: pl.y }, face, grid.cellM);
+      const at = lightPosition(pl, grid);
+      if (at) {
         sources.push({ field: lampFieldFor(grid, at.x, at.y), rgb, intensity });
       } else if (glow) {
         outside.push(glow);

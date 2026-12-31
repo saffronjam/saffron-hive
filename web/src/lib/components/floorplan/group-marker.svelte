@@ -1,19 +1,13 @@
 <script lang="ts">
-  import { getContextClient } from "@urql/svelte";
   import { Group } from "@lucide/svelte";
-  import { CommandTargetType, type DeviceState } from "$lib/gql/graphql";
+  import type { DeviceState } from "$lib/gql/graphql";
   import AnimatedIcon from "$lib/components/icons/animated-icon.svelte";
-  import LightColorPicker from "$lib/components/light-color-picker.svelte";
-  import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
   import { isLightControlDevice, isRuntimeEnabledDevice, type Device } from "$lib/stores/devices";
   import { aggregateLightAppearance, tintCardBg } from "$lib/device-tint";
-  import { commitGroupBrightness, commitGroupColor, commitGroupTemp } from "$lib/group-commands";
-  import { markPopoverDismissed } from "$lib/popover-guard";
-  import { capabilityUnion, hasCapability } from "$lib/target-resolve";
-  import { flushThrottle, throttle, type Throttle } from "$lib/throttle";
-  import { m } from "$lib/i18n/messages";
+  import MarkerLightPicker from "./marker-light-picker.svelte";
 
   interface Props {
+    activePicker?: symbol | null;
     group: { id: string; name: string; icon?: string | null };
     /** The group's resolved device list — what the marker tints and commands. */
     devices: Device[];
@@ -33,6 +27,7 @@
   }
 
   let {
+    activePicker = $bindable(null),
     group,
     devices,
     x,
@@ -45,8 +40,6 @@
     onpreviewstate,
   }: Props = $props();
 
-  const client = getContextClient();
-
   const muted = $derived(devices.every((d) => !isRuntimeEnabledDevice(d) || !d.available));
 
   const appearance = $derived(aggregateLightAppearance(devices));
@@ -57,69 +50,6 @@
       ? tintCardBg(tintBase, Math.round(20 + 45 * tintStrength))
       : "var(--card)",
   );
-
-  const caps = $derived(capabilityUnion(devices));
-  const hasColor = $derived(hasCapability(caps, "color"));
-  const hasColorTemp = $derived(hasCapability(caps, "color_temp"));
-  const hasSwatch = $derived(
-    live &&
-      !draft &&
-      devices.some((d) => !d.disabled && d.available && isLightControlDevice(d)) &&
-      (hasColor || hasColorTemp),
-  );
-
-  const litColor = $derived(
-    devices.find((d) => d.state?.on && d.state?.color)?.state?.color ?? null,
-  );
-  const litTemp = $derived(
-    devices.find((d) => d.state?.on && d.state?.colorTemp != null)?.state?.colorTemp ?? null,
-  );
-  const litBrightness = $derived(
-    devices.find((d) => d.state?.on && d.state?.brightness != null)?.state?.brightness ?? null,
-  );
-  const hasBrightness = $derived(devices.some((d) => d.state?.brightness != null));
-
-  let pickerOpen = $state(false);
-  const colorThrottle: Throttle = { lastSent: 0, trailing: null };
-  const tempThrottle: Throttle = { lastSent: 0, trailing: null };
-  const brightnessThrottle: Throttle = { lastSent: 0, trailing: null };
-
-  function handleColorChange(c: { r: number; g: number; b: number }) {
-    onpreviewstate?.({ color: { ...c, x: 0, y: 0 }, on: true });
-    throttle(colorThrottle, () =>
-      commitGroupColor(client, devices, c, {
-        targetType: CommandTargetType.Group,
-        targetId: group.id,
-      }),
-    );
-  }
-  function handleTempChange(mired: number) {
-    onpreviewstate?.({ colorTemp: mired, color: null, on: true });
-    throttle(tempThrottle, () =>
-      commitGroupTemp(client, devices, mired, {
-        targetType: CommandTargetType.Group,
-        targetId: group.id,
-      }),
-    );
-  }
-  function handleBrightnessChange(v: number) {
-    onpreviewstate?.({ brightness: v, on: v > 0 });
-    throttle(brightnessThrottle, () =>
-      commitGroupBrightness(client, devices, v, {
-        targetType: CommandTargetType.Group,
-        targetId: group.id,
-      }),
-    );
-  }
-
-  function onPickerChange(open: boolean) {
-    if (!open) {
-      markPopoverDismissed();
-      flushThrottle(colorThrottle);
-      flushThrottle(tempThrottle);
-      flushThrottle(brightnessThrottle);
-    }
-  }
 </script>
 
 <g
@@ -144,40 +74,15 @@
     </div>
   </foreignObject>
 
-  {#if hasSwatch}
-    <foreignObject x="7" y="-21" width="18" height="18">
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span
-        onpointerdown={(e: PointerEvent) => e.stopPropagation()}
-        onpointerup={(e: PointerEvent) => e.stopPropagation()}
-      >
-        <Popover bind:open={pickerOpen} onOpenChange={onPickerChange}>
-          <PopoverTrigger>
-            {#snippet child({ props })}
-              <button
-                type="button"
-                {...props}
-                class="block size-3.5 rounded-full ring-1 ring-border outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring"
-                style="background: {tintBase ? tintCardBg(tintBase, 70) : 'var(--muted)'}"
-                aria-label={m.room_adjust_color({ name: group.name })}
-              ></button>
-            {/snippet}
-          </PopoverTrigger>
-          <PopoverContent class="w-72 p-3" align="start">
-            <LightColorPicker
-              color={litColor}
-              colorTemp={litTemp}
-              {hasColor}
-              {hasColorTemp}
-              {hasBrightness}
-              brightness={litBrightness}
-              oncolorchange={handleColorChange}
-              ontempchange={handleTempChange}
-              onbrightnesschange={handleBrightnessChange}
-            />
-          </PopoverContent>
-        </Popover>
-      </span>
-    </foreignObject>
+  {#if live && !draft && devices.some(isLightControlDevice)}
+    <MarkerLightPicker
+      type="group"
+      id={group.id}
+      name={group.name}
+      {devices}
+      {tintBase}
+      bind:activePicker
+      {onpreviewstate}
+    />
   {/if}
 </g>

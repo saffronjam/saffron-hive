@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "bun:test";
 import { Client, subscriptionExchange } from "@urql/svelte";
 import { flushSync, mount, unmount } from "svelte";
 import LightControls from "$lib/components/light-controls.svelte";
+import FloorplanEditor, { emptySelection } from "$lib/components/floorplan/floorplan-editor.svelte";
 import LightEffectControls from "$lib/components/light-effect-controls.svelte";
 import { compatibleEffects } from "$lib/effect-controls";
 import { CapabilityCategory, EffectKind, type Device } from "$lib/gql/graphql";
@@ -37,6 +38,7 @@ afterEach(() => {
   effectsStore.stop();
   effectsStore.clear();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 it("starts a colour drag immediately and commits the latest colour on release", async () => {
@@ -164,5 +166,91 @@ it("keeps effect choices usable and preserves the latest click while a reply is 
   } finally {
     for (const request of requests) request.finish();
     await unmount(instance);
+  }
+});
+
+it("opens a single map picker with controls for the selected device or group", async () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  const mock = createMockClient();
+  mock.queueResult({
+    data: {
+      effects: [{ id: "lake", name: "Lake", kind: EffectKind.Pattern, pattern: defaultPattern() }],
+    },
+  });
+  mock.queueResult({ data: { nativeEffectOptions: [] } });
+  await effectsStore.start(mock.client);
+  const strip = {
+    ...bulb,
+    id: "strip",
+    friendlyName: "Strip",
+    capabilities: [
+      ...bulb.capabilities,
+      { ...bulb.capabilities[0], name: "multizone", valueMax: 24 },
+    ],
+  };
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const instance = mount(FloorplanEditor, {
+    target: host,
+    context: new Map([["$$_urql", mock.client]]),
+    props: {
+      live: true,
+      graph: { vertices: [], walls: [] },
+      faces: [],
+      tool: "select",
+      selection: emptySelection,
+      onselectionchange: vi.fn(),
+      onpreview: vi.fn(),
+      oncommit: vi.fn(),
+      onsnapshot: vi.fn(),
+      placements: [
+        { kind: "device", device: strip, x: 1, y: 1 },
+        {
+          kind: "group",
+          group: { id: "lamps", name: "Lamps" },
+          devices: [bulb, { ...bulb, id: "second" }],
+          x: 3,
+          y: 1,
+        },
+      ],
+    },
+  });
+  const tabs = () =>
+    [
+      ...document.querySelectorAll("[data-popover-content][data-state=open] [role=group] button"),
+    ].map((b) => b.textContent?.trim());
+  try {
+    const svg = host.querySelector("svg")!;
+    for (const key of ["width", "height"])
+      Object.defineProperty(svg, key, { value: { baseVal: { value: 500 } } });
+    flushSync();
+    const [device, group] = host.querySelectorAll<HTMLButtonElement>(
+      "[data-plan-hit=marker] button",
+    );
+    device.click();
+    flushSync();
+    expect(tabs()).toEqual(["Solid", "Zones", "Effects"]);
+    group.click();
+    flushSync();
+    expect(device.getAttribute("aria-expanded")).toBe("false");
+    expect(group.getAttribute("aria-expanded")).toBe("true");
+    expect(tabs()).toEqual(["Solid", "Effects"]);
+    group.click();
+    flushSync();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(tabs()).toHaveLength(0);
+    expect(mock.mutations).toHaveLength(0);
+  } finally {
+    await unmount(instance);
+    host.remove();
   }
 });

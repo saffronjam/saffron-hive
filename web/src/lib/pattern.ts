@@ -58,16 +58,18 @@ export function cleanZones(zones: Zone[]) {
     kelvin,
   }));
 }
-export function zoneHex(z: Zone, lit = true) {
+export function zoneRgb(z: Zone, lit = true) {
   const channel = (n: number) => {
     const k = (n + z.hue / 60) % 6;
     return Math.round(
       255 * (lit ? z.brightness : 1) * (1 - z.saturation * Math.max(0, Math.min(k, 4 - k, 1))),
-    )
-      .toString(16)
-      .padStart(2, "0");
+    );
   };
-  return "#" + channel(5) + channel(3) + channel(1);
+  return { r: channel(5), g: channel(3), b: channel(1) };
+}
+export function zoneHex(z: Zone, lit = true) {
+  const { r, g, b } = zoneRgb(z, lit);
+  return "#" + [r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("");
 }
 export function capturedPattern(zones: Zone[]) {
   const p = defaultPattern();

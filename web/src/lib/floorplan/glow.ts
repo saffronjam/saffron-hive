@@ -1,4 +1,13 @@
-import { brightnessToTintStrength, hexToRgb, resolveTintRgb, type RGB } from "$lib/device-tint";
+import type { Device } from "$lib/gql/graphql";
+import { zoneRgb } from "$lib/pattern";
+import { straightPath, zonePositions } from "$lib/strip-path";
+import {
+  brightnessToTintStrength,
+  hexToRgb,
+  kelvinToRgb,
+  resolveTintRgb,
+  type RGB,
+} from "$lib/device-tint";
 import type { Point } from "./types";
 
 /** Glow radius in meters for a light at full brightness. */
@@ -220,4 +229,36 @@ export function markerGlow(source: GlowSource, placedDeviceIds: Set<string>): Gl
     })),
   );
   return aggregated ? { ...at, ...aggregated } : null;
+}
+
+/** The strip line and its cast light share the same world-space zone samples. */
+export function stripGlows(
+  device: Pick<Device, "id" | "state" | "available">,
+  placement: Point & { path?: Point[] },
+  count: number,
+): GlowView[] {
+  const state = device.state;
+  const zones = state?.zones;
+  const path = placement.path?.length ? placement.path : straightPath();
+  const positions = zonePositions(path, zones?.length || count);
+  const peak = zones?.reduce((max, zone) => Math.max(max, zone.brightness), 0) ?? 0;
+  const level = state?.brightness ?? (zones?.length ? peak * 254 : 254);
+  const solid = glowRgbForState(state) ?? { r: 0, g: 0, b: 0 };
+  return positions.map((point, i) => {
+    const zone = zones?.[i];
+    const brightness = zone && peak > 0 ? level * (zone.brightness / peak) : level;
+    const rgb = zone
+      ? zone.saturation === 0
+        ? kelvinToRgb(zone.kelvin)
+        : zoneRgb(zone, false)
+      : solid;
+    return {
+      id: `strip-${device.id}-${i}`,
+      x: placement.x + point.x,
+      y: placement.y + point.y,
+      rgb,
+      radius: glowRadius(brightness),
+      opacity: device.available && state?.on ? brightnessToTintStrength(brightness) : 0,
+    };
+  });
 }

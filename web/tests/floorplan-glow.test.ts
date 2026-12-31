@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
   markerGlow,
+  stripGlows,
   GLOW_BASE_RADIUS_M,
   aggregateGlow,
   glowRadius,
@@ -275,5 +276,61 @@ describe("display brightness", () => {
       new Set(),
     )!;
     expect(view.opacity).toBe(1);
+  });
+});
+
+describe("strip lighting", () => {
+  const path = [
+    { x: -1, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: -1 },
+  ];
+  const placement = { x: 4, y: 3, path };
+  const zones = [
+    { hue: 0, saturation: 1, brightness: 1, kelvin: 3500 },
+    { hue: 0, saturation: 0, brightness: 0.25, kelvin: 2200 },
+    { hue: 240, saturation: 1, brightness: 0, kelvin: 3500 },
+  ];
+  const device = { id: "strip", available: true, state: { on: true, brightness: 254, zones } };
+
+  it("places each colour and brightness along the path relative to the marker", () => {
+    const lights = stripGlows(device, placement, 3);
+    expect(lights.map(({ x, y }) => [x, y])).toEqual([
+      [3, 3],
+      [4, 3],
+      [4, 2],
+    ]);
+    expect(lights.map((light) => light.rgb)).toEqual([
+      { r: 255, g: 0, b: 0 },
+      kelvinToRgb(2200),
+      { r: 0, g: 0, b: 255 },
+    ]);
+    expect(lights.map((light) => light.opacity)).toEqual([1, 0.5, 0]);
+    const reversed = stripGlows(device, { ...placement, path: path.toReversed() }, 3);
+    expect(reversed[0]).toMatchObject({ x: 4, y: 2, rgb: lights[0].rgb });
+  });
+
+  it("preserves relative brightness while dimming and casts nothing when off or offline", () => {
+    const dim = stripGlows(
+      { ...device, state: { ...device.state, brightness: 127 } },
+      placement,
+      3,
+    );
+    expect(dim[0].opacity).toBeCloseTo(Math.sqrt(0.5));
+    expect(dim[1].opacity).toBeCloseTo(dim[0].opacity / 2);
+    expect(dim[2].opacity).toBe(0);
+    for (const dark of [
+      { ...device, available: false },
+      { ...device, state: { ...device.state, on: false } },
+    ]) {
+      expect(stripGlows(dark, placement, 3).every((light) => light.opacity === 0)).toBe(true);
+    }
+  });
+
+  it("spreads a solid colour preview along the default strip", () => {
+    const solid = { ...device, state: { on: true, colorTemp: 400 } };
+    const lights = stripGlows(solid, { x: 4, y: 3 }, 3);
+    expect(lights.map(({ x }) => x)).toEqual([3, 4, 5]);
+    expect(lights.every(({ rgb }) => rgb.b === miredToRgb(400).b)).toBe(true);
   });
 });
