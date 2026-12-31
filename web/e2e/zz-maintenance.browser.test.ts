@@ -85,7 +85,8 @@ async function currentTaskCount(): Promise<number> {
   const result = await graphqlClient
     .query(TASKS, {}, { requestPolicy: "network-only" })
     .toPromise();
-  return result.data?.maintenanceTasks.length ?? 0;
+  if (!result.data) throw result.error ?? new Error("Missing maintenance tasks");
+  return result.data.maintenanceTasks.length;
 }
 
 async function completeCard(title: string) {
@@ -205,6 +206,7 @@ describe("Maintenance", () => {
     if ((await page.getByText("System maintenance", { exact: true }).count()) > 0) {
       await completeCard("System maintenance");
     }
+    await expect.poll(currentTaskCount, { timeout: 20_000 }).toBe(0);
     await expect
       .poll(() => page.getByText("No maintenance needed", { exact: true }).count())
       .toBe(1);
