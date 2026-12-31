@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { IsMobile } from "$lib/hooks/is-mobile.svelte";
   import {
     Sheet,
     SheetContent,
@@ -39,11 +40,24 @@
     emptyMessage ?? m.shared_no_results_found({}, locale.messageOptions()),
   );
 
+  const mobile = new IsMobile();
+  let drawer = $state<HTMLDivElement | null>(null);
   let activeItem = $state("");
+
+  function focusOnOpen(event: Event) {
+    if (!mobile.current && !window.matchMedia("(pointer: coarse)").matches) return;
+    event.preventDefault();
+    drawer?.focus({ preventScroll: true });
+  }
 </script>
 
 <Sheet bind:open>
-  <SheetContent side="right" class="w-full sm:max-w-md">
+  <SheetContent
+    bind:ref={drawer}
+    side="right"
+    class="w-full sm:max-w-md"
+    onOpenAutoFocus={focusOnOpen}
+  >
     <SheetHeader>
       <SheetTitle>{title}</SheetTitle>
       <SheetDescription>{description}</SheetDescription>

@@ -197,6 +197,25 @@ describe("effect timeline context menus", () => {
     }
   });
 
+  it("focuses drawer search on desktop and waits for a tap on mobile", async () => {
+    await page.goto(`${getContext().appUrl}/effects`);
+    const run = page.getByRole("button", { name: "Run effect", exact: true }).first();
+    const drawer = page.getByRole("dialog");
+    const search = drawer.getByPlaceholder(/Search/);
+    await run.click();
+    await expect.poll(() => search.evaluate((el) => el === document.activeElement)).toBe(true);
+    await page.keyboard.press("Escape");
+    await drawer.waitFor({ state: "hidden" });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await run.click();
+    await search.waitFor();
+    await expect.poll(() => drawer.evaluate((el) => el === document.activeElement)).toBe(true);
+    await search.click();
+    await page.keyboard.type("light");
+    expect(await search.inputValue()).toBe("light");
+  });
+
   it("highlights table actions and gives each a pointer cursor", async () => {
     await page.goto(`${getContext().appUrl}/effects`, { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Table view", exact: true }).click();
