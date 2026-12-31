@@ -14,7 +14,7 @@
   import type { TableSelection } from "$lib/utils/table-selection.svelte";
   import { rowAttrsForSelection } from "$lib/utils/row-attrs";
   import AutomationComposition from "$lib/components/automation-composition.svelte";
-  import { formatFull, formatRelative } from "$lib/time-format";
+  import { formatTimestamp, formatRelative } from "$lib/time-format";
   import { nowStore } from "$lib/stores/now.svelte";
   import { me } from "$lib/stores/me.svelte";
   import { Workflow } from "@lucide/svelte";
@@ -147,7 +147,9 @@
             )}</span
           >
         </TooltipTrigger>
-        <TooltipContent>{formatFull(new Date(a.lastFiredAt))}</TooltipContent>
+        <TooltipContent
+          >{formatTimestamp(new Date(a.lastFiredAt), me.user?.timeFormat ?? "24h")}</TooltipContent
+        >
       </Tooltip>
     {:else}
       <span class="text-muted-foreground">—</span>

@@ -60,7 +60,7 @@
   import SegmentedControl from "$lib/components/segmented-control.svelte";
   import LanguageSelect from "$lib/components/language-select.svelte";
   import { nowStore } from "$lib/stores/now.svelte";
-  import { formatFull, formatFutureRelative } from "$lib/time-format";
+  import { formatTimestamp, formatFutureRelative } from "$lib/time-format";
   import type { Language } from "$lib/i18n/messages";
   import { languageFromGraphQL, languageToGraphQL } from "$lib/i18n/graphql-language";
 
@@ -644,7 +644,12 @@
                   {:else}
                     <p class="truncate text-xs text-muted-foreground">
                       {m.guests_expires({ time: expiryLabel(account.expiresAt) }, messageOptions)}
-                      <span class="sr-only">{formatFull(new Date(account.expiresAt))}</span>
+                      <span class="sr-only"
+                        >{formatTimestamp(
+                          new Date(account.expiresAt),
+                          me.user?.timeFormat ?? "24h",
+                        )}</span
+                      >
                     </p>
                   {/if}
                 </div>
@@ -744,7 +749,12 @@
                     <TableCell class="text-muted-foreground">
                       {#if account.kind === "guest"}
                         {expiryLabel(account.expiresAt)}
-                        <span class="sr-only">{formatFull(new Date(account.expiresAt))}</span>
+                        <span class="sr-only"
+                          >{formatTimestamp(
+                            new Date(account.expiresAt),
+                            me.user?.timeFormat ?? "24h",
+                          )}</span
+                        >
                       {:else}—{/if}
                     </TableCell>
                     <TableCell class="text-right">

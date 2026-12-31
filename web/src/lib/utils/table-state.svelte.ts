@@ -28,7 +28,7 @@ export interface ColumnDef<Row> {
   /** Head content. When omitted, HiveDataTable renders {label} with sort affordance. */
   head?: Snippet;
   /** Body cell content. Required when rendered via HiveDataTable. */
-  cell?: Snippet<[row: Row]>;
+  cell?: Snippet<[row: Row, columnKey: string]>;
   /** Extra class applied to the head <th>. */
   headClass?: string;
   /** Extra class applied to each body <td>. */

@@ -140,12 +140,14 @@ func mapActivityEvent(row store.ActivityEvent) *model.ActivityEvent {
 		Type:      row.Type,
 		Timestamp: row.Timestamp,
 		Payload:   row.PayloadJSON,
-		Source:    mapActivitySource(row),
+		Source:    mapActivitySource(row), RunID: row.RunID, Target: activityTarget(row),
 	}
 }
 
 func mapActivitySource(row store.ActivityEvent) *model.ActivitySource {
 	switch {
+	case row.EffectID != nil:
+		return &model.ActivitySource{Kind: "effect", ID: row.EffectID, Name: row.EffectName, RoomID: row.RoomID, RoomName: row.RoomName}
 	case row.WebhookID != nil:
 		return &model.ActivitySource{
 			Kind: "webhook",

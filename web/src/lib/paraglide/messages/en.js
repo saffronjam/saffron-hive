@@ -28,9 +28,9 @@
 /** @typedef {{}} Activity_Event_Scene_AppliedInputs */
 /** @typedef {{}} Activity_Event_State_ChangedInputs */
 /** @typedef {{}} Activity_Event_Webhook_ReceivedInputs */
+/** @typedef {{}} Activity_Filter_CapabilityInputs */
 /** @typedef {{}} Activity_Filter_DeviceInputs */
 /** @typedef {{}} Activity_Filter_RoomInputs */
-/** @typedef {{}} Activity_Filter_SinceInputs */
 /** @typedef {{}} Activity_Filter_TypeInputs */
 /** @typedef {{}} Activity_Generic_AutomationInputs */
 /** @typedef {{}} Activity_Generic_DeviceInputs */
@@ -40,10 +40,43 @@
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_DeactivatedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_PendingInputs */
 /** @typedef {{}} Activity_PayloadInputs */
+/** @typedef {{}} Activity_Query_AddInputs */
+/** @typedef {{}} Activity_Query_AgentInputs */
+/** @typedef {{}} Activity_Query_AnyInputs */
+/** @typedef {{}} Activity_Query_AskInputs */
+/** @typedef {{}} Activity_Query_Ask_ErrorInputs */
+/** @typedef {{}} Activity_Query_CarriedInputs */
+/** @typedef {{}} Activity_Query_Changed_ToInputs */
+/** @typedef {{}} Activity_Query_ChatInputs */
+/** @typedef {{}} Activity_Query_ChooseInputs */
+/** @typedef {{}} Activity_Query_ComparisonInputs */
+/** @typedef {{}} Activity_Query_Device_SearchInputs */
+/** @typedef {{}} Activity_Query_EndedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Activity_Query_EventsInputs */
+/** @typedef {{}} Activity_Query_FieldInputs */
+/** @typedef {{}} Activity_Query_Filters_ClearInputs */
+/** @typedef {{}} Activity_Query_GteInputs */
+/** @typedef {{}} Activity_Query_HigherInputs */
+/** @typedef {{}} Activity_Query_IsInputs */
+/** @typedef {{}} Activity_Query_Is_NotInputs */
+/** @typedef {{ name: NonNullable<unknown>, value: NonNullable<unknown>, time: NonNullable<unknown> }} Activity_Query_Last_ChangeInputs */
+/** @typedef {{ name: NonNullable<unknown>, time: NonNullable<unknown> }} Activity_Query_Last_OffInputs */
+/** @typedef {{ name: NonNullable<unknown>, time: NonNullable<unknown> }} Activity_Query_Last_OnInputs */
+/** @typedef {{}} Activity_Query_LowerInputs */
+/** @typedef {{}} Activity_Query_LteInputs */
+/** @typedef {{}} Activity_Query_NoneInputs */
+/** @typedef {{}} Activity_Query_None_PartialInputs */
+/** @typedef {{}} Activity_Query_OngoingInputs */
+/** @typedef {{ duration: NonNullable<unknown>, transitions: NonNullable<unknown> }} Activity_Query_OpenInputs */
+/** @typedef {{ duration: NonNullable<unknown>, count: NonNullable<unknown> }} Activity_Query_PeriodsInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Activity_Query_ReadingsInputs */
+/** @typedef {{}} Activity_Query_StartedInputs */
+/** @typedef {{}} Activity_Query_TodayInputs */
+/** @typedef {{}} Activity_Query_WeekInputs */
+/** @typedef {{}} Activity_Query_YesterdayInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Scene_AppliedInputs */
 /** @typedef {{}} Activity_Scene_Applied_GenericInputs */
 /** @typedef {{}} Activity_SearchInputs */
-/** @typedef {{ message: NonNullable<unknown> }} Activity_SelectInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Activity_Since_DaysInputs */
 /** @typedef {{}} Activity_Since_HourInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Activity_Since_HoursInputs */
@@ -151,12 +184,17 @@
 /** @typedef {{}} Audit_Action_Noun_Claude_ConnectionInputs */
 /** @typedef {{}} Audit_Action_Noun_Claude_ModelsInputs */
 /** @typedef {{}} Audit_Action_Noun_Claude_SettingsInputs */
+/** @typedef {{}} Audit_Action_Noun_CleaningInputs */
+/** @typedef {{}} Audit_Action_Noun_Cleaning_PlanInputs */
 /** @typedef {{}} Audit_Action_Noun_DeviceInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_ActionInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_CommandInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_StateInputs */
 /** @typedef {{}} Audit_Action_Noun_DevicesInputs */
+/** @typedef {{}} Audit_Action_Noun_Dreame_ConnectionInputs */
+/** @typedef {{}} Audit_Action_Noun_Dreame_DiagnosticsInputs */
+/** @typedef {{}} Audit_Action_Noun_Dreame_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_EffectInputs */
 /** @typedef {{}} Audit_Action_Noun_Effect_ClipInputs */
 /** @typedef {{}} Audit_Action_Noun_Effect_TrackInputs */
@@ -182,6 +220,8 @@
 /** @typedef {{}} Audit_Action_Noun_GuestsInputs */
 /** @typedef {{}} Audit_Action_Noun_IntegrationInputs */
 /** @typedef {{}} Audit_Action_Noun_IntegrationsInputs */
+/** @typedef {{}} Audit_Action_Noun_Lifx_DevicesInputs */
+/** @typedef {{}} Audit_Action_Noun_Lifx_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_LightingInputs */
 /** @typedef {{}} Audit_Action_Noun_Maintenance_TaskInputs */
 /** @typedef {{}} Audit_Action_Noun_Maintenance_TasksInputs */
@@ -213,6 +253,9 @@
 /** @typedef {{}} Audit_Action_Noun_Tuya_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_UserInputs */
 /** @typedef {{}} Audit_Action_Noun_UsersInputs */
+/** @typedef {{}} Audit_Action_Noun_Vacuum_AlignmentInputs */
+/** @typedef {{}} Audit_Action_Noun_Vacuum_CommandInputs */
+/** @typedef {{}} Audit_Action_Noun_Vacuum_LinksInputs */
 /** @typedef {{}} Audit_Action_Noun_WebhookInputs */
 /** @typedef {{}} Audit_Action_Noun_Webhook_SecretInputs */
 /** @typedef {{}} Audit_Action_Noun_WebhooksInputs */
@@ -234,6 +277,7 @@
 /** @typedef {{}} Audit_Action_Verb_EndedInputs */
 /** @typedef {{}} Audit_Action_Verb_ExtendedInputs */
 /** @typedef {{}} Audit_Action_Verb_MarkedInputs */
+/** @typedef {{}} Audit_Action_Verb_PreparedInputs */
 /** @typedef {{}} Audit_Action_Verb_RaisedInputs */
 /** @typedef {{}} Audit_Action_Verb_RanInputs */
 /** @typedef {{}} Audit_Action_Verb_RemovedInputs */
@@ -262,12 +306,10 @@
 /** @typedef {{}} Audit_EntityInputs */
 /** @typedef {{}} Audit_JsonInputs */
 /** @typedef {{}} Audit_Json_DetailsInputs */
-/** @typedef {{}} Audit_LiveInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Audit_NewInputs */
 /** @typedef {{}} Audit_No_ChangeInputs */
 /** @typedef {{}} Audit_OperationInputs */
 /** @typedef {{}} Audit_ParentInputs */
-/** @typedef {{}} Audit_PausedInputs */
 /** @typedef {{}} Audit_PropertyInputs */
 /** @typedef {{}} Audit_ProposedInputs */
 /** @typedef {{}} Audit_ResultInputs */
@@ -793,8 +835,10 @@
 /** @typedef {{}} Common_LoadingInputs */
 /** @typedef {{}} Common_NoInputs */
 /** @typedef {{}} Common_PasteInputs */
+/** @typedef {{}} Common_PauseInputs */
 /** @typedef {{}} Common_RemoveInputs */
 /** @typedef {{}} Common_RenameInputs */
+/** @typedef {{}} Common_ResumeInputs */
 /** @typedef {{}} Common_SaveInputs */
 /** @typedef {{}} Common_SavingInputs */
 /** @typedef {{}} Common_SearchInputs */
@@ -2398,6 +2442,10 @@ export const activity_event_webhook_received = /** @type {(inputs: Activity_Even
 	return /** @type {LocalizedString} */ (`Webhook received`)
 };
 
+export const activity_filter_capability = /** @type {(inputs: Activity_Filter_CapabilityInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Capability`)
+};
+
 export const activity_filter_device = /** @type {(inputs: Activity_Filter_DeviceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Device`)
 };
@@ -2406,12 +2454,8 @@ export const activity_filter_room = /** @type {(inputs: Activity_Filter_RoomInpu
 	return /** @type {LocalizedString} */ (`Room`)
 };
 
-export const activity_filter_since = /** @type {(inputs: Activity_Filter_SinceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Since`)
-};
-
 export const activity_filter_type = /** @type {(inputs: Activity_Filter_TypeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Type`)
+	return /** @type {LocalizedString} */ (`Event type`)
 };
 
 export const activity_generic_automation = /** @type {(inputs: Activity_Generic_AutomationInputs) => LocalizedString} */ () => {
@@ -2446,6 +2490,150 @@ export const activity_payload = /** @type {(inputs: Activity_PayloadInputs) => L
 	return /** @type {LocalizedString} */ (`Payload`)
 };
 
+export const activity_query_add = /** @type {(inputs: Activity_Query_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Add condition`)
+};
+
+export const activity_query_agent = /** @type {(inputs: Activity_Query_AgentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive AI`)
+};
+
+export const activity_query_any = /** @type {(inputs: Activity_Query_AnyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Any value`)
+};
+
+export const activity_query_ask = /** @type {(inputs: Activity_Query_AskInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ask Hive`)
+};
+
+export const activity_query_ask_error = /** @type {(inputs: Activity_Query_Ask_ErrorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Couldn’t create a search. Try another question.`)
+};
+
+export const activity_query_carried = /** @type {(inputs: Activity_Query_CarriedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Already active at the start`)
+};
+
+export const activity_query_changed_to = /** @type {(inputs: Activity_Query_Changed_ToInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed to`)
+};
+
+export const activity_query_chat = /** @type {(inputs: Activity_Query_ChatInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Chat about this`)
+};
+
+export const activity_query_choose = /** @type {(inputs: Activity_Query_ChooseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Choose a source`)
+};
+
+export const activity_query_comparison = /** @type {(inputs: Activity_Query_ComparisonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Comparison`)
+};
+
+export const activity_query_device_search = /** @type {(inputs: Activity_Query_Device_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Search device names…`)
+};
+
+export const activity_query_ended = /** @type {(inputs: Activity_Query_EndedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Effect ended`)
+};
+
+export const activity_query_events = /** @type {(inputs: Activity_Query_EventsInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("en", i?.count, {});
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`1 matching event`);
+	return /** @type {LocalizedString} */ (`${i?.count} matching events`)
+	
+};
+
+export const activity_query_field = /** @type {(inputs: Activity_Query_FieldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`State or reading`)
+};
+
+export const activity_query_filters_clear = /** @type {(inputs: Activity_Query_Filters_ClearInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Clear filters`)
+};
+
+export const activity_query_gte = /** @type {(inputs: Activity_Query_GteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`At least`)
+};
+
+export const activity_query_higher = /** @type {(inputs: Activity_Query_HigherInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Above`)
+};
+
+export const activity_query_is = /** @type {(inputs: Activity_Query_IsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Is`)
+};
+
+export const activity_query_is_not = /** @type {(inputs: Activity_Query_Is_NotInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Is not`)
+};
+
+export const activity_query_last_change = /** @type {(inputs: Activity_Query_Last_ChangeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} last changed to ${i?.value} on ${i?.time}.`)
+};
+
+export const activity_query_last_off = /** @type {(inputs: Activity_Query_Last_OffInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} last turned off ${i?.time}.`)
+};
+
+export const activity_query_last_on = /** @type {(inputs: Activity_Query_Last_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} last turned on ${i?.time}.`)
+};
+
+export const activity_query_lower = /** @type {(inputs: Activity_Query_LowerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Below`)
+};
+
+export const activity_query_lte = /** @type {(inputs: Activity_Query_LteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`At most`)
+};
+
+export const activity_query_none = /** @type {(inputs: Activity_Query_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No matches recorded in this period.`)
+};
+
+export const activity_query_none_partial = /** @type {(inputs: Activity_Query_None_PartialInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No matches in the available history.`)
+};
+
+export const activity_query_ongoing = /** @type {(inputs: Activity_Query_OngoingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Active at the end`)
+};
+
+export const activity_query_open = /** @type {(inputs: Activity_Query_OpenInputs) => LocalizedString} */ (i) => {const transitionsPlural = registry.plural("en", i?.transitions, {});
+	if (transitionsPlural === "one") return /** @type {LocalizedString} */ (`Recorded open for ${i?.duration} with 1 confirmed opening.`);
+	return /** @type {LocalizedString} */ (`Recorded open for ${i?.duration} with ${i?.transitions} confirmed openings.`)
+	
+};
+
+export const activity_query_periods = /** @type {(inputs: Activity_Query_PeriodsInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("en", i?.count, {});
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${i?.duration} across 1 matching period.`);
+	return /** @type {LocalizedString} */ (`${i?.duration} across ${i?.count} matching periods.`)
+	
+};
+
+export const activity_query_readings = /** @type {(inputs: Activity_Query_ReadingsInputs) => LocalizedString} */ (i) => {const countPlural = registry.plural("en", i?.count, {});
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`1 reading`);
+	return /** @type {LocalizedString} */ (`${i?.count} readings`)
+	
+};
+
+export const activity_query_started = /** @type {(inputs: Activity_Query_StartedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Effect started`)
+};
+
+export const activity_query_today = /** @type {(inputs: Activity_Query_TodayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Today`)
+};
+
+export const activity_query_week = /** @type {(inputs: Activity_Query_WeekInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Last week`)
+};
+
+export const activity_query_yesterday = /** @type {(inputs: Activity_Query_YesterdayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Yesterday`)
+};
+
 export const activity_scene_applied = /** @type {(inputs: Activity_Scene_AppliedInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Scene applied: ${i?.name}`)
 };
@@ -2456,10 +2644,6 @@ export const activity_scene_applied_generic = /** @type {(inputs: Activity_Scene
 
 export const activity_search = /** @type {(inputs: Activity_SearchInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Search activity…`)
-};
-
-export const activity_select = /** @type {(inputs: Activity_SelectInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Select activity ${i?.message}`)
 };
 
 export const activity_since_days = /** @type {(inputs: Activity_Since_DaysInputs) => LocalizedString} */ (i) => {
@@ -2894,6 +3078,14 @@ export const audit_action_noun_claude_settings = /** @type {(inputs: Audit_Actio
 	return /** @type {LocalizedString} */ (`Claude settings`)
 };
 
+export const audit_action_noun_cleaning = /** @type {(inputs: Audit_Action_Noun_CleaningInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`cleaning`)
+};
+
+export const audit_action_noun_cleaning_plan = /** @type {(inputs: Audit_Action_Noun_Cleaning_PlanInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`cleaning plan`)
+};
+
 export const audit_action_noun_device = /** @type {(inputs: Audit_Action_Noun_DeviceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`device`)
 };
@@ -2916,6 +3108,18 @@ export const audit_action_noun_device_state = /** @type {(inputs: Audit_Action_N
 
 export const audit_action_noun_devices = /** @type {(inputs: Audit_Action_Noun_DevicesInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`devices`)
+};
+
+export const audit_action_noun_dreame_connection = /** @type {(inputs: Audit_Action_Noun_Dreame_ConnectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dreame connection`)
+};
+
+export const audit_action_noun_dreame_diagnostics = /** @type {(inputs: Audit_Action_Noun_Dreame_DiagnosticsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dreame diagnostics`)
+};
+
+export const audit_action_noun_dreame_settings = /** @type {(inputs: Audit_Action_Noun_Dreame_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dreame settings`)
 };
 
 export const audit_action_noun_effect = /** @type {(inputs: Audit_Action_Noun_EffectInputs) => LocalizedString} */ () => {
@@ -3016,6 +3220,14 @@ export const audit_action_noun_integration = /** @type {(inputs: Audit_Action_No
 
 export const audit_action_noun_integrations = /** @type {(inputs: Audit_Action_Noun_IntegrationsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`integrations`)
+};
+
+export const audit_action_noun_lifx_devices = /** @type {(inputs: Audit_Action_Noun_Lifx_DevicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`LIFX lights`)
+};
+
+export const audit_action_noun_lifx_settings = /** @type {(inputs: Audit_Action_Noun_Lifx_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`LIFX settings`)
 };
 
 export const audit_action_noun_lighting = /** @type {(inputs: Audit_Action_Noun_LightingInputs) => LocalizedString} */ () => {
@@ -3142,6 +3354,18 @@ export const audit_action_noun_users = /** @type {(inputs: Audit_Action_Noun_Use
 	return /** @type {LocalizedString} */ (`users`)
 };
 
+export const audit_action_noun_vacuum_alignment = /** @type {(inputs: Audit_Action_Noun_Vacuum_AlignmentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`vacuum map alignment`)
+};
+
+export const audit_action_noun_vacuum_command = /** @type {(inputs: Audit_Action_Noun_Vacuum_CommandInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`vacuum command`)
+};
+
+export const audit_action_noun_vacuum_links = /** @type {(inputs: Audit_Action_Noun_Vacuum_LinksInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`vacuum room links`)
+};
+
 export const audit_action_noun_webhook = /** @type {(inputs: Audit_Action_Noun_WebhookInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`webhook endpoint`)
 };
@@ -3224,6 +3448,10 @@ export const audit_action_verb_extended = /** @type {(inputs: Audit_Action_Verb_
 
 export const audit_action_verb_marked = /** @type {(inputs: Audit_Action_Verb_MarkedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Marked`)
+};
+
+export const audit_action_verb_prepared = /** @type {(inputs: Audit_Action_Verb_PreparedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Prepared`)
 };
 
 export const audit_action_verb_raised = /** @type {(inputs: Audit_Action_Verb_RaisedInputs) => LocalizedString} */ () => {
@@ -3338,10 +3566,6 @@ export const audit_json_details = /** @type {(inputs: Audit_Json_DetailsInputs) 
 	return /** @type {LocalizedString} */ (`JSON details`)
 };
 
-export const audit_live = /** @type {(inputs: Audit_LiveInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Live`)
-};
-
 export const audit_new = /** @type {(inputs: Audit_NewInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.count} new changes`)
 };
@@ -3356,10 +3580,6 @@ export const audit_operation = /** @type {(inputs: Audit_OperationInputs) => Loc
 
 export const audit_parent = /** @type {(inputs: Audit_ParentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Open initiating operation`)
-};
-
-export const audit_paused = /** @type {(inputs: Audit_PausedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Paused`)
 };
 
 export const audit_property = /** @type {(inputs: Audit_PropertyInputs) => LocalizedString} */ () => {
@@ -5480,12 +5700,20 @@ export const common_paste = /** @type {(inputs: Common_PasteInputs) => Localized
 	return /** @type {LocalizedString} */ (`Paste`)
 };
 
+export const common_pause = /** @type {(inputs: Common_PauseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pause`)
+};
+
 export const common_remove = /** @type {(inputs: Common_RemoveInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Remove`)
 };
 
 export const common_rename = /** @type {(inputs: Common_RenameInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rename`)
+};
+
+export const common_resume = /** @type {(inputs: Common_ResumeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Resume`)
 };
 
 export const common_save = /** @type {(inputs: Common_SaveInputs) => LocalizedString} */ () => {

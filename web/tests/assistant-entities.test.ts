@@ -42,3 +42,15 @@ it("keeps incomplete streamed links as text and recognizes the complete referenc
   expect(messageBlocks("[Light](/devices/bulb")[0].kind).toBe("text");
   expect(messageBlocks("[Light](/devices/bulb)")[0].kind).toBe("entity");
 });
+
+it("groups the Activity summary with its local evidence link", () => {
+  const href = "/activity?filter=field%3Aon&filter=value%3Atrue";
+  const text = "One match.";
+  const link = "[View Activity](" + href + ")";
+  expect(messageBlocks(text + "\n\n" + link)).toEqual([
+    { kind: "activity", text, href, label: "View Activity" },
+  ]);
+  expect(messageBlocks(link, "user")[0].kind).toBe("text");
+  expect(messageBlocks(text + "\n\n[View Activity](//activity?filter=x)")[0].kind).toBe("text");
+  expect(messageBlocks("```\n" + link + "\n```")[0].kind).toBe("code");
+});

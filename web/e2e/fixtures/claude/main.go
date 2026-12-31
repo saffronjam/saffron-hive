@@ -60,6 +60,38 @@ func main() {
 	for _, c := range input.Message.Content {
 		prompt += c.Text
 	}
+	if strings.Contains(argument("--json-schema"), "clarification") {
+		var req struct {
+			Question  string
+			Selection string
+			Catalog   struct {
+				Sources []struct{ Name, Kind, ID string }
+			}
+		}
+		if err := json.Unmarshal([]byte(prompt), &req); err != nil {
+			fail(err)
+		}
+		var key string
+		for _, o := range req.Catalog.Sources {
+			if o.Kind == "device" && o.Name == "Living Room Light" {
+				key = o.Kind + ":" + o.ID
+			}
+		}
+		conditions := []map[string]any{{"field": "on", "comparison": "EQ", "values": []string{"true"}}}
+		if strings.Contains(req.Question, "above 50%") {
+			conditions = append(conditions, map[string]any{"field": "brightness", "comparison": "GT", "values": []string{"127"}})
+		}
+		data := map[string]any{"period": "7d", "conditions": conditions, "sources": []string{key}}
+		if strings.Contains(req.Question, "any lamp") {
+			data["period"] = "1h"
+			data["sources"] = []string{"role:light"}
+		}
+		if req.Selection == "" && strings.Contains(req.Question, "which light") {
+			data = map[string]any{"clarification": "Which light?", "choices": []string{key}}
+		}
+		output(map[string]any{"type": "result", "subtype": "success", "structured_output": data})
+		return
+	}
 	if argument("--json-schema") != "" {
 		title := "Home lighting"
 		if strings.Contains(prompt, "Check the unnamed light") {

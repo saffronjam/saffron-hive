@@ -166,16 +166,21 @@
   {#each visibleColumns as col (col.key)}
     <div class={cn("min-w-0", col.cellClass)}>
       {#if col.cell}
-        {@render col.cell(row)}
+        {@render col.cell(row, col.key)}
       {/if}
     </div>
   {/each}
   {#if showColumnMenu}<div></div>{/if}
 {/snippet}
 
-<div class={cn("flex h-full flex-col overflow-hidden rounded-lg shadow-card bg-card", className)}>
+<div
+  class={cn(
+    "grid h-full grid-cols-[minmax(min-content,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-x-auto overflow-y-hidden rounded-lg shadow-card bg-card",
+    className,
+  )}
+>
   <div
-    class="grid flex-shrink-0 items-center border-b border-border/50 bg-card px-2 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+    class="grid items-center border-b border-border/50 bg-card px-2 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
     style="grid-template-columns: {gridTemplate};"
   >
     {#if expandedContent}
@@ -198,7 +203,7 @@
   <div
     bind:this={scrollElement}
     data-slot="navigation-table-scroll"
-    class="min-h-0 flex-1 overflow-auto overscroll-contain"
+    class="min-h-0 overflow-auto overscroll-contain"
   >
     <div
       class={animatingExpansion ? "transition-[height] duration-200 ease-out" : undefined}
@@ -229,7 +234,7 @@
                 tabindex="0"
                 onclick={() => toggleExpand(id)}
                 onkeydown={(e) => onRowKeydown(e, id)}
-                class="grid items-center px-2 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:bg-muted/70"
+                class="group/row grid items-center px-2 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:bg-muted/70"
                 style="grid-template-columns: {gridTemplate}; height: {collapsedHeight}px;"
               >
                 <div class="flex items-center">

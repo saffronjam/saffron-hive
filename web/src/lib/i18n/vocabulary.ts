@@ -187,6 +187,12 @@ export function chipLabel(type: string): string {
       return m.device_type_light({}, options);
     case "sensor":
       return m.device_type_sensor({}, options);
+    case "door":
+      return m.sensor_door({}, options);
+    case "window":
+      return m.sensor_window({}, options);
+    case "appliance":
+      return m.device_roles_appliance({}, options);
     case "plug":
       return m.device_type_plug({}, options);
     case "speaker":

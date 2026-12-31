@@ -25,6 +25,7 @@
   import { auth } from "$lib/stores/auth.svelte";
   import { sessionTeardown } from "$lib/session";
   import { transitionTheme } from "$lib/stores/theme";
+  import { formatDate } from "$lib/time-format";
   import { me } from "$lib/stores/me.svelte";
   import { haptics, type HapticPointerType } from "$lib/stores/haptics.svelte";
   import { pageHeader } from "$lib/stores/page-header.svelte";
@@ -385,15 +386,7 @@
     }
   }
 
-  const createdLabel = $derived.by(() => {
-    if (!me.user?.createdAt) return "";
-    const d = new Date(me.user.createdAt);
-    return new Intl.DateTimeFormat(locale.intlLocale, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }).format(d);
-  });
+  const createdLabel = $derived(me.user?.createdAt ? formatDate(new Date(me.user.createdAt)) : "");
 </script>
 
 <div class="page-enter grid grid-cols-1 gap-6 md:grid-cols-2">

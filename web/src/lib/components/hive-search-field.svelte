@@ -1,5 +1,6 @@
 <script lang="ts" generics="O">
   import { onMount, tick, type Snippet } from "svelte";
+  import { X } from "@lucide/svelte";
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
   import { badgeVariants } from "$lib/components/ui/badge/index.js";
   import { cn } from "$lib/utils.js";
@@ -26,6 +27,8 @@
     item?: Snippet<[O, { active: boolean }]>;
     trailing?: Snippet;
     onpick?: (o: O) => void;
+    onchipremove?: (index: number) => void;
+    onchipedit?: (index: number) => void;
     onchipcommit?: (tokens: Token[]) => void;
     onfreetextcommit?: (tokens: Token[]) => void;
     onblur?: () => void;
@@ -50,6 +53,8 @@
     item,
     trailing,
     onpick,
+    onchipremove,
+    onchipedit,
     onchipcommit,
     onfreetextcommit,
     onblur: onblurProp,
@@ -104,7 +109,9 @@
           ? items.length
           : 0,
   );
-  let suggestionIdx = $derived(open && liveText ? 0 : -1);
+  let suggestionIdx = $derived(
+    open && (onchipedit ? (keywordQuery ?? liveValue) : liveText) ? 0 : -1,
+  );
 
   $effect(() => {
     if (disabled) open = false;
@@ -311,7 +318,29 @@
                 "min-w-0 max-w-full justify-start",
               )}
             >
-              <span class="truncate">{cfg.label}: {shown}</span>
+              {#if onchipedit}
+                <button
+                  type="button"
+                  class="cursor-pointer truncate hover:underline"
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    onchipedit?.(i);
+                  }}
+                  onkeydown={(e) => e.stopPropagation()}>{cfg.label}: {shown}</button
+                >
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-full text-muted-foreground hover:text-foreground"
+                  aria-label={m.common_remove({}, locale.messageOptions()) + " " + shown}
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    onchipremove?.(i);
+                  }}
+                  onkeydown={(e) => e.stopPropagation()}><X class="size-3" /></button
+                >
+              {:else}
+                <span class="truncate">{cfg.label}: {shown}</span>
+              {/if}
             </span>
           {:else}
             <span class="whitespace-pre text-foreground">{token.text}</span>

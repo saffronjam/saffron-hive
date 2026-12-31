@@ -3,6 +3,7 @@ import { assistantEntityReference, type AssistantEntityReference } from "$lib/as
 type Alignment = "left" | "center" | "right";
 
 type MessageBlock =
+  | { kind: "activity"; text: string; href: string; label: string }
   | { kind: "entity"; text: string; reference: AssistantEntityReference }
   | { kind: "text" | "code"; text: string }
   | { kind: "heading"; level: number; text: string }
@@ -35,7 +36,7 @@ function cells(line: string): string[] {
 }
 
 /** Parses message blocks while leaving inline formatting as escaped text. */
-export function messageBlocks(text: string): MessageBlock[] {
+export function messageBlocks(text: string, role: string = "assistant"): MessageBlock[] {
   const blocks: MessageBlock[] = [];
   for (const section of text.replace(/\r\n/g, "\n").split(/(```[^\n]*\n[\s\S]*?(?:```|$))/g)) {
     if (section.startsWith("```")) {
@@ -51,6 +52,16 @@ export function messageBlocks(text: string): MessageBlock[] {
     }
     for (let i = 0; i < lines.length; i++) {
       const link = lines[i].trim().match(/^\[([^\]\n]+)\]\((\/[^)\s]+)\)$/);
+      if (role === "assistant" && link && /^\/activity\?[a-zA-Z0-9_=&%.+~-]+$/.test(link[2])) {
+        blocks.push({
+          kind: "activity",
+          text: prose.join("\n").trim(),
+          href: link[2],
+          label: link[1],
+        });
+        prose = [];
+        continue;
+      }
       const reference = link && assistantEntityReference(link[2]);
       if (reference) {
         flush();

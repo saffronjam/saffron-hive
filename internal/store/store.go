@@ -470,6 +470,8 @@ type StateHistoryQuery struct {
 
 // StateHistoryPoint is one point on a device-state time series.
 type StateHistoryPoint struct {
+	ID           int64
+	Anchor       bool
 	DeviceID     device.DeviceID
 	Field        string
 	At           time.Time
@@ -650,10 +652,12 @@ type UserRef struct {
 // ActivityEvent represents a persisted activity log row. Source fields are
 // denormalised so the list query never has to join against devices/scenes/rooms.
 type ActivityEvent struct {
-	ID          int64
-	Type        string
-	Timestamp   time.Time
-	PayloadJSON string
+	ID                          int64
+	Type                        string
+	Timestamp                   time.Time
+	PayloadJSON                 string
+	Detail                      bool
+	EffectID, EffectName, RunID *string
 
 	DeviceID   *string
 	DeviceName *string
@@ -673,9 +677,11 @@ type ActivityEvent struct {
 
 // InsertActivityEventParams holds the parameters for inserting an activity event row.
 type InsertActivityEventParams struct {
-	Type        string
-	Timestamp   time.Time
-	PayloadJSON string
+	Type                        string
+	Timestamp                   time.Time
+	PayloadJSON                 string
+	Detail                      bool
+	EffectID, EffectName, RunID *string
 
 	DeviceID   *string
 	DeviceName *string
@@ -693,19 +699,14 @@ type InsertActivityEventParams struct {
 	WebhookName *string
 }
 
-// ActivityQuery filters activity events. Zero values leave a filter unset.
-// When Advanced is false, internal event types (command.dispatched,
-// automation.node_activated) are excluded. Before is an exclusive cursor
-// (id < Before) used for keyset pagination when scrolling into history.
+// ActivityQuery uses exclusive row cursors and a half-open time range.
 type ActivityQuery struct {
-	After    *int64
-	Types    []string
-	DeviceID *string
-	RoomID   *string
-	Since    *time.Time
-	Limit    int
-	Advanced bool
-	Before   *int64
+	After, Before                                                         *int64
+	Types, Devices, Rooms, Scenes, Automations, Webhooks, Effects, Labels []string
+	Search                                                                string
+	Since, Until                                                          *time.Time
+	Limit                                                                 int
+	Advanced                                                              bool
 }
 
 // AlarmSeverity classifies an alarm by how urgently it should be acted on.

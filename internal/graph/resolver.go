@@ -196,6 +196,11 @@ type GraphStore interface {
 
 	// State history, activity, settings, integrations, users
 	QueryStateHistory(ctx context.Context, query store.StateHistoryQuery) ([]store.StateHistoryPoint, error)
+	CountActivityEvents(context.Context, store.ActivityQuery) (int64, error)
+	ActivityRecordedFields(context.Context, []string) (map[device.DeviceID][]string, error)
+	ActivityReadings(context.Context, store.ActivityReadingsQuery) (store.ActivityReadings, error)
+	ActivityStateGaps(context.Context, []string, string, time.Time, time.Time) ([]store.ActivityStateGap, error)
+	ListTransitiveRoomDeviceMemberships(context.Context) ([]store.RoomDeviceMembership, error)
 	QueryActivityEvents(ctx context.Context, query store.ActivityQuery) ([]store.ActivityEvent, error)
 	ActivityBounds(context.Context) (int64, int64, error)
 	PruneActivityEventsOlderThan(ctx context.Context, cutoff time.Time) (int64, error)

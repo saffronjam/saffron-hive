@@ -8,6 +8,7 @@ import {
 } from "playwright-core";
 import { graphql } from "$lib/gql";
 import {
+  ActivityDocument,
   AlarmKind,
   AlarmSeverity,
   EffectKind,
@@ -261,6 +262,88 @@ async function delayOperation(
   await page.context().route("**/*", handler);
   return { seen, release: releaseRequest, requests };
 }
+
+it("pauses Activity across focus and mode changes, then catches up and streams", async () => {
+  const { appUrl, graphqlClient } = getContext();
+  const page = browserPage;
+  const url = new URL("/activity", appUrl);
+  url.searchParams.set("q", "Living Room Light");
+  await page.goto(url.href, { waitUntil: "domcontentloaded" });
+  const rows = page.locator('[data-slot="navigation-table-scroll"] [aria-expanded]');
+  const brightness = (value: number) => rows.filter({ hasText: `Brightness ${value}` });
+  await brightness(123).first().waitFor();
+  expect(await rows.getByRole("checkbox").count()).toBe(0);
+  expect(await rows.locator("[title]").count()).toBe(0);
+  const pause = page.getByRole("button", { name: "Pause", exact: true });
+  await pause.click({ timeout: 3000 });
+  const resume = page.getByRole("button", { name: "Resume", exact: true });
+  await resume.waitFor();
+  await rows.first().click({ position: { x: 14, y: 16 } });
+  const expandedTime = rows.first().locator("time");
+  await rows.first().locator("..").locator(".cm-editor").waitFor();
+  expect(
+    await rows
+      .first()
+      .locator("..")
+      .getByText(/Brightness 123/)
+      .count(),
+  ).toBe(1);
+  expect(await expandedTime.innerText()).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  await publishDeviceState("Living Room Light", { state: "ON", brightness: 137 });
+  await expect
+    .poll(async () => {
+      const result = await graphqlClient
+        .query(ActivityDocument, { filter: { limit: 20 } }, { requestPolicy: "network-only" })
+        .toPromise();
+      return result.data?.activity.some((event) => event.payload.includes('"brightness":137'));
+    })
+    .toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  expect(await rows.first().getAttribute("aria-expanded")).toBe("true");
+  const advanced = page.getByRole("switch", { name: "Advanced" });
+  await advanced.click();
+  await brightness(123).first().waitFor();
+  expect(await brightness(137).count()).toBe(0);
+  await advanced.click();
+  await brightness(123).first().waitFor();
+  await resume.click();
+  await brightness(137).first().waitFor();
+  await publishDeviceState("Living Room Light", { state: "ON", brightness: 153 });
+  await brightness(153).first().waitFor();
+  expect(await brightness(137).count()).toBe(1);
+  expect(new URL(page.url()).searchParams.get("q")).toBe("Living Room Light");
+});
+
+it("edits Activity device filters without losing the condition or dates", async () => {
+  const page = browserPage;
+  await page.goto(new URL("/activity", getContext().appUrl).href, {
+    waitUntil: "domcontentloaded",
+  });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const pick = (name: string) => page.getByRole("option", { name, exact: true }).click();
+  await button("Filters").click();
+  await pick("Device");
+  await pick("Door sensor T1");
+  await button("State or reading").click();
+  await page.locator("[data-slot=select-trigger]").first().click();
+  await pick("Contact");
+  await button("Apply").click();
+  await button("Last 7 days").click();
+  await button("Last week").click();
+  await page.waitForURL((u) => u.searchParams.getAll("filter").includes("since:last-week"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await button("Device: Door sensor T1").click();
+  await pick("Living Room Light");
+  await button("Device: Living Room Light").waitFor();
+  await button("Remove Living Room Light").click();
+  await page.waitForURL(
+    (u) => !u.searchParams.getAll("filter").some((c) => c.startsWith("device:")),
+  );
+  await button("Contact is Open").waitFor();
+  await button("Last week").waitFor();
+  await button("Clear filters").click();
+  await button("Pause").waitFor();
+});
 
 describe("URL-backed search restoration", () => {
   it("restores the Users header after browser back navigation", async () => {

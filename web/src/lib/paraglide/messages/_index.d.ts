@@ -393,6 +393,20 @@ export const activity_event_webhook_received: ((inputs?: Activity_Event_Webhook_
 /**
 * | output |
 * | --- |
+* | "Capability" |
+*
+* @param {Activity_Filter_CapabilityInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_filter_capability: ((inputs?: Activity_Filter_CapabilityInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Filter_CapabilityInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Device" |
 *
 * @param {Activity_Filter_DeviceInputs} inputs
@@ -421,21 +435,7 @@ export const activity_filter_room: ((inputs?: Activity_Filter_RoomInputs, option
 /**
 * | output |
 * | --- |
-* | "Since" |
-*
-* @param {Activity_Filter_SinceInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_filter_since: ((inputs?: Activity_Filter_SinceInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Filter_SinceInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Type" |
+* | "Event type" |
 *
 * @param {Activity_Filter_TypeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -561,6 +561,486 @@ export const activity_payload: ((inputs?: Activity_PayloadInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Add condition" |
+*
+* @param {Activity_Query_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_add: ((inputs?: Activity_Query_AddInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_AddInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Hive AI" |
+*
+* @param {Activity_Query_AgentInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_agent: ((inputs?: Activity_Query_AgentInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_AgentInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Any value" |
+*
+* @param {Activity_Query_AnyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_any: ((inputs?: Activity_Query_AnyInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_AnyInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Ask Hive" |
+*
+* @param {Activity_Query_AskInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ask: ((inputs?: Activity_Query_AskInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_AskInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Couldn’t create a search. Try another question." |
+*
+* @param {Activity_Query_Ask_ErrorInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ask_error: ((inputs?: Activity_Query_Ask_ErrorInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Ask_ErrorInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Already active at the start" |
+*
+* @param {Activity_Query_CarriedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_carried: ((inputs?: Activity_Query_CarriedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_CarriedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed to" |
+*
+* @param {Activity_Query_Changed_ToInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_changed_to: ((inputs?: Activity_Query_Changed_ToInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Changed_ToInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Chat about this" |
+*
+* @param {Activity_Query_ChatInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_chat: ((inputs?: Activity_Query_ChatInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_ChatInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose a source" |
+*
+* @param {Activity_Query_ChooseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_choose: ((inputs?: Activity_Query_ChooseInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_ChooseInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Comparison" |
+*
+* @param {Activity_Query_ComparisonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_comparison: ((inputs?: Activity_Query_ComparisonInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_ComparisonInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Search device names…" |
+*
+* @param {Activity_Query_Device_SearchInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_device_search: ((inputs?: Activity_Query_Device_SearchInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Device_SearchInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Effect ended" |
+*
+* @param {Activity_Query_EndedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ended: ((inputs?: Activity_Query_EndedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_EndedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "1 matching event" |
+* | * | "{count} matching events" |
+*
+* @param {Activity_Query_EventsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_events: ((inputs: Activity_Query_EventsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_EventsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "State or reading" |
+*
+* @param {Activity_Query_FieldInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_field: ((inputs?: Activity_Query_FieldInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_FieldInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Clear filters" |
+*
+* @param {Activity_Query_Filters_ClearInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_filters_clear: ((inputs?: Activity_Query_Filters_ClearInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Filters_ClearInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "At least" |
+*
+* @param {Activity_Query_GteInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_gte: ((inputs?: Activity_Query_GteInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_GteInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Above" |
+*
+* @param {Activity_Query_HigherInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_higher: ((inputs?: Activity_Query_HigherInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_HigherInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Is" |
+*
+* @param {Activity_Query_IsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_is: ((inputs?: Activity_Query_IsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_IsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Is not" |
+*
+* @param {Activity_Query_Is_NotInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_is_not: ((inputs?: Activity_Query_Is_NotInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Is_NotInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} last changed to {value} on {time}." |
+*
+* @param {Activity_Query_Last_ChangeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_last_change: ((inputs: Activity_Query_Last_ChangeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Last_ChangeInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} last turned off {time}." |
+*
+* @param {Activity_Query_Last_OffInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_last_off: ((inputs: Activity_Query_Last_OffInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Last_OffInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} last turned on {time}." |
+*
+* @param {Activity_Query_Last_OnInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_last_on: ((inputs: Activity_Query_Last_OnInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_Last_OnInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Below" |
+*
+* @param {Activity_Query_LowerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_lower: ((inputs?: Activity_Query_LowerInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_LowerInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "At most" |
+*
+* @param {Activity_Query_LteInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_lte: ((inputs?: Activity_Query_LteInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_LteInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "No matches recorded in this period." |
+*
+* @param {Activity_Query_NoneInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_none: ((inputs?: Activity_Query_NoneInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_NoneInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "No matches in the available history." |
+*
+* @param {Activity_Query_None_PartialInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_none_partial: ((inputs?: Activity_Query_None_PartialInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_None_PartialInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Active at the end" |
+*
+* @param {Activity_Query_OngoingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ongoing: ((inputs?: Activity_Query_OngoingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_OngoingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | transitionsPlural | output |
+* | --- | --- |
+* | "one" | "Recorded open for {duration} with 1 confirmed opening." |
+* | * | "Recorded open for {duration} with {transitions} confirmed openings." |
+*
+* @param {Activity_Query_OpenInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_open: ((inputs: Activity_Query_OpenInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_OpenInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{duration} across 1 matching period." |
+* | * | "{duration} across {count} matching periods." |
+*
+* @param {Activity_Query_PeriodsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_periods: ((inputs: Activity_Query_PeriodsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_PeriodsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "1 reading" |
+* | * | "{count} readings" |
+*
+* @param {Activity_Query_ReadingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_readings: ((inputs: Activity_Query_ReadingsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_ReadingsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Effect started" |
+*
+* @param {Activity_Query_StartedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_started: ((inputs?: Activity_Query_StartedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_StartedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Today" |
+*
+* @param {Activity_Query_TodayInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_today: ((inputs?: Activity_Query_TodayInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_TodayInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Last week" |
+*
+* @param {Activity_Query_WeekInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_week: ((inputs?: Activity_Query_WeekInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_WeekInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Yesterday" |
+*
+* @param {Activity_Query_YesterdayInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_yesterday: ((inputs?: Activity_Query_YesterdayInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_Query_YesterdayInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Scene applied: {name}" |
 *
 * @param {Activity_Scene_AppliedInputs} inputs
@@ -598,20 +1078,6 @@ export const activity_scene_applied_generic: ((inputs?: Activity_Scene_Applied_G
 export const activity_search: ((inputs?: Activity_SearchInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_SearchInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Select activity {message}" |
-*
-* @param {Activity_SelectInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_select: ((inputs: Activity_SelectInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Activity_SelectInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -2117,6 +2583,34 @@ export const audit_action_noun_claude_settings: ((inputs?: Audit_Action_Noun_Cla
 /**
 * | output |
 * | --- |
+* | "cleaning" |
+*
+* @param {Audit_Action_Noun_CleaningInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_cleaning: ((inputs?: Audit_Action_Noun_CleaningInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_CleaningInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "cleaning plan" |
+*
+* @param {Audit_Action_Noun_Cleaning_PlanInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_cleaning_plan: ((inputs?: Audit_Action_Noun_Cleaning_PlanInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Cleaning_PlanInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "device" |
 *
 * @param {Audit_Action_Noun_DeviceInputs} inputs
@@ -2196,6 +2690,48 @@ export const audit_action_noun_device_state: ((inputs?: Audit_Action_Noun_Device
 export const audit_action_noun_devices: ((inputs?: Audit_Action_Noun_DevicesInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_DevicesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Dreame connection" |
+*
+* @param {Audit_Action_Noun_Dreame_ConnectionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_dreame_connection: ((inputs?: Audit_Action_Noun_Dreame_ConnectionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Dreame_ConnectionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Dreame diagnostics" |
+*
+* @param {Audit_Action_Noun_Dreame_DiagnosticsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_dreame_diagnostics: ((inputs?: Audit_Action_Noun_Dreame_DiagnosticsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Dreame_DiagnosticsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Dreame settings" |
+*
+* @param {Audit_Action_Noun_Dreame_SettingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_dreame_settings: ((inputs?: Audit_Action_Noun_Dreame_SettingsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Dreame_SettingsInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -2546,6 +3082,34 @@ export const audit_action_noun_integration: ((inputs?: Audit_Action_Noun_Integra
 export const audit_action_noun_integrations: ((inputs?: Audit_Action_Noun_IntegrationsInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_IntegrationsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "LIFX lights" |
+*
+* @param {Audit_Action_Noun_Lifx_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_lifx_devices: ((inputs?: Audit_Action_Noun_Lifx_DevicesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Lifx_DevicesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "LIFX settings" |
+*
+* @param {Audit_Action_Noun_Lifx_SettingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_lifx_settings: ((inputs?: Audit_Action_Noun_Lifx_SettingsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Lifx_SettingsInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -2985,6 +3549,48 @@ export const audit_action_noun_users: ((inputs?: Audit_Action_Noun_UsersInputs, 
 /**
 * | output |
 * | --- |
+* | "vacuum map alignment" |
+*
+* @param {Audit_Action_Noun_Vacuum_AlignmentInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_vacuum_alignment: ((inputs?: Audit_Action_Noun_Vacuum_AlignmentInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Vacuum_AlignmentInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "vacuum command" |
+*
+* @param {Audit_Action_Noun_Vacuum_CommandInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_vacuum_command: ((inputs?: Audit_Action_Noun_Vacuum_CommandInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Vacuum_CommandInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "vacuum room links" |
+*
+* @param {Audit_Action_Noun_Vacuum_LinksInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_vacuum_links: ((inputs?: Audit_Action_Noun_Vacuum_LinksInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Noun_Vacuum_LinksInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "webhook endpoint" |
 *
 * @param {Audit_Action_Noun_WebhookInputs} inputs
@@ -3274,6 +3880,20 @@ export const audit_action_verb_extended: ((inputs?: Audit_Action_Verb_ExtendedIn
 export const audit_action_verb_marked: ((inputs?: Audit_Action_Verb_MarkedInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Verb_MarkedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Prepared" |
+*
+* @param {Audit_Action_Verb_PreparedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_verb_prepared: ((inputs?: Audit_Action_Verb_PreparedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_Action_Verb_PreparedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -3671,20 +4291,6 @@ export const audit_json_details: ((inputs?: Audit_Json_DetailsInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Live" |
-*
-* @param {Audit_LiveInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const audit_live: ((inputs?: Audit_LiveInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_LiveInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "{count} new changes" |
 *
 * @param {Audit_NewInputs} inputs
@@ -3736,20 +4342,6 @@ export const audit_operation: ((inputs?: Audit_OperationInputs, options?: {
 export const audit_parent: ((inputs?: Audit_ParentInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_ParentInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Paused" |
-*
-* @param {Audit_PausedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const audit_paused: ((inputs?: Audit_PausedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Audit_PausedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -11114,6 +11706,20 @@ export const common_paste: ((inputs?: Common_PasteInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Pause" |
+*
+* @param {Common_PauseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const common_pause: ((inputs?: Common_PauseInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Common_PauseInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Remove" |
 *
 * @param {Common_RemoveInputs} inputs
@@ -11137,6 +11743,20 @@ export const common_remove: ((inputs?: Common_RemoveInputs, options?: {
 export const common_rename: ((inputs?: Common_RenameInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Common_RenameInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Resume" |
+*
+* @param {Common_ResumeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const common_resume: ((inputs?: Common_ResumeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Common_ResumeInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -32082,9 +32702,9 @@ export type Activity_Event_Node_ActivatedInputs = {};
 export type Activity_Event_Scene_AppliedInputs = {};
 export type Activity_Event_State_ChangedInputs = {};
 export type Activity_Event_Webhook_ReceivedInputs = {};
+export type Activity_Filter_CapabilityInputs = {};
 export type Activity_Filter_DeviceInputs = {};
 export type Activity_Filter_RoomInputs = {};
-export type Activity_Filter_SinceInputs = {};
 export type Activity_Filter_TypeInputs = {};
 export type Activity_Generic_AutomationInputs = {};
 export type Activity_Generic_DeviceInputs = {};
@@ -32100,14 +32720,65 @@ export type Activity_Node_PendingInputs = {
     name: NonNullable<unknown>;
 };
 export type Activity_PayloadInputs = {};
+export type Activity_Query_AddInputs = {};
+export type Activity_Query_AgentInputs = {};
+export type Activity_Query_AnyInputs = {};
+export type Activity_Query_AskInputs = {};
+export type Activity_Query_Ask_ErrorInputs = {};
+export type Activity_Query_CarriedInputs = {};
+export type Activity_Query_Changed_ToInputs = {};
+export type Activity_Query_ChatInputs = {};
+export type Activity_Query_ChooseInputs = {};
+export type Activity_Query_ComparisonInputs = {};
+export type Activity_Query_Device_SearchInputs = {};
+export type Activity_Query_EndedInputs = {};
+export type Activity_Query_EventsInputs = {
+    count: NonNullable<unknown>;
+};
+export type Activity_Query_FieldInputs = {};
+export type Activity_Query_Filters_ClearInputs = {};
+export type Activity_Query_GteInputs = {};
+export type Activity_Query_HigherInputs = {};
+export type Activity_Query_IsInputs = {};
+export type Activity_Query_Is_NotInputs = {};
+export type Activity_Query_Last_ChangeInputs = {
+    name: NonNullable<unknown>;
+    value: NonNullable<unknown>;
+    time: NonNullable<unknown>;
+};
+export type Activity_Query_Last_OffInputs = {
+    name: NonNullable<unknown>;
+    time: NonNullable<unknown>;
+};
+export type Activity_Query_Last_OnInputs = {
+    name: NonNullable<unknown>;
+    time: NonNullable<unknown>;
+};
+export type Activity_Query_LowerInputs = {};
+export type Activity_Query_LteInputs = {};
+export type Activity_Query_NoneInputs = {};
+export type Activity_Query_None_PartialInputs = {};
+export type Activity_Query_OngoingInputs = {};
+export type Activity_Query_OpenInputs = {
+    duration: NonNullable<unknown>;
+    transitions: NonNullable<unknown>;
+};
+export type Activity_Query_PeriodsInputs = {
+    duration: NonNullable<unknown>;
+    count: NonNullable<unknown>;
+};
+export type Activity_Query_ReadingsInputs = {
+    count: NonNullable<unknown>;
+};
+export type Activity_Query_StartedInputs = {};
+export type Activity_Query_TodayInputs = {};
+export type Activity_Query_WeekInputs = {};
+export type Activity_Query_YesterdayInputs = {};
 export type Activity_Scene_AppliedInputs = {
     name: NonNullable<unknown>;
 };
 export type Activity_Scene_Applied_GenericInputs = {};
 export type Activity_SearchInputs = {};
-export type Activity_SelectInputs = {
-    message: NonNullable<unknown>;
-};
 export type Activity_Since_DaysInputs = {
     count: NonNullable<unknown>;
 };
@@ -32250,12 +32921,17 @@ export type Audit_Action_Noun_AvatarInputs = {};
 export type Audit_Action_Noun_Claude_ConnectionInputs = {};
 export type Audit_Action_Noun_Claude_ModelsInputs = {};
 export type Audit_Action_Noun_Claude_SettingsInputs = {};
+export type Audit_Action_Noun_CleaningInputs = {};
+export type Audit_Action_Noun_Cleaning_PlanInputs = {};
 export type Audit_Action_Noun_DeviceInputs = {};
 export type Audit_Action_Noun_Device_ActionInputs = {};
 export type Audit_Action_Noun_Device_CommandInputs = {};
 export type Audit_Action_Noun_Device_SettingsInputs = {};
 export type Audit_Action_Noun_Device_StateInputs = {};
 export type Audit_Action_Noun_DevicesInputs = {};
+export type Audit_Action_Noun_Dreame_ConnectionInputs = {};
+export type Audit_Action_Noun_Dreame_DiagnosticsInputs = {};
+export type Audit_Action_Noun_Dreame_SettingsInputs = {};
 export type Audit_Action_Noun_EffectInputs = {};
 export type Audit_Action_Noun_Effect_ClipInputs = {};
 export type Audit_Action_Noun_Effect_TrackInputs = {};
@@ -32281,6 +32957,8 @@ export type Audit_Action_Noun_Guest_Sign_InInputs = {};
 export type Audit_Action_Noun_GuestsInputs = {};
 export type Audit_Action_Noun_IntegrationInputs = {};
 export type Audit_Action_Noun_IntegrationsInputs = {};
+export type Audit_Action_Noun_Lifx_DevicesInputs = {};
+export type Audit_Action_Noun_Lifx_SettingsInputs = {};
 export type Audit_Action_Noun_LightingInputs = {};
 export type Audit_Action_Noun_Maintenance_TaskInputs = {};
 export type Audit_Action_Noun_Maintenance_TasksInputs = {};
@@ -32312,6 +32990,9 @@ export type Audit_Action_Noun_Tuya_DevicesInputs = {};
 export type Audit_Action_Noun_Tuya_SettingsInputs = {};
 export type Audit_Action_Noun_UserInputs = {};
 export type Audit_Action_Noun_UsersInputs = {};
+export type Audit_Action_Noun_Vacuum_AlignmentInputs = {};
+export type Audit_Action_Noun_Vacuum_CommandInputs = {};
+export type Audit_Action_Noun_Vacuum_LinksInputs = {};
 export type Audit_Action_Noun_WebhookInputs = {};
 export type Audit_Action_Noun_Webhook_SecretInputs = {};
 export type Audit_Action_Noun_WebhooksInputs = {};
@@ -32336,6 +33017,7 @@ export type Audit_Action_Verb_EnabledInputs = {};
 export type Audit_Action_Verb_EndedInputs = {};
 export type Audit_Action_Verb_ExtendedInputs = {};
 export type Audit_Action_Verb_MarkedInputs = {};
+export type Audit_Action_Verb_PreparedInputs = {};
 export type Audit_Action_Verb_RaisedInputs = {};
 export type Audit_Action_Verb_RanInputs = {};
 export type Audit_Action_Verb_RemovedInputs = {};
@@ -32364,14 +33046,12 @@ export type Audit_EmptyInputs = {};
 export type Audit_EntityInputs = {};
 export type Audit_JsonInputs = {};
 export type Audit_Json_DetailsInputs = {};
-export type Audit_LiveInputs = {};
 export type Audit_NewInputs = {
     count: NonNullable<unknown>;
 };
 export type Audit_No_ChangeInputs = {};
 export type Audit_OperationInputs = {};
 export type Audit_ParentInputs = {};
-export type Audit_PausedInputs = {};
 export type Audit_PropertyInputs = {};
 export type Audit_ProposedInputs = {};
 export type Audit_ResultInputs = {};
@@ -33028,8 +33708,10 @@ export type Common_In_ProgressInputs = {};
 export type Common_LoadingInputs = {};
 export type Common_NoInputs = {};
 export type Common_PasteInputs = {};
+export type Common_PauseInputs = {};
 export type Common_RemoveInputs = {};
 export type Common_RenameInputs = {};
+export type Common_ResumeInputs = {};
 export type Common_SaveInputs = {};
 export type Common_SavingInputs = {};
 export type Common_SearchInputs = {};

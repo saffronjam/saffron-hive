@@ -4,13 +4,37 @@ import { intlLocale } from "$lib/i18n/format";
 
 export type TimeMode = "12h" | "24h";
 
-function clockFormatter(mode: TimeMode): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat(locale.intlLocale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: mode === "12h",
-  });
+const days = new Map<string | undefined, Intl.DateTimeFormat>();
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+export function formatDate(date: Date, timeZone?: string): string {
+  let formatter = days.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("sv-SE", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone,
+    });
+    days.set(timeZone, formatter);
+  }
+  return formatter.format(date);
+}
+
+function clockFormatter(mode: TimeMode, timeZone?: string, seconds = true): Intl.DateTimeFormat {
+  const key = [locale.intlLocale, mode, timeZone, seconds].join("/");
+  let formatter = clocks.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale.intlLocale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: seconds ? "2-digit" : undefined,
+      hourCycle: mode === "12h" ? "h12" : "h23",
+      timeZone,
+    });
+    clocks.set(key, formatter);
+  }
+  return formatter;
 }
 
 /**
@@ -66,21 +90,23 @@ export function formatTime(date: Date, mode: TimeMode): string {
   return clockFormatter(mode).format(date);
 }
 
-/** Full ISO-8601 timestamp for tooltips and debugging. */
-export function formatFull(date: Date): string {
-  return date.toISOString();
+/** A calendar date and clock time in the same time zone. */
+export function formatTimestamp(date: Date, mode: TimeMode, timeZone?: string): string {
+  return `${formatDate(date, timeZone)} ${clockFormatter(mode, timeZone).format(date)}`;
 }
 
-/** Full timestamp `YYYY-MM-DD HH:mm:ss` (or 12h variant) for chart tooltips. */
-export function formatTooltip(date: Date, mode: TimeMode): string {
-  return `${date.toISOString().slice(0, 10)} ${formatTime(date, mode)}`;
+export function formatDateRange(from: Date, to: Date, mode: TimeMode, timeZone?: string): string {
+  const start = formatDate(from, timeZone);
+  const end = formatDate(to, timeZone);
+  const clock = clockFormatter(mode, timeZone, false);
+  return `${start} ${clock.format(from)} – ${start === end ? "" : end + " "}${clock.format(to)}`;
 }
 
 /**
  * Parse a relative duration like "30s", "15m", "2h", "7d" as a Date that far
  * in the past from now. Returns null if the string doesn't match.
  */
-export function parseSince(raw: string): Date | null {
+export function parseSince(raw: string, now = Date.now()): Date | null {
   const m = raw.match(/^(\d+)([smhd])$/);
   if (!m) return null;
   const n = parseInt(m[1], 10);
@@ -91,5 +117,5 @@ export function parseSince(raw: string): Date | null {
     h: 60 * 60 * 1000,
     d: 24 * 60 * 60 * 1000,
   };
-  return new Date(Date.now() - n * multipliers[unit]);
+  return new Date(now - n * multipliers[unit]);
 }

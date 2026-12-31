@@ -216,9 +216,10 @@
                 ? "bg-muted ml-auto w-fit max-w-[90%] rounded-lg px-4 py-3"
                 : "px-1"}
             >
-              <Message text={message.text} />{#if message.attachments.length}<div
-                  class="mt-3 flex flex-wrap gap-2"
-                >
+              <Message
+                text={message.text}
+                role={message.role}
+              />{#if message.attachments.length}<div class="mt-3 flex flex-wrap gap-2">
                   {#each message.attachments as attachment (attachment.id)}<Image
                       id={attachment.id}
                       name={attachment.name}

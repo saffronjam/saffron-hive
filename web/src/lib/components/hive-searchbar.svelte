@@ -1,11 +1,12 @@
 <script lang="ts">
   import { tick, onDestroy } from "svelte";
-  import { X } from "@lucide/svelte";
+  import { X, ListFilter } from "@lucide/svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import { cn } from "$lib/utils.js";
   import type { UrlSearchState } from "$lib/search-state.svelte";
   import HiveSearchField from "./hive-search-field.svelte";
   import {
+    matchChipKeyword,
     stateToTokens,
     tokensToState,
     type ChipConfig,
@@ -18,6 +19,7 @@
   interface Props {
     controller: UrlSearchState;
     chips?: ChipConfig[];
+    filterControls?: boolean;
     placeholder?: string;
     class?: string;
     surface?: "page" | "card";
@@ -30,6 +32,7 @@
   let {
     controller,
     chips = [],
+    filterControls = false,
     placeholder,
     class: className,
     surface = "page",
@@ -46,7 +49,7 @@
   }
 
   function stateKey(state: SearchState): string {
-    return JSON.stringify(state);
+    return JSON.stringify([state.chips, state.freeText]);
   }
 
   let tokens = $state<Token[]>([{ text: "" }]);
@@ -66,7 +69,8 @@
   const hasContent = $derived(tokens.length > 1 || liveText !== "");
 
   function isIncompleteLive(text: string): boolean {
-    if (text.startsWith(":")) return true;
+    if (text.startsWith(":") || (filterControls && matchChipKeyword(text, chipKeywords)))
+      return true;
     if (text === "") return false;
     // matchChipKeyword result is handled by the field; here we just check if text ends with a bare "keyword:"
     for (const kw of chipKeywords) {
@@ -87,6 +91,7 @@
   function emitFromTokens(nextTokens: Token[]) {
     const texts = nextTokens.map((t) => t.text);
     const lastIdx = texts.length - 1;
+    if (filterControls && isIncompleteLive(texts[lastIdx] ?? "")) return;
     const emitTexts = lastIdx >= 0 && isIncompleteLive(texts[lastIdx]) ? texts.slice(0, -1) : texts;
     const state = tokensToState(emitTexts, chipKeywords);
     const key = stateKey(state);
@@ -123,7 +128,24 @@
   }
 
   function handleBlur() {
-    if (commitOnBlur) emitNow();
+    if (filterControls && isIncompleteLive(liveText)) {
+      clearDebounce();
+      tokens = hydrate(controller.value);
+    } else if (commitOnBlur) emitNow();
+  }
+
+  function pickFilter(index?: number) {
+    const editing = index === undefined ? null : matchChipKeyword(tokens[index].text, chipKeywords);
+    const keep = tokens.slice(0, -1).filter((_, i) => i !== index);
+    if (liveText && !liveText.startsWith(":") && !matchChipKeyword(liveText, chipKeywords))
+      keep.push({ text: liveText });
+    tokens = [...keep, { text: (editing ?? "") + ":" }];
+    tick().then(() => liveInput?.focus());
+  }
+
+  function removeChip(index: number) {
+    tokens = tokens.filter((_, i) => i !== index);
+    emitNow();
   }
 
   function clearAll() {
@@ -154,7 +176,20 @@
     ]}
     onclick={focusBar}
   >
+    {#if filterControls}
+      <Button
+        variant="ghost"
+        size="icon"
+        class="size-6 shrink-0 text-muted-foreground"
+        aria-label={m.shared_filters({}, locale.messageOptions())}
+        onclick={() => pickFilter()}
+      >
+        <ListFilter class="size-4" />
+      </Button>
+    {/if}
     <HiveSearchField
+      onchipedit={filterControls ? pickFilter : undefined}
+      onchipremove={filterControls ? removeChip : undefined}
       bind:tokens
       bind:inputRef={liveInput}
       chipConfigs={chips}

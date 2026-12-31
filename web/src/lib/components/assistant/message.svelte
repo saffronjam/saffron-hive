@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { Activity, ArrowRight } from "@lucide/svelte";
+  import { Button } from "$lib/components/ui/button";
+  import { m } from "$lib/i18n/messages";
+  import { locale } from "$lib/i18n/locale.svelte";
   import EntityReference from "./entity-reference.svelte";
   import { messageBlocks } from "$lib/assistant-markdown";
   import * as Table from "$lib/components/ui/table";
   import { Lexer, type Token } from "marked";
-  let { text }: { text: string } = $props();
-  const blocks = $derived(messageBlocks(text));
+  let { text, role }: { text: string; role: string } = $props();
+  const blocks = $derived(messageBlocks(text, role));
 </script>
 
 {#snippet inline(value: string | Token[])}
@@ -28,6 +32,26 @@
 <div class="min-w-0 space-y-3 text-sm leading-7 break-words">
   {#each blocks as block, i (i)}
     {#if block.kind === "entity"}<EntityReference reference={block.reference} label={block.text} />
+    {:else if block.kind === "activity"}
+      <section
+        aria-label={m.nav_activity({}, locale.messageOptions())}
+        class="bg-card shadow-card flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-4 leading-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+      >
+        <div class="flex min-w-0 flex-1 basis-72 items-start gap-3">
+          <Activity class="text-primary mt-0.5 size-4 shrink-0" />
+          <div class="min-w-0">
+            <h3 class="font-medium">{m.nav_activity({}, locale.messageOptions())}</h3>
+            {#if block.text}
+              <p class="text-muted-foreground mt-1 whitespace-pre-wrap">
+                {@render inline(block.text)}
+              </p>
+            {/if}
+          </div>
+        </div>
+        <Button href={block.href} variant="outline" size="sm" class="ml-auto"
+          >{block.label}<ArrowRight /></Button
+        >
+      </section>
     {:else if block.kind === "code"}<pre
         class="bg-muted overflow-x-auto rounded-lg p-4 text-xs leading-6"><code>{block.text}</code
         ></pre>

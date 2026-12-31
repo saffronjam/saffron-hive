@@ -314,3 +314,35 @@ func TestPrunePreservesStatefulBaseline(t *testing.T) {
 		t.Fatalf("unexpected retained contact baseline: %+v", points)
 	}
 }
+
+func TestActivityNumericReadingPages(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	seedHistoryDevice(t, s, "hall")
+	start := time.Now().UTC().Truncate(time.Second)
+	for i, n := range []float64{19, 23.5, 26, 21, 28, 30} {
+		_, err := s.InsertStateSample(ctx, InsertStateSampleParams{DeviceID: "hall", Field: "temperature", NumericValue: device.Ptr(n), RecordedAt: start.Add(time.Duration(i) * time.Minute)})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	recorded, err := s.ActivityRecordedFields(ctx, []string{"temperature", "humidity"})
+	if err != nil || len(recorded["hall"]) != 1 || recorded["hall"][0] != "temperature" {
+		t.Fatalf("recorded fields %+v: %v", recorded, err)
+	}
+	q := ActivityReadingsQuery{Devices: []string{"hall"}, Field: "temperature", Comparison: "GTE", Threshold: 23.5, From: start, To: start.Add(5 * time.Minute), Before: 1<<63 - 1, Limit: 2}
+	page, err := s.ActivityReadings(ctx, q)
+	if err != nil || page.Matches != 3 || len(page.Rows) != 2 || page.Min != 23.5 || page.Max != 28 || *page.Rows[0].NumericValue != 28 {
+		t.Fatalf("first page %+v: %v", page, err)
+	}
+	q.Before = page.Rows[1].ID
+	page, err = s.ActivityReadings(ctx, q)
+	if err != nil || page.Matches != 3 || len(page.Rows) != 1 || *page.Rows[0].NumericValue != 23.5 {
+		t.Fatalf("second page %+v: %v", page, err)
+	}
+	q.Threshold = 100
+	page, err = s.ActivityReadings(ctx, q)
+	if err != nil || page.Matches != 0 || len(page.Rows) != 0 || page.Sources != 1 {
+		t.Fatalf("no matches %+v: %v", page, err)
+	}
+}

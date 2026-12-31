@@ -13,7 +13,7 @@
   } from "$lib/components/ui/tooltip/index.js";
   import { Ban, Check, Copy, Link } from "@lucide/svelte";
   import DeviceImage from "$lib/components/device-image.svelte";
-  import { formatTooltip } from "$lib/time-format";
+  import { formatTimestamp } from "$lib/time-format";
   import { me } from "$lib/stores/me.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -39,7 +39,7 @@
     const date = new Date(device.lastSeen);
     return Number.isNaN(date.getTime())
       ? m.state_unknown({}, locale.messageOptions())
-      : formatTooltip(date, me.user?.timeFormat ?? "24h");
+      : formatTimestamp(date, me.user?.timeFormat ?? "24h");
   });
 
   const linkQuality = $derived(

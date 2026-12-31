@@ -54,8 +54,8 @@ type Clause struct {
 // result AND/OR clause depending on its connector.
 type Expression []Clause
 
-// deviceRoles returns the physical and semantic roles a device fills.
-func deviceRoles(d Device) map[string]struct{} {
+// RoleSet returns the physical and semantic roles a device fills.
+func RoleSet(d Device) map[string]struct{} {
 	roles := map[string]struct{}{string(d.Type): {}}
 	if IsLightControlDevice(d) {
 		roles[string(Light)] = struct{}{}
@@ -153,7 +153,7 @@ func clauseSet(ctx context.Context, resolver TargetResolver, universe []Device, 
 	case SubjectDeviceRole:
 		want := toSet(c.Values)
 		for _, d := range universe {
-			for role := range deviceRoles(d) {
+			for role := range RoleSet(d) {
 				if _, ok := want[role]; ok {
 					include[d.ID] = struct{}{}
 					break

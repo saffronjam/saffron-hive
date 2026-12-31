@@ -31,23 +31,91 @@ type ActiveEffect struct {
 	Volatile   bool      `json:"volatile"`
 }
 
+type ActivityCatalog struct {
+	Sources  []*ActivityOption `json:"sources"`
+	Fields   []*ActivityField  `json:"fields"`
+	Timezone string            `json:"timezone"`
+}
+
+type ActivityCondition struct {
+	Field      string             `json:"field"`
+	Comparison ActivityComparison `json:"comparison"`
+	Values     []string           `json:"values"`
+}
+
 type ActivityEvent struct {
 	ID        string          `json:"id"`
 	Type      string          `json:"type"`
 	Timestamp time.Time       `json:"timestamp"`
 	Payload   string          `json:"payload"`
 	Source    *ActivitySource `json:"source"`
+	RunID     *string         `json:"runId,omitempty"`
+	Target    *string         `json:"target,omitempty"`
+}
+
+type ActivityField struct {
+	Name string `json:"name"`
+	Kind string `json:"kind"`
 }
 
 type ActivityFilter struct {
-	After    graphql.Omittable[*string]    `json:"after,omitempty"`
-	Types    graphql.Omittable[[]string]   `json:"types,omitempty"`
-	DeviceID graphql.Omittable[*string]    `json:"deviceId,omitempty"`
-	RoomID   graphql.Omittable[*string]    `json:"roomId,omitempty"`
-	Since    graphql.Omittable[*time.Time] `json:"since,omitempty"`
-	Advanced graphql.Omittable[*bool]      `json:"advanced,omitempty"`
-	Limit    graphql.Omittable[*int]       `json:"limit,omitempty"`
-	Before   graphql.Omittable[*string]    `json:"before,omitempty"`
+	After graphql.Omittable[*string]  `json:"after,omitempty"`
+	Types graphql.Omittable[[]string] `json:"types,omitempty"`
+	// Current hardware types, such as light or plug.
+	DeviceTypes graphql.Omittable[[]string] `json:"deviceTypes,omitempty"`
+	// Current device roles. The light role includes plugs assigned to lighting.
+	Roles graphql.Omittable[[]string] `json:"roles,omitempty"`
+	// Capability names advertised by the device.
+	Capabilities graphql.Omittable[[]string]   `json:"capabilities,omitempty"`
+	Devices      graphql.Omittable[[]string]   `json:"devices,omitempty"`
+	Rooms        graphql.Omittable[[]string]   `json:"rooms,omitempty"`
+	Scenes       graphql.Omittable[[]string]   `json:"scenes,omitempty"`
+	Effects      graphql.Omittable[[]string]   `json:"effects,omitempty"`
+	Automations  graphql.Omittable[[]string]   `json:"automations,omitempty"`
+	Webhooks     graphql.Omittable[[]string]   `json:"webhooks,omitempty"`
+	Search       graphql.Omittable[*string]    `json:"search,omitempty"`
+	LabelTypes   graphql.Omittable[[]string]   `json:"labelTypes,omitempty"`
+	Since        graphql.Omittable[*time.Time] `json:"since,omitempty"`
+	Until        graphql.Omittable[*time.Time] `json:"until,omitempty"`
+	Period       graphql.Omittable[*string]    `json:"period,omitempty"`
+	Advanced     graphql.Omittable[*bool]      `json:"advanced,omitempty"`
+	Limit        graphql.Omittable[*int]       `json:"limit,omitempty"`
+	Before       graphql.Omittable[*string]    `json:"before,omitempty"`
+}
+
+type ActivityItem struct {
+	ID       string           `json:"id"`
+	DeviceID string           `json:"deviceId"`
+	Name     string           `json:"name"`
+	Start    time.Time        `json:"start"`
+	End      *time.Time       `json:"end,omitempty"`
+	Values   []*ActivityValue `json:"values"`
+	Carried  bool             `json:"carried"`
+	Ongoing  bool             `json:"ongoing"`
+}
+
+type ActivityOption struct {
+	Kind   string   `json:"kind"`
+	ID     string   `json:"id"`
+	Name   string   `json:"name"`
+	Fields []string `json:"fields"`
+}
+
+type ActivityReport struct {
+	Answer          string          `json:"answer"`
+	Href            string          `json:"href"`
+	Since           time.Time       `json:"since"`
+	Until           time.Time       `json:"until"`
+	Count           int             `json:"count"`
+	Transitions     int             `json:"transitions"`
+	MatchingDevices int             `json:"matchingDevices"`
+	ActiveAtEnd     int             `json:"activeAtEnd"`
+	DurationSeconds float64         `json:"durationSeconds"`
+	Minimum         *float64        `json:"minimum,omitempty"`
+	Maximum         *float64        `json:"maximum,omitempty"`
+	Incomplete      bool            `json:"incomplete"`
+	Items           []*ActivityItem `json:"items"`
+	Next            *string         `json:"next,omitempty"`
 }
 
 type ActivitySource struct {
@@ -57,6 +125,18 @@ type ActivitySource struct {
 	Type     *string `json:"type,omitempty"`
 	RoomID   *string `json:"roomId,omitempty"`
 	RoomName *string `json:"roomName,omitempty"`
+}
+
+type ActivitySuggestion struct {
+	Href          string            `json:"href"`
+	Clarification string            `json:"clarification"`
+	Choices       []*ActivityOption `json:"choices"`
+}
+
+type ActivityValue struct {
+	Field   string   `json:"field"`
+	Value   string   `json:"value"`
+	Maximum *float64 `json:"maximum,omitempty"`
 }
 
 type AddGroupMemberInput struct {
@@ -2150,6 +2230,73 @@ type Zigbee2MqttOtaStatus struct {
 	InstalledVersion *string  `json:"installedVersion,omitempty"`
 	LatestVersion    *string  `json:"latestVersion,omitempty"`
 	Progress         *float64 `json:"progress,omitempty"`
+}
+
+type ActivityComparison string
+
+const (
+	ActivityComparisonAny   ActivityComparison = "ANY"
+	ActivityComparisonEq    ActivityComparison = "EQ"
+	ActivityComparisonNe    ActivityComparison = "NE"
+	ActivityComparisonEnter ActivityComparison = "ENTER"
+	ActivityComparisonGt    ActivityComparison = "GT"
+	ActivityComparisonGte   ActivityComparison = "GTE"
+	ActivityComparisonLt    ActivityComparison = "LT"
+	ActivityComparisonLte   ActivityComparison = "LTE"
+)
+
+var AllActivityComparison = []ActivityComparison{
+	ActivityComparisonAny,
+	ActivityComparisonEq,
+	ActivityComparisonNe,
+	ActivityComparisonEnter,
+	ActivityComparisonGt,
+	ActivityComparisonGte,
+	ActivityComparisonLt,
+	ActivityComparisonLte,
+}
+
+func (e ActivityComparison) IsValid() bool {
+	switch e {
+	case ActivityComparisonAny, ActivityComparisonEq, ActivityComparisonNe, ActivityComparisonEnter, ActivityComparisonGt, ActivityComparisonGte, ActivityComparisonLt, ActivityComparisonLte:
+		return true
+	}
+	return false
+}
+
+func (e ActivityComparison) String() string {
+	return string(e)
+}
+
+func (e *ActivityComparison) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ActivityComparison(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ActivityComparison", str)
+	}
+	return nil
+}
+
+func (e ActivityComparison) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ActivityComparison) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ActivityComparison) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
 }
 
 type AggregatedHistoryTargetType string

@@ -95,7 +95,7 @@ func (s *DB) QueryStateHistory(ctx context.Context, q StateHistoryQuery) ([]Stat
 	if err != nil {
 		return nil, fmt.Errorf("marshal stateful fields: %w", err)
 	}
-	fromText := formatSampleTime(q.From)
+	fromText := sampleBoundary(q.From)
 	toText := formatSampleTime(q.To)
 	out := make([]StateHistoryPoint, 0, 128)
 	if len(statefulFields) > 0 {
@@ -109,9 +109,9 @@ func (s *DB) QueryStateHistory(ctx context.Context, q StateHistoryQuery) ([]Stat
 		}
 		for _, row := range anchors {
 			out = append(out, StateHistoryPoint{
-				DeviceID:     device.DeviceID(row.DeviceID),
-				Field:        row.Field,
-				At:           q.From,
+				DeviceID: device.DeviceID(row.DeviceID),
+				Field:    row.Field,
+				At:       q.From, Anchor: true,
 				NumericValue: row.NumericValue,
 				TextValue:    row.TextValue,
 			})
@@ -206,4 +206,12 @@ func (s *DB) PruneDeviceStateSamplesOlderThan(ctx context.Context, cutoff time.T
 		return 0, fmt.Errorf("prune device state samples: %w", err)
 	}
 	return n, nil
+}
+
+// A whole-second boundary must sort before every fractional second.
+func sampleBoundary(t time.Time) string {
+	if t.Nanosecond() == 0 {
+		return t.UTC().Format("2006-01-02T15:04:05")
+	}
+	return formatSampleTime(t)
 }

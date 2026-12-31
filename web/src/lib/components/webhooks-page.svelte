@@ -33,7 +33,7 @@
   import { automationsStore } from "$lib/stores/automations.svelte";
   import { automationsByWebhookEndpoint } from "$lib/automation-config";
   import { pageHeader } from "$lib/stores/page-header.svelte";
-  import { formatFull, formatRelative } from "$lib/time-format";
+  import { formatTimestamp, formatRelative } from "$lib/time-format";
   import { nowStore } from "$lib/stores/now.svelte";
   import { me } from "$lib/stores/me.svelte";
   import { graphqlErrorMessage } from "$lib/graphql-error";
@@ -316,7 +316,12 @@
           )}
         </span>
       </TooltipTrigger>
-      <TooltipContent>{formatFull(new Date(endpoint.lastDeliveryAt))}</TooltipContent>
+      <TooltipContent
+        >{formatTimestamp(
+          new Date(endpoint.lastDeliveryAt),
+          me.user?.timeFormat ?? "24h",
+        )}</TooltipContent
+      >
     </Tooltip>
   {:else}
     <span class="text-muted-foreground">—</span>

@@ -30,9 +30,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Activity_Event_Scene_AppliedInputs */
 /** @typedef {{}} Activity_Event_State_ChangedInputs */
 /** @typedef {{}} Activity_Event_Webhook_ReceivedInputs */
+/** @typedef {{}} Activity_Filter_CapabilityInputs */
 /** @typedef {{}} Activity_Filter_DeviceInputs */
 /** @typedef {{}} Activity_Filter_RoomInputs */
-/** @typedef {{}} Activity_Filter_SinceInputs */
 /** @typedef {{}} Activity_Filter_TypeInputs */
 /** @typedef {{}} Activity_Generic_AutomationInputs */
 /** @typedef {{}} Activity_Generic_DeviceInputs */
@@ -42,10 +42,43 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_DeactivatedInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Node_PendingInputs */
 /** @typedef {{}} Activity_PayloadInputs */
+/** @typedef {{}} Activity_Query_AddInputs */
+/** @typedef {{}} Activity_Query_AgentInputs */
+/** @typedef {{}} Activity_Query_AnyInputs */
+/** @typedef {{}} Activity_Query_AskInputs */
+/** @typedef {{}} Activity_Query_Ask_ErrorInputs */
+/** @typedef {{}} Activity_Query_CarriedInputs */
+/** @typedef {{}} Activity_Query_Changed_ToInputs */
+/** @typedef {{}} Activity_Query_ChatInputs */
+/** @typedef {{}} Activity_Query_ChooseInputs */
+/** @typedef {{}} Activity_Query_ComparisonInputs */
+/** @typedef {{}} Activity_Query_Device_SearchInputs */
+/** @typedef {{}} Activity_Query_EndedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Activity_Query_EventsInputs */
+/** @typedef {{}} Activity_Query_FieldInputs */
+/** @typedef {{}} Activity_Query_Filters_ClearInputs */
+/** @typedef {{}} Activity_Query_GteInputs */
+/** @typedef {{}} Activity_Query_HigherInputs */
+/** @typedef {{}} Activity_Query_IsInputs */
+/** @typedef {{}} Activity_Query_Is_NotInputs */
+/** @typedef {{ name: NonNullable<unknown>, value: NonNullable<unknown>, time: NonNullable<unknown> }} Activity_Query_Last_ChangeInputs */
+/** @typedef {{ name: NonNullable<unknown>, time: NonNullable<unknown> }} Activity_Query_Last_OffInputs */
+/** @typedef {{ name: NonNullable<unknown>, time: NonNullable<unknown> }} Activity_Query_Last_OnInputs */
+/** @typedef {{}} Activity_Query_LowerInputs */
+/** @typedef {{}} Activity_Query_LteInputs */
+/** @typedef {{}} Activity_Query_NoneInputs */
+/** @typedef {{}} Activity_Query_None_PartialInputs */
+/** @typedef {{}} Activity_Query_OngoingInputs */
+/** @typedef {{ duration: NonNullable<unknown>, transitions: NonNullable<unknown> }} Activity_Query_OpenInputs */
+/** @typedef {{ duration: NonNullable<unknown>, count: NonNullable<unknown> }} Activity_Query_PeriodsInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Activity_Query_ReadingsInputs */
+/** @typedef {{}} Activity_Query_StartedInputs */
+/** @typedef {{}} Activity_Query_TodayInputs */
+/** @typedef {{}} Activity_Query_WeekInputs */
+/** @typedef {{}} Activity_Query_YesterdayInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Activity_Scene_AppliedInputs */
 /** @typedef {{}} Activity_Scene_Applied_GenericInputs */
 /** @typedef {{}} Activity_SearchInputs */
-/** @typedef {{ message: NonNullable<unknown> }} Activity_SelectInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Activity_Since_DaysInputs */
 /** @typedef {{}} Activity_Since_HourInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Activity_Since_HoursInputs */
@@ -153,12 +186,17 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Audit_Action_Noun_Claude_ConnectionInputs */
 /** @typedef {{}} Audit_Action_Noun_Claude_ModelsInputs */
 /** @typedef {{}} Audit_Action_Noun_Claude_SettingsInputs */
+/** @typedef {{}} Audit_Action_Noun_CleaningInputs */
+/** @typedef {{}} Audit_Action_Noun_Cleaning_PlanInputs */
 /** @typedef {{}} Audit_Action_Noun_DeviceInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_ActionInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_CommandInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_Device_StateInputs */
 /** @typedef {{}} Audit_Action_Noun_DevicesInputs */
+/** @typedef {{}} Audit_Action_Noun_Dreame_ConnectionInputs */
+/** @typedef {{}} Audit_Action_Noun_Dreame_DiagnosticsInputs */
+/** @typedef {{}} Audit_Action_Noun_Dreame_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_EffectInputs */
 /** @typedef {{}} Audit_Action_Noun_Effect_ClipInputs */
 /** @typedef {{}} Audit_Action_Noun_Effect_TrackInputs */
@@ -184,6 +222,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Audit_Action_Noun_GuestsInputs */
 /** @typedef {{}} Audit_Action_Noun_IntegrationInputs */
 /** @typedef {{}} Audit_Action_Noun_IntegrationsInputs */
+/** @typedef {{}} Audit_Action_Noun_Lifx_DevicesInputs */
+/** @typedef {{}} Audit_Action_Noun_Lifx_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_LightingInputs */
 /** @typedef {{}} Audit_Action_Noun_Maintenance_TaskInputs */
 /** @typedef {{}} Audit_Action_Noun_Maintenance_TasksInputs */
@@ -215,6 +255,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Audit_Action_Noun_Tuya_SettingsInputs */
 /** @typedef {{}} Audit_Action_Noun_UserInputs */
 /** @typedef {{}} Audit_Action_Noun_UsersInputs */
+/** @typedef {{}} Audit_Action_Noun_Vacuum_AlignmentInputs */
+/** @typedef {{}} Audit_Action_Noun_Vacuum_CommandInputs */
+/** @typedef {{}} Audit_Action_Noun_Vacuum_LinksInputs */
 /** @typedef {{}} Audit_Action_Noun_WebhookInputs */
 /** @typedef {{}} Audit_Action_Noun_Webhook_SecretInputs */
 /** @typedef {{}} Audit_Action_Noun_WebhooksInputs */
@@ -236,6 +279,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Audit_Action_Verb_EndedInputs */
 /** @typedef {{}} Audit_Action_Verb_ExtendedInputs */
 /** @typedef {{}} Audit_Action_Verb_MarkedInputs */
+/** @typedef {{}} Audit_Action_Verb_PreparedInputs */
 /** @typedef {{}} Audit_Action_Verb_RaisedInputs */
 /** @typedef {{}} Audit_Action_Verb_RanInputs */
 /** @typedef {{}} Audit_Action_Verb_RemovedInputs */
@@ -264,12 +308,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Audit_EntityInputs */
 /** @typedef {{}} Audit_JsonInputs */
 /** @typedef {{}} Audit_Json_DetailsInputs */
-/** @typedef {{}} Audit_LiveInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Audit_NewInputs */
 /** @typedef {{}} Audit_No_ChangeInputs */
 /** @typedef {{}} Audit_OperationInputs */
 /** @typedef {{}} Audit_ParentInputs */
-/** @typedef {{}} Audit_PausedInputs */
 /** @typedef {{}} Audit_PropertyInputs */
 /** @typedef {{}} Audit_ProposedInputs */
 /** @typedef {{}} Audit_ResultInputs */
@@ -795,8 +837,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Common_LoadingInputs */
 /** @typedef {{}} Common_NoInputs */
 /** @typedef {{}} Common_PasteInputs */
+/** @typedef {{}} Common_PauseInputs */
 /** @typedef {{}} Common_RemoveInputs */
 /** @typedef {{}} Common_RenameInputs */
+/** @typedef {{}} Common_ResumeInputs */
 /** @typedef {{}} Common_SaveInputs */
 /** @typedef {{}} Common_SavingInputs */
 /** @typedef {{}} Common_SearchInputs */
@@ -2711,6 +2755,21 @@ export const activity_event_webhook_received = /** @type {((inputs?: Activity_Ev
 /**
 * | output |
 * | --- |
+* | "Capability" |
+*
+* @param {Activity_Filter_CapabilityInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_filter_capability = /** @type {((inputs?: Activity_Filter_CapabilityInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Filter_CapabilityInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_filter_capability(inputs)
+	if (locale === "ru") return __ru.activity_filter_capability(inputs)
+	return __en.activity_filter_capability(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Device" |
 *
 * @param {Activity_Filter_DeviceInputs} inputs
@@ -2741,22 +2800,7 @@ export const activity_filter_room = /** @type {((inputs?: Activity_Filter_RoomIn
 /**
 * | output |
 * | --- |
-* | "Since" |
-*
-* @param {Activity_Filter_SinceInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_filter_since = /** @type {((inputs?: Activity_Filter_SinceInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Filter_SinceInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.activity_filter_since(inputs)
-	if (locale === "ru") return __ru.activity_filter_since(inputs)
-	return __en.activity_filter_since(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Type" |
+* | "Event type" |
 *
 * @param {Activity_Filter_TypeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -2891,6 +2935,520 @@ export const activity_payload = /** @type {((inputs?: Activity_PayloadInputs, op
 /**
 * | output |
 * | --- |
+* | "Add condition" |
+*
+* @param {Activity_Query_AddInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_add = /** @type {((inputs?: Activity_Query_AddInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_AddInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_add(inputs)
+	if (locale === "ru") return __ru.activity_query_add(inputs)
+	return __en.activity_query_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive AI" |
+*
+* @param {Activity_Query_AgentInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_agent = /** @type {((inputs?: Activity_Query_AgentInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_AgentInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_agent(inputs)
+	if (locale === "ru") return __ru.activity_query_agent(inputs)
+	return __en.activity_query_agent(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Any value" |
+*
+* @param {Activity_Query_AnyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_any = /** @type {((inputs?: Activity_Query_AnyInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_AnyInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_any(inputs)
+	if (locale === "ru") return __ru.activity_query_any(inputs)
+	return __en.activity_query_any(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Ask Hive" |
+*
+* @param {Activity_Query_AskInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ask = /** @type {((inputs?: Activity_Query_AskInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_AskInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_ask(inputs)
+	if (locale === "ru") return __ru.activity_query_ask(inputs)
+	return __en.activity_query_ask(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Couldn’t create a search. Try another question." |
+*
+* @param {Activity_Query_Ask_ErrorInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ask_error = /** @type {((inputs?: Activity_Query_Ask_ErrorInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Ask_ErrorInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_ask_error(inputs)
+	if (locale === "ru") return __ru.activity_query_ask_error(inputs)
+	return __en.activity_query_ask_error(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Already active at the start" |
+*
+* @param {Activity_Query_CarriedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_carried = /** @type {((inputs?: Activity_Query_CarriedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_CarriedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_carried(inputs)
+	if (locale === "ru") return __ru.activity_query_carried(inputs)
+	return __en.activity_query_carried(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed to" |
+*
+* @param {Activity_Query_Changed_ToInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_changed_to = /** @type {((inputs?: Activity_Query_Changed_ToInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Changed_ToInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_changed_to(inputs)
+	if (locale === "ru") return __ru.activity_query_changed_to(inputs)
+	return __en.activity_query_changed_to(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Chat about this" |
+*
+* @param {Activity_Query_ChatInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_chat = /** @type {((inputs?: Activity_Query_ChatInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_ChatInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_chat(inputs)
+	if (locale === "ru") return __ru.activity_query_chat(inputs)
+	return __en.activity_query_chat(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose a source" |
+*
+* @param {Activity_Query_ChooseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_choose = /** @type {((inputs?: Activity_Query_ChooseInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_ChooseInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_choose(inputs)
+	if (locale === "ru") return __ru.activity_query_choose(inputs)
+	return __en.activity_query_choose(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Comparison" |
+*
+* @param {Activity_Query_ComparisonInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_comparison = /** @type {((inputs?: Activity_Query_ComparisonInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_ComparisonInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_comparison(inputs)
+	if (locale === "ru") return __ru.activity_query_comparison(inputs)
+	return __en.activity_query_comparison(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search device names…" |
+*
+* @param {Activity_Query_Device_SearchInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_device_search = /** @type {((inputs?: Activity_Query_Device_SearchInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Device_SearchInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_device_search(inputs)
+	if (locale === "ru") return __ru.activity_query_device_search(inputs)
+	return __en.activity_query_device_search(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Effect ended" |
+*
+* @param {Activity_Query_EndedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ended = /** @type {((inputs?: Activity_Query_EndedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_EndedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_ended(inputs)
+	if (locale === "ru") return __ru.activity_query_ended(inputs)
+	return __en.activity_query_ended(inputs)
+});
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "1 matching event" |
+* | * | "{count} matching events" |
+*
+* @param {Activity_Query_EventsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_events = /** @type {((inputs: Activity_Query_EventsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_EventsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_events(inputs)
+	if (locale === "ru") return __ru.activity_query_events(inputs)
+	return __en.activity_query_events(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "State or reading" |
+*
+* @param {Activity_Query_FieldInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_field = /** @type {((inputs?: Activity_Query_FieldInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_FieldInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_field(inputs)
+	if (locale === "ru") return __ru.activity_query_field(inputs)
+	return __en.activity_query_field(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clear filters" |
+*
+* @param {Activity_Query_Filters_ClearInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_filters_clear = /** @type {((inputs?: Activity_Query_Filters_ClearInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Filters_ClearInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_filters_clear(inputs)
+	if (locale === "ru") return __ru.activity_query_filters_clear(inputs)
+	return __en.activity_query_filters_clear(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "At least" |
+*
+* @param {Activity_Query_GteInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_gte = /** @type {((inputs?: Activity_Query_GteInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_GteInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_gte(inputs)
+	if (locale === "ru") return __ru.activity_query_gte(inputs)
+	return __en.activity_query_gte(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Above" |
+*
+* @param {Activity_Query_HigherInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_higher = /** @type {((inputs?: Activity_Query_HigherInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_HigherInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_higher(inputs)
+	if (locale === "ru") return __ru.activity_query_higher(inputs)
+	return __en.activity_query_higher(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Is" |
+*
+* @param {Activity_Query_IsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_is = /** @type {((inputs?: Activity_Query_IsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_IsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_is(inputs)
+	if (locale === "ru") return __ru.activity_query_is(inputs)
+	return __en.activity_query_is(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Is not" |
+*
+* @param {Activity_Query_Is_NotInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_is_not = /** @type {((inputs?: Activity_Query_Is_NotInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Is_NotInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_is_not(inputs)
+	if (locale === "ru") return __ru.activity_query_is_not(inputs)
+	return __en.activity_query_is_not(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} last changed to {value} on {time}." |
+*
+* @param {Activity_Query_Last_ChangeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_last_change = /** @type {((inputs: Activity_Query_Last_ChangeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Last_ChangeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_last_change(inputs)
+	if (locale === "ru") return __ru.activity_query_last_change(inputs)
+	return __en.activity_query_last_change(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} last turned off {time}." |
+*
+* @param {Activity_Query_Last_OffInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_last_off = /** @type {((inputs: Activity_Query_Last_OffInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Last_OffInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_last_off(inputs)
+	if (locale === "ru") return __ru.activity_query_last_off(inputs)
+	return __en.activity_query_last_off(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} last turned on {time}." |
+*
+* @param {Activity_Query_Last_OnInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_last_on = /** @type {((inputs: Activity_Query_Last_OnInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_Last_OnInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_last_on(inputs)
+	if (locale === "ru") return __ru.activity_query_last_on(inputs)
+	return __en.activity_query_last_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Below" |
+*
+* @param {Activity_Query_LowerInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_lower = /** @type {((inputs?: Activity_Query_LowerInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_LowerInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_lower(inputs)
+	if (locale === "ru") return __ru.activity_query_lower(inputs)
+	return __en.activity_query_lower(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "At most" |
+*
+* @param {Activity_Query_LteInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_lte = /** @type {((inputs?: Activity_Query_LteInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_LteInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_lte(inputs)
+	if (locale === "ru") return __ru.activity_query_lte(inputs)
+	return __en.activity_query_lte(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No matches recorded in this period." |
+*
+* @param {Activity_Query_NoneInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_none = /** @type {((inputs?: Activity_Query_NoneInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_NoneInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_none(inputs)
+	if (locale === "ru") return __ru.activity_query_none(inputs)
+	return __en.activity_query_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No matches in the available history." |
+*
+* @param {Activity_Query_None_PartialInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_none_partial = /** @type {((inputs?: Activity_Query_None_PartialInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_None_PartialInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_none_partial(inputs)
+	if (locale === "ru") return __ru.activity_query_none_partial(inputs)
+	return __en.activity_query_none_partial(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Active at the end" |
+*
+* @param {Activity_Query_OngoingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_ongoing = /** @type {((inputs?: Activity_Query_OngoingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_OngoingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_ongoing(inputs)
+	if (locale === "ru") return __ru.activity_query_ongoing(inputs)
+	return __en.activity_query_ongoing(inputs)
+});
+/**
+* | transitionsPlural | output |
+* | --- | --- |
+* | "one" | "Recorded open for {duration} with 1 confirmed opening." |
+* | * | "Recorded open for {duration} with {transitions} confirmed openings." |
+*
+* @param {Activity_Query_OpenInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_open = /** @type {((inputs: Activity_Query_OpenInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_OpenInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_open(inputs)
+	if (locale === "ru") return __ru.activity_query_open(inputs)
+	return __en.activity_query_open(inputs)
+});
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{duration} across 1 matching period." |
+* | * | "{duration} across {count} matching periods." |
+*
+* @param {Activity_Query_PeriodsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_periods = /** @type {((inputs: Activity_Query_PeriodsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_PeriodsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_periods(inputs)
+	if (locale === "ru") return __ru.activity_query_periods(inputs)
+	return __en.activity_query_periods(inputs)
+});
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "1 reading" |
+* | * | "{count} readings" |
+*
+* @param {Activity_Query_ReadingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_readings = /** @type {((inputs: Activity_Query_ReadingsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_ReadingsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_readings(inputs)
+	if (locale === "ru") return __ru.activity_query_readings(inputs)
+	return __en.activity_query_readings(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Effect started" |
+*
+* @param {Activity_Query_StartedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_started = /** @type {((inputs?: Activity_Query_StartedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_StartedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_started(inputs)
+	if (locale === "ru") return __ru.activity_query_started(inputs)
+	return __en.activity_query_started(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Today" |
+*
+* @param {Activity_Query_TodayInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_today = /** @type {((inputs?: Activity_Query_TodayInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_TodayInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_today(inputs)
+	if (locale === "ru") return __ru.activity_query_today(inputs)
+	return __en.activity_query_today(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Last week" |
+*
+* @param {Activity_Query_WeekInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_week = /** @type {((inputs?: Activity_Query_WeekInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_WeekInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_week(inputs)
+	if (locale === "ru") return __ru.activity_query_week(inputs)
+	return __en.activity_query_week(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Yesterday" |
+*
+* @param {Activity_Query_YesterdayInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const activity_query_yesterday = /** @type {((inputs?: Activity_Query_YesterdayInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_Query_YesterdayInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.activity_query_yesterday(inputs)
+	if (locale === "ru") return __ru.activity_query_yesterday(inputs)
+	return __en.activity_query_yesterday(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Scene applied: {name}" |
 *
 * @param {Activity_Scene_AppliedInputs} inputs
@@ -2932,21 +3490,6 @@ export const activity_search = /** @type {((inputs?: Activity_SearchInputs, opti
 	if (locale === "sv") return __sv.activity_search(inputs)
 	if (locale === "ru") return __ru.activity_search(inputs)
 	return __en.activity_search(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Select activity {message}" |
-*
-* @param {Activity_SelectInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const activity_select = /** @type {((inputs: Activity_SelectInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Activity_SelectInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.activity_select(inputs)
-	if (locale === "ru") return __ru.activity_select(inputs)
-	return __en.activity_select(inputs)
 });
 /**
 * | output |
@@ -4558,6 +5101,36 @@ export const audit_action_noun_claude_settings = /** @type {((inputs?: Audit_Act
 /**
 * | output |
 * | --- |
+* | "cleaning" |
+*
+* @param {Audit_Action_Noun_CleaningInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_cleaning = /** @type {((inputs?: Audit_Action_Noun_CleaningInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_CleaningInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_cleaning(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_cleaning(inputs)
+	return __en.audit_action_noun_cleaning(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "cleaning plan" |
+*
+* @param {Audit_Action_Noun_Cleaning_PlanInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_cleaning_plan = /** @type {((inputs?: Audit_Action_Noun_Cleaning_PlanInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Cleaning_PlanInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_cleaning_plan(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_cleaning_plan(inputs)
+	return __en.audit_action_noun_cleaning_plan(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "device" |
 *
 * @param {Audit_Action_Noun_DeviceInputs} inputs
@@ -4644,6 +5217,51 @@ export const audit_action_noun_devices = /** @type {((inputs?: Audit_Action_Noun
 	if (locale === "sv") return __sv.audit_action_noun_devices(inputs)
 	if (locale === "ru") return __ru.audit_action_noun_devices(inputs)
 	return __en.audit_action_noun_devices(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Dreame connection" |
+*
+* @param {Audit_Action_Noun_Dreame_ConnectionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_dreame_connection = /** @type {((inputs?: Audit_Action_Noun_Dreame_ConnectionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Dreame_ConnectionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_dreame_connection(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_dreame_connection(inputs)
+	return __en.audit_action_noun_dreame_connection(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Dreame diagnostics" |
+*
+* @param {Audit_Action_Noun_Dreame_DiagnosticsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_dreame_diagnostics = /** @type {((inputs?: Audit_Action_Noun_Dreame_DiagnosticsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Dreame_DiagnosticsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_dreame_diagnostics(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_dreame_diagnostics(inputs)
+	return __en.audit_action_noun_dreame_diagnostics(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Dreame settings" |
+*
+* @param {Audit_Action_Noun_Dreame_SettingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_dreame_settings = /** @type {((inputs?: Audit_Action_Noun_Dreame_SettingsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Dreame_SettingsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_dreame_settings(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_dreame_settings(inputs)
+	return __en.audit_action_noun_dreame_settings(inputs)
 });
 /**
 * | output |
@@ -5019,6 +5637,36 @@ export const audit_action_noun_integrations = /** @type {((inputs?: Audit_Action
 	if (locale === "sv") return __sv.audit_action_noun_integrations(inputs)
 	if (locale === "ru") return __ru.audit_action_noun_integrations(inputs)
 	return __en.audit_action_noun_integrations(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "LIFX lights" |
+*
+* @param {Audit_Action_Noun_Lifx_DevicesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_lifx_devices = /** @type {((inputs?: Audit_Action_Noun_Lifx_DevicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Lifx_DevicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_lifx_devices(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_lifx_devices(inputs)
+	return __en.audit_action_noun_lifx_devices(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "LIFX settings" |
+*
+* @param {Audit_Action_Noun_Lifx_SettingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_lifx_settings = /** @type {((inputs?: Audit_Action_Noun_Lifx_SettingsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Lifx_SettingsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_lifx_settings(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_lifx_settings(inputs)
+	return __en.audit_action_noun_lifx_settings(inputs)
 });
 /**
 * | output |
@@ -5488,6 +6136,51 @@ export const audit_action_noun_users = /** @type {((inputs?: Audit_Action_Noun_U
 /**
 * | output |
 * | --- |
+* | "vacuum map alignment" |
+*
+* @param {Audit_Action_Noun_Vacuum_AlignmentInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_vacuum_alignment = /** @type {((inputs?: Audit_Action_Noun_Vacuum_AlignmentInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Vacuum_AlignmentInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_vacuum_alignment(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_vacuum_alignment(inputs)
+	return __en.audit_action_noun_vacuum_alignment(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "vacuum command" |
+*
+* @param {Audit_Action_Noun_Vacuum_CommandInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_vacuum_command = /** @type {((inputs?: Audit_Action_Noun_Vacuum_CommandInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Vacuum_CommandInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_vacuum_command(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_vacuum_command(inputs)
+	return __en.audit_action_noun_vacuum_command(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "vacuum room links" |
+*
+* @param {Audit_Action_Noun_Vacuum_LinksInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_vacuum_links = /** @type {((inputs?: Audit_Action_Noun_Vacuum_LinksInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Vacuum_LinksInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_vacuum_links(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_vacuum_links(inputs)
+	return __en.audit_action_noun_vacuum_links(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "webhook endpoint" |
 *
 * @param {Audit_Action_Noun_WebhookInputs} inputs
@@ -5799,6 +6492,21 @@ export const audit_action_verb_marked = /** @type {((inputs?: Audit_Action_Verb_
 	if (locale === "sv") return __sv.audit_action_verb_marked(inputs)
 	if (locale === "ru") return __ru.audit_action_verb_marked(inputs)
 	return __en.audit_action_verb_marked(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Prepared" |
+*
+* @param {Audit_Action_Verb_PreparedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_verb_prepared = /** @type {((inputs?: Audit_Action_Verb_PreparedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Verb_PreparedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_verb_prepared(inputs)
+	if (locale === "ru") return __ru.audit_action_verb_prepared(inputs)
+	return __en.audit_action_verb_prepared(inputs)
 });
 /**
 * | output |
@@ -6223,21 +6931,6 @@ export const audit_json_details = /** @type {((inputs?: Audit_Json_DetailsInputs
 /**
 * | output |
 * | --- |
-* | "Live" |
-*
-* @param {Audit_LiveInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const audit_live = /** @type {((inputs?: Audit_LiveInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_LiveInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.audit_live(inputs)
-	if (locale === "ru") return __ru.audit_live(inputs)
-	return __en.audit_live(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "{count} new changes" |
 *
 * @param {Audit_NewInputs} inputs
@@ -6294,21 +6987,6 @@ export const audit_parent = /** @type {((inputs?: Audit_ParentInputs, options?: 
 	if (locale === "sv") return __sv.audit_parent(inputs)
 	if (locale === "ru") return __ru.audit_parent(inputs)
 	return __en.audit_parent(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Paused" |
-*
-* @param {Audit_PausedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const audit_paused = /** @type {((inputs?: Audit_PausedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_PausedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.audit_paused(inputs)
-	if (locale === "ru") return __ru.audit_paused(inputs)
-	return __en.audit_paused(inputs)
 });
 /**
 * | output |
@@ -14197,6 +14875,21 @@ export const common_paste = /** @type {((inputs?: Common_PasteInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Pause" |
+*
+* @param {Common_PauseInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const common_pause = /** @type {((inputs?: Common_PauseInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Common_PauseInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.common_pause(inputs)
+	if (locale === "ru") return __ru.common_pause(inputs)
+	return __en.common_pause(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Remove" |
 *
 * @param {Common_RemoveInputs} inputs
@@ -14223,6 +14916,21 @@ export const common_rename = /** @type {((inputs?: Common_RenameInputs, options?
 	if (locale === "sv") return __sv.common_rename(inputs)
 	if (locale === "ru") return __ru.common_rename(inputs)
 	return __en.common_rename(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Resume" |
+*
+* @param {Common_ResumeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const common_resume = /** @type {((inputs?: Common_ResumeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Common_ResumeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.common_resume(inputs)
+	if (locale === "ru") return __ru.common_resume(inputs)
+	return __en.common_resume(inputs)
 });
 /**
 * | output |

@@ -144,15 +144,15 @@ const (
 	EffectEndReasonDrift EffectEndReason = "drift"
 )
 
-// EffectEndedEvent is the payload for EventEffectEnded. It identifies the
-// terminated run and its target so subscribers such as the Scene runner can release
-// per-run bookkeeping.
-type EffectEndedEvent struct {
+// EffectRunEvent describes a run at start and, with a reason, at completion.
+type EffectRunEvent struct {
+	EffectName string          `json:"effectName"`
+	StartedAt  time.Time       `json:"startedAt"`
 	RunID      string          `json:"runId"`
 	EffectID   string          `json:"effectId"`
 	TargetType string          `json:"targetType"`
 	TargetID   string          `json:"targetId"`
-	Reason     EffectEndReason `json:"reason"`
+	Reason     EffectEndReason `json:"reason,omitempty"`
 }
 
 // NetworkTopologyUpdatedEvent is the payload for EventNetworkTopologyUpdated.

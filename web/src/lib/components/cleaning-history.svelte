@@ -8,6 +8,8 @@
   import { cleaningStatus } from "$lib/cleaning";
   import { CleaningScope, type CleaningHistoryQuery } from "$lib/gql/graphql";
   import { graphqlErrorMessage } from "$lib/graphql-error";
+  import { formatTimestamp } from "$lib/time-format";
+  import { me } from "$lib/stores/me.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
   let { deviceId, limit = 10 }: { deviceId: string; limit?: number } = $props();
@@ -68,10 +70,7 @@
         >
           <div>
             <time datetime={task.createdAt}
-              >{new Date(task.createdAt).toLocaleString(locale.intlLocale, {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}</time
+              >{formatTimestamp(new Date(task.createdAt), me.user?.timeFormat ?? "24h")}</time
             >
             <p class="text-xs text-muted-foreground">
               {task.scope === CleaningScope.Apartment

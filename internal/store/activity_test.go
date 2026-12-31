@@ -97,7 +97,7 @@ func TestQueryActivityFilters(t *testing.T) {
 	}
 
 	// Filter by device.
-	events, err = s.QueryActivityEvents(ctx, ActivityQuery{Limit: 10, Advanced: true, DeviceID: strPtr("d1")})
+	events, err = s.QueryActivityEvents(ctx, ActivityQuery{Limit: 10, Advanced: true, Devices: []string{"d1"}})
 	if err != nil {
 		t.Fatalf("query device: %v", err)
 	}
@@ -106,7 +106,7 @@ func TestQueryActivityFilters(t *testing.T) {
 	}
 
 	// Filter by room.
-	events, err = s.QueryActivityEvents(ctx, ActivityQuery{Limit: 10, Advanced: true, RoomID: strPtr("r2")})
+	events, err = s.QueryActivityEvents(ctx, ActivityQuery{Limit: 10, Advanced: true, Rooms: []string{"r2"}})
 	if err != nil {
 		t.Fatalf("query room: %v", err)
 	}
@@ -243,5 +243,67 @@ func TestActivityReplayReturnsEarliestUnseenEvents(t *testing.T) {
 	}
 	if len(rows) != 3 || rows[0].ID != ids[3] || rows[2].ID != ids[5] {
 		t.Fatalf("replay=%+v", rows)
+	}
+}
+
+func TestActivitySearchBeforeLimitAndEffectGrouping(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+	insert := func(typ string, run *string, detail bool) ActivityEvent {
+		row, err := s.InsertActivityEvent(ctx, InsertActivityEventParams{Type: typ, Timestamp: now, RunID: run, Detail: detail, DeviceID: strPtr("lamp"), RoomID: strPtr("studio"), EffectName: strPtr("Sunset"), EffectID: strPtr("a"), PayloadJSON: "{}"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return row
+	}
+	start := insert("effect.started", strPtr("r"), false)
+	end := insert("effect.ended", strPtr("r"), false)
+	insert("device.state_changed", nil, true)
+	insert("command.dispatched", nil, false)
+	q := ActivityQuery{Search: "SunSet", Devices: []string{"other", "lamp"}, Effects: []string{"a"}, Rooms: []string{"studio"}, Limit: 1}
+	rows, err := s.QueryActivityEvents(ctx, q)
+	if err != nil || len(rows) != 1 || rows[0].ID != end.ID || !q.Matches(end) {
+		t.Fatalf("filtered events %+v: %v", rows, err)
+	}
+	count, err := s.CountActivityEvents(ctx, q)
+	if err != nil || count != 1 {
+		t.Fatalf("grouped count %d: %v", count, err)
+	}
+	q.Types = []string{"effect.started"}
+	rows, err = s.QueryActivityEvents(ctx, q)
+	if err != nil || len(rows) != 1 || rows[0].ID != start.ID {
+		t.Fatalf("explicit start search %+v: %v", rows, err)
+	}
+	q.Types = nil
+	q.Advanced = true
+	q.Before = &end.ID
+	rows, err = s.QueryActivityEvents(ctx, q)
+	if err != nil || len(rows) != 1 || rows[0].ID != start.ID {
+		t.Fatalf("advanced page %+v: %v", rows, err)
+	}
+	q.Before = nil
+	count, err = s.CountActivityEvents(ctx, q)
+	if err != nil || count != 4 {
+		t.Fatalf("raw count %d: %v", count, err)
+	}
+}
+
+func TestActivityReconnectUsesFirstReportedField(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	start := time.Now().UTC().Truncate(time.Second)
+	for i, payload := range []string{"false", "true", `{"state":{"battery":80}}`, `{"state":{"contact":false}}`, `{"state":{"contact":true}}`} {
+		typ := "device.availability_changed"
+		if i >= 2 {
+			typ = "device.state_changed"
+		}
+		if _, err := s.InsertActivityEvent(ctx, InsertActivityEventParams{Type: typ, DeviceID: strPtr("door"), PayloadJSON: payload, Timestamp: start.Add(time.Duration(i) * time.Minute)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gaps, err := s.ActivityStateGaps(ctx, []string{"door"}, "contact", start.Add(time.Minute), start.Add(5*time.Minute))
+	if err != nil || len(gaps) != 1 || !gaps[0].Resumed.Equal(start.Add(3*time.Minute)) || gaps[0].Value != "0" {
+		t.Fatalf("gaps %+v: %v", gaps, err)
 	}
 }

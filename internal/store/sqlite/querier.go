@@ -13,6 +13,11 @@ import (
 
 type Querier interface {
 	ActivityBounds(ctx context.Context) (ActivityBoundsRow, error)
+	ActivityReadings(ctx context.Context, arg ActivityReadingsParams) ([]ActivityReadingsRow, error)
+	// Probe the device/field index once per pair, independent of sample volume.
+	ActivityRecordedFields(ctx context.Context, fields string) ([]ActivityRecordedFieldsRow, error)
+	// A repeated value after reconnect may only appear in the raw reports.
+	ActivityStateGaps(ctx context.Context, arg ActivityStateGapsParams) ([]ActivityStateGapsRow, error)
 	AddGroupMember(ctx context.Context, arg AddGroupMemberParams) error
 	AddGroupMemberIfMissing(ctx context.Context, arg AddGroupMemberIfMissingParams) (int64, error)
 	AddRoomMember(ctx context.Context, arg AddRoomMemberParams) error
@@ -68,6 +73,7 @@ type Querier interface {
 	// statement. The WHERE clause guards against use outside the forced-change
 	// flow: only rows where the flag is currently set will be updated.
 	CompleteFirstPasswordChange(ctx context.Context, arg CompleteFirstPasswordChangeParams) (int64, error)
+	CountActivityEvents(ctx context.Context, arg CountActivityEventsParams) (int64, error)
 	CountAlarmsByAlarmID(ctx context.Context, alarmID string) (int64, error)
 	CountAuditCommittedChanges(ctx context.Context, operationID *string) (int64, error)
 	CountAuditSharedEvents(ctx context.Context, operationID *string) (int64, error)
@@ -220,19 +226,6 @@ type Querier interface {
 	HasWebhookRateLimitDeliverySince(ctx context.Context, arg HasWebhookRateLimitDeliverySinceParams) (bool, error)
 	IdentifyAuditActor(ctx context.Context, arg IdentifyAuditActorParams) error
 	InsertActiveSceneMember(ctx context.Context, arg InsertActiveSceneMemberParams) error
-	// Activity event persistence. QueryActivityEvents is the only query in the
-	// codebase with fully-dynamic filters, so it uses every gate trick we have:
-	//
-	//   - json_array_length + json_each: a single JSON-array param covers both
-	//     "match all" (empty array) and "match listed values" without a combinatorial
-	//     explosion of generated queries.
-	//   - CAST(narg AS TEXT) IS NULL OR col = CAST(narg AS TEXT): optional filter
-	//     on a nullable column. The CAST is there to pin the Go type to *string;
-	//     without it sqlc emits interface{}.
-	//   - Both paging directions use the row id for the range and the order.
-	//     Providers can deliver timestamps out of sequence.
-	//   - IIF(lim > 0, lim, -1): single-query optional LIMIT; SQLite treats -1 as
-	//     unbounded.
 	InsertActivityEvent(ctx context.Context, arg InsertActivityEventParams) (int64, error)
 	// Alarms persistence. One row per raise; grouping by alarm_id happens in Go.
 	// Deletion is by alarm_id, removing every row belonging to a logical alarm
@@ -324,7 +317,7 @@ type Querier interface {
 	ParkSceneTargetPositions(ctx context.Context, sceneID string) error
 	PatternInUse(ctx context.Context, id *string) (bool, error)
 	PendingAuditIDs(ctx context.Context) ([]string, error)
-	PruneActivityEventsOlderThan(ctx context.Context, timestamp time.Time) (int64, error)
+	PruneActivityEventsOlderThan(ctx context.Context, eventMs int64) (int64, error)
 	PruneAuditEvents(ctx context.Context, recordedAt string) error
 	PruneAuditOperations(ctx context.Context, finishedAt *string) error
 	PruneDeviceStateSamplesOlderThan(ctx context.Context, cutoff string) (int64, error)

@@ -5,7 +5,7 @@
   import DeviceActionMenu from "$lib/components/device-action-menu.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
-  import { formatTooltip } from "$lib/time-format";
+  import { formatTimestamp } from "$lib/time-format";
   import { me } from "$lib/stores/me.svelte";
 
   interface Props {
@@ -32,7 +32,7 @@
     if (!s) return m.state_unknown({}, locale.messageOptions());
     const date = new Date(s);
     if (isNaN(date.getTime())) return m.state_unknown({}, locale.messageOptions());
-    return formatTooltip(date, me.user?.timeFormat ?? "24h");
+    return formatTimestamp(date, me.user?.timeFormat ?? "24h");
   }
 </script>
 

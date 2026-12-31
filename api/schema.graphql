@@ -1382,18 +1382,80 @@ type ActivityEvent {
   timestamp: DateTime!
   payload: String!
   source: ActivitySource!
+  runId: ID
+  target: String
 }
 
 input ActivityFilter {
- after: ID
+  after: ID
   types: [String!]
-  deviceId: ID
-  roomId: ID
+  "Current hardware types, such as light or plug."
+  deviceTypes: [String!]
+  "Current device roles. The light role includes plugs assigned to lighting."
+  roles: [String!]
+  "Capability names advertised by the device."
+  capabilities: [String!]
+  devices: [ID!]
+  rooms: [ID!]
+  scenes: [ID!]
+  effects: [ID!]
+  automations: [ID!]
+  webhooks: [ID!]
+  search: String
+  labelTypes: [String!]
   since: DateTime
+  until: DateTime
+  period: String
   advanced: Boolean
   limit: Int
   before: ID
 }
+
+enum ActivityComparison { ANY EQ NE ENTER GT GTE LT LTE }
+input ActivityCondition {
+  field: String!
+  comparison: ActivityComparison!
+  values: [String!]!
+}
+
+type ActivityValue {
+  field: String!
+  value: String!
+  maximum: Float
+}
+
+type ActivityItem {
+  id: ID!
+  deviceId: ID!
+  name: String!
+  start: DateTime!
+  end: DateTime
+  values: [ActivityValue!]!
+  carried: Boolean!
+  ongoing: Boolean!
+}
+
+type ActivityReport {
+  answer: String!
+  href: String!
+  since: DateTime!
+  until: DateTime!
+  count: Int!
+  transitions: Int!
+  matchingDevices: Int!
+  activeAtEnd: Int!
+  durationSeconds: Float!
+  minimum: Float
+  maximum: Float
+  incomplete: Boolean!
+  items: [ActivityItem!]!
+  next: String
+}
+
+type ActivityField { name: String! kind: String! }
+type ActivityOption { kind: String! id: ID! name: String! fields: [String!]! }
+type ActivityCatalog { sources: [ActivityOption!]! fields: [ActivityField!]! timezone: String! }
+type ActivitySuggestion { href: String! clarification: String! choices: [ActivityOption!]! }
 
 enum AlarmSeverity {
   HIGH
@@ -1879,6 +1941,10 @@ type Query {
   networkTopologies: [NetworkTopology!]! @auth
   settings: [Setting!]! @auth
   logs(search: String, limit: Int): [LogEntry!]! @auth
+  activityCatalog: ActivityCatalog! @auth
+  """Calendar periods use Hive's timezone. The report includes a shareable Activity link.
+  Events with no conditions, raw readings for one numeric condition, otherwise periods when every condition holds for the same device. ENTER requires a transition at the start of the match."""
+  activityReport(filter: ActivityFilter!, conditions: [ActivityCondition!]! = [], cursor: String): ActivityReport! @auth
   activity(filter: ActivityFilter): [ActivityEvent!]! @auth
   alarms(filter: AlarmFilter): [Alarm!]! @auth
   maintenanceTasks: [MaintenanceTask!]! @auth
@@ -2169,7 +2235,7 @@ type Subscription {
   sceneActiveChanged: SceneActiveEvent! @auth(allowGuest: true)
   guestChanged: GuestChangeEvent! @auth(allowGuest: true)
   logStream: LogEntry! @auth
-  activityStream(advanced: Boolean): ActivityEvent! @auth
+  activityStream(filter: ActivityFilter): ActivityEvent! @auth
   alarmEvent: AlarmEvent! @auth
   maintenanceChanged: DateTime! @auth
   webhookDeliveryRecorded(endpointId: ID): WebhookDelivery! @auth

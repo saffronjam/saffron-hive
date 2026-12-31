@@ -70,6 +70,11 @@ type ActivityEvent struct {
 	AutomationName *string
 	WebhookID      *string
 	WebhookName    *string
+	Detail         int64
+	EffectID       *string
+	EffectName     *string
+	RunID          *string
+	EventMs        int64
 }
 
 type Alarm struct {

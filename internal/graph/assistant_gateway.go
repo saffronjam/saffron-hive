@@ -50,6 +50,7 @@ var assistantPolicies = map[string]operationPolicy{
 	"createEffect": {Resource: "effects"}, "updateEffect": {Resource: "effects"}, "deleteEffect": {Resource: "effects", Destructive: true}, "batchDeleteEffects": {Resource: "effects", Destructive: true}, "runEffect": {Resource: "effects"}, "runNativeEffect": {}, "stopEffect": {},
 }
 var assistantExcludedMutations = map[string]bool{
+	"askActivity": true, "chatAboutActivity": true,
 	"beginPasskeyLogin": true, "finishPasskeyLogin": true, "beginPasskeyVerification": true,
 	"beginPasskeyRegistration": true, "finishPasskeyRegistration": true, "renamePasskey": true, "removePasskey": true,
 	"discoverMqttBrokers": true, "readDreameDiagnostics": true, "discoverClaudeModels": true, "login": true, "guestLogin": true, "createInitialUser": true, "completeFirstPasswordChange": true, "updateCurrentGuestLanguage": true, "updateAssistantField": true, "createAssistantConversation": true, "renameAssistantConversation": true, "deleteAssistantConversation": true, "sendAssistantMessage": true, "stopAssistantRun": true, "respondToAssistantAction": true}

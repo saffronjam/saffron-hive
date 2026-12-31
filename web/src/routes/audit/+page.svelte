@@ -4,11 +4,22 @@
   import { page } from "$app/state";
   import { getContextClient, subscriptionStore } from "@urql/svelte";
   import { graphql } from "$lib/gql";
-  import AuditNavigationTable from "$lib/components/audit-navigation-table.svelte";
+  import AuditNavigationTable, {
+    type AuditRow,
+  } from "$lib/components/audit-navigation-table.svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
   import JsonViewer from "$lib/components/json-viewer.svelte";
-  import JsonInline from "$lib/components/json-inline.svelte";
-  import { auditLabel, auditActionLabel, auditActorSourceLabel } from "$lib/audit";
+  import { cleaningStore } from "$lib/stores/cleaning.svelte";
+  import {
+    type AuditChange,
+    auditChanges,
+    auditProperty,
+    auditValue,
+    cleaningAuditTarget,
+    auditLabel,
+    auditActionLabel,
+    auditActorSourceLabel,
+  } from "$lib/audit";
   import HiveSearchbar from "$lib/components/hive-searchbar.svelte";
   import type { ChipConfig } from "$lib/components/hive-searchbar";
   import { createUrlSearchState } from "$lib/search-state.svelte";
@@ -19,7 +30,7 @@
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
-  import { formatTooltip, parseSince } from "$lib/time-format";
+  import { formatTimestamp, parseSince } from "$lib/time-format";
   import { deviceStore } from "$lib/stores/devices";
   import { automationsStore } from "$lib/stores/automations.svelte";
   import { scenesStore } from "$lib/stores/scenes.svelte";
@@ -115,7 +126,7 @@
     error = $state("");
   let entries = $state.raw<Entry[]>([]),
     pending = $state.raw<Entry[]>([]),
-    selected = $state<Entry | null>(null);
+    selected = $state.raw<AuditRow | null>(null);
   let drawerOpen = $state(false),
     proposedOpen = $state(false),
     jsonOpen = $state(false);
@@ -123,7 +134,7 @@
   let loadMoreFailed = $state(false);
   let cursor = "";
   let generation = $state(0);
-  function groupEntries(rows: Entry[]): Entry[] {
+  function groupEntries(rows: Entry[]): AuditRow[] {
     const groups = new Map<string, Entry[]>();
     for (const e of rows) {
       const key = e.operationId ?? e.id;
@@ -133,32 +144,10 @@
     }
     return [...groups.values()].map((group) => {
       const actual = group.filter((e) => e.entityType !== "operation");
-      const main = actual[0] ?? group[0];
-      const targets = new Set(actual.map((e) => `${e.entityType}:${e.entityId}`));
-      const changes = new Map<string, Entry["changes"][number]>();
-      for (const e of [...actual].reverse()) {
-        if (e.action === "deleted") continue;
-        for (const change of e.changes) {
-          const key = `${e.entityType}:${e.entityId}:${change.path}`;
-          const previous = changes.get(key);
-          changes.set(key, {
-            ...change,
-            before: previous?.before ?? change.before,
-            path: targets.size > 1 ? `${e.entityType}.${e.entityId}.${change.path}` : change.path,
-          });
-        }
-      }
+      const main = actual.find((e) => e.entityType === "scenes") ?? actual[0] ?? group[0];
       return {
         ...main,
-        details: JSON.stringify(
-          actual
-            .filter((e) => e.details !== "{}")
-            .map((e) => ({ entity: e.entityId, value: JSON.parse(e.details) })),
-        ),
-        entityName:
-          main.entityType === "operation"
-            ? auditLabel(main.operation)
-            : main.entityName || auditLabel(main.operation),
+        events: actual,
         action:
           actual.length > 0 && /^(update|save)/.test(main.operation)
             ? "updated"
@@ -167,30 +156,39 @@
               : actual.length > 0 && main.operation.startsWith("create")
                 ? "created"
                 : main.action,
-        changes: [...changes.values()].filter((change) => change.before !== change.after),
-        before:
-          actual.length > 1
-            ? JSON.stringify(
-                actual.map((e) => ({
-                  entity: e.entityId,
-                  value: JSON.parse(e.before),
-                })),
-              )
-            : main.before,
-        after:
-          actual.length > 1
-            ? JSON.stringify(
-                actual.map((e) => ({
-                  entity: e.entityId,
-                  value: JSON.parse(e.after),
-                })),
-              )
-            : main.after,
       };
     });
   }
   const displayEntries = $derived(groupEntries(entries));
-  async function openEntry(entry: Entry) {
+  function deviceName(id: string) {
+    const device = $deviceStore[id];
+    return device ? deviceDisplayName(device) : undefined;
+  }
+  const changes = $derived(
+    selected
+      ? auditChanges(selected.events, deviceName, (id) => roomsStore.byId.get(id)?.name)
+      : [],
+  );
+  function entityName(entry: Entry) {
+    const target = cleaningAuditTarget(entry);
+    if (!target)
+      return entry.entityType === "operation"
+        ? auditLabel(entry.operation)
+        : entry.entityName || auditLabel(entry.operation);
+    const id = target.deviceId ?? "";
+    const name = deviceName(id) ?? m.cleaning_robot({}, options);
+    const mapId = target.mapId;
+    if (!mapId) return name;
+    const map =
+      cleaningStore.byId.get(id)?.maps.find((item) => String(item.id) === mapId)?.name ||
+      (/^\d+$/.test(mapId) ? m.cleaning_map_name({ id: mapId }, options) : "");
+    return map ? name + " · " + map : name;
+  }
+  function entityFilterLabel(value: string) {
+    const entry = entries.find((e) => e.entityId === value);
+    return entry ? entityName(entry) : value;
+  }
+  async function openEntry(entry: AuditRow) {
     selected = entry;
     proposedOpen = false;
     jsonOpen = false;
@@ -257,6 +255,11 @@
     return null;
   }
   function entityHref(entry: Entry): string | null {
+    const target = cleaningAuditTarget(entry);
+    if (target)
+      return target.deviceId && $deviceStore[target.deviceId]
+        ? `/devices/${encodeURIComponent(target.deviceId)}`
+        : null;
     const id = encodeURIComponent(entry.entityId);
     switch (entry.entityType) {
       case "devices":
@@ -422,7 +425,7 @@
                 keyword === "actor"
                   ? sentenceCase(e.actorName)
                   : keyword === "entity"
-                    ? e.entityName
+                    ? entityName(e)
                     : auditLabel(value),
             });
         }
@@ -434,7 +437,7 @@
         keyword === "actor"
           ? sentenceCase(entries.find((e) => e.actorId === value)?.actorName ?? value)
           : keyword === "entity"
-            ? (entries.find((e) => e.entityId === value)?.entityName ?? value)
+            ? entityFilterLabel(value)
             : ["source", "action", "result", "type"].includes(keyword)
               ? auditLabel(value)
               : value,
@@ -612,6 +615,39 @@
   watchErrorToast(() => error, retry);
 </script>
 
+{#snippet changeTable(rows: AuditChange[])}
+  <div class="min-w-0 w-full max-w-5xl">
+    <Table.Root class="table-fixed">
+      <Table.Header>
+        <Table.Row>
+          <Table.Head class="w-2/5 whitespace-normal">{m.audit_property({}, options)}</Table.Head>
+          <Table.Head class="whitespace-normal">{m.audit_before({}, options)}</Table.Head>
+          <Table.Head class="whitespace-normal">{m.audit_after({}, options)}</Table.Head>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {#each rows as change}
+          <Table.Row>
+            <Table.Cell class="align-top whitespace-normal [overflow-wrap:anywhere]">
+              {#if change.subject}<span class="block text-xs text-muted-foreground"
+                  >{change.subject}</span
+                >{/if}
+              {auditProperty(change.path) || auditLabel(selected!.entityType)}
+            </Table.Cell>
+            {#each [change.before, change.after] as raw}
+              <Table.Cell class="align-top whitespace-normal">
+                <div class="max-h-32 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  {auditValue(change.path, raw)}
+                </div>
+              </Table.Cell>
+            {/each}
+          </Table.Row>
+        {/each}
+      </Table.Body>
+    </Table.Root>
+  </div>
+{/snippet}
+
 <div class="page-enter flex h-[calc(100dvh-8rem)] min-h-0 flex-col gap-4">
   <div class="flex shrink-0 items-center gap-3">
     <HiveSearchbar
@@ -620,10 +656,14 @@
       class="min-w-0 flex-1"
       debounceMs={300}
       commitOnBlur
-    /><Button variant="outline" size="sm" onclick={() => (live = !live)}
-      >{#if live}<Pause class="size-4" />{m.audit_live({}, options)}{:else}<Play
+    /><Button
+      variant={live ? "outline" : "secondary"}
+      class="min-w-24"
+      size="sm"
+      onclick={() => (live = !live)}
+      >{#if live}<Pause class="size-4" />{m.common_pause({}, options)}{:else}<Play
           class="size-4"
-        />{m.audit_paused({}, options)}{/if}</Button
+        />{m.common_resume({}, options)}{/if}</Button
     >
   </div>
 
@@ -634,6 +674,7 @@
     {#if entries.length}
       <AuditNavigationTable
         entries={displayEntries}
+        {entityName}
         {hasMore}
         loadingMore={loading && !!ready}
         onLoadMore={older}
@@ -658,11 +699,11 @@
     class="max-h-[85dvh] overflow-y-auto rounded-t-2xl gap-2 duration-300 motion-reduce:animate-none! outline-none"
     ><Sheet.Header class="pb-0"
       ><div class="flex min-w-0 flex-wrap items-center gap-2 pr-10">
-        <Sheet.Title
+        <Sheet.Title class="min-w-0 [overflow-wrap:anywhere]"
           >{#if selected && entityHref(selected)}<a
               class="hover:underline focus-visible:underline"
-              href={entityHref(selected)!}>{selected.entityName}</a
-            >{:else}{selected?.entityName ?? ""}{/if}</Sheet.Title
+              href={entityHref(selected)!}>{entityName(selected)}</a
+            >{:else}{selected ? entityName(selected) : ""}{/if}</Sheet.Title
         >
         {#if selected}<HiveChip
             type={entityKind(selected)}
@@ -675,14 +716,14 @@
               selected.actorName,
               auditActorSourceLabel(selected),
               auditActionLabel(selected),
-              formatTooltip(new Date(selected.timestamp), me.user?.timeFormat ?? "24h"),
+              formatTimestamp(new Date(selected.timestamp), me.user?.timeFormat ?? "24h"),
             ]
               .filter(Boolean)
               .join(" / ")
           : ""}</Sheet.Description
       ></Sheet.Header
     >
-    {#if selected}<div class="px-4 pb-4 flex flex-col gap-3">
+    {#if selected}<div class="min-w-0 px-4 pb-4 flex flex-col gap-3">
         {#if selected.parentOperationId}<Button
             variant="outline"
             size="sm"
@@ -702,65 +743,16 @@
           >{/if}
         {#if selected.action !== "deleted"}
           <h3 class="font-medium">{m.audit_actual({}, options)}</h3>
-          {#if selected.changes.length}<div class="w-full max-w-3xl">
-              <Table.Root
-                ><Table.Header
-                  ><Table.Row
-                    ><Table.Head>{m.audit_property({}, options)}</Table.Head><Table.Head
-                      >{m.audit_before({}, options)}</Table.Head
-                    ><Table.Head>{m.audit_after({}, options)}</Table.Head></Table.Row
-                  ></Table.Header
-                ><Table.Body
-                  >{#each selected.changes as change}<Table.Row
-                      ><Table.Cell>{change.path || selected.entityType}</Table.Cell><Table.Cell
-                        class="max-w-96 whitespace-normal align-top"
-                        ><JsonInline
-                          value={prettyJson(change.before)}
-                          class="whitespace-pre-wrap! break-all"
-                        /></Table.Cell
-                      ><Table.Cell class="max-w-96 whitespace-normal align-top"
-                        ><JsonInline
-                          value={prettyJson(change.after)}
-                          class="whitespace-pre-wrap! break-all"
-                        /></Table.Cell
-                      ></Table.Row
-                    >{/each}</Table.Body
-                ></Table.Root
-              >
-            </div>{:else}<p class="text-muted-foreground">
+          {#if changes.length}
+            {@render changeTable(changes)}
+          {:else}<p class="text-muted-foreground">
               {m.audit_no_change({}, options)}
             </p>{/if}
         {/if}
         {#if proposedChanges(selected).length}
           {#snippet proposedContent()}
             <div class="flex max-w-5xl flex-col gap-4 pb-2">
-              <div class="w-full max-w-3xl">
-                <Table.Root
-                  ><Table.Header
-                    ><Table.Row
-                      ><Table.Head>{m.audit_property({}, options)}</Table.Head><Table.Head
-                        >{m.audit_before({}, options)}</Table.Head
-                      ><Table.Head>{m.audit_after({}, options)}</Table.Head></Table.Row
-                    ></Table.Header
-                  >
-                  <Table.Body
-                    >{#each proposedChanges(selected!) as change}<Table.Row
-                        ><Table.Cell>{change.path}</Table.Cell><Table.Cell
-                          class="max-w-96 whitespace-normal align-top"
-                          ><JsonInline
-                            value={prettyJson(change.before)}
-                            class="whitespace-pre-wrap! break-all"
-                          /></Table.Cell
-                        ><Table.Cell class="max-w-96 whitespace-normal align-top"
-                          ><JsonInline
-                            value={prettyJson(change.after)}
-                            class="whitespace-pre-wrap! break-all"
-                          /></Table.Cell
-                        ></Table.Row
-                      >{/each}</Table.Body
-                  >
-                </Table.Root>
-              </div>
+              {@render changeTable(proposedChanges(selected!))}
               <div class="h-72 min-w-0">
                 <JsonViewer value={prettyJson(selected!.proposed)} />
               </div>
@@ -783,9 +775,16 @@
                   runId: selected!.runId,
                   actionId: selected!.actionId,
                   request: JSON.parse(selected!.proposed).request,
-                  before: JSON.parse(selected!.before),
-                  after: JSON.parse(selected!.after),
-                  details: JSON.parse(selected!.details),
+                  events: (selected!.events.length ? selected!.events : [selected!]).map(
+                    (event) => ({
+                      entityType: event.entityType,
+                      entityId: event.entityId,
+                      action: event.action,
+                      before: JSON.parse(event.before),
+                      after: JSON.parse(event.after),
+                      details: JSON.parse(event.details),
+                    }),
+                  ),
                 },
                 null,
                 2,

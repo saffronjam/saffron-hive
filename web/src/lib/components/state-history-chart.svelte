@@ -60,7 +60,7 @@
   import { fly } from "svelte/transition";
   import { X } from "@lucide/svelte";
   import HiveChip from "$lib/components/hive-chip.svelte";
-  import { formatTooltip } from "$lib/time-format";
+  import { formatTimestamp } from "$lib/time-format";
   import { deviceStore } from "$lib/stores/devices";
   import { me } from "$lib/stores/me.svelte";
   import { temperatureValue, temperatureUnitLabel } from "$lib/sensor-format";
@@ -681,7 +681,7 @@
                   {@const groups = groupTooltipSeries(visible)}
                   <Tooltip.Header
                     value={at}
-                    format={(d: Date) => formatTooltip(d, me.user?.timeFormat ?? "24h")}
+                    format={(d: Date) => formatTimestamp(d, me.user?.timeFormat ?? "24h")}
                   />
                   {#each groups as g, gi (g.sourceKey)}
                     {#if g.sourceName && groups.length > 1}
@@ -767,7 +767,7 @@
                 style:width={`${segment.width}%`}
                 style:background={`color-mix(in srgb, ${lane.color} ${segment.value ? 12 : 5}%, var(--card))`}
                 role="img"
-                aria-label={`${segment.value ? lane.trueLabel : lane.falseLabel} · ${formatTooltip(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTooltip(segment.end, me.user?.timeFormat ?? "24h")}`}
+                aria-label={`${segment.value ? lane.trueLabel : lane.falseLabel} · ${formatTimestamp(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTimestamp(segment.end, me.user?.timeFormat ?? "24h")}`}
               ></div>
             {/each}
             <svg
@@ -836,7 +836,7 @@
                 style:width={`${segment.width}%`}
                 style:background={`color-mix(in srgb, ${lane.color} 12%, var(--card))`}
                 role="img"
-                aria-label={`${fieldLabel(segment.value)} · ${formatTooltip(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTooltip(segment.end, me.user?.timeFormat ?? "24h")}`}
+                aria-label={`${fieldLabel(segment.value)} · ${formatTimestamp(segment.start, me.user?.timeFormat ?? "24h")} – ${formatTimestamp(segment.end, me.user?.timeFormat ?? "24h")}`}
               >
                 {#if segment.width >= 8}<span class="truncate">{fieldLabel(segment.value)}</span
                   >{/if}
@@ -877,7 +877,7 @@
   >
     <div class="flex items-start justify-between gap-2">
       <p class="text-xs font-medium text-muted-foreground">
-        {formatTooltip(reading.at, me.user?.timeFormat ?? "24h")}
+        {formatTimestamp(reading.at, me.user?.timeFormat ?? "24h")}
       </p>
       <button
         type="button"

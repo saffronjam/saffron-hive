@@ -444,7 +444,7 @@
         )}
       >
         {#if col.cell}
-          {@render col.cell(row)}
+          {@render col.cell(row, col.key)}
         {/if}
       </td>
     {/each}

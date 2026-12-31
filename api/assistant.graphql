@@ -66,6 +66,8 @@ extend type Query {
  assistantConversation(id: ID!): AssistantConversation! @auth
 }
 extend type Mutation {
+ askActivity(question: String!, selection: ID, unit: String): ActivitySuggestion! @auth
+ chatAboutActivity(filter: ActivityFilter!, conditions: [ActivityCondition!]! = [], question: String, clientId: ID!): AssistantConversation! @auth
  discoverClaudeModels(token: String!): [ClaudeAvailableModel!]! @auth
  updateClaudeConfig(input: ClaudeConfigInput!, expectedRevision: Int!): ClaudeConfig! @auth
  testClaudeConnection(input: ClaudeConfigInput!): ConnectionTestResult! @auth

@@ -10,7 +10,7 @@
   import { createTableState, type ColumnDef } from "$lib/utils/table-state.svelte";
   import type { TableSelection } from "$lib/utils/table-selection.svelte";
   import { rowAttrsForSelection } from "$lib/utils/row-attrs";
-  import { formatRelative, formatFull } from "$lib/time-format";
+  import { formatRelative, formatTimestamp } from "$lib/time-format";
   import { nowStore } from "$lib/stores/now.svelte";
   import { me } from "$lib/stores/me.svelte";
   import { Trash2 } from "@lucide/svelte";
@@ -159,7 +159,9 @@
           )}</span
         >
       </TooltipTrigger>
-      <TooltipContent>{formatFull(new Date(a.lastRaisedAt))}</TooltipContent>
+      <TooltipContent
+        >{formatTimestamp(new Date(a.lastRaisedAt), me.user?.timeFormat ?? "24h")}</TooltipContent
+      >
     </Tooltip>
   </span>
 {/snippet}

@@ -40,7 +40,7 @@
   import { automationsByWebhookEndpoint } from "$lib/automation-config";
   import AutomationComposition from "$lib/components/automation-composition.svelte";
   import { me } from "$lib/stores/me.svelte";
-  import { formatTooltip } from "$lib/time-format";
+  import { formatTimestamp } from "$lib/time-format";
   import { graphqlErrorMessage } from "$lib/graphql-error";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -470,7 +470,7 @@
                 {#each liveDeliveries as delivery (delivery.id)}
                   <TableRow>
                     <TableCell class="whitespace-nowrap"
-                      >{formatTooltip(
+                      >{formatTimestamp(
                         new Date(delivery.receivedAt),
                         me.user?.timeFormat ?? "24h",
                       )}</TableCell
@@ -662,7 +662,7 @@
       <DialogTitle>{m.webhooks_request_body({}, messageOptions)}</DialogTitle>
       {#if selectedDelivery}
         <DialogDescription>
-          {formatTooltip(new Date(selectedDelivery.receivedAt), me.user?.timeFormat ?? "24h")} ·
+          {formatTimestamp(new Date(selectedDelivery.receivedAt), me.user?.timeFormat ?? "24h")} ·
           {selectedDelivery.contentType || m.webhooks_no_content_type({}, messageOptions)} ·
           {formatBytes(selectedDelivery.bodySize)}
         </DialogDescription>

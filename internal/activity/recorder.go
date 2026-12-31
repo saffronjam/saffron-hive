@@ -3,6 +3,7 @@ package activity
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"time"
 
 	"github.com/saffronjam/saffron-hive/internal/automation"
@@ -19,6 +20,7 @@ var logger = logging.Named("activity")
 // activityStore is the narrow subset of store methods the activity recorder
 // and retention loop need. *store.DB satisfies it implicitly.
 type activityStore interface {
+	GetRoom(ctx context.Context, id string) (store.Room, error)
 	GetScene(ctx context.Context, id string) (store.Scene, error)
 	GetAutomation(ctx context.Context, id string) (store.Automation, error)
 	InsertActivityEvent(ctx context.Context, params store.InsertActivityEventParams) (store.ActivityEvent, error)
@@ -41,6 +43,8 @@ type Recorder struct {
 	stateReader device.StateReader
 	rooms       roomLookup
 	buffer      *Buffer
+	last        map[string]device.DeviceState
+	continuous  map[string]time.Time
 }
 
 // NewRecorder wires a recorder to its dependencies. Call Run in a goroutine
@@ -48,7 +52,7 @@ type Recorder struct {
 // place of a per-event three-table JOIN; pass a *RoomCache populated via
 // its own Run/Refresh path.
 func NewRecorder(bus eventbus.Subscriber, s activityStore, stateReader device.StateReader, rooms roomLookup, buffer *Buffer) *Recorder {
-	return &Recorder{bus: bus, store: s, stateReader: stateReader, rooms: rooms, buffer: buffer}
+	return &Recorder{bus: bus, store: s, stateReader: stateReader, rooms: rooms, buffer: buffer, last: make(map[string]device.DeviceState), continuous: make(map[string]time.Time)}
 }
 
 // Run blocks until ctx is done, consuming events and writing them to the store.
@@ -63,6 +67,7 @@ func (r *Recorder) Run(ctx context.Context) {
 		eventbus.EventCommandConfirmed,
 		eventbus.EventCommandFailed,
 		eventbus.EventSceneApplied,
+		eventbus.EventEffectStarted, eventbus.EventEffectEnded,
 		eventbus.EventAutomationTriggered,
 		eventbus.EventAutomationNodeActivated,
 		eventbus.EventWebhookReceived,
@@ -83,7 +88,7 @@ func (r *Recorder) Run(ctx context.Context) {
 }
 
 func (r *Recorder) handle(ctx context.Context, evt eventbus.Event) {
-	if evt.Type == eventbus.EventCommandConfirmed || evt.Type == eventbus.EventCommandFailed {
+	if evt.Type == eventbus.EventCommandConfirmed {
 		d, ok := r.stateReader.GetDevice(device.DeviceID(evt.DeviceID))
 		if !ok || d.Type != device.Vacuum {
 			return
@@ -96,6 +101,27 @@ func (r *Recorder) handle(ctx context.Context, evt eventbus.Event) {
 
 	// Enrich device-scoped events with name/type/room from the in-memory state
 	// store (no DB round-trip on the hot path) with a DB fallback for rooms.
+	if run, ok := evt.Payload.(eventbus.EffectRunEvent); ok {
+		params.RunID = &run.RunID
+		params.EffectID = device.Ptr(run.EffectID)
+		params.EffectName = device.Ptr(run.EffectName)
+		if run.EffectID == "" {
+			params.EffectID = device.Ptr("native:" + run.EffectName)
+		}
+		switch device.TargetType(run.TargetType) {
+		case device.TargetDevice:
+			evt.DeviceID = run.TargetID
+		case device.TargetRoom:
+			params.RoomID = &run.TargetID
+			if room, err := r.store.GetRoom(ctx, run.TargetID); err == nil {
+				params.RoomName = &room.Name
+			}
+		case device.TargetGroup:
+			if g, ok := r.stateReader.GetGroup(device.GroupID(run.TargetID)); ok {
+				params.DeviceName = &g.Name
+			}
+		}
+	}
 	if evt.DeviceID != "" {
 		params.DeviceID = device.Ptr(evt.DeviceID)
 		if d, ok := r.stateReader.GetDevice(device.DeviceID(evt.DeviceID)); ok {
@@ -138,7 +164,26 @@ func (r *Recorder) handle(ctx context.Context, evt eventbus.Event) {
 		}
 	}
 
-	if evt.Type == eventbus.EventAutomationNodeActivated {
+	switch payload := evt.Payload.(type) {
+	case device.DeviceStateChange:
+		params.Detail = r.detail(evt, payload)
+	case device.OutputDelivery:
+		if evt.Type == eventbus.EventCommandDispatched {
+			if payload.Class == device.OutputContinuous || payload.Origin.Kind == device.OriginKindEffect {
+				r.continuous[evt.DeviceID] = evt.Timestamp.Add(5 * time.Second)
+			} else {
+				delete(r.continuous, evt.DeviceID)
+			}
+		}
+		if payload.Origin.Kind == device.OriginKindEffect {
+			params.RunID = &payload.Origin.ID
+		}
+	}
+	if evt.Type == eventbus.EventDeviceRemoved {
+		delete(r.last, evt.DeviceID)
+		delete(r.continuous, evt.DeviceID)
+	}
+	if evt.Type == eventbus.EventAutomationNodeActivated || evt.Type == eventbus.EventAutomationTriggered {
 		if na, ok := evt.Payload.(automation.NodeActivation); ok && na.AutomationID != "" {
 			params.AutomationID = device.Ptr(na.AutomationID)
 			if a, err := r.store.GetAutomation(ctx, na.AutomationID); err == nil {
@@ -184,4 +229,22 @@ func marshalPayload(p any) string {
 		return "null"
 	}
 	return string(b)
+}
+
+// Frames can arrive without a command origin. Compare the discrete fields of
+// each partial report independently so a real switch or sensor change survives.
+func (r *Recorder) detail(evt eventbus.Event, change device.DeviceStateChange) bool {
+	prev := r.last[evt.DeviceID]
+	current := device.MergeDeviceState(prev, change.State)
+	current.Zones = nil
+	current.Transition = nil
+	r.last[evt.DeviceID] = current
+	if reflect.DeepEqual(prev, current) {
+		return true
+	}
+	if change.Origin.Kind != device.OriginKindEffect && !evt.Timestamp.Before(r.continuous[evt.DeviceID]) && change.State.Zones == nil {
+		return false
+	}
+	prev.Brightness, prev.Color, prev.ColorTemp = current.Brightness, current.Color, current.ColorTemp
+	return reflect.DeepEqual(prev, current)
 }

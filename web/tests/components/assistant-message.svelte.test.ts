@@ -17,6 +17,7 @@ it("renders tables between paragraphs with inline formatting and aligned columns
   component = mount(Message, {
     target: host,
     props: {
+      role: "assistant",
       text: `Your automations:
 
 | Name | Nodes | Status |
@@ -45,6 +46,7 @@ it("handles optional outer pipes, escaped pipes, code and missing cells safely",
   component = mount(Message, {
     target: host,
     props: {
+      role: "assistant",
       text: "Name | Value\n--- | ---\nA\\|B | `on|off`\nShort |\n<img src=x onerror=alert(1)> | [Unsafe](javascript:alert)",
     },
   });
@@ -65,6 +67,7 @@ it("leaves fenced examples and incomplete table headers as text", () => {
   component = mount(Message, {
     target: host,
     props: {
+      role: "assistant",
       text: "```markdown\n| Name | Value |\n| --- | --- |\n| A | B |\n```\n\n| Name | Value |\n| --- |",
     },
   });
@@ -74,7 +77,7 @@ it("leaves fenced examples and incomplete table headers as text", () => {
 });
 
 it("fills table rows as a response streams without replacing the table", () => {
-  const props = $state({ text: "| Name | State |\n| --- |" });
+  const props = $state({ role: "assistant", text: "| Name | State |\n| --- |" });
   component = mount(Message, { target: host, props });
   flushSync();
   expect(host.querySelector("table")).toBeNull();
@@ -99,6 +102,7 @@ it("renders headings with inline formatting while keeping code and HTML escaped"
   component = mount(Message, {
     target: host,
     props: {
+      role: "assistant",
       text: "## Klart: **Night light**\nText below.\n### Details ###\n#### Small\n##### Smaller\n###### Smallest\nTitle\n===\nSubtitle\n---\n```markdown\n## Not a heading\n```\n## <img src=x onerror=alert(1)>\n#hashtag\n####### Too many",
     },
   });
@@ -114,7 +118,7 @@ it("renders headings with inline formatting while keeping code and HTML escaped"
 });
 
 it("keeps a heading mounted as its text streams", () => {
-  const props = $state({ text: "## Kla" });
+  const props = $state({ role: "assistant", text: "## Kla" });
   component = mount(Message, { target: host, props });
   flushSync();
   const heading = host.querySelector("h2");
@@ -129,6 +133,7 @@ it("renders quoted emphasis, nested formatting and escaped markers", () => {
   component = mount(Message, {
     target: host,
     props: {
+      role: "assistant",
       text: 'For example: *"When **motion** is detected, turn the lights on."*\n\n_Optional_ and __important__, ~~disabled~~. Keep scene_name and \\*literal markers\\*; `*code*` stays literal.',
     },
   });
@@ -147,6 +152,7 @@ it("uses the same emphasis rules in headings, table cells and link labels", () =
   component = mount(Message, {
     target: host,
     props: {
+      role: "assistant",
       text: "## *Choose* a trigger\n\n| *Name* | Value |\n| --- | --- |\n| _Duration_ | [**Open**](/automations/night) |",
     },
   });
@@ -158,7 +164,7 @@ it("uses the same emphasis rules in headings, table cells and link labels", () =
 });
 
 it("completes streamed emphasis while leaving unfinished delimiters visible", () => {
-  const props = $state({ text: '*"When motion is detected' });
+  const props = $state({ role: "assistant", text: '*"When motion is detected' });
   component = mount(Message, { target: host, props });
   flushSync();
   expect(host.querySelector("em")).toBeNull();

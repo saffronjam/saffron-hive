@@ -682,7 +682,7 @@ func (r *Runner) handleEvent(ctx context.Context, event eventbus.Event) {
 	case eventbus.EventDeviceStateChanged:
 		r.handleStateChanged(ctx, event)
 	case eventbus.EventEffectEnded:
-		ended, ok := event.Payload.(eventbus.EffectEndedEvent)
+		ended, ok := event.Payload.(eventbus.EffectRunEvent)
 		if !ok {
 			return
 		}

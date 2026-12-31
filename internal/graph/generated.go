@@ -56,12 +56,60 @@ type ComplexityRoot struct {
 		Volatile   func(childComplexity int) int
 	}
 
+	ActivityCatalog struct {
+		Fields   func(childComplexity int) int
+		Sources  func(childComplexity int) int
+		Timezone func(childComplexity int) int
+	}
+
 	ActivityEvent struct {
 		ID        func(childComplexity int) int
 		Payload   func(childComplexity int) int
+		RunID     func(childComplexity int) int
 		Source    func(childComplexity int) int
+		Target    func(childComplexity int) int
 		Timestamp func(childComplexity int) int
 		Type      func(childComplexity int) int
+	}
+
+	ActivityField struct {
+		Kind func(childComplexity int) int
+		Name func(childComplexity int) int
+	}
+
+	ActivityItem struct {
+		Carried  func(childComplexity int) int
+		DeviceID func(childComplexity int) int
+		End      func(childComplexity int) int
+		ID       func(childComplexity int) int
+		Name     func(childComplexity int) int
+		Ongoing  func(childComplexity int) int
+		Start    func(childComplexity int) int
+		Values   func(childComplexity int) int
+	}
+
+	ActivityOption struct {
+		Fields func(childComplexity int) int
+		ID     func(childComplexity int) int
+		Kind   func(childComplexity int) int
+		Name   func(childComplexity int) int
+	}
+
+	ActivityReport struct {
+		ActiveAtEnd     func(childComplexity int) int
+		Answer          func(childComplexity int) int
+		Count           func(childComplexity int) int
+		DurationSeconds func(childComplexity int) int
+		Href            func(childComplexity int) int
+		Incomplete      func(childComplexity int) int
+		Items           func(childComplexity int) int
+		MatchingDevices func(childComplexity int) int
+		Maximum         func(childComplexity int) int
+		Minimum         func(childComplexity int) int
+		Next            func(childComplexity int) int
+		Since           func(childComplexity int) int
+		Transitions     func(childComplexity int) int
+		Until           func(childComplexity int) int
 	}
 
 	ActivitySource struct {
@@ -71,6 +119,18 @@ type ComplexityRoot struct {
 		RoomID   func(childComplexity int) int
 		RoomName func(childComplexity int) int
 		Type     func(childComplexity int) int
+	}
+
+	ActivitySuggestion struct {
+		Choices       func(childComplexity int) int
+		Clarification func(childComplexity int) int
+		Href          func(childComplexity int) int
+	}
+
+	ActivityValue struct {
+		Field   func(childComplexity int) int
+		Maximum func(childComplexity int) int
+		Value   func(childComplexity int) int
 	}
 
 	AggregatedSeries struct {
@@ -1088,6 +1148,7 @@ type ComplexityRoot struct {
 		AddGroupMember              func(childComplexity int, input model.AddGroupMemberInput) int
 		AddRoomMember               func(childComplexity int, input model.AddRoomMemberInput) int
 		ApplyScene                  func(childComplexity int, sceneID string) int
+		AskActivity                 func(childComplexity int, question string, selection *string, unit *string) int
 		BatchAddGroupDevices        func(childComplexity int, groupID string, deviceIds []string) int
 		BatchAddRoomMembers         func(childComplexity int, roomID string, members []*model.RoomMemberInput) int
 		BatchDeleteAlarms           func(childComplexity int, alarmIds []string) int
@@ -1103,6 +1164,7 @@ type ComplexityRoot struct {
 		BeginPasskeyRegistration    func(childComplexity int, proof model.PasskeyProofInput) int
 		BeginPasskeyVerification    func(childComplexity int, removeID *string) int
 		ChangePassword              func(childComplexity int, input model.ChangePasswordInput) int
+		ChatAboutActivity           func(childComplexity int, filter model.ActivityFilter, conditions []*model.ActivityCondition, question *string, clientID string) int
 		CompleteFirstPasswordChange func(childComplexity int, newPassword string) int
 		CompleteMaintenanceTasks    func(childComplexity int, ids []string) int
 		ControlCleaning             func(childComplexity int, deviceID string, action model.CleaningAction) int
@@ -1307,6 +1369,8 @@ type ComplexityRoot struct {
 	Query struct {
 		ActiveEffects                func(childComplexity int) int
 		Activity                     func(childComplexity int, filter *model.ActivityFilter) int
+		ActivityCatalog              func(childComplexity int) int
+		ActivityReport               func(childComplexity int, filter model.ActivityFilter, conditions []*model.ActivityCondition, cursor *string) int
 		AggregatedStateHistory       func(childComplexity int, filter model.AggregatedStateHistoryFilter) int
 		Alarms                       func(childComplexity int, filter *model.AlarmFilter) int
 		AssistantActionPrivateResult func(childComplexity int, conversationID string, actionID string) int
@@ -1478,7 +1542,7 @@ type ComplexityRoot struct {
 	}
 
 	Subscription struct {
-		ActivityStream               func(childComplexity int, advanced *bool) int
+		ActivityStream               func(childComplexity int, filter *model.ActivityFilter) int
 		AlarmEvent                   func(childComplexity int) int
 		ApplicationChanged           func(childComplexity int) int
 		AssistantConversationChanged func(childComplexity int, id string) int
@@ -1813,6 +1877,8 @@ type MutationResolver interface {
 	RunEffect(ctx context.Context, effectID string, targetType string, targetID string) (*model.ActiveEffect, error)
 	RunNativeEffect(ctx context.Context, nativeName string, targetType string, targetID string) (*model.NativeEffectRunResult, error)
 	StopEffect(ctx context.Context, targetType string, targetID string) (bool, error)
+	AskActivity(ctx context.Context, question string, selection *string, unit *string) (*model.ActivitySuggestion, error)
+	ChatAboutActivity(ctx context.Context, filter model.ActivityFilter, conditions []*model.ActivityCondition, question *string, clientID string) (*model.AssistantConversation, error)
 	DiscoverClaudeModels(ctx context.Context, token string) ([]*model.ClaudeAvailableModel, error)
 	UpdateClaudeConfig(ctx context.Context, input model.ClaudeConfigInput, expectedRevision int) (*model.ClaudeConfig, error)
 	TestClaudeConnection(ctx context.Context, input model.ClaudeConfigInput) (*model.ConnectionTestResult, error)
@@ -1861,6 +1927,8 @@ type QueryResolver interface {
 	NetworkTopologies(ctx context.Context) ([]*model.NetworkTopology, error)
 	Settings(ctx context.Context) ([]*model.Setting, error)
 	Logs(ctx context.Context, search *string, limit *int) ([]*model.LogEntry, error)
+	ActivityCatalog(ctx context.Context) (*model.ActivityCatalog, error)
+	ActivityReport(ctx context.Context, filter model.ActivityFilter, conditions []*model.ActivityCondition, cursor *string) (*model.ActivityReport, error)
 	Activity(ctx context.Context, filter *model.ActivityFilter) ([]*model.ActivityEvent, error)
 	Alarms(ctx context.Context, filter *model.AlarmFilter) ([]*model.Alarm, error)
 	MaintenanceTasks(ctx context.Context) ([]*model.MaintenanceTask, error)
@@ -1899,7 +1967,7 @@ type SubscriptionResolver interface {
 	SceneActiveChanged(ctx context.Context) (<-chan *model.SceneActiveEvent, error)
 	GuestChanged(ctx context.Context) (<-chan *model.GuestChangeEvent, error)
 	LogStream(ctx context.Context) (<-chan *model.LogEntry, error)
-	ActivityStream(ctx context.Context, advanced *bool) (<-chan *model.ActivityEvent, error)
+	ActivityStream(ctx context.Context, filter *model.ActivityFilter) (<-chan *model.ActivityEvent, error)
 	AlarmEvent(ctx context.Context) (<-chan *model.AlarmEvent, error)
 	MaintenanceChanged(ctx context.Context) (<-chan *time.Time, error)
 	WebhookDeliveryRecorded(ctx context.Context, endpointID *string) (<-chan *model.WebhookDelivery, error)
@@ -1970,6 +2038,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ActiveEffect.Volatile(childComplexity), true
 
+	case "ActivityCatalog.fields":
+		if e.ComplexityRoot.ActivityCatalog.Fields == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityCatalog.Fields(childComplexity), true
+	case "ActivityCatalog.sources":
+		if e.ComplexityRoot.ActivityCatalog.Sources == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityCatalog.Sources(childComplexity), true
+	case "ActivityCatalog.timezone":
+		if e.ComplexityRoot.ActivityCatalog.Timezone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityCatalog.Timezone(childComplexity), true
+
 	case "ActivityEvent.id":
 		if e.ComplexityRoot.ActivityEvent.ID == nil {
 			break
@@ -1982,12 +2069,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ActivityEvent.Payload(childComplexity), true
+	case "ActivityEvent.runId":
+		if e.ComplexityRoot.ActivityEvent.RunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityEvent.RunID(childComplexity), true
 	case "ActivityEvent.source":
 		if e.ComplexityRoot.ActivityEvent.Source == nil {
 			break
 		}
 
 		return e.ComplexityRoot.ActivityEvent.Source(childComplexity), true
+	case "ActivityEvent.target":
+		if e.ComplexityRoot.ActivityEvent.Target == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityEvent.Target(childComplexity), true
 	case "ActivityEvent.timestamp":
 		if e.ComplexityRoot.ActivityEvent.Timestamp == nil {
 			break
@@ -2000,6 +2099,178 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ActivityEvent.Type(childComplexity), true
+
+	case "ActivityField.kind":
+		if e.ComplexityRoot.ActivityField.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityField.Kind(childComplexity), true
+	case "ActivityField.name":
+		if e.ComplexityRoot.ActivityField.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityField.Name(childComplexity), true
+
+	case "ActivityItem.carried":
+		if e.ComplexityRoot.ActivityItem.Carried == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.Carried(childComplexity), true
+	case "ActivityItem.deviceId":
+		if e.ComplexityRoot.ActivityItem.DeviceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.DeviceID(childComplexity), true
+	case "ActivityItem.end":
+		if e.ComplexityRoot.ActivityItem.End == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.End(childComplexity), true
+	case "ActivityItem.id":
+		if e.ComplexityRoot.ActivityItem.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.ID(childComplexity), true
+	case "ActivityItem.name":
+		if e.ComplexityRoot.ActivityItem.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.Name(childComplexity), true
+	case "ActivityItem.ongoing":
+		if e.ComplexityRoot.ActivityItem.Ongoing == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.Ongoing(childComplexity), true
+	case "ActivityItem.start":
+		if e.ComplexityRoot.ActivityItem.Start == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.Start(childComplexity), true
+	case "ActivityItem.values":
+		if e.ComplexityRoot.ActivityItem.Values == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityItem.Values(childComplexity), true
+
+	case "ActivityOption.fields":
+		if e.ComplexityRoot.ActivityOption.Fields == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityOption.Fields(childComplexity), true
+	case "ActivityOption.id":
+		if e.ComplexityRoot.ActivityOption.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityOption.ID(childComplexity), true
+	case "ActivityOption.kind":
+		if e.ComplexityRoot.ActivityOption.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityOption.Kind(childComplexity), true
+	case "ActivityOption.name":
+		if e.ComplexityRoot.ActivityOption.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityOption.Name(childComplexity), true
+
+	case "ActivityReport.activeAtEnd":
+		if e.ComplexityRoot.ActivityReport.ActiveAtEnd == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.ActiveAtEnd(childComplexity), true
+	case "ActivityReport.answer":
+		if e.ComplexityRoot.ActivityReport.Answer == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Answer(childComplexity), true
+	case "ActivityReport.count":
+		if e.ComplexityRoot.ActivityReport.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Count(childComplexity), true
+	case "ActivityReport.durationSeconds":
+		if e.ComplexityRoot.ActivityReport.DurationSeconds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.DurationSeconds(childComplexity), true
+	case "ActivityReport.href":
+		if e.ComplexityRoot.ActivityReport.Href == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Href(childComplexity), true
+	case "ActivityReport.incomplete":
+		if e.ComplexityRoot.ActivityReport.Incomplete == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Incomplete(childComplexity), true
+	case "ActivityReport.items":
+		if e.ComplexityRoot.ActivityReport.Items == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Items(childComplexity), true
+	case "ActivityReport.matchingDevices":
+		if e.ComplexityRoot.ActivityReport.MatchingDevices == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.MatchingDevices(childComplexity), true
+	case "ActivityReport.maximum":
+		if e.ComplexityRoot.ActivityReport.Maximum == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Maximum(childComplexity), true
+	case "ActivityReport.minimum":
+		if e.ComplexityRoot.ActivityReport.Minimum == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Minimum(childComplexity), true
+	case "ActivityReport.next":
+		if e.ComplexityRoot.ActivityReport.Next == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Next(childComplexity), true
+	case "ActivityReport.since":
+		if e.ComplexityRoot.ActivityReport.Since == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Since(childComplexity), true
+	case "ActivityReport.transitions":
+		if e.ComplexityRoot.ActivityReport.Transitions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Transitions(childComplexity), true
+	case "ActivityReport.until":
+		if e.ComplexityRoot.ActivityReport.Until == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityReport.Until(childComplexity), true
 
 	case "ActivitySource.id":
 		if e.ComplexityRoot.ActivitySource.ID == nil {
@@ -2037,6 +2308,44 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ActivitySource.Type(childComplexity), true
+
+	case "ActivitySuggestion.choices":
+		if e.ComplexityRoot.ActivitySuggestion.Choices == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivitySuggestion.Choices(childComplexity), true
+	case "ActivitySuggestion.clarification":
+		if e.ComplexityRoot.ActivitySuggestion.Clarification == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivitySuggestion.Clarification(childComplexity), true
+	case "ActivitySuggestion.href":
+		if e.ComplexityRoot.ActivitySuggestion.Href == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivitySuggestion.Href(childComplexity), true
+
+	case "ActivityValue.field":
+		if e.ComplexityRoot.ActivityValue.Field == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityValue.Field(childComplexity), true
+	case "ActivityValue.maximum":
+		if e.ComplexityRoot.ActivityValue.Maximum == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityValue.Maximum(childComplexity), true
+	case "ActivityValue.value":
+		if e.ComplexityRoot.ActivityValue.Value == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActivityValue.Value(childComplexity), true
 
 	case "AggregatedSeries.field":
 		if e.ComplexityRoot.AggregatedSeries.Field == nil {
@@ -6153,6 +6462,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.ApplyScene(childComplexity, args["sceneId"].(string)), true
+	case "Mutation.askActivity":
+		if e.ComplexityRoot.Mutation.AskActivity == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_askActivity_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AskActivity(childComplexity, args["question"].(string), args["selection"].(*string), args["unit"].(*string)), true
 	case "Mutation.batchAddGroupDevices":
 		if e.ComplexityRoot.Mutation.BatchAddGroupDevices == nil {
 			break
@@ -6313,6 +6633,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.ChangePassword(childComplexity, args["input"].(model.ChangePasswordInput)), true
+	case "Mutation.chatAboutActivity":
+		if e.ComplexityRoot.Mutation.ChatAboutActivity == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_chatAboutActivity_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ChatAboutActivity(childComplexity, args["filter"].(model.ActivityFilter), args["conditions"].([]*model.ActivityCondition), args["question"].(*string), args["clientId"].(string)), true
 	case "Mutation.completeFirstPasswordChange":
 		if e.ComplexityRoot.Mutation.CompleteFirstPasswordChange == nil {
 			break
@@ -7653,6 +7984,23 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Activity(childComplexity, args["filter"].(*model.ActivityFilter)), true
+	case "Query.activityCatalog":
+		if e.ComplexityRoot.Query.ActivityCatalog == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.ActivityCatalog(childComplexity), true
+	case "Query.activityReport":
+		if e.ComplexityRoot.Query.ActivityReport == nil {
+			break
+		}
+
+		args, err := ec.field_Query_activityReport_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ActivityReport(childComplexity, args["filter"].(model.ActivityFilter), args["conditions"].([]*model.ActivityCondition), args["cursor"].(*string)), true
 	case "Query.aggregatedStateHistory":
 		if e.ComplexityRoot.Query.AggregatedStateHistory == nil {
 			break
@@ -8553,7 +8901,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Subscription.ActivityStream(childComplexity, args["advanced"].(*bool)), true
+		return e.ComplexityRoot.Subscription.ActivityStream(childComplexity, args["filter"].(*model.ActivityFilter)), true
 	case "Subscription.alarmEvent":
 		if e.ComplexityRoot.Subscription.AlarmEvent == nil {
 			break
@@ -9641,6 +9989,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
+		ec.unmarshalInputActivityCondition,
 		ec.unmarshalInputActivityFilter,
 		ec.unmarshalInputAddGroupMemberInput,
 		ec.unmarshalInputAddRoomMemberInput,
@@ -11223,18 +11572,80 @@ type ActivityEvent {
   timestamp: DateTime!
   payload: String!
   source: ActivitySource!
+  runId: ID
+  target: String
 }
 
 input ActivityFilter {
- after: ID
+  after: ID
   types: [String!]
-  deviceId: ID
-  roomId: ID
+  "Current hardware types, such as light or plug."
+  deviceTypes: [String!]
+  "Current device roles. The light role includes plugs assigned to lighting."
+  roles: [String!]
+  "Capability names advertised by the device."
+  capabilities: [String!]
+  devices: [ID!]
+  rooms: [ID!]
+  scenes: [ID!]
+  effects: [ID!]
+  automations: [ID!]
+  webhooks: [ID!]
+  search: String
+  labelTypes: [String!]
   since: DateTime
+  until: DateTime
+  period: String
   advanced: Boolean
   limit: Int
   before: ID
 }
+
+enum ActivityComparison { ANY EQ NE ENTER GT GTE LT LTE }
+input ActivityCondition {
+  field: String!
+  comparison: ActivityComparison!
+  values: [String!]!
+}
+
+type ActivityValue {
+  field: String!
+  value: String!
+  maximum: Float
+}
+
+type ActivityItem {
+  id: ID!
+  deviceId: ID!
+  name: String!
+  start: DateTime!
+  end: DateTime
+  values: [ActivityValue!]!
+  carried: Boolean!
+  ongoing: Boolean!
+}
+
+type ActivityReport {
+  answer: String!
+  href: String!
+  since: DateTime!
+  until: DateTime!
+  count: Int!
+  transitions: Int!
+  matchingDevices: Int!
+  activeAtEnd: Int!
+  durationSeconds: Float!
+  minimum: Float
+  maximum: Float
+  incomplete: Boolean!
+  items: [ActivityItem!]!
+  next: String
+}
+
+type ActivityField { name: String! kind: String! }
+type ActivityOption { kind: String! id: ID! name: String! fields: [String!]! }
+type ActivityCatalog { sources: [ActivityOption!]! fields: [ActivityField!]! timezone: String! }
+type ActivitySuggestion { href: String! clarification: String! choices: [ActivityOption!]! }
 
 enum AlarmSeverity {
   HIGH
@@ -11720,6 +12131,10 @@ type Query {
   networkTopologies: [NetworkTopology!]! @auth
   settings: [Setting!]! @auth
   logs(search: String, limit: Int): [LogEntry!]! @auth
+  activityCatalog: ActivityCatalog! @auth
+  """Calendar periods use Hive's timezone. The report includes a shareable Activity link.
+  Events with no conditions, raw readings for one numeric condition, otherwise periods when every condition holds for the same device. ENTER requires a transition at the start of the match."""
+  activityReport(filter: ActivityFilter!, conditions: [ActivityCondition!]! = [], cursor: String): ActivityReport! @auth
   activity(filter: ActivityFilter): [ActivityEvent!]! @auth
   alarms(filter: AlarmFilter): [Alarm!]! @auth
   maintenanceTasks: [MaintenanceTask!]! @auth
@@ -12010,7 +12425,7 @@ type Subscription {
   sceneActiveChanged: SceneActiveEvent! @auth(allowGuest: true)
   guestChanged: GuestChangeEvent! @auth(allowGuest: true)
   logStream: LogEntry! @auth
-  activityStream(advanced: Boolean): ActivityEvent! @auth
+  activityStream(filter: ActivityFilter): ActivityEvent! @auth
   alarmEvent: AlarmEvent! @auth
   maintenanceChanged: DateTime! @auth
   webhookDeliveryRecorded(endpointId: ID): WebhookDelivery! @auth
@@ -12308,6 +12723,8 @@ extend type Query {
  assistantConversation(id: ID!): AssistantConversation! @auth
 }
 extend type Mutation {
+ askActivity(question: String!, selection: ID, unit: String): ActivitySuggestion! @auth
+ chatAboutActivity(filter: ActivityFilter!, conditions: [ActivityCondition!]! = [], question: String, clientId: ID!): AssistantConversation! @auth
  discoverClaudeModels(token: String!): [ClaudeAvailableModel!]! @auth
  updateClaudeConfig(input: ClaudeConfigInput!, expectedRevision: Int!): ClaudeConfig! @auth
  testClaudeConnection(input: ClaudeConfigInput!): ConnectionTestResult! @auth
@@ -12757,6 +13174,27 @@ func (ec *executionContext) field_Mutation_applyScene_args(ctx context.Context, 
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_askActivity_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "question", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["question"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "selection", ec.unmarshalOID2ᚖstring)
+	if err != nil {
+		return nil, err
+	}
+	args["selection"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "unit", ec.unmarshalOString2ᚖstring)
+	if err != nil {
+		return nil, err
+	}
+	args["unit"] = arg2
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_batchAddGroupDevices_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -12918,6 +13356,32 @@ func (ec *executionContext) field_Mutation_changePassword_args(ctx context.Conte
 		return nil, err
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_chatAboutActivity_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "filter", ec.unmarshalNActivityFilter2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityFilter)
+	if err != nil {
+		return nil, err
+	}
+	args["filter"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "conditions", ec.unmarshalNActivityCondition2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityConditionᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["conditions"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "question", ec.unmarshalOString2ᚖstring)
+	if err != nil {
+		return nil, err
+	}
+	args["question"] = arg2
+	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "clientId", ec.unmarshalNID2string)
+	if err != nil {
+		return nil, err
+	}
+	args["clientId"] = arg3
 	return args, nil
 }
 
@@ -14027,6 +14491,27 @@ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_activityReport_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "filter", ec.unmarshalNActivityFilter2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityFilter)
+	if err != nil {
+		return nil, err
+	}
+	args["filter"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "conditions", ec.unmarshalNActivityCondition2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityConditionᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["conditions"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "cursor", ec.unmarshalOString2ᚖstring)
+	if err != nil {
+		return nil, err
+	}
+	args["cursor"] = arg2
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_activity_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -14423,11 +14908,11 @@ func (ec *executionContext) field_Query_webhookEndpoint_args(ctx context.Context
 func (ec *executionContext) field_Subscription_activityStream_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "advanced", ec.unmarshalOBoolean2ᚖbool)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "filter", ec.unmarshalOActivityFilter2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityFilter)
 	if err != nil {
 		return nil, err
 	}
-	args["advanced"] = arg0
+	args["filter"] = arg0
 	return args, nil
 }
 
@@ -14809,6 +15294,109 @@ func (ec *executionContext) fieldContext_ActiveEffect_volatile(_ context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _ActivityCatalog_sources(ctx context.Context, field graphql.CollectedField, obj *model.ActivityCatalog) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityCatalog_sources,
+		func(ctx context.Context) (any, error) {
+			return obj.Sources, nil
+		},
+		nil,
+		ec.marshalNActivityOption2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityCatalog_sources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityCatalog",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "kind":
+				return ec.fieldContext_ActivityOption_kind(ctx, field)
+			case "id":
+				return ec.fieldContext_ActivityOption_id(ctx, field)
+			case "name":
+				return ec.fieldContext_ActivityOption_name(ctx, field)
+			case "fields":
+				return ec.fieldContext_ActivityOption_fields(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityCatalog_fields(ctx context.Context, field graphql.CollectedField, obj *model.ActivityCatalog) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityCatalog_fields,
+		func(ctx context.Context) (any, error) {
+			return obj.Fields, nil
+		},
+		nil,
+		ec.marshalNActivityField2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityFieldᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityCatalog_fields(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityCatalog",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_ActivityField_name(ctx, field)
+			case "kind":
+				return ec.fieldContext_ActivityField_kind(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityField", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityCatalog_timezone(ctx context.Context, field graphql.CollectedField, obj *model.ActivityCatalog) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityCatalog_timezone,
+		func(ctx context.Context) (any, error) {
+			return obj.Timezone, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityCatalog_timezone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityCatalog",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _ActivityEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.ActivityEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14963,6 +15551,902 @@ func (ec *executionContext) fieldContext_ActivityEvent_source(_ context.Context,
 				return ec.fieldContext_ActivitySource_roomName(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ActivitySource", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityEvent_runId(ctx context.Context, field graphql.CollectedField, obj *model.ActivityEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityEvent_runId,
+		func(ctx context.Context) (any, error) {
+			return obj.RunID, nil
+		},
+		nil,
+		ec.marshalOID2ᚖstring,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityEvent_runId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityEvent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityEvent_target(ctx context.Context, field graphql.CollectedField, obj *model.ActivityEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityEvent_target,
+		func(ctx context.Context) (any, error) {
+			return obj.Target, nil
+		},
+		nil,
+		ec.marshalOString2ᚖstring,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityEvent_target(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityEvent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityField_name(ctx context.Context, field graphql.CollectedField, obj *model.ActivityField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityField_name,
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityField_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityField",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityField_kind(ctx context.Context, field graphql.CollectedField, obj *model.ActivityField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityField_kind,
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityField_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityField",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_id(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_id,
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		ec.marshalNID2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_deviceId(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_deviceId,
+		func(ctx context.Context) (any, error) {
+			return obj.DeviceID, nil
+		},
+		nil,
+		ec.marshalNID2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_deviceId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_name(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_name,
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_start(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_start,
+		func(ctx context.Context) (any, error) {
+			return obj.Start, nil
+		},
+		nil,
+		ec.marshalNDateTime2timeᚐTime,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_start(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_end(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_end,
+		func(ctx context.Context) (any, error) {
+			return obj.End, nil
+		},
+		nil,
+		ec.marshalODateTime2ᚖtimeᚐTime,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_end(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_values(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_values,
+		func(ctx context.Context) (any, error) {
+			return obj.Values, nil
+		},
+		nil,
+		ec.marshalNActivityValue2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityValueᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_values(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "field":
+				return ec.fieldContext_ActivityValue_field(ctx, field)
+			case "value":
+				return ec.fieldContext_ActivityValue_value(ctx, field)
+			case "maximum":
+				return ec.fieldContext_ActivityValue_maximum(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityValue", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_carried(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_carried,
+		func(ctx context.Context) (any, error) {
+			return obj.Carried, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_carried(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityItem_ongoing(ctx context.Context, field graphql.CollectedField, obj *model.ActivityItem) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityItem_ongoing,
+		func(ctx context.Context) (any, error) {
+			return obj.Ongoing, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityItem_ongoing(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityOption_kind(ctx context.Context, field graphql.CollectedField, obj *model.ActivityOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityOption_kind,
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityOption_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityOption_id(ctx context.Context, field graphql.CollectedField, obj *model.ActivityOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityOption_id,
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		ec.marshalNID2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityOption_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityOption_name(ctx context.Context, field graphql.CollectedField, obj *model.ActivityOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityOption_name,
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityOption_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityOption_fields(ctx context.Context, field graphql.CollectedField, obj *model.ActivityOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityOption_fields,
+		func(ctx context.Context) (any, error) {
+			return obj.Fields, nil
+		},
+		nil,
+		ec.marshalNString2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityOption_fields(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_answer(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_answer,
+		func(ctx context.Context) (any, error) {
+			return obj.Answer, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_answer(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_href(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_href,
+		func(ctx context.Context) (any, error) {
+			return obj.Href, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_href(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_since(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_since,
+		func(ctx context.Context) (any, error) {
+			return obj.Since, nil
+		},
+		nil,
+		ec.marshalNDateTime2timeᚐTime,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_since(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_until(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_until,
+		func(ctx context.Context) (any, error) {
+			return obj.Until, nil
+		},
+		nil,
+		ec.marshalNDateTime2timeᚐTime,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_until(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_count(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_count,
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_transitions(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_transitions,
+		func(ctx context.Context) (any, error) {
+			return obj.Transitions, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_transitions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_matchingDevices(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_matchingDevices,
+		func(ctx context.Context) (any, error) {
+			return obj.MatchingDevices, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_matchingDevices(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_activeAtEnd(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_activeAtEnd,
+		func(ctx context.Context) (any, error) {
+			return obj.ActiveAtEnd, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_activeAtEnd(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_durationSeconds(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_durationSeconds,
+		func(ctx context.Context) (any, error) {
+			return obj.DurationSeconds, nil
+		},
+		nil,
+		ec.marshalNFloat2float64,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_durationSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_minimum(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_minimum,
+		func(ctx context.Context) (any, error) {
+			return obj.Minimum, nil
+		},
+		nil,
+		ec.marshalOFloat2ᚖfloat64,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_minimum(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_maximum(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_maximum,
+		func(ctx context.Context) (any, error) {
+			return obj.Maximum, nil
+		},
+		nil,
+		ec.marshalOFloat2ᚖfloat64,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_maximum(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_incomplete(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_incomplete,
+		func(ctx context.Context) (any, error) {
+			return obj.Incomplete, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_incomplete(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_items(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_items,
+		func(ctx context.Context) (any, error) {
+			return obj.Items, nil
+		},
+		nil,
+		ec.marshalNActivityItem2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityItemᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_ActivityItem_id(ctx, field)
+			case "deviceId":
+				return ec.fieldContext_ActivityItem_deviceId(ctx, field)
+			case "name":
+				return ec.fieldContext_ActivityItem_name(ctx, field)
+			case "start":
+				return ec.fieldContext_ActivityItem_start(ctx, field)
+			case "end":
+				return ec.fieldContext_ActivityItem_end(ctx, field)
+			case "values":
+				return ec.fieldContext_ActivityItem_values(ctx, field)
+			case "carried":
+				return ec.fieldContext_ActivityItem_carried(ctx, field)
+			case "ongoing":
+				return ec.fieldContext_ActivityItem_ongoing(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityItem", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityReport_next(ctx context.Context, field graphql.CollectedField, obj *model.ActivityReport) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityReport_next,
+		func(ctx context.Context) (any, error) {
+			return obj.Next, nil
+		},
+		nil,
+		ec.marshalOString2ᚖstring,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityReport_next(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityReport",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -15137,6 +16621,190 @@ func (ec *executionContext) fieldContext_ActivitySource_roomName(_ context.Conte
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivitySuggestion_href(ctx context.Context, field graphql.CollectedField, obj *model.ActivitySuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivitySuggestion_href,
+		func(ctx context.Context) (any, error) {
+			return obj.Href, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivitySuggestion_href(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivitySuggestion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivitySuggestion_clarification(ctx context.Context, field graphql.CollectedField, obj *model.ActivitySuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivitySuggestion_clarification,
+		func(ctx context.Context) (any, error) {
+			return obj.Clarification, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivitySuggestion_clarification(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivitySuggestion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivitySuggestion_choices(ctx context.Context, field graphql.CollectedField, obj *model.ActivitySuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivitySuggestion_choices,
+		func(ctx context.Context) (any, error) {
+			return obj.Choices, nil
+		},
+		nil,
+		ec.marshalNActivityOption2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivitySuggestion_choices(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivitySuggestion",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "kind":
+				return ec.fieldContext_ActivityOption_kind(ctx, field)
+			case "id":
+				return ec.fieldContext_ActivityOption_id(ctx, field)
+			case "name":
+				return ec.fieldContext_ActivityOption_name(ctx, field)
+			case "fields":
+				return ec.fieldContext_ActivityOption_fields(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityValue_field(ctx context.Context, field graphql.CollectedField, obj *model.ActivityValue) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityValue_field,
+		func(ctx context.Context) (any, error) {
+			return obj.Field, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityValue_field(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityValue",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityValue_value(ctx context.Context, field graphql.CollectedField, obj *model.ActivityValue) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityValue_value,
+		func(ctx context.Context) (any, error) {
+			return obj.Value, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityValue_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityValue",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ActivityValue_maximum(ctx context.Context, field graphql.CollectedField, obj *model.ActivityValue) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_ActivityValue_maximum,
+		func(ctx context.Context) (any, error) {
+			return obj.Maximum, nil
+		},
+		nil,
+		ec.marshalOFloat2ᚖfloat64,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_ActivityValue_maximum(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ActivityValue",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
 		},
 	}
 	return fc, nil
@@ -42230,6 +43898,152 @@ func (ec *executionContext) fieldContext_Mutation_stopEffect(ctx context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_askActivity(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_askActivity,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AskActivity(ctx, fc.Args["question"].(string), fc.Args["selection"].(*string), fc.Args["unit"].(*string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.ActivitySuggestion
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.ActivitySuggestion
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNActivitySuggestion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivitySuggestion,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_askActivity(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "href":
+				return ec.fieldContext_ActivitySuggestion_href(ctx, field)
+			case "clarification":
+				return ec.fieldContext_ActivitySuggestion_clarification(ctx, field)
+			case "choices":
+				return ec.fieldContext_ActivitySuggestion_choices(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivitySuggestion", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_askActivity_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_chatAboutActivity(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_chatAboutActivity,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().ChatAboutActivity(ctx, fc.Args["filter"].(model.ActivityFilter), fc.Args["conditions"].([]*model.ActivityCondition), fc.Args["question"].(*string), fc.Args["clientId"].(string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.AssistantConversation
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.AssistantConversation
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNAssistantConversation2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAssistantConversation,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_chatAboutActivity(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "forms":
+				return ec.fieldContext_AssistantConversation_forms(ctx, field)
+			case "id":
+				return ec.fieldContext_AssistantConversation_id(ctx, field)
+			case "autoTitle":
+				return ec.fieldContext_AssistantConversation_autoTitle(ctx, field)
+			case "titleOverride":
+				return ec.fieldContext_AssistantConversation_titleOverride(ctx, field)
+			case "revision":
+				return ec.fieldContext_AssistantConversation_revision(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_AssistantConversation_updatedAt(ctx, field)
+			case "messages":
+				return ec.fieldContext_AssistantConversation_messages(ctx, field)
+			case "actions":
+				return ec.fieldContext_AssistantConversation_actions(ctx, field)
+			case "runs":
+				return ec.fieldContext_AssistantConversation_runs(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type AssistantConversation", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_chatAboutActivity_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_discoverClaudeModels(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -43827,6 +45641,10 @@ func (ec *executionContext) fieldContext_ObservationResult_activity(_ context.Co
 				return ec.fieldContext_ActivityEvent_payload(ctx, field)
 			case "source":
 				return ec.fieldContext_ActivityEvent_source(ctx, field)
+			case "runId":
+				return ec.fieldContext_ActivityEvent_runId(ctx, field)
+			case "target":
+				return ec.fieldContext_ActivityEvent_target(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ActivityEvent", field.Name)
 		},
@@ -47651,6 +49469,150 @@ func (ec *executionContext) fieldContext_Query_logs(ctx context.Context, field g
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_activityCatalog(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_activityCatalog,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().ActivityCatalog(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.ActivityCatalog
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.ActivityCatalog
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNActivityCatalog2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityCatalog,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_activityCatalog(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "sources":
+				return ec.fieldContext_ActivityCatalog_sources(ctx, field)
+			case "fields":
+				return ec.fieldContext_ActivityCatalog_fields(ctx, field)
+			case "timezone":
+				return ec.fieldContext_ActivityCatalog_timezone(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityCatalog", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_activityReport(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_activityReport,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().ActivityReport(ctx, fc.Args["filter"].(model.ActivityFilter), fc.Args["conditions"].([]*model.ActivityCondition), fc.Args["cursor"].(*string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal *model.ActivityReport
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.ActivityReport
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNActivityReport2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityReport,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_activityReport(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "answer":
+				return ec.fieldContext_ActivityReport_answer(ctx, field)
+			case "href":
+				return ec.fieldContext_ActivityReport_href(ctx, field)
+			case "since":
+				return ec.fieldContext_ActivityReport_since(ctx, field)
+			case "until":
+				return ec.fieldContext_ActivityReport_until(ctx, field)
+			case "count":
+				return ec.fieldContext_ActivityReport_count(ctx, field)
+			case "transitions":
+				return ec.fieldContext_ActivityReport_transitions(ctx, field)
+			case "matchingDevices":
+				return ec.fieldContext_ActivityReport_matchingDevices(ctx, field)
+			case "activeAtEnd":
+				return ec.fieldContext_ActivityReport_activeAtEnd(ctx, field)
+			case "durationSeconds":
+				return ec.fieldContext_ActivityReport_durationSeconds(ctx, field)
+			case "minimum":
+				return ec.fieldContext_ActivityReport_minimum(ctx, field)
+			case "maximum":
+				return ec.fieldContext_ActivityReport_maximum(ctx, field)
+			case "incomplete":
+				return ec.fieldContext_ActivityReport_incomplete(ctx, field)
+			case "items":
+				return ec.fieldContext_ActivityReport_items(ctx, field)
+			case "next":
+				return ec.fieldContext_ActivityReport_next(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ActivityReport", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_activityReport_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_activity(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -47704,6 +49666,10 @@ func (ec *executionContext) fieldContext_Query_activity(ctx context.Context, fie
 				return ec.fieldContext_ActivityEvent_payload(ctx, field)
 			case "source":
 				return ec.fieldContext_ActivityEvent_source(ctx, field)
+			case "runId":
+				return ec.fieldContext_ActivityEvent_runId(ctx, field)
+			case "target":
+				return ec.fieldContext_ActivityEvent_target(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ActivityEvent", field.Name)
 		},
@@ -52325,7 +54291,7 @@ func (ec *executionContext) _Subscription_activityStream(ctx context.Context, fi
 		ec.fieldContext_Subscription_activityStream,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Subscription().ActivityStream(ctx, fc.Args["advanced"].(*bool))
+			return ec.Resolvers.Subscription().ActivityStream(ctx, fc.Args["filter"].(*model.ActivityFilter))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -52370,6 +54336,10 @@ func (ec *executionContext) fieldContext_Subscription_activityStream(ctx context
 				return ec.fieldContext_ActivityEvent_payload(ctx, field)
 			case "source":
 				return ec.fieldContext_ActivityEvent_source(ctx, field)
+			case "runId":
+				return ec.fieldContext_ActivityEvent_runId(ctx, field)
+			case "target":
+				return ec.fieldContext_ActivityEvent_target(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ActivityEvent", field.Name)
 		},
@@ -58845,6 +60815,50 @@ func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputActivityCondition(ctx context.Context, obj any) (model.ActivityCondition, error) {
+	var it model.ActivityCondition
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"field", "comparison", "values"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "field":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("field"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Field = data
+		case "comparison":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("comparison"))
+			data, err := ec.unmarshalNActivityComparison2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityComparison(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Comparison = data
+		case "values":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("values"))
+			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Values = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputActivityFilter(ctx context.Context, obj any) (model.ActivityFilter, error) {
 	var it model.ActivityFilter
 	if obj == nil {
@@ -58856,7 +60870,7 @@ func (ec *executionContext) unmarshalInputActivityFilter(ctx context.Context, ob
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"after", "types", "deviceId", "roomId", "since", "advanced", "limit", "before"}
+	fieldsInOrder := [...]string{"after", "types", "deviceTypes", "roles", "capabilities", "devices", "rooms", "scenes", "effects", "automations", "webhooks", "search", "labelTypes", "since", "until", "period", "advanced", "limit", "before"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -58877,20 +60891,83 @@ func (ec *executionContext) unmarshalInputActivityFilter(ctx context.Context, ob
 				return it, err
 			}
 			it.Types = graphql.OmittableOf(data)
-		case "deviceId":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("deviceId"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+		case "deviceTypes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("deviceTypes"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.DeviceID = graphql.OmittableOf(data)
-		case "roomId":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("roomId"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			it.DeviceTypes = graphql.OmittableOf(data)
+		case "roles":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("roles"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.RoomID = graphql.OmittableOf(data)
+			it.Roles = graphql.OmittableOf(data)
+		case "capabilities":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("capabilities"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Capabilities = graphql.OmittableOf(data)
+		case "devices":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("devices"))
+			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Devices = graphql.OmittableOf(data)
+		case "rooms":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("rooms"))
+			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Rooms = graphql.OmittableOf(data)
+		case "scenes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("scenes"))
+			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Scenes = graphql.OmittableOf(data)
+		case "effects":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("effects"))
+			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Effects = graphql.OmittableOf(data)
+		case "automations":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("automations"))
+			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Automations = graphql.OmittableOf(data)
+		case "webhooks":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("webhooks"))
+			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Webhooks = graphql.OmittableOf(data)
+		case "search":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Search = graphql.OmittableOf(data)
+		case "labelTypes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("labelTypes"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.LabelTypes = graphql.OmittableOf(data)
 		case "since":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("since"))
 			data, err := ec.unmarshalODateTime2ᚖtimeᚐTime(ctx, v)
@@ -58898,6 +60975,20 @@ func (ec *executionContext) unmarshalInputActivityFilter(ctx context.Context, ob
 				return it, err
 			}
 			it.Since = graphql.OmittableOf(data)
+		case "until":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("until"))
+			data, err := ec.unmarshalODateTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Until = graphql.OmittableOf(data)
+		case "period":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("period"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Period = graphql.OmittableOf(data)
 		case "advanced":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("advanced"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -64867,6 +66958,55 @@ func (ec *executionContext) _ActiveEffect(ctx context.Context, sel ast.Selection
 	return out
 }
 
+var activityCatalogImplementors = []string{"ActivityCatalog"}
+
+func (ec *executionContext) _ActivityCatalog(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityCatalog) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activityCatalogImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivityCatalog")
+		case "sources":
+			out.Values[i] = ec._ActivityCatalog_sources(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "fields":
+			out.Values[i] = ec._ActivityCatalog_fields(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "timezone":
+			out.Values[i] = ec._ActivityCatalog_timezone(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var activityEventImplementors = []string{"ActivityEvent"}
 
 func (ec *executionContext) _ActivityEvent(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityEvent) graphql.Marshaler {
@@ -64903,6 +67043,274 @@ func (ec *executionContext) _ActivityEvent(ctx context.Context, sel ast.Selectio
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "runId":
+			out.Values[i] = ec._ActivityEvent_runId(ctx, field, obj)
+		case "target":
+			out.Values[i] = ec._ActivityEvent_target(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var activityFieldImplementors = []string{"ActivityField"}
+
+func (ec *executionContext) _ActivityField(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityField) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activityFieldImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivityField")
+		case "name":
+			out.Values[i] = ec._ActivityField_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kind":
+			out.Values[i] = ec._ActivityField_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var activityItemImplementors = []string{"ActivityItem"}
+
+func (ec *executionContext) _ActivityItem(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityItem) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activityItemImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivityItem")
+		case "id":
+			out.Values[i] = ec._ActivityItem_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deviceId":
+			out.Values[i] = ec._ActivityItem_deviceId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._ActivityItem_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "start":
+			out.Values[i] = ec._ActivityItem_start(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "end":
+			out.Values[i] = ec._ActivityItem_end(ctx, field, obj)
+		case "values":
+			out.Values[i] = ec._ActivityItem_values(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "carried":
+			out.Values[i] = ec._ActivityItem_carried(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ongoing":
+			out.Values[i] = ec._ActivityItem_ongoing(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var activityOptionImplementors = []string{"ActivityOption"}
+
+func (ec *executionContext) _ActivityOption(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityOption) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activityOptionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivityOption")
+		case "kind":
+			out.Values[i] = ec._ActivityOption_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "id":
+			out.Values[i] = ec._ActivityOption_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._ActivityOption_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "fields":
+			out.Values[i] = ec._ActivityOption_fields(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var activityReportImplementors = []string{"ActivityReport"}
+
+func (ec *executionContext) _ActivityReport(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityReport) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activityReportImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivityReport")
+		case "answer":
+			out.Values[i] = ec._ActivityReport_answer(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "href":
+			out.Values[i] = ec._ActivityReport_href(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "since":
+			out.Values[i] = ec._ActivityReport_since(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "until":
+			out.Values[i] = ec._ActivityReport_until(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "count":
+			out.Values[i] = ec._ActivityReport_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "transitions":
+			out.Values[i] = ec._ActivityReport_transitions(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "matchingDevices":
+			out.Values[i] = ec._ActivityReport_matchingDevices(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "activeAtEnd":
+			out.Values[i] = ec._ActivityReport_activeAtEnd(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "durationSeconds":
+			out.Values[i] = ec._ActivityReport_durationSeconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "minimum":
+			out.Values[i] = ec._ActivityReport_minimum(ctx, field, obj)
+		case "maximum":
+			out.Values[i] = ec._ActivityReport_maximum(ctx, field, obj)
+		case "incomplete":
+			out.Values[i] = ec._ActivityReport_incomplete(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "items":
+			out.Values[i] = ec._ActivityReport_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "next":
+			out.Values[i] = ec._ActivityReport_next(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -64952,6 +67360,101 @@ func (ec *executionContext) _ActivitySource(ctx context.Context, sel ast.Selecti
 			out.Values[i] = ec._ActivitySource_roomId(ctx, field, obj)
 		case "roomName":
 			out.Values[i] = ec._ActivitySource_roomName(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var activitySuggestionImplementors = []string{"ActivitySuggestion"}
+
+func (ec *executionContext) _ActivitySuggestion(ctx context.Context, sel ast.SelectionSet, obj *model.ActivitySuggestion) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activitySuggestionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivitySuggestion")
+		case "href":
+			out.Values[i] = ec._ActivitySuggestion_href(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "clarification":
+			out.Values[i] = ec._ActivitySuggestion_clarification(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "choices":
+			out.Values[i] = ec._ActivitySuggestion_choices(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var activityValueImplementors = []string{"ActivityValue"}
+
+func (ec *executionContext) _ActivityValue(ctx context.Context, sel ast.SelectionSet, obj *model.ActivityValue) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, activityValueImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ActivityValue")
+		case "field":
+			out.Values[i] = ec._ActivityValue_field(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "value":
+			out.Values[i] = ec._ActivityValue_value(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "maximum":
+			out.Values[i] = ec._ActivityValue_maximum(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -72488,6 +74991,20 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "askActivity":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_askActivity(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "chatAboutActivity":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_chatAboutActivity(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "discoverClaudeModels":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_discoverClaudeModels(ctx, field)
@@ -74204,6 +76721,50 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_logs(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "activityCatalog":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_activityCatalog(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "activityReport":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_activityReport(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -77199,6 +79760,50 @@ func (ec *executionContext) marshalNActiveEffect2ᚖgithubᚗcomᚋsaffronjamᚋ
 	return ec._ActiveEffect(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNActivityCatalog2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityCatalog(ctx context.Context, sel ast.SelectionSet, v model.ActivityCatalog) graphql.Marshaler {
+	return ec._ActivityCatalog(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNActivityCatalog2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityCatalog(ctx context.Context, sel ast.SelectionSet, v *model.ActivityCatalog) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivityCatalog(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNActivityComparison2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityComparison(ctx context.Context, v any) (model.ActivityComparison, error) {
+	var res model.ActivityComparison
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNActivityComparison2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityComparison(ctx context.Context, sel ast.SelectionSet, v model.ActivityComparison) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNActivityCondition2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityConditionᚄ(ctx context.Context, v any) ([]*model.ActivityCondition, error) {
+	var vSlice []any
+	vSlice = graphql.CoerceList(v)
+	var err error
+	res := make([]*model.ActivityCondition, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNActivityCondition2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityCondition(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalNActivityCondition2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityCondition(ctx context.Context, v any) (*model.ActivityCondition, error) {
+	res, err := ec.unmarshalInputActivityCondition(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNActivityEvent2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityEvent(ctx context.Context, sel ast.SelectionSet, v model.ActivityEvent) graphql.Marshaler {
 	return ec._ActivityEvent(ctx, sel, &v)
 }
@@ -77229,6 +79834,103 @@ func (ec *executionContext) marshalNActivityEvent2ᚖgithubᚗcomᚋsaffronjam�
 	return ec._ActivityEvent(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNActivityField2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityFieldᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ActivityField) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNActivityField2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityField(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNActivityField2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityField(ctx context.Context, sel ast.SelectionSet, v *model.ActivityField) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivityField(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNActivityFilter2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityFilter(ctx context.Context, v any) (model.ActivityFilter, error) {
+	res, err := ec.unmarshalInputActivityFilter(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNActivityItem2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityItemᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ActivityItem) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNActivityItem2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityItem(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNActivityItem2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityItem(ctx context.Context, sel ast.SelectionSet, v *model.ActivityItem) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivityItem(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNActivityOption2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityOptionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ActivityOption) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNActivityOption2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityOption(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNActivityOption2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityOption(ctx context.Context, sel ast.SelectionSet, v *model.ActivityOption) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivityOption(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNActivityReport2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityReport(ctx context.Context, sel ast.SelectionSet, v model.ActivityReport) graphql.Marshaler {
+	return ec._ActivityReport(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNActivityReport2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityReport(ctx context.Context, sel ast.SelectionSet, v *model.ActivityReport) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivityReport(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNActivitySource2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivitySource(ctx context.Context, sel ast.SelectionSet, v *model.ActivitySource) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -77237,6 +79939,46 @@ func (ec *executionContext) marshalNActivitySource2ᚖgithubᚗcomᚋsaffronjam�
 		return graphql.Null
 	}
 	return ec._ActivitySource(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNActivitySuggestion2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivitySuggestion(ctx context.Context, sel ast.SelectionSet, v model.ActivitySuggestion) graphql.Marshaler {
+	return ec._ActivitySuggestion(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNActivitySuggestion2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivitySuggestion(ctx context.Context, sel ast.SelectionSet, v *model.ActivitySuggestion) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivitySuggestion(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNActivityValue2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityValueᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ActivityValue) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNActivityValue2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityValue(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNActivityValue2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐActivityValue(ctx context.Context, sel ast.SelectionSet, v *model.ActivityValue) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ActivityValue(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNAddGroupMemberInput2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐAddGroupMemberInput(ctx context.Context, v any) (model.AddGroupMemberInput, error) {

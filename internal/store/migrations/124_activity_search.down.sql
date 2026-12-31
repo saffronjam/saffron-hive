@@ -1,0 +1,10 @@
+DROP INDEX idx_activity_observation;
+DROP INDEX idx_activity_effect;
+DROP INDEX idx_activity_run;
+DROP INDEX idx_activity_period;
+DROP INDEX idx_activity_feed;
+ALTER TABLE activity_events DROP COLUMN event_ms;
+ALTER TABLE activity_events DROP COLUMN run_id;
+ALTER TABLE activity_events DROP COLUMN effect_name;
+ALTER TABLE activity_events DROP COLUMN effect_id;
+ALTER TABLE activity_events DROP COLUMN detail;

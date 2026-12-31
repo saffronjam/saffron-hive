@@ -1166,4 +1166,200 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       { revision: (await api(`query { me { revision } }`)).me.revision },
     );
   });
+  it("filters lamps as one role and lets the user refine by capability", async () => {
+    await config(true);
+    await publishDeviceState("Living Room Light", { state: "ON", brightness: 87 });
+    await page.goto(getContext().appUrl + "/activity");
+    const agent = page.getByRole("region", { name: "Hive AI", exact: true });
+    const filters = page.getByRole("region", { name: "Filters", exact: true });
+    const prompt = agent.getByRole("textbox", { name: "Ask Hive", exact: true });
+    const pick = (name: string) => page.getByRole("option", { name, exact: true }).click();
+    const chat = agent.getByRole("button", { name: "Chat about this", exact: true });
+    await chat.waitFor();
+    expect(await chat.isEnabled()).toBe(false);
+    const question = "Is any lamp on now or in the last hour?";
+    await prompt.fill(question);
+    await prompt.press("Enter");
+    await filters.getByRole("button", { name: "Device role: Light", exact: true }).waitFor();
+    expect(await chat.isEnabled()).toBe(true);
+    await page.getByRole("link", { name: "Living Room Light", exact: true }).first().waitFor();
+    expect(await page.getByText(/^Hive recorded|Some history is missing/).count()).toBe(0);
+    expect(
+      new URL(page.url()).searchParams.getAll("filter").some((f) => f.startsWith("device:")),
+    ).toBe(false);
+    await prompt.fill("Another question");
+    expect(await chat.isEnabled()).toBe(true);
+    expect(decodeURIComponent(page.url())).not.toContain(question);
+    let additionalRequests = 0;
+    page.on("request", (request) => {
+      if (request.postData()?.includes("AskActivity")) additionalRequests++;
+    });
+    await page.reload();
+    await expect.poll(() => prompt.inputValue()).toBe(question);
+    expect(await chat.isEnabled()).toBe(true);
+    expect(additionalRequests).toBe(0);
+    await filters.getByRole("button", { name: "Filters", exact: true }).click();
+    await pick("Capability");
+    await pick("Dimming");
+    await page.waitForURL((u) => u.searchParams.getAll("filter").includes("capability:brightness"));
+    expect(await chat.isEnabled()).toBe(true);
+    const search = new URL(page.url()).searchParams.getAll("filter");
+    expect(search).toContain("role:light");
+    expect(search).toContain("capability:brightness");
+    await page.reload();
+    await filters.getByRole("button", { name: "Capability: Dimming", exact: true }).waitFor();
+    expect(await prompt.inputValue()).toBe("");
+    await page.getByRole("link", { name: "Living Room Light", exact: true }).first().waitFor();
+    await filters.getByRole("button", { name: "Filters", exact: true }).click();
+    await pick("Device type");
+    await pick("Light");
+    await page.waitForURL((u) => u.searchParams.getAll("filter").includes("device-type:light"));
+    await filters.getByRole("button", { name: "Clear filters", exact: true }).click();
+    await expect.poll(() => chat.isEnabled()).toBe(false);
+  });
+
+  it("shows Hive AI with Filters while Activity sources are loading", async () => {
+    await config(true);
+    await page.goto(getContext().appUrl + "/");
+    await page.getByRole("link", { name: "Assistant", exact: true }).first().waitFor();
+    const hold = Promise.withResolvers<void>();
+    const slowCatalog = async (route: import("playwright-core").Route) => {
+      if (route.request().postData()?.includes("ActivityCatalog")) await hold.promise;
+      await route.continue();
+    };
+    await page.route("**/graphql", slowCatalog);
+    try {
+      await page.goto(getContext().appUrl + "/activity", { waitUntil: "domcontentloaded" });
+      await page.getByRole("region", { name: "Filters", exact: true }).waitFor();
+      await page.getByRole("region", { name: "Hive AI", exact: true }).waitFor();
+    } finally {
+      hold.resolve();
+      await page.unroute("**/graphql", slowCatalog);
+    }
+  });
+
+  it("combines power and brightness through Hive AI, manual editing and chat", async () => {
+    await config(true);
+    await publishDeviceState("Living Room Light", { state: "ON", brightness: 190 });
+    await page.goto(getContext().appUrl + "/activity");
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const prompt = page.getByRole("textbox", { name: "Ask Hive", exact: true });
+    const question = "Was the Living Room Light on above 50% brightness?";
+    await prompt.fill(question);
+    await prompt.press("Enter");
+    await button("Brightness above 50%").waitFor();
+    await button("On / off is On").waitFor();
+    const results = page.locator('[data-slot="navigation-table-scroll"]');
+    await results.getByRole("link", { name: "Living Room Light", exact: true }).first().waitFor();
+    await expect.poll(() => results.innerText()).toContain("74.8%");
+    const filters = () => new URL(page.url()).searchParams.getAll("filter");
+    const original = filters();
+    await page.reload();
+    await expect.poll(() => prompt.inputValue()).toBe(question);
+    await button("Chat about this").click();
+    await page.waitForURL((u) => u.pathname === "/assistant");
+    await page.getByRole("link", { name: "View Activity" }).click();
+    await button("Add condition").waitFor();
+    expect(filters()).toEqual(original);
+    await button("Add condition").click();
+    const select = async (label: string, option: string) => {
+      await page.locator(`[data-slot="select-trigger"][aria-label="${label}"]`).click();
+      await page.getByRole("option", { name: option, exact: true }).click();
+    };
+    await select("State or reading", "Brightness");
+    await select("Comparison", "Below");
+    await page.getByRole("textbox", { name: "Value", exact: true }).fill("90");
+    await button("Apply").click();
+    await page.waitForURL((u) => u.searchParams.getAll("filter").includes("op:LT"));
+    expect(filters().filter((f) => f === "field:brightness")).toHaveLength(2);
+    await button("Brightness below 90%").waitFor();
+    await results.getByRole("link", { name: "Living Room Light", exact: true }).first().waitFor();
+    await button("Brightness above 50%").click();
+    await button("Clear").click();
+    await page.waitForURL((u) => !u.searchParams.getAll("filter").includes("op:GT"));
+    expect(filters()).toContain("op:LT");
+    await button("On / off is On").waitFor();
+    await button("Clear filters").click();
+    await button("Pause").waitFor();
+  });
+
+  it("uses one Activity question and imports only the answer and pinned search into a chat", async () => {
+    await config(true);
+    const url = getContext().appUrl + "/activity";
+    const chats = async () =>
+      (await api("query { assistantConversations { id } }")).assistantConversations.length;
+    const before = await chats();
+    await publishDeviceState("Living Room Light", { state: "ON", brightness: 94 });
+    await page.goto(url);
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const queryCard = page.getByRole("region", { name: "Filters", exact: true });
+    const agent = page.getByRole("region", { name: "Hive AI", exact: true });
+    const question = "Can you tell which light was on?";
+    const prompt = agent.getByRole("textbox", { name: "Ask Hive", exact: true });
+    expect(await prompt.getAttribute("placeholder")).toBe("Ask Hive…");
+    await prompt.fill(question);
+    await queryCard.getByRole("button", { name: "State or reading" }).waitFor();
+    expect(await agent.locator("form button").count()).toBe(0);
+    expect(await button("Manual").count()).toBe(0);
+    await prompt.press("Enter");
+    await agent.getByRole("status").filter({ hasText: "Which light?" }).waitFor();
+    await button("Living Room Light").click();
+    await page.waitForURL((u) => u.searchParams.getAll("filter").includes("field:on"));
+    await page.getByRole("link", { name: "Living Room Light", exact: true }).first().waitFor();
+    const filters = new URL(page.url()).searchParams.getAll("filter");
+    expect(filters).toContain("field:on");
+    expect(await agent.locator("[title]").count()).toBe(0);
+    expect(await queryCard.locator("[title]").count()).toBe(0);
+    const results = page.locator('[data-slot="navigation-table-scroll"]');
+    expect(await results.locator("[title]").count()).toBe(0);
+    expect(await results.getByRole("checkbox").count()).toBe(0);
+    expect(await results.locator("time").first().textContent()).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/,
+    );
+    expect(await results.evaluate((el) => el.clientHeight)).toBeLessThan(300);
+    await queryCard
+      .getByRole("button", { name: "Device: Living Room Light", exact: true })
+      .waitFor();
+    expect(await button("Chat about this").count()).toBe(1);
+    expect(await prompt.inputValue()).toBe(question);
+    await prompt.fill("");
+    await agent.getByRole("button", { name: "Chat about this" }).waitFor();
+    expect(await queryCard.getByRole("button", { name: "Chat about this" }).count()).toBe(0);
+    expect(filters.some((f) => f.startsWith("to:"))).toBe(true);
+    expect(await chats()).toBe(before);
+    await button("Chat about this").click();
+    await page.waitForURL((u) => u.pathname === "/assistant" && u.searchParams.has("chat"));
+    expect(await chats()).toBe(before + 1);
+    const selected = page
+      .getByLabel("Your chats", { exact: true })
+      .locator('[aria-current="page"]');
+    await expect.poll(() => selected.textContent()).toContain("New chat");
+    const summary = page.getByRole("region", { name: "Activity", exact: true });
+    const link = summary.getByRole("link", { name: "View Activity" });
+    const expectOnlyCard = async () => {
+      await link.waitFor();
+      const { assistantConversation } = await api(
+        `query($id:ID!){assistantConversation(id:$id){messages{role}}}`,
+        { id: new URL(page.url()).searchParams.get("chat") },
+      );
+      expect(assistantConversation.messages).toEqual([{ role: "assistant" }]);
+    };
+    await expectOnlyCard();
+    expect(await page.getByText(question, { exact: true }).count()).toBe(0);
+    await send("Which lights were on?");
+    await expect.poll(() => selected.textContent()).toContain("Home lighting");
+    await link.click();
+    await button("Chat about this").waitFor();
+    await expect.poll(() => prompt.inputValue()).toBe(question);
+    expect(new URL(page.url()).searchParams.getAll("filter")).toEqual(filters);
+    await button("Clear filters").click();
+    await button("Date range").click();
+    await button("Last week").click();
+    await button("Chat about this").click();
+    await page.waitForURL((u) => u.pathname === "/assistant" && u.searchParams.has("chat"));
+    expect(await chats()).toBe(before + 2);
+    await expectOnlyCard();
+    await page.reload();
+    await expectOnlyCard();
+  });
 });

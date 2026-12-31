@@ -8,6 +8,7 @@
   import type { MyPasskeysQuery } from "$lib/gql/graphql";
   import { locale } from "$lib/i18n/locale.svelte";
   import { m } from "$lib/i18n/messages";
+  import { formatTimestamp } from "$lib/time-format";
   import { me } from "$lib/stores/me.svelte";
   import { onExternalChanges } from "$lib/external-changes";
   import { delayedLoading } from "$lib/delayed-loading.svelte";
@@ -90,14 +91,6 @@
         ? m.passkey_remove({}, options)
         : m.passkey_rename({}, options),
   );
-  const dates = $derived(
-    new Intl.DateTimeFormat(locale.intlLocale, {
-      dateStyle: "medium",
-      timeStyle: "short",
-      hour12: me.user?.timeFormat === "12h",
-    }),
-  );
-
   function label(key: Passkey) {
     return key.name ?? m.passkey_fallback({}, options);
   }
@@ -232,11 +225,22 @@
                   {key.rpId}
                 </p>{/if}
               <p class="mt-1 text-xs text-muted-foreground">
-                {m.passkey_added({ date: dates.format(new Date(key.createdAt)) }, options)}
+                {m.passkey_added(
+                  { date: formatTimestamp(new Date(key.createdAt), me.user?.timeFormat ?? "24h") },
+                  options,
+                )}
               </p>
               <p class="mt-0.5 text-xs text-muted-foreground">
                 {key.lastUsedAt
-                  ? m.passkey_used({ date: dates.format(new Date(key.lastUsedAt)) }, options)
+                  ? m.passkey_used(
+                      {
+                        date: formatTimestamp(
+                          new Date(key.lastUsedAt),
+                          me.user?.timeFormat ?? "24h",
+                        ),
+                      },
+                      options,
+                    )
                   : m.passkey_unused({}, options)}
               </p>
             </div>

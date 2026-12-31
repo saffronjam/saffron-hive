@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it } from "bun:test";
-import { auditActionLabel, auditActorSourceLabel, type AuditActionRecord } from "$lib/audit";
+import {
+  auditChanges,
+  auditProperty,
+  auditValue,
+  cleaningAuditTarget,
+  auditActionLabel,
+  auditActorSourceLabel,
+  type AuditActionRecord,
+} from "$lib/audit";
 import { setLanguage } from "$lib/i18n/locale.svelte";
 
 const event = (action: string, entityType: string, operation = ""): AuditActionRecord => ({
@@ -10,6 +18,18 @@ const event = (action: string, entityType: string, operation = ""): AuditActionR
 
 describe("audit action descriptions", () => {
   beforeEach(() => setLanguage("en"));
+
+  it("distinguishes vacuum map edits, room links and cleaning plans", () => {
+    expect(
+      auditActionLabel(event("updated", "cleaning_calibrations", "updateCleaningCalibration")),
+    ).toBe("Updated vacuum map alignment");
+    expect(
+      auditActionLabel(event("created", "cleaning_room_links", "updateCleaningRoomLinks")),
+    ).toBe("Updated vacuum room links");
+    expect(auditActionLabel(event("succeeded", "operation", "prepareCleaning"))).toBe(
+      "Prepared cleaning plan",
+    );
+  });
 
   it("names the object of native changes without needing an entity name", () => {
     expect(auditActionLabel(event("created", "alarms"))).toBe("Created alarm");
@@ -86,5 +106,93 @@ describe("audit action descriptions", () => {
       "Integration",
     );
     expect(auditActorSourceLabel({ actorName: "Emil", source: "assistant" })).toBe("Assistant");
+  });
+});
+
+describe("audit drawer", () => {
+  beforeEach(() => setLanguage("en"));
+
+  it("shows a rename and a light override without counting identical rewrites or temporary target positions", () => {
+    const sceneId = "scene";
+    const light = (deviceId: string, adding: boolean) => {
+      const row = { sceneId, deviceId, brightness: 254 };
+      return {
+        entityType: "scene_light_overrides",
+        entityId: sceneId + ":" + deviceId,
+        entityName: "Cleaning",
+        before: adding ? "null" : JSON.stringify(row),
+        after: adding ? JSON.stringify(row) : "null",
+        changes: Object.entries(row).map(([path, value]) => ({
+          path,
+          before: adding ? "null" : JSON.stringify(value),
+          after: adding ? JSON.stringify(value) : "null",
+        })),
+      };
+    };
+    const position = (before: string, after: string) => ({
+      entityType: "scene_targets",
+      entityId: "target",
+      entityName: "Cleaning",
+      before: "{}",
+      after: "{}",
+      changes: [{ path: "position", before, after }],
+    });
+    const changes = auditChanges(
+      [
+        light("lifx:strip", true),
+        light("lamp", true),
+        light("lamp", false),
+        position("1000000000", "0"),
+        position("0", "1000000000"),
+        {
+          entityType: "scenes",
+          entityId: sceneId,
+          entityName: "Cleaning",
+          before: '{"name":"Bright"}',
+          after: '{"name":"Cleaning"}',
+          changes: [{ path: "name", before: '"Bright"', after: '"Cleaning"' }],
+        },
+      ],
+      (id) => (id === "lifx:strip" ? "Studio strip" : undefined),
+      () => undefined,
+    );
+    expect(changes).toEqual([
+      { path: "name", before: '"Bright"', after: '"Cleaning"' },
+      { path: "brightness", before: "null", after: "254", subject: "Studio strip" },
+    ]);
+    expect(auditValue("name", changes[0].before)).toBe("Bright");
+    expect(auditValue("brightness", changes[1].before)).toBe("—");
+    expect(auditProperty("onState")).toBe("Power");
+    expect(auditValue("onState", "0")).toBe("Off");
+  });
+
+  it("preserves removed room links and identifies the vacuum from snapshots or the cleaning request", () => {
+    const target = { deviceId: "robot", mapId: "2" };
+    const row = {
+      entityType: "cleaning_room_links",
+      entityId: "robot:2:room:1",
+      entityName: "robot:2:room:1",
+      operation: "updateCleaningRoomLinks",
+      proposed: "{}",
+      before: JSON.stringify({ ...target, roomId: "room", areaId: "1" }),
+      after: "null",
+      changes: [{ path: "areaId", before: '"1"', after: "null" }],
+    };
+    expect(cleaningAuditTarget(row)).toMatchObject(target);
+    expect(
+      auditChanges(
+        [row],
+        () => undefined,
+        () => "Kitchen",
+      ),
+    ).toEqual([{ path: "areaId", subject: "Kitchen", before: '"1"', after: "null" }]);
+    expect(
+      cleaningAuditTarget({
+        ...row,
+        entityType: "operation",
+        operation: "prepareCleaning",
+        proposed: JSON.stringify({ request: { input: target } }),
+      }),
+    ).toEqual(target);
   });
 });

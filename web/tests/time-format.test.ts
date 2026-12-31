@@ -3,7 +3,7 @@ import {
   formatFutureRelative,
   formatRelative,
   formatTime,
-  formatTooltip,
+  formatTimestamp,
   parseSince,
 } from "$lib/time-format";
 import { setLanguage } from "$lib/i18n/locale.svelte";
@@ -29,15 +29,22 @@ describe("formatTime", () => {
   });
 });
 
-describe("formatTooltip", () => {
+describe("formatTimestamp", () => {
   beforeEach(() => setLanguage("en"));
 
+  it("uses the same time zone for the date and clock on either side of midnight", () => {
+    const date = new Date("2026-12-31T23:05:04Z");
+    expect(formatTimestamp(date, "24h", "Europe/Stockholm")).toBe("2027-01-01 00:05:04");
+    setLanguage("ru");
+    expect(formatTimestamp(date, "24h", "America/New_York")).toBe("2026-12-31 18:05:04");
+  });
+
   it("renders YYYY-MM-DD HH:mm:ss in 24h mode", () => {
-    expect(formatTooltip(sample, "24h")).toBe("2026-05-02 14:32:09");
+    expect(formatTimestamp(sample, "24h")).toBe("2026-05-02 14:32:09");
   });
 
   it("renders YYYY-MM-DD hh:mm:ss AM/PM in 12h mode", () => {
-    expect(formatTooltip(sample, "12h")).toBe("2026-05-02 02:32:09 PM");
+    expect(formatTimestamp(sample, "12h")).toBe("2026-05-02 02:32:09 PM");
   });
 });
 

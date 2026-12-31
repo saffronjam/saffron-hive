@@ -4,7 +4,9 @@
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
   import { Calendar as CalendarIcon } from "@lucide/svelte";
   import { RangeCalendar } from "$lib/components/ui/range-calendar/index.js";
-  import { DateFormatter, getLocalTimeZone, today, type DateValue } from "@internationalized/date";
+  import { formatDateRange } from "$lib/time-format";
+  import { me } from "$lib/stores/me.svelte";
+  import { getLocalTimeZone, today, type DateValue } from "@internationalized/date";
   import { IsMobile } from "$lib/hooks/is-mobile.svelte.js";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -19,8 +21,6 @@
   let { from = $bindable(), to = $bindable(), presets = true, compact = false }: Props = $props();
 
   const isMobile = new IsMobile();
-  const df = $derived(new DateFormatter(locale.intlLocale, { dateStyle: "medium" }));
-  const tf = $derived(new DateFormatter(locale.intlLocale, { timeStyle: "short" }));
   const tz = getLocalTimeZone();
 
   function toDateValue(d: Date): DateValue {
@@ -69,11 +69,7 @@
 
   const label = $derived.by(() => {
     if (!from || !to) return m.shared_date_pick_range({}, locale.messageOptions());
-    const sameDay = from.toDateString() === to.toDateString();
-    if (sameDay) {
-      return `${df.format(from)}, ${tf.format(from)} – ${tf.format(to)}`;
-    }
-    return `${df.format(from)} ${tf.format(from)} – ${df.format(to)} ${tf.format(to)}`;
+    return formatDateRange(from, to, me.user?.timeFormat ?? "24h");
   });
 </script>
 

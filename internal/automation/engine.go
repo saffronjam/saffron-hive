@@ -589,6 +589,9 @@ func (e *Engine) evaluateGraph(ctx context.Context, cg compiledGraph, env ExprEn
 			}
 			active[nodeID] = true
 			e.publishNodeActivation(cg.automationID, nodeID, true)
+			if !anyActionFired {
+				e.bus.Publish(eventbus.Event{Type: eventbus.EventAutomationTriggered, Timestamp: e.now(), Payload: NodeActivation{AutomationID: cg.automationID, NodeID: nodeID, Active: true}})
+			}
 			e.executeAction(ctx, node, cg.automationID)
 			anyActionFired = true
 		}

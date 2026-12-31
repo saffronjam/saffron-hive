@@ -29,7 +29,7 @@
   import { automationNodeCounts } from "$lib/list-helpers";
   import { deviceDisplayName, entityDisplayName } from "$lib/utils";
   import { localizedNamesStore } from "$lib/stores/localized-names.svelte";
-  import { formatFull, formatRelative } from "$lib/time-format";
+  import { formatTimestamp, formatRelative } from "$lib/time-format";
   import { nowStore } from "$lib/stores/now.svelte";
   import { me } from "$lib/stores/me.svelte";
   import TableSelectionToolbar from "$lib/components/table-selection-toolbar.svelte";
@@ -447,7 +447,10 @@
                             >
                           </TooltipTrigger>
                           <TooltipContent
-                            >{formatFull(new Date(automation.lastFiredAt))}</TooltipContent
+                            >{formatTimestamp(
+                              new Date(automation.lastFiredAt),
+                              me.user?.timeFormat ?? "24h",
+                            )}</TooltipContent
                           >
                         </Tooltip>
                       {/if}

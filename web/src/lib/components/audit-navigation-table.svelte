@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import type { AuditHistoryQuery } from "$lib/gql/graphql";
-  export type AuditRow = AuditHistoryQuery["audit"]["entries"][number];
+  type Entry = AuditHistoryQuery["audit"]["entries"][number];
+  export type AuditRow = Entry & { events: Entry[] };
 </script>
 
 <script lang="ts">
@@ -15,13 +16,14 @@
     auditActionLabel,
     auditActorSourceLabel,
   } from "$lib/audit";
-  import { formatTooltip } from "$lib/time-format";
+  import { formatTimestamp } from "$lib/time-format";
   import { me } from "$lib/stores/me.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
 
   interface Props {
     entries: AuditRow[];
+    entityName: (entry: AuditRow) => string;
     hasMore: boolean;
     loadingMore: boolean;
     onLoadMore: () => void;
@@ -31,6 +33,7 @@
   }
   let {
     entries,
+    entityName,
     hasMore,
     loadingMore,
     onLoadMore,
@@ -115,7 +118,7 @@
 {/snippet}
 {#snippet timeCell(entry: AuditRow)}
   <span class="whitespace-nowrap text-xs text-muted-foreground"
-    >{formatTooltip(new Date(entry.timestamp), me.user?.timeFormat ?? "24h")}</span
+    >{formatTimestamp(new Date(entry.timestamp), me.user?.timeFormat ?? "24h")}</span
   >
 {/snippet}
 {#snippet actorCell(entry: AuditRow)}
@@ -131,7 +134,7 @@
 {/snippet}
 {#snippet entityCell(entry: AuditRow)}
   <div class="flex min-w-0 flex-col items-start gap-1">
-    <span class="block max-w-full truncate text-left">{entry.entityName}</span>
+    <span class="block max-w-full truncate text-left">{entityName(entry)}</span>
     <span class="text-xs text-muted-foreground">{auditLabel(entry.entityType)}</span>
   </div>
 {/snippet}
@@ -141,7 +144,7 @@
 {#snippet compactCell(entry: AuditRow)}
   <div class="flex min-w-0 flex-col gap-2 py-2">
     <span class="block truncate text-left font-medium"
-      >{entry.entityName}<span class="ml-2 text-xs font-normal text-muted-foreground"
+      >{entityName(entry)}<span class="ml-2 text-xs font-normal text-muted-foreground"
         >{auditLabel(entry.entityType)}</span
       ></span
     >

@@ -14,6 +14,7 @@
     ariaInvalid?: "true" | "false" | undefined;
     allowDecimal?: boolean;
     allowNegative?: boolean;
+    live?: boolean;
     nullable?: boolean;
     onValueChange?: (next: number | null) => void;
   }
@@ -30,6 +31,7 @@
     ariaInvalid,
     allowDecimal = false,
     allowNegative = false,
+    live = false,
     nullable = false,
     onValueChange,
   }: Props = $props();
@@ -73,6 +75,7 @@
     const raw = (event.currentTarget as HTMLInputElement).value;
     const cleaned = cleanBuffer(raw);
     buffer = cleaned;
+    if (live) value = isPartial(cleaned) ? null : Number(cleaned);
     if (cleaned !== raw) {
       (event.currentTarget as HTMLInputElement).value = cleaned;
     }

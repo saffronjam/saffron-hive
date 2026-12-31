@@ -1,6 +1,7 @@
 package effect
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -68,6 +69,7 @@ type activeRun struct {
 	auditOrigin audit.Origin
 	runID       string
 	effectID    string
+	effectName  string
 	nativeName  string
 	kind        Kind
 	startedAt   time.Time
@@ -812,8 +814,9 @@ func (r *Runner) publishEnded(run *activeRun, reason eventbus.EffectEndReason) {
 		Type:      eventbus.EventEffectEnded,
 		DeviceID:  deviceID,
 		Timestamp: time.Now(),
-		Payload: eventbus.EffectEndedEvent{
+		Payload: eventbus.EffectRunEvent{
 			RunID:      run.runID,
+			EffectName: run.effectName, StartedAt: run.startedAt,
 			EffectID:   run.effectID,
 			TargetType: string(run.target.Type),
 			TargetID:   run.target.ID,
@@ -914,6 +917,7 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 		runID:       runID,
 		effectID:    eff.ID,
 		nativeName:  eff.NativeName,
+		effectName:  cmp.Or(eff.Name, eff.NativeName),
 		kind:        eff.Kind, startedAt: startedAt,
 		target:  target,
 		cancel:  cancel,
@@ -933,7 +937,9 @@ func (r *Runner) startRun(ctx context.Context, eff Effect, target Target, runID 
 		r.publishEnded(old, eventbus.EffectEndReasonPreempted)
 	}
 
-	r.bus.Publish(eventbus.Event{Type: eventbus.EventEffectStarted, Timestamp: time.Now(), Payload: target})
+	r.bus.Publish(eventbus.Event{Type: eventbus.EventEffectStarted, Timestamp: startedAt, Payload: eventbus.EffectRunEvent{
+		RunID: runID, EffectID: eff.ID, TargetType: string(target.Type), TargetID: target.ID, EffectName: run.effectName, StartedAt: startedAt,
+	}})
 	go r.run(runCtx, run, eff)
 
 	return record, nil

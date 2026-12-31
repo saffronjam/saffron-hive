@@ -148,3 +148,23 @@ func TestRecorderPersistsSanitizedWebhookActivity(t *testing.T) {
 		t.Fatal("timeout waiting for webhook activity")
 	}
 }
+
+func TestQuietFeedKeepsPowerAndSensorChangesDuringEffect(t *testing.T) {
+	r := NewRecorder(nil, nil, nil, nil, nil)
+	e := eventbus.Event{DeviceID: "strip", Timestamp: time.Now()}
+	r.continuous["strip"] = e.Timestamp.Add(time.Second)
+	for _, sample := range []struct {
+		state device.DeviceState
+		hide  bool
+	}{
+		{device.DeviceState{On: device.Ptr(true), Brightness: device.Ptr(40)}, false},
+		{device.DeviceState{Brightness: device.Ptr(70)}, true},
+		{device.DeviceState{On: device.Ptr(false)}, false},
+		{device.DeviceState{Temperature: device.Ptr(22.5)}, false},
+		{device.DeviceState{Temperature: device.Ptr(22.5)}, true},
+	} {
+		if r.detail(e, device.DeviceStateChange{State: sample.state}) != sample.hide {
+			t.Errorf("unexpected detail status %+v", sample)
+		}
+	}
+}

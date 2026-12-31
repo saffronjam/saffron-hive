@@ -13,25 +13,24 @@
     type: string;
     timestamp: string;
     payload: string;
+    runId?: string | null;
+    target?: string | null;
     source: ActivitySource;
   }
 </script>
 
 <script lang="ts">
   import { Badge } from "$lib/components/ui/badge/index.js";
-  import { Tooltip, TooltipContent, TooltipTrigger } from "$lib/components/ui/tooltip/index.js";
   import JsonInline from "$lib/components/json-inline.svelte";
   import JsonViewer from "$lib/components/json-viewer.svelte";
   import HiveNavigationTable from "$lib/components/hive-navigation-table.svelte";
-  import TableHeaderCheckbox from "$lib/components/table-header-checkbox.svelte";
-  import TableRowCheckbox from "$lib/components/table-row-checkbox.svelte";
   import { createTableState, type ColumnDef } from "$lib/utils/table-state.svelte";
-  import type { TableSelection } from "$lib/utils/table-selection.svelte";
-  import { formatRelative, formatFull } from "$lib/time-format";
+  import { formatRelative } from "$lib/time-format";
   import { nowStore } from "$lib/stores/now.svelte";
   import { me } from "$lib/stores/me.svelte";
   import {
     Lightbulb,
+    Sparkles,
     Gauge,
     ToggleRight,
     Clapperboard,
@@ -45,16 +44,25 @@
 
   interface Props {
     events: ActivityEvent[];
+    timestamp: (date: Date) => string;
+    showDates: boolean;
+    advanced: boolean;
     recentIds: Set<string>;
     hasMore: boolean;
     loadingMore: boolean;
     onLoadMore: () => void;
-    selection: TableSelection;
   }
 
-  let { events, recentIds, hasMore, loadingMore, onLoadMore, selection }: Props = $props();
-
-  const eventIds = $derived<readonly string[]>(events.map((e) => e.id));
+  let {
+    events,
+    timestamp,
+    showDates,
+    advanced,
+    recentIds,
+    hasMore,
+    loadingMore,
+    onLoadMore,
+  }: Props = $props();
 
   function typeLabel(t: string): string {
     const options = locale.messageOptions();
@@ -73,6 +81,9 @@
       case "command.failed":
       case "command.dispatched":
         return m.activity_type_command({}, options);
+      case "effect.started":
+      case "effect.ended":
+        return m.field_effect({}, options);
       case "scene.applied":
         return m.activity_type_scene({}, options);
       case "automation.triggered":
@@ -102,6 +113,8 @@
       case "command.failed":
       case "command.dispatched":
         return "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20";
+      case "effect.started":
+      case "effect.ended":
       case "scene.applied":
         return "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20";
       case "automation.triggered":
@@ -115,6 +128,7 @@
   }
 
   function sourceIcon(src: ActivitySource) {
+    if (src.kind === "effect") return Sparkles;
     if (src.kind === "scene") return Clapperboard;
     if (src.kind === "automation") return Workflow;
     if (src.kind === "webhook") return Webhook;
@@ -156,18 +170,10 @@
 
   const COLUMNS: ColumnDef<ActivityEvent>[] = $derived.by(() => [
     {
-      key: "select",
-      label: "",
-      hideable: false,
-      width: "2rem",
-      head: selectHead,
-      cell: selectCell,
-    },
-    {
       key: "time",
       label: m.activity_time({}, locale.messageOptions()),
       hideable: false,
-      width: "6rem",
+      width: showDates ? "13rem" : "6rem",
       cell: timeCell,
     },
     {
@@ -188,13 +194,17 @@
       width: "minmax(18rem, 1.6fr)",
       cell: messageCell,
     },
-    {
-      key: "payload",
-      label: m.activity_payload({}, locale.messageOptions()),
-      width: "minmax(14rem, 1.4fr)",
-      head: payloadHead,
-      cell: payloadCell,
-    },
+    ...(advanced
+      ? [
+          {
+            key: "payload",
+            label: m.activity_payload({}, locale.messageOptions()),
+            width: "minmax(14rem, 1.4fr)",
+            head: payloadHead,
+            cell: payloadCell,
+          },
+        ]
+      : []),
   ]);
 
   const tableState = createTableState({
@@ -207,34 +217,18 @@
   }
 </script>
 
-{#snippet selectHead()}
-  <TableHeaderCheckbox {selection} orderedIds={eventIds} />
-{/snippet}
-
-{#snippet selectCell(event: ActivityEvent)}
-  <TableRowCheckbox
-    id={event.id}
-    {selection}
-    orderedIds={eventIds}
-    ariaLabel={m.activity_select({ message: activityMessage(event) }, locale.messageOptions())}
-  />
-{/snippet}
-
 {#snippet timeCell(event: ActivityEvent)}
-  <span class="whitespace-nowrap text-xs text-muted-foreground">
-    <Tooltip>
-      <TooltipTrigger>
-        <span
-          >{formatRelative(
-            new Date(event.timestamp),
-            nowStore.current,
-            me.user?.timeFormat ?? "24h",
-          )}</span
-        >
-      </TooltipTrigger>
-      <TooltipContent>{formatFull(new Date(event.timestamp))}</TooltipContent>
-    </Tooltip>
-  </span>
+  {@const at = new Date(event.timestamp)}
+  <time datetime={event.timestamp} class="block text-xs leading-tight text-muted-foreground">
+    {#if !showDates}
+      <span class="whitespace-nowrap group-aria-expanded/row:hidden"
+        >{formatRelative(at, nowStore.current, me.user?.timeFormat ?? "24h")}</span
+      >
+    {/if}
+    <span class={showDates ? "whitespace-nowrap" : "hidden group-aria-expanded/row:block"}
+      >{timestamp(at)}</span
+    >
+  </time>
 {/snippet}
 
 {#snippet typeCell(event: ActivityEvent)}
@@ -275,7 +269,7 @@
 {/snippet}
 
 {#snippet messageCell(event: ActivityEvent)}
-  <div class="min-w-0 truncate">{activityMessage(event)}</div>
+  <div class="min-w-0 truncate pr-3">{activityMessage(event, timestamp)}</div>
 {/snippet}
 
 {#snippet payloadHead()}
@@ -291,12 +285,11 @@
 {/snippet}
 
 {#snippet expandedPayload(event: ActivityEvent)}
-  <div class="h-full">
-    <JsonViewer value={prettyJson(event.payload)} />
-  </div>
+  <JsonViewer value={prettyJson(event.payload)} />
 {/snippet}
 
 <HiveNavigationTable
+  class="h-fit max-h-full"
   {tableState}
   columns={COLUMNS}
   rows={events}

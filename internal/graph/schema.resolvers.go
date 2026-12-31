@@ -3203,50 +3203,33 @@ func (r *queryResolver) Logs(ctx context.Context, search *string, limit *int) ([
 	return result, nil
 }
 
+// ActivityCatalog is the resolver for the activityCatalog field.
+func (r *queryResolver) ActivityCatalog(ctx context.Context) (*model.ActivityCatalog, error) {
+	return r.activityCatalog(ctx)
+}
+
+// ActivityReport is the resolver for the activityReport field.
+func (r *queryResolver) ActivityReport(ctx context.Context, filter model.ActivityFilter, conditions []*model.ActivityCondition, cursor *string) (*model.ActivityReport, error) {
+	return r.activityReport(ctx, filter, conditions, cursor)
+}
+
 // Activity is the resolver for the activity field.
 func (r *queryResolver) Activity(ctx context.Context, filter *model.ActivityFilter) ([]*model.ActivityEvent, error) {
-	q := store.ActivityQuery{Limit: 500}
-	if filter != nil {
-		if types, ok := filter.Types.ValueOK(); ok {
-			q.Types = types
-		}
-		if did, ok := filter.DeviceID.ValueOK(); ok && did != nil {
-			q.DeviceID = did
-		}
-		if rid, ok := filter.RoomID.ValueOK(); ok && rid != nil {
-			q.RoomID = rid
-		}
-		if since, ok := filter.Since.ValueOK(); ok && since != nil {
-			q.Since = since
-		}
-		if adv, ok := filter.Advanced.ValueOK(); ok && adv != nil {
-			q.Advanced = *adv
-		}
-		if lim, ok := filter.Limit.ValueOK(); ok && lim != nil && *lim > 0 {
-			q.Limit = *lim
-		}
-		if after, ok := filter.After.ValueOK(); ok && after != nil && *after != "" {
-			n, err := strconv.ParseInt(*after, 10, 64)
-			if err != nil || n < 0 {
-				return nil, fmt.Errorf("invalid after cursor")
-			}
-			q.After = &n
-		}
-		if before, ok := filter.Before.ValueOK(); ok && before != nil && *before != "" {
-			n, err := strconv.ParseInt(*before, 10, 64)
-			if err != nil {
-				return nil, fmt.Errorf("invalid before cursor %q: %w", *before, err)
-			}
-			q.Before = &n
-		}
-	}
-	rows, err := r.Store.QueryActivityEvents(ctx, q)
+	q, err := r.activityQuery(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]*model.ActivityEvent, len(rows))
-	for i, row := range rows {
-		result[i] = mapActivityEvent(row)
+	events, ok := q.eventFilter(r.StateReader)
+	if !ok {
+		return nil, nil
+	}
+	rows, err := r.Store.QueryActivityEvents(ctx, events)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.ActivityEvent, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, mapActivityEvent(row))
 	}
 	return result, nil
 }
@@ -4092,37 +4075,8 @@ func (r *subscriptionResolver) LogStream(ctx context.Context) (<-chan *model.Log
 }
 
 // ActivityStream is the resolver for the activityStream field.
-func (r *subscriptionResolver) ActivityStream(ctx context.Context, advanced *bool) (<-chan *model.ActivityEvent, error) {
-	showAdvanced := advanced != nil && *advanced
-
-	ch, unsub := r.ActivityBuffer.Subscribe()
-	out := make(chan *model.ActivityEvent, 16)
-
-	go func() {
-		defer close(out)
-		defer unsub()
-
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case row, ok := <-ch:
-				if !ok {
-					return
-				}
-				if !showAdvanced && (row.Type == "command.requested" || row.Type == "automation.node_activated") {
-					continue
-				}
-				select {
-				case out <- mapActivityEvent(row):
-				case <-ctx.Done():
-					return
-				}
-			}
-		}
-	}()
-
-	return out, nil
+func (r *subscriptionResolver) ActivityStream(ctx context.Context, filter *model.ActivityFilter) (<-chan *model.ActivityEvent, error) {
+	return r.streamActivity(ctx, filter)
 }
 
 // AlarmEvent is the resolver for the alarmEvent field.

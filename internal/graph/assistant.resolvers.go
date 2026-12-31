@@ -14,6 +14,16 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/store"
 )
 
+// AskActivity is the resolver for the askActivity field.
+func (r *mutationResolver) AskActivity(ctx context.Context, question string, selection *string, unit *string) (*model.ActivitySuggestion, error) {
+	return r.askActivity(ctx, question, selection, unit)
+}
+
+// ChatAboutActivity is the resolver for the chatAboutActivity field.
+func (r *mutationResolver) ChatAboutActivity(ctx context.Context, filter model.ActivityFilter, conditions []*model.ActivityCondition, question *string, clientID string) (*model.AssistantConversation, error) {
+	return r.chatAboutActivity(ctx, filter, conditions, question, clientID)
+}
+
 // DiscoverClaudeModels is the resolver for the discoverClaudeModels field.
 func (r *mutationResolver) DiscoverClaudeModels(ctx context.Context, token string) ([]*model.ClaudeAvailableModel, error) {
 	if r.Assistant == nil {

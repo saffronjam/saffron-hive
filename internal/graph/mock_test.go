@@ -895,28 +895,7 @@ func (m *mockStore) QueryActivityEvents(_ context.Context, q store.ActivityQuery
 	var out []store.ActivityEvent
 	for i := len(m.activityEvents) - 1; i >= 0; i-- {
 		e := m.activityEvents[i]
-		if !q.Advanced && (e.Type == "command.requested" || e.Type == "automation.node_activated") {
-			continue
-		}
-		if len(q.Types) > 0 {
-			matched := false
-			for _, t := range q.Types {
-				if e.Type == t {
-					matched = true
-					break
-				}
-			}
-			if !matched {
-				continue
-			}
-		}
-		if q.DeviceID != nil && (e.DeviceID == nil || *e.DeviceID != *q.DeviceID) {
-			continue
-		}
-		if q.RoomID != nil && (e.RoomID == nil || *e.RoomID != *q.RoomID) {
-			continue
-		}
-		if q.Since != nil && e.Timestamp.Before(*q.Since) {
+		if !q.Matches(e) {
 			continue
 		}
 		out = append(out, e)
@@ -1885,4 +1864,23 @@ func (m *mockStore) DeviceImageSources(ctx context.Context, id device.DeviceID) 
 		return nil, err
 	}
 	return zigbeemetadata.ImageSources(*metadata), nil
+}
+
+func (m *mockStore) CountActivityEvents(ctx context.Context, q store.ActivityQuery) (int64, error) {
+	q.Limit = 0
+	events, err := m.QueryActivityEvents(ctx, q)
+	return int64(len(events)), err
+}
+func (m *mockStore) ActivityReadings(context.Context, store.ActivityReadingsQuery) (store.ActivityReadings, error) {
+	return store.ActivityReadings{}, nil
+}
+func (m *mockStore) ListTransitiveRoomDeviceMemberships(context.Context) ([]store.RoomDeviceMembership, error) {
+	return nil, nil
+}
+func (m *mockStore) ActivityStateGaps(context.Context, []string, string, time.Time, time.Time) ([]store.ActivityStateGap, error) {
+	return nil, nil
+}
+
+func (m *mockStore) ActivityRecordedFields(context.Context, []string) (map[device.DeviceID][]string, error) {
+	return nil, nil
 }

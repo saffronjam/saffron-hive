@@ -79,6 +79,7 @@ type AuditVerb =
   | "discovered"
   | "tested"
   | "superseded"
+  | "prepared"
   | "summarized";
 type AuditNoun =
   | "device"
@@ -156,6 +157,16 @@ type AuditNoun =
   | "claude_settings"
   | "claude_models"
   | "tuya_devices"
+  | "vacuum_alignment"
+  | "vacuum_links"
+  | "cleaning_plan"
+  | "cleaning"
+  | "vacuum_command"
+  | "dreame_settings"
+  | "dreame_connection"
+  | "dreame_diagnostics"
+  | "lifx_settings"
+  | "lifx_devices"
   | "lighting"
   | "operation";
 
@@ -200,6 +211,7 @@ const verbMessages: Readonly<Record<AuditVerb, typeof m.audit_action_verb_create
   discovered: m.audit_action_verb_discovered,
   tested: m.audit_action_verb_tested,
   superseded: m.audit_action_verb_superseded,
+  prepared: m.audit_action_verb_prepared,
   summarized: m.audit_action_verb_summarized,
 };
 
@@ -279,6 +291,16 @@ const nounMessages: Readonly<Record<AuditNoun, typeof m.audit_action_noun_device
   claude_settings: m.audit_action_noun_claude_settings,
   claude_models: m.audit_action_noun_claude_models,
   tuya_devices: m.audit_action_noun_tuya_devices,
+  vacuum_alignment: m.audit_action_noun_vacuum_alignment,
+  vacuum_links: m.audit_action_noun_vacuum_links,
+  cleaning_plan: m.audit_action_noun_cleaning_plan,
+  cleaning: m.audit_action_noun_cleaning,
+  vacuum_command: m.audit_action_noun_vacuum_command,
+  dreame_settings: m.audit_action_noun_dreame_settings,
+  dreame_connection: m.audit_action_noun_dreame_connection,
+  dreame_diagnostics: m.audit_action_noun_dreame_diagnostics,
+  lifx_settings: m.audit_action_noun_lifx_settings,
+  lifx_devices: m.audit_action_noun_lifx_devices,
   lighting: m.audit_action_noun_lighting,
   operation: m.audit_action_noun_operation,
 };
@@ -309,6 +331,16 @@ const operationActions: Readonly<Record<string, AuditActionDescription>> = {
   setAvatar: { verb: "changed", noun: "avatar" },
   clearAvatar: { verb: "removed", noun: "avatar" },
   syncDevice: { verb: "synced", noun: "device" },
+  prepareCleaning: { verb: "prepared", noun: "cleaning_plan" },
+  startCleaning: { verb: "started", noun: "cleaning" },
+  controlCleaning: { verb: "sent", noun: "vacuum_command" },
+  updateCleaningCalibration: { verb: "updated", noun: "vacuum_alignment" },
+  updateCleaningRoomLinks: { verb: "updated", noun: "vacuum_links" },
+  updateDreameConfig: { verb: "updated", noun: "dreame_settings" },
+  testDreameConnection: { verb: "tested", noun: "dreame_connection" },
+  readDreameDiagnostics: { verb: "requested", noun: "dreame_diagnostics" },
+  updateLifxConfig: { verb: "updated", noun: "lifx_settings" },
+  refreshLifx: { verb: "synced", noun: "lifx_devices" },
   syncTuyaDevices: { verb: "synced", noun: "tuya_devices" },
   updateZigbee2MqttConfig: { verb: "updated", noun: "zigbee_settings" },
   updateTuyaConfig: { verb: "updated", noun: "tuya_settings" },
@@ -408,6 +440,10 @@ const entityNouns: Readonly<Record<string, AuditNoun>> = {
   maintenance_acknowledgements: "maintenance_task",
   localized_names: "translation",
   zigbee2mqtt_config: "zigbee_settings",
+  cleaning_calibrations: "vacuum_alignment",
+  cleaning_room_links: "vacuum_links",
+  dreame_config: "dreame_settings",
+  lifx_config: "lifx_settings",
   tuya_config: "tuya_settings",
   claude_config: "claude_settings",
   device_state: "device_state",
@@ -484,4 +520,134 @@ export function auditActionLabel(record: AuditActionRecord): string {
     },
     options,
   );
+}
+
+export interface AuditChange {
+  path: string;
+  before: string;
+  after: string;
+  subject?: string;
+}
+
+interface AuditSnapshot {
+  deviceId?: string;
+  sceneId?: string;
+  mapId?: string;
+  roomId?: string;
+  name?: string;
+}
+
+interface AuditRecord {
+  entityType: string;
+  entityId: string;
+  entityName: string;
+  before: string;
+  after: string;
+  changes: AuditChange[];
+}
+
+export function cleaningAuditTarget(
+  entry: Pick<AuditRecord, "entityType" | "before" | "after"> & {
+    operation: string;
+    proposed: string;
+  },
+): AuditSnapshot | null {
+  if (entry.entityType === "cleaning_room_links" || entry.entityType === "cleaning_calibrations") {
+    return JSON.parse(entry.after) ?? JSON.parse(entry.before) ?? {};
+  }
+  if (
+    entry.entityType !== "operation" ||
+    ![
+      "prepareCleaning",
+      "startCleaning",
+      "controlCleaning",
+      "updateCleaningRoomLinks",
+      "updateCleaningCalibration",
+    ].includes(entry.operation)
+  )
+    return null;
+  const proposal: {
+    request?: AuditSnapshot & { input?: AuditSnapshot & { selection?: AuditSnapshot } };
+  } | null = JSON.parse(entry.proposed);
+  const request = proposal?.request;
+  return request?.input?.selection ?? request?.input ?? request ?? {};
+}
+
+export function auditProperty(path: string): string {
+  const options = locale.messageOptions();
+  switch (path) {
+    case "name":
+      return m.field_name({}, options);
+    case "brightness":
+      return m.field_brightness({}, options);
+    case "colorTemp":
+      return m.field_color_temperature({}, options);
+    case "onState":
+      return m.field_on({}, options);
+    case "kind":
+      return m.field_type({}, options);
+    default:
+      return auditLabel(path);
+  }
+}
+
+export function auditValue(path: string, raw: string): string {
+  const value: unknown = JSON.parse(raw);
+  if (value == null) return "—";
+  if (path === "onState" && (value === 1 || value === 0)) {
+    return value === 1
+      ? m.state_on({}, locale.messageOptions())
+      : m.state_off({}, locale.messageOptions());
+  }
+  if (path === "kind" && value === "state") return m.field_state({}, locale.messageOptions());
+  if (typeof value === "object") return JSON.stringify(value, null, 2);
+  return String(value);
+}
+
+/** Combine newest-first audit rows into the net changes for each record. */
+export function auditChanges(
+  rows: AuditRecord[],
+  deviceName: (id: string) => string | undefined,
+  roomName: (id: string) => string | undefined,
+): AuditChange[] {
+  const records = new Map<string, { event: AuditRecord; fields: Map<string, AuditChange> }>();
+  for (const event of [...rows].reverse()) {
+    const key = `${event.entityType}:${event.entityId}`;
+    const fields = records.get(key)?.fields ?? new Map<string, AuditChange>();
+    for (const change of event.changes) {
+      const first = fields.get(change.path);
+      fields.set(change.path, { ...change, before: first?.before ?? change.before });
+    }
+    records.set(key, { event, fields });
+  }
+  const changes: AuditChange[] = [];
+  for (const { event, fields } of records.values()) {
+    const snapshot: AuditSnapshot = JSON.parse(event.after) ?? JSON.parse(event.before) ?? {};
+    const type = event.entityType;
+    const override = type === "scene_light_overrides" || type === "scene_supporting_states";
+    const roomLink = type === "cleaning_room_links";
+    let subject: string | undefined;
+    if (override && snapshot.deviceId) {
+      subject = deviceName(snapshot.deviceId) ?? snapshot.deviceId;
+    } else if (roomLink && snapshot.roomId) {
+      subject = roomName(snapshot.roomId) ?? snapshot.roomId;
+    } else if (type === "scene_targets" && snapshot.name) {
+      subject = snapshot.name;
+    } else if (records.size > 1 && type !== "scenes") {
+      subject =
+        event.entityName && event.entityName !== event.entityId
+          ? event.entityName
+          : auditLabel(type);
+    }
+    for (const change of fields.values()) {
+      if (change.before === change.after) continue;
+      if ((override || type === "scene_targets") && change.path === "sceneId") continue;
+      if (override && subject && change.path === "deviceId") continue;
+      if (type === "scene_targets" && change.path === "id") continue;
+      if (roomLink && ["deviceId", "mapId", "roomId"].includes(change.path)) continue;
+      if (type === "cleaning_calibrations" && ["deviceId", "mapId"].includes(change.path)) continue;
+      changes.push({ ...change, subject });
+    }
+  }
+  return changes;
 }
