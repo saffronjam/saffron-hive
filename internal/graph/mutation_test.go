@@ -409,6 +409,41 @@ func TestMutationDeleteScene(t *testing.T) {
 	}
 }
 
+func TestButtonActionMustMatchSelectedDevice(t *testing.T) {
+	env := newTestEnv(t)
+	env.store.putDevice(device.Device{ID: "lamp", Type: device.Light})
+	env.store.putDevice(device.Device{ID: "office", Capabilities: []device.Capability{
+		{Name: device.CapAction, Values: []string{"single", "double", "hold"}},
+	}})
+	const validate = `query($input:CreateAutomationInput!){validateAutomation(input:$input){valid issues{code nodeId message}}}`
+	const save = `mutation($input:CreateAutomationInput!){createAutomation(input:$input){nodes{config{trigger{mode deviceId eventValue}}}}}`
+	trigger := map[string]any{"mode": "device_event", "deviceId": "office", "eventValue": "on_press"}
+	args := map[string]any{"input": map[string]any{
+		"name": "Office lamp", "enabled": true,
+		"nodes": []map[string]any{
+			{"id": "t", "type": "trigger", "config": map[string]any{"trigger": trigger}},
+			{"id": "a", "type": "action", "config": json.RawMessage(`{"action":{"actionType":"set_device_state","targetType":"device","targetId":"lamp","payload":{"on":true}}}`)},
+		},
+		"edges": []map[string]any{{"fromNodeId": "t", "toNodeId": "a"}},
+	}}
+	bad := env.query(t, validate, args)
+	if len(bad.Errors) > 0 || !strings.Contains(string(bad.Data), `"valid":false`) || !strings.Contains(string(bad.Data), "on_press") {
+		t.Fatalf("unsupported action not reported: %s %v", bad.Data, bad.Errors)
+	}
+	if result := env.query(t, save, args); len(result.Errors) == 0 || env.store.createAutomationCalled {
+		t.Fatalf("saved incompatible action: %s", result.Data)
+	}
+	delete(trigger, "eventValue")
+	if anyPress := env.query(t, validate, args); len(anyPress.Errors) > 0 || !strings.Contains(string(anyPress.Data), `"valid":true`) {
+		t.Fatalf("any action: %s %v", anyPress.Data, anyPress.Errors)
+	}
+	trigger["eventValue"] = "single"
+	saved := env.query(t, save, args)
+	if len(saved.Errors) > 0 || !strings.Contains(string(saved.Data), `"eventValue":"single"`) {
+		t.Fatalf("save after choosing a supported action: %s %v", saved.Data, saved.Errors)
+	}
+}
+
 func TestMutationCreateAutomation(t *testing.T) {
 	env := newTestEnv(t)
 	env.store.putDevice(device.Device{ID: "light-1", Type: device.Light})

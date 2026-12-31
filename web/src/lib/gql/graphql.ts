@@ -639,6 +639,7 @@ export type AutomationConditionInput = {
   customExpr?: InputMaybe<Scalars['String']['input']>;
   mode: Scalars['String']['input'];
   negate?: InputMaybe<Scalars['Boolean']['input']>;
+  /** Reported scalar DeviceState field in camelCase. Use a device_event trigger for button actions. */
   property?: InputMaybe<Scalars['String']['input']>;
   targetId?: InputMaybe<Scalars['String']['input']>;
   targetType?: InputMaybe<Scalars['String']['input']>;
@@ -815,10 +816,12 @@ export type AutomationTriggerInput = {
   deviceId?: InputMaybe<Scalars['String']['input']>;
   endpointId?: InputMaybe<Scalars['String']['input']>;
   eventType?: InputMaybe<Scalars['String']['input']>;
+  /** For device_event, an action offered by the selected device. Omit to match any action. */
   eventValue?: InputMaybe<Scalars['String']['input']>;
   graceMs?: InputMaybe<Scalars['Int']['input']>;
   holdMs?: InputMaybe<Scalars['Int']['input']>;
   mode: Scalars['String']['input'];
+  /** Reported scalar DeviceState field in camelCase. Use a device_event trigger for button actions. */
   property?: InputMaybe<Scalars['String']['input']>;
   scheduleHour?: InputMaybe<Scalars['Int']['input']>;
   scheduleIntervalUnit?: InputMaybe<Scalars['String']['input']>;

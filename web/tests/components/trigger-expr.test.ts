@@ -203,6 +203,28 @@ describe("button authoring", () => {
     ).toMatchObject({ field: "property" });
   });
 
+  it("requires a matching press only for devices with explicit choices", () => {
+    const config: TriggerConfig = {
+      mode: "device_event",
+      deviceId: "bedroom",
+      eventValue: "on_press",
+    };
+    const devices = [
+      { id: "bedroom", capabilities: [{ name: "action", values: ["on_press"] }] },
+      { id: "office", capabilities: [{ name: "action", values: ["single", "double"] }] },
+      { id: "other", capabilities: [{ name: "action", values: [] }] },
+    ];
+    const copy = retargetTrigger(config, "office", "Office");
+    expect(validateTriggerConfig(config, devices)).toBeNull();
+    expect(validateTriggerConfig(copy, devices)).toEqual({
+      field: "eventValue",
+      code: "event_unsupported",
+    });
+    expect(validateTriggerConfig({ ...copy, eventValue: "single" }, devices)).toBeNull();
+    expect(validateTriggerConfig({ ...copy, eventValue: "" }, devices)).toBeNull();
+    expect(validateTriggerConfig({ ...copy, deviceId: "other" }, devices)).toBeNull();
+  });
+
   it("keeps the press filter when retargeting and reopening a copy", () => {
     const original: TriggerConfig = {
       mode: "device_event",

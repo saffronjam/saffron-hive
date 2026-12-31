@@ -9,6 +9,7 @@ const messages = {
   property_required: m.automation_validation_property_required,
   value_required: m.automation_validation_value_required,
   event_required: m.automation_validation_event_required,
+  event_unsupported: m.automation_validation_event_unsupported,
   webhook_required: m.automation_validation_webhook_required,
   filter_path_required: m.automation_validation_filter_path_required,
   filter_value_type_required: m.automation_validation_filter_value_type_required,

@@ -8453,6 +8453,20 @@ export const automation_validation_event_required: ((inputs?: Automation_Validat
 /**
 * | output |
 * | --- |
+* | "This device does not offer the selected event. Choose a different event." |
+*
+* @param {Automation_Validation_Event_UnsupportedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_event_unsupported: ((inputs?: Automation_Validation_Event_UnsupportedInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Validation_Event_UnsupportedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Enter an expression" |
 *
 * @param {Automation_Validation_Expression_RequiredInputs} inputs
@@ -33481,6 +33495,7 @@ export type Automation_Validation_Delta_Non_ZeroInputs = {};
 export type Automation_Validation_Device_RequiredInputs = {};
 export type Automation_Validation_Effect_RequiredInputs = {};
 export type Automation_Validation_Event_RequiredInputs = {};
+export type Automation_Validation_Event_UnsupportedInputs = {};
 export type Automation_Validation_Expression_RequiredInputs = {};
 export type Automation_Validation_Field_RequiredInputs = {};
 export type Automation_Validation_Filter_Number_Operator_TypeInputs = {};

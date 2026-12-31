@@ -12851,9 +12851,11 @@ type AutomationTrigger {
 input AutomationTriggerInput {
   mode: String!
   deviceId: String
+  "Reported scalar DeviceState field in camelCase. Use a device_event trigger for button actions."
   property: String
   comparator: String
   value: AutomationLiteralInput
+  "For device_event, an action offered by the selected device. Omit to match any action."
   eventValue: String
   eventType: String
   customExpr: String
@@ -12912,6 +12914,7 @@ input AutomationConditionInput {
   weekdays: [String!]
   targetType: String
   targetId: String
+  "Reported scalar DeviceState field in camelCase. Use a device_event trigger for button actions."
   property: String
   comparator: String
   value: AutomationLiteralInput

@@ -359,6 +359,7 @@ export type AutomationValidationCode =
   | "property_required"
   | "value_required"
   | "event_required"
+  | "event_unsupported"
   | "webhook_required"
   | "filter_path_required"
   | "filter_value_type_required"
@@ -383,7 +384,13 @@ export type AutomationValidationCode =
   | "setting_invalid"
   | "setting_value_invalid";
 
-export function validateTriggerConfig(config: TriggerConfig): ValidationError<TriggerField> | null {
+export function validateTriggerConfig(
+  config: TriggerConfig,
+  devices: readonly {
+    id: string;
+    capabilities: readonly Pick<Capability, "name" | "values">[];
+  }[] = [],
+): ValidationError<TriggerField> | null {
   if (!config.mode) return { field: "mode", code: "trigger_required" };
   if (config.holdMs && !config.deviceId) return { field: "device", code: "device_required" };
   switch (config.mode) {
@@ -395,9 +402,18 @@ export function validateTriggerConfig(config: TriggerConfig): ValidationError<Tr
         return { field: "value", code: "value_required" };
       }
       return null;
-    case "device_event":
+    case "device_event": {
       if (!config.deviceId) return { field: "device", code: "device_required" };
+      const choices = devices
+        .find((d) => d.id === config.deviceId)
+        ?.capabilities.find((c) => c.name === "action")?.values;
+      // An empty filter intentionally matches any press. Some devices accept
+      // free text and do not publish an enumeration.
+      if (config.eventValue && choices?.length && !choices.includes(config.eventValue)) {
+        return { field: "eventValue", code: "event_unsupported" };
+      }
       return null;
+    }
     case "availability":
       if (!config.deviceId) return { field: "device", code: "device_required" };
       return null;

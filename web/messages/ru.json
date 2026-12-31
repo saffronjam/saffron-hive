@@ -1189,6 +1189,7 @@
   "automation_validation_property_required": "Выберите свойство",
   "automation_validation_value_required": "Установить значение",
   "automation_validation_event_required": "Выберите событие",
+  "automation_validation_event_unsupported": "Это устройство не поддерживает выбранное событие. Выберите другое событие.",
   "automation_validation_webhook_required": "Выберите вебхук",
   "automation_validation_filter_path_required": "Укажите путь для каждого фильтра",
   "automation_validation_filter_value_type_required": "Укажите тип значения для каждого фильтра",

@@ -232,7 +232,7 @@
   const humanSchedule = $derived(humanizeCron(generatedCron));
   const editor = getGraphEditorContext();
   const validationError = $derived(
-    editor.deferValidation(id) ? null : validateTriggerConfig(data.config),
+    editor.deferValidation(id) ? null : validateTriggerConfig(data.config, data.devices),
   );
   const timingOptions = $derived.by(() => timingPresets());
   const INVALID_CLS = "border-destructive ring-2 ring-destructive/40";
