@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 )
@@ -90,23 +91,28 @@ type lamp struct {
 	zones       device.ZoneFrame
 	pending     device.ZoneFrame
 	readAfter   time.Time
+	missedPolls int
+	sampleAfter time.Time
 	power       bool
 	expected    *device.Playback
 	settled     time.Time
 	interrupted string
 }
 type Adapter struct {
-	bus      eventbus.Publisher
-	state    *device.MemoryStore
-	admit    device.AdmitFunc
-	observer observer
-	hints    []string
-	mu       sync.RWMutex
-	lamps    map[device.DeviceID]*lamp
-	refresh  sync.Mutex
-	cancel   context.CancelFunc
-	done     chan struct{}
-	ready    chan struct{}
+	bus       eventbus.Publisher
+	state     *device.MemoryStore
+	admit     device.AdmitFunc
+	observer  observer
+	hints     []string
+	mu        sync.RWMutex
+	lamps     map[device.DeviceID]*lamp
+	refresh   sync.Mutex
+	cancel    context.CancelFunc
+	done      chan struct{}
+	ready     chan struct{}
+	discovery *connection.Link
+	probeCtx  context.Context
+	probes    sync.WaitGroup
 }
 
 func New(bus eventbus.Publisher, state *device.MemoryStore, admit device.AdmitFunc, o observer, hints []string) *Adapter {
@@ -116,25 +122,24 @@ func New(bus eventbus.Publisher, state *device.MemoryStore, admit device.AdmitFu
 func (a *Adapter) Start(parent context.Context) {
 	ctx, cancel := context.WithCancel(parent)
 	a.cancel = cancel
+	a.probeCtx = ctx
+	a.discovery = connection.New(ctx, "lifx", func(ctx context.Context, _ func(error)) error { return a.Refresh(ctx) })
 	go func() {
 		defer close(a.done)
 		scan := time.NewTicker(2 * time.Minute)
 		defer scan.Stop()
 		poll := time.NewTicker(500 * time.Millisecond)
 		defer poll.Stop()
-		discover := func() {
-			if err := a.Refresh(ctx); err != nil && ctx.Err() == nil {
-				slog.Warn("LIFX scan", "error", err)
-			}
-		}
-		discover()
+		_ = a.discovery.Apply()
 		close(a.ready)
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-scan.C:
-				discover()
+				if a.discovery.Status().Phase == connection.Connected {
+					_ = a.discovery.Check(func() error { return a.Refresh(ctx) })
+				}
 			case <-poll.C:
 				a.mu.RLock()
 				var lamps []*lamp
@@ -147,10 +152,7 @@ func (a *Adapter) Start(parent context.Context) {
 						continue
 					}
 					if time.Now().After(l.readAfter) {
-						if err := a.read(ctx, l); err != nil {
-							a.availability(l.id, false)
-							l.readAfter = time.Now().Add(10 * time.Second)
-						}
+						_ = a.read(ctx, l)
 					}
 					l.mu.Unlock()
 				}
@@ -159,8 +161,11 @@ func (a *Adapter) Start(parent context.Context) {
 	}()
 }
 
+func (a *Adapter) Discovery() *connection.Link { return a.discovery }
+
 func (a *Adapter) Stop() map[device.DeviceID]device.Playback {
 	a.cancel()
+	a.discovery.Close()
 	<-a.done
 	a.refresh.Lock()
 	defer a.refresh.Unlock()
@@ -175,6 +180,7 @@ func (a *Adapter) Stop() map[device.DeviceID]device.Playback {
 		l.mu.Unlock()
 		a.availability(id, false)
 	}
+	a.probes.Wait()
 	clear(a.lamps)
 	return saved
 }
@@ -255,6 +261,7 @@ func (a *Adapter) register(ctx context.Context, ep endpoint) error {
 			add(device.CapEffect, "enum", 0, 0, "MOVE", "MOVE_REVERSE", "MOVE_SLOW", "MOVE_FAST", "OFF")
 		}
 	}
+	d.Capabilities = append(d.Capabilities, diagnosticCapabilities()...)
 	admitted, err := a.admit(ctx, d, model)
 	if err != nil || !admitted {
 		return err
@@ -272,7 +279,7 @@ func (a *Adapter) register(ctx context.Context, ep endpoint) error {
 	l.endpoint = ep
 	previous, had := a.state.GetDevice(id)
 	d.Available = previous.Available
-	d.LastSeen = time.Now()
+	d.LastSeen = previous.LastSeen
 	a.state.Register(d)
 	if !known || !had || device.AdapterFingerprint(previous) != device.AdapterFingerprint(d) {
 		kind := eventbus.EventDeviceSynced
@@ -281,7 +288,7 @@ func (a *Adapter) register(ctx context.Context, ep endpoint) error {
 		}
 		a.publish(kind, id, d)
 	}
-	if time.Now().Before(l.readAfter) && len(l.zones) > 0 {
+	if time.Now().Before(l.readAfter) {
 		return nil
 	}
 	return a.read(ctx, l)
@@ -297,6 +304,32 @@ func (a *Adapter) availability(id device.DeviceID, value bool) {
 	}
 }
 func (a *Adapter) read(ctx context.Context, l *lamp) error {
+	err := a.readState(ctx, l)
+	if ctx.Err() != nil {
+		return err
+	}
+	now := time.Now()
+	l.readAfter = now.Add(10 * time.Second)
+	if err != nil {
+		l.missedPolls++
+		a.report(l.id, device.AttributeValue{Capability: device.CapMissedPolls, NumberValue: device.Ptr(float64(l.missedPolls))})
+		if l.missedPolls >= 3 {
+			a.availability(l.id, false)
+		}
+		return err
+	}
+	l.missedPolls = 0
+	a.report(l.id, device.AttributeValue{Capability: device.CapMissedPolls, NumberValue: device.Ptr(0.0)}, device.AttributeValue{Capability: "last_poll", StringValue: device.Ptr(now.UTC().Format(time.RFC3339Nano))})
+	a.availability(l.id, true)
+	if a.probeCtx != nil && a.probeCtx.Err() == nil && !now.Before(l.sampleAfter) {
+		l.sampleAfter = now.Add(2 * time.Minute)
+		ep, id := l.endpoint, l.id
+		a.probes.Go(func() { a.sampleDiagnostics(a.probeCtx, ep, id) })
+	}
+	return nil
+}
+
+func (a *Adapter) readState(ctx context.Context, l *lamp) error {
 	var zones device.ZoneFrame
 	var on bool
 	if l.Multizone {
@@ -317,7 +350,6 @@ func (a *Adapter) read(ctx context.Context, l *lamp) error {
 		on = le.Uint16(b[10:]) != 0
 		zones = device.ZoneFrame{decode(b)}
 	}
-	l.readAfter = time.Now().Add(10 * time.Second)
 	l.power = on
 	l.zones = zones
 	l.pending = nil
@@ -349,7 +381,6 @@ func (a *Adapter) read(ctx context.Context, l *lamp) error {
 	if a.observer != nil {
 		o = a.observer.ObserveState(l.id, state)
 	}
-	a.availability(l.id, true)
 	a.state.UpdateDeviceState(l.id, state)
 	a.publish(eventbus.EventDeviceStateChanged, l.id, device.DeviceStateChange{State: state, Origin: o.Origin})
 	return nil

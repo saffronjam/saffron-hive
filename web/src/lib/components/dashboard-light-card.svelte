@@ -27,6 +27,7 @@
     commitGroupColor,
     commitGroupTemp,
     commitGroupToggle,
+    groupPower,
   } from "$lib/group-commands";
   import { haptics } from "$lib/stores/haptics.svelte";
   import { CommandTargetType } from "$lib/gql/graphql";
@@ -73,7 +74,10 @@
   const onOffDevices = $derived(
     devices.filter((d) => d.capabilities.some((c) => c.name === "on_off")),
   );
-  const isOn = $derived(controlIntents.devices(onOffDevices).some((d) => d.state?.on));
+  const power = $derived(groupPower(devices));
+  const isOn = $derived(
+    isGroup ? power.on : controlIntents.devices(onOffDevices).some((d) => d.state?.on),
+  );
 
   const dimmableLights = $derived(
     devices.filter((d) => d.type === "light" && d.state?.brightness != null),
@@ -91,7 +95,7 @@
   const INTERACT_COOLDOWN_MS = 1500;
   const appearance = $derived(
     aggregateLightAppearance(
-      controlIntents.devices(devices),
+      controlIntents.devices(isGroup ? power.targets : devices),
       previewBrightness == null ? {} : { brightnessPreview: previewBrightness },
     ),
   );
@@ -174,13 +178,13 @@
   }
 
   async function handleToggle(_entity: typeof entity, event: MouseEvent | KeyboardEvent) {
-    if (popoverDismissedRecently()) return;
+    if (popoverDismissedRecently() || (isGroup && !power.targets.length)) return;
     haptics.play("selection", event);
     await setOn(!isOn);
   }
 
   async function setOn(next: boolean) {
-    await commitGroupToggle(client, devices, next, commandTarget);
+    await commitGroupToggle(client, devices, next, commandTarget, isGroup ? "aggregate" : "direct");
   }
 
   let popoverOpen = $state(false);
@@ -273,6 +277,7 @@
     {#if explicitControls && onOffDevices.length > 0}
       <Switch
         checked={isOn}
+        disabled={isGroup && !power.targets.length}
         onCheckedChange={setOn}
         aria-label={m.device_toggle_named({ name: entity.name })}
       />
@@ -314,7 +319,7 @@
     {#if explicitControls && dimmableLights.length > 0}
       <div class="pt-3">
         <BulkBrightnessSlider
-          {devices}
+          devices={isGroup ? power.targets : devices}
           onbrightness={(value) => {
             previewBrightness = value;
             noteInteract();

@@ -83,6 +83,7 @@ type intent struct {
 	generations     map[device.DeviceID]uint64
 	attempt         int
 	persistent      bool
+	responsiveOnly  bool
 }
 
 type delivery struct {
@@ -237,6 +238,9 @@ func (c *Controller) CommandTarget(ctx context.Context, request device.TargetCom
 	if err != nil {
 		return err
 	}
+	if request.ResponsiveOnly {
+		ids = slices.DeleteFunc(ids, func(id device.DeviceID) bool { return !device.ResponsivePowerTarget(c.reader, id) })
+	}
 	if len(ids) == 0 {
 		return ErrNoControllableDevices
 	}
@@ -255,8 +259,8 @@ func (c *Controller) CommandTarget(ctx context.Context, request device.TargetCom
 	c.owners.ForeignCommand(ids, request.State.Origin)
 
 	if request.TargetType == device.TargetGroup {
-		if group, ok := c.providerGroupCommand(ctx, request); ok {
-			c.enqueueGroup(group, classFor(request.State.Origin))
+		if group, ok := c.providerGroupCommand(ctx, request); ok && (!request.ResponsiveOnly || slices.Equal(group.MemberIDs, ids)) {
+			c.enqueueGroup(group, classFor(request.State.Origin), request.ResponsiveOnly)
 			return nil
 		}
 	}
@@ -280,7 +284,7 @@ func (c *Controller) CommandTarget(ctx context.Context, request device.TargetCom
 		if emptyCommand(command) {
 			continue
 		}
-		c.enqueueState(command, dev.Source, classFor(command.Origin), false, 0)
+		c.enqueueState(command, dev.Source, request.ResponsiveOnly)
 		accepted++
 	}
 	if accepted == 0 {
@@ -581,7 +585,7 @@ func (c *Controller) sampleAndDispatch(ctx context.Context, actuator Actuator, s
 }
 
 func (c *Controller) dispatch(ctx context.Context, actuator Actuator, next *intent, now time.Time) {
-	if !c.intentCurrent(next) {
+	if !c.intentCurrent(next, true) {
 		return
 	}
 	timeout := 5 * time.Second
@@ -620,7 +624,7 @@ func (c *Controller) dispatch(ctx context.Context, actuator Actuator, next *inte
 }
 
 func (c *Controller) recordDispatch(next *intent, now time.Time, dispatchErr error) {
-	if !c.intentCurrent(next) {
+	if !c.intentCurrent(next, false) {
 		return
 	}
 	attempt := next.attempt + 1
@@ -646,7 +650,7 @@ func (c *Controller) recordDispatch(next *intent, now time.Time, dispatchErr err
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if !c.intentCurrentLocked(next) {
+	if !c.intentCurrentLocked(next, false) {
 		return
 	}
 	for _, id := range next.members {
@@ -820,20 +824,20 @@ func (c *Controller) continuousDeviceCountLocked(provider device.Source) int {
 	return len(c.continuousDevicesLocked(provider))
 }
 
-func (c *Controller) enqueueState(command device.Command, provider device.Source, class device.OutputClass, persistent bool, attempt int) {
+func (c *Controller) enqueueState(command device.Command, provider device.Source, responsiveOnly bool) {
 	c.mu.Lock()
 	generation := c.nextGenerationLocked(command.DeviceID)
 	state := c.providerLocked(provider)
 	key := "state:" + string(command.DeviceID)
-	next := &intent{key: key, kind: intentState, provider: provider, class: class, command: command,
-		members: []device.DeviceID{command.DeviceID}, generations: map[device.DeviceID]uint64{command.DeviceID: generation}, persistent: persistent, attempt: attempt}
+	next := &intent{key: key, kind: intentState, provider: provider, class: classFor(command.Origin), command: command,
+		members: []device.DeviceID{command.DeviceID}, generations: map[device.DeviceID]uint64{command.DeviceID: generation}, responsiveOnly: responsiveOnly}
 	c.enqueueLocked(state, next)
 	c.mu.Unlock()
 	c.publishRequestedCommand(command)
 	c.signal()
 }
 
-func (c *Controller) enqueueGroup(group device.ProviderGroupCommand, class device.OutputClass) {
+func (c *Controller) enqueueGroup(group device.ProviderGroupCommand, class device.OutputClass, responsiveOnly bool) {
 	c.mu.Lock()
 	generations := make(map[device.DeviceID]uint64, len(group.MemberIDs))
 	for _, id := range group.MemberIDs {
@@ -842,7 +846,7 @@ func (c *Controller) enqueueGroup(group device.ProviderGroupCommand, class devic
 	provider := device.Source(group.Provider)
 	state := c.providerLocked(provider)
 	key := "group:" + group.ProviderGroupID
-	next := &intent{key: key, kind: intentGroup, provider: provider, class: class, group: group,
+	next := &intent{key: key, kind: intentGroup, provider: provider, class: class, group: group, responsiveOnly: responsiveOnly,
 		members: append([]device.DeviceID(nil), group.MemberIDs...), generations: generations}
 	c.enqueueLocked(state, next)
 	c.mu.Unlock()
@@ -899,6 +903,7 @@ func (c *Controller) enqueueLocked(state *providerState, next *intent) {
 			existing.persistent = next.persistent
 		}
 		existing.attempt = next.attempt
+		existing.responsiveOnly = next.responsiveOnly
 		if !wasInteractive && existing.class == device.OutputInteractive {
 			state.foreground = deleteIntent(state.foreground, existing)
 			state.interactive = append(state.interactive, existing)
@@ -913,19 +918,23 @@ func (c *Controller) enqueueLocked(state *providerState, next *intent) {
 	}
 }
 
-func (c *Controller) intentCurrent(next *intent) bool {
+func (c *Controller) intentCurrent(next *intent, beforeDispatch bool) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.intentCurrentLocked(next)
+	return c.intentCurrentLocked(next, beforeDispatch)
 }
 
-func (c *Controller) intentCurrentLocked(next *intent) bool {
+func (c *Controller) intentCurrentLocked(next *intent, beforeDispatch bool) bool {
 	if next.kind == intentDeviceCommand || next.kind == intentCleaning {
 		return true
 	}
 	currentMembers := next.members[:0]
 	for _, id := range next.members {
 		if c.generations[id] == next.generations[id] {
+			if beforeDispatch && next.responsiveOnly && !device.ResponsivePowerTarget(c.reader, id) {
+				delete(c.deliveries, id)
+				continue
+			}
 			currentMembers = append(currentMembers, id)
 		}
 	}
@@ -940,7 +949,7 @@ func (c *Controller) intentCurrentLocked(next *intent) bool {
 			}
 			command := next.group.State
 			command.DeviceID = id
-			individual := &intent{key: "state:" + string(id), kind: intentState, provider: dev.Source, class: next.class, command: command,
+			individual := &intent{key: "state:" + string(id), kind: intentState, provider: dev.Source, class: next.class, command: command, responsiveOnly: next.responsiveOnly,
 				members: []device.DeviceID{id}, generations: map[device.DeviceID]uint64{id: next.generations[id]}}
 			c.enqueueLocked(c.providerLocked(dev.Source), individual)
 		}

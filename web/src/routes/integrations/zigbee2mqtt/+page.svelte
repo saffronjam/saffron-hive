@@ -24,6 +24,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import FieldError from "$lib/components/field-error.svelte";
   import { Input } from "$lib/components/ui/input/index.js";
+  import IntegrationSecretField from "$lib/components/integration-secret-field.svelte";
   import NumberInput from "$lib/components/number-input.svelte";
   import { Switch } from "$lib/components/ui/switch/index.js";
   import { Tooltip, TooltipContent, TooltipTrigger } from "$lib/components/ui/tooltip/index.js";
@@ -71,11 +72,6 @@
           scanStartedAt
           interactiveCommandsPerSecond
           continuousCommandsPerSecond
-        }
-        application {
-          success
-          code
-          diagnostic
         }
       }
     }
@@ -344,9 +340,7 @@
       if (result.error) throw result.error;
       applyConfig(result.data?.updateZigbee2MqttConfig.config ?? null);
       refreshGuard.accept(result.data?.updateZigbee2MqttConfig.config ?? null);
-      testResult = result.data?.updateZigbee2MqttConfig.application ?? null;
-      if (testResult?.success === false)
-        toast.warning(m.saved_connection_failed({}, messageOptions));
+      testResult = null;
     } catch (e) {
       toast.error(graphqlErrorMessage(e, m.zigbee_config_save_failed({}, messageOptions)));
     } finally {
@@ -445,6 +439,7 @@
 </script>
 
 <IntegrationEditor
+  revision={savedRevision}
   provider="zigbee2mqtt"
   name="Zigbee2MQTT"
   guard={refreshGuard}
@@ -505,31 +500,19 @@
     />
   </div>
 
-  <div class="grid gap-1.5">
-    <label for="z2m-password" class="text-sm font-medium"
-      >{m.zigbee_password({}, messageOptions)}</label
-    >
-    <Input
-      id="z2m-password"
-      type="password"
-      disabled={managed}
-      bind:value={password}
-      oninput={clearConnectionResult}
-      autocomplete="new-password"
-      data-1p-ignore
-      data-lpignore="true"
-      placeholder={managed
-        ? "••••••••"
-        : canKeepPassword
-          ? m.zigbee_password_keep({}, messageOptions)
-          : m.zigbee_optional({}, messageOptions)}
-    />
-    {#if managed}
-      <p class="text-xs text-muted-foreground">
-        {m.integration_managed_credential({}, messageOptions)}
-      </p>
-    {/if}
-  </div>
+  <IntegrationSecretField
+    id="z2m-password"
+    label={m.zigbee_password({}, messageOptions)}
+    {managed}
+    bind:value={password}
+    oninput={clearConnectionResult}
+    autocomplete="new-password"
+    data-1p-ignore
+    data-lpignore="true"
+    placeholder={canKeepPassword
+      ? m.zigbee_password_keep({}, messageOptions)
+      : m.zigbee_optional({}, messageOptions)}
+  />
 
   <div class="grid gap-1.5">
     <label for="z2m-frontend-url" class="text-sm font-medium"

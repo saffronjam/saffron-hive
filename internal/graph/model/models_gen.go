@@ -728,9 +728,11 @@ type ColorInput struct {
 }
 
 type CommandTargetInput struct {
-	Type      CommandTargetType           `json:"type"`
-	ID        graphql.Omittable[*string]  `json:"id,omitempty"`
-	DeviceIds graphql.Omittable[[]string] `json:"deviceIds,omitempty"`
+	// Restrict aggregate power controls to responsive devices.
+	ResponsiveOnly bool                        `json:"responsiveOnly"`
+	Type           CommandTargetType           `json:"type"`
+	ID             graphql.Omittable[*string]  `json:"id,omitempty"`
+	DeviceIds      graphql.Omittable[[]string] `json:"deviceIds,omitempty"`
 }
 
 type ConfigurationIssue struct {
@@ -902,10 +904,11 @@ type DeviceActionEvent struct {
 // capability's category says whether it is a setting or a diagnostic reading.
 // A flags capability carries its bitmask in numberValue.
 type DeviceAttributeValue struct {
-	Capability   string   `json:"capability"`
-	BooleanValue *bool    `json:"booleanValue,omitempty"`
-	NumberValue  *float64 `json:"numberValue,omitempty"`
-	StringValue  *string  `json:"stringValue,omitempty"`
+	SampledAt    *time.Time `json:"sampledAt,omitempty"`
+	Capability   string     `json:"capability"`
+	BooleanValue *bool      `json:"booleanValue,omitempty"`
+	NumberValue  *float64   `json:"numberValue,omitempty"`
+	StringValue  *string    `json:"stringValue,omitempty"`
 }
 
 type DeviceAttributeValueInput struct {
@@ -1379,14 +1382,25 @@ type GuidedVibeRoundInput struct {
 }
 
 type Integration struct {
-	Provider    string          `json:"provider"`
-	Name        string          `json:"name"`
-	Configured  bool            `json:"configured"`
-	Enabled     bool            `json:"enabled"`
-	Connected   bool            `json:"connected"`
-	DeviceCount int             `json:"deviceCount"`
-	Message     *string         `json:"message,omitempty"`
-	Kind        IntegrationKind `json:"kind"`
+	// Null for enabled integrations without a persistent connection.
+	Connection  *IntegrationConnection `json:"connection,omitempty"`
+	Provider    string                 `json:"provider"`
+	Name        string                 `json:"name"`
+	Configured  bool                   `json:"configured"`
+	Enabled     bool                   `json:"enabled"`
+	Connected   bool                   `json:"connected"`
+	DeviceCount int                    `json:"deviceCount"`
+	Message     *string                `json:"message,omitempty"`
+	Kind        IntegrationKind        `json:"kind"`
+}
+
+type IntegrationConnection struct {
+	Provider      string             `json:"provider"`
+	Phase         ConnectionPhase    `json:"phase"`
+	Failure       *ConnectionFailure `json:"failure,omitempty"`
+	Attempts      int                `json:"attempts"`
+	NextAttemptAt *time.Time         `json:"nextAttemptAt,omitempty"`
+	CanRetry      bool               `json:"canRetry"`
 }
 
 type LifxConfig struct {
@@ -2960,6 +2974,140 @@ func (e *CommandTargetType) UnmarshalJSON(b []byte) error {
 }
 
 func (e CommandTargetType) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ConnectionFailure string
+
+const (
+	ConnectionFailureAuthenticationFailed ConnectionFailure = "AUTHENTICATION_FAILED"
+	ConnectionFailureSubscriptionExpired  ConnectionFailure = "SUBSCRIPTION_EXPIRED"
+	ConnectionFailureInvalidConfiguration ConnectionFailure = "INVALID_CONFIGURATION"
+	ConnectionFailureTLSFailed            ConnectionFailure = "TLS_FAILED"
+	ConnectionFailureRateLimited          ConnectionFailure = "RATE_LIMITED"
+	ConnectionFailureDNS                  ConnectionFailure = "DNS"
+	ConnectionFailureUnreachable          ConnectionFailure = "UNREACHABLE"
+	ConnectionFailureTimeout              ConnectionFailure = "TIMEOUT"
+	ConnectionFailureFailed               ConnectionFailure = "FAILED"
+)
+
+var AllConnectionFailure = []ConnectionFailure{
+	ConnectionFailureAuthenticationFailed,
+	ConnectionFailureSubscriptionExpired,
+	ConnectionFailureInvalidConfiguration,
+	ConnectionFailureTLSFailed,
+	ConnectionFailureRateLimited,
+	ConnectionFailureDNS,
+	ConnectionFailureUnreachable,
+	ConnectionFailureTimeout,
+	ConnectionFailureFailed,
+}
+
+func (e ConnectionFailure) IsValid() bool {
+	switch e {
+	case ConnectionFailureAuthenticationFailed, ConnectionFailureSubscriptionExpired, ConnectionFailureInvalidConfiguration, ConnectionFailureTLSFailed, ConnectionFailureRateLimited, ConnectionFailureDNS, ConnectionFailureUnreachable, ConnectionFailureTimeout, ConnectionFailureFailed:
+		return true
+	}
+	return false
+}
+
+func (e ConnectionFailure) String() string {
+	return string(e)
+}
+
+func (e *ConnectionFailure) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ConnectionFailure(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ConnectionFailure", str)
+	}
+	return nil
+}
+
+func (e ConnectionFailure) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ConnectionFailure) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ConnectionFailure) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ConnectionPhase string
+
+const (
+	ConnectionPhaseDisabled         ConnectionPhase = "DISABLED"
+	ConnectionPhaseConnecting       ConnectionPhase = "CONNECTING"
+	ConnectionPhaseConnected        ConnectionPhase = "CONNECTED"
+	ConnectionPhaseRetrying         ConnectionPhase = "RETRYING"
+	ConnectionPhaseNeedsAttention   ConnectionPhase = "NEEDS_ATTENTION"
+	ConnectionPhaseWaitingForBridge ConnectionPhase = "WAITING_FOR_BRIDGE"
+	ConnectionPhaseDiscovering      ConnectionPhase = "DISCOVERING"
+)
+
+var AllConnectionPhase = []ConnectionPhase{
+	ConnectionPhaseDisabled,
+	ConnectionPhaseConnecting,
+	ConnectionPhaseConnected,
+	ConnectionPhaseRetrying,
+	ConnectionPhaseNeedsAttention,
+	ConnectionPhaseWaitingForBridge,
+	ConnectionPhaseDiscovering,
+}
+
+func (e ConnectionPhase) IsValid() bool {
+	switch e {
+	case ConnectionPhaseDisabled, ConnectionPhaseConnecting, ConnectionPhaseConnected, ConnectionPhaseRetrying, ConnectionPhaseNeedsAttention, ConnectionPhaseWaitingForBridge, ConnectionPhaseDiscovering:
+		return true
+	}
+	return false
+}
+
+func (e ConnectionPhase) String() string {
+	return string(e)
+}
+
+func (e *ConnectionPhase) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ConnectionPhase(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ConnectionPhase", str)
+	}
+	return nil
+}
+
+func (e ConnectionPhase) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ConnectionPhase) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ConnectionPhase) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

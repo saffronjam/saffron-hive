@@ -76,10 +76,10 @@ mutations, and a narrow controller interface in `internal/graph/resolver.go` tha
 the `device.Source` its devices carry (`internal/device/types.go`), which is what
 lets `deviceCount` and the delete path find them.
 
-Two providers is not enough to justify a registry: the config shapes are
-genuinely different types and the lifecycles diverge (subscribe-and-stream vs
-poll-and-sync). Add the third entry to the `Integrations` resolver before
-reaching for an abstraction.
+Saved connections use `internal/connection` for retries and live status.
+Provider adapters classify failures and report session loss. Keep device polling
+and discovery protocol-specific. Test connections are one-shot and leave the
+saved connection untouched. Never replay a physical command on reconnect.
 
 Integrations that supply devices keep a discovery inventory. Auto-add applies to first sightings. Explicit removal excludes a device across rediscovery, purges its Hive configuration and history, and preserves the physical pairing. Deleting the integration can instead keep devices detached and disabled. Reconnecting the matching provider identity clears detached and leaves the device disabled.
 

@@ -6,6 +6,8 @@
   import { graphqlErrorMessage } from "$lib/graphql-error";
   import { locale } from "$lib/i18n/locale.svelte";
   import { m } from "$lib/i18n/messages";
+  import { integrationConnections } from "$lib/stores/integration-connections.svelte";
+  import IntegrationStatus from "./integration-status.svelte";
   import { integrationMeta } from "$lib/integrations";
   import ExternalChangeBanner from "./external-change-banner.svelte";
   import { Button } from "./ui/button";
@@ -13,6 +15,7 @@
 
   let {
     provider,
+    revision,
     name,
     guard,
     loaded = $bindable(false),
@@ -23,6 +26,7 @@
     extra,
   }: {
     provider: string;
+    revision: number;
     name: string;
     guard: Pick<ReturnType<typeof createEditorRefresh>, "load" | "conflict" | "refresh">;
     loaded: boolean;
@@ -33,6 +37,8 @@
     extra?: Snippet;
   } = $props();
 
+  const live = integrationConnections();
+  const status = $derived(live(provider));
   const meta = $derived(integrationMeta(provider));
   const enabledId = $derived((provider === "zigbee2mqtt" ? "z2m" : provider) + "-enabled");
   const options = $derived(locale.messageOptions());
@@ -58,24 +64,35 @@
     {#if guard.conflict}
       <ExternalChangeBanner class="col-span-full" onreload={() => void guard.refresh(true)} />
     {/if}
-    <section class="editor-enter min-w-0 rounded-lg bg-card p-6 shadow-card" inert={saving}>
-      <div class="mb-6 flex items-center gap-3">
-        <meta.icon class="size-10 shrink-0" />
-        <div>
-          <h1 class="text-xl font-semibold">{name}</h1>
-          <p class="text-sm text-muted-foreground">{meta.description}</p>
+    <section
+      class="editor-enter col-span-full min-w-0 rounded-lg bg-card p-6 shadow-card"
+      inert={saving}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <meta.icon class="size-10 shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-xl font-semibold">{name}</h1>
+            <p class="text-sm text-muted-foreground">{meta.description}</p>
+          </div>
+        </div>
+        <div class="ml-auto flex min-h-9 items-center gap-3">
+          <label for={enabledId} class="text-sm font-medium">{m.field_enabled({}, options)}</label>
+          <Switch id={enabledId} bind:checked={enabled} />
         </div>
       </div>
-      <div class="grid max-w-xl gap-4">
-        <div class="flex min-h-9 items-center gap-3">
-          <Switch id={enabledId} bind:checked={enabled} />
-          <label for={enabledId} class="text-sm font-medium">{m.field_enabled({}, options)}</label>
-        </div>
+      {#if revision > 0 && enabled && status && status.phase !== "DISABLED"}
+        <IntegrationStatus {status} />
+      {/if}
+    </section>
+    <section class="editor-enter-body min-w-0 rounded-lg bg-card p-6 shadow-card" inert={saving}>
+      <h2 class="mb-5 text-sm font-semibold">{m.connection_settings({}, options)}</h2>
+      <div class="grid min-w-0 gap-4">
         {@render children()}
       </div>
       {@render extra?.()}
     </section>
-    <aside class="editor-enter-body rounded-lg bg-card p-6 shadow-card">
+    <aside class="editor-enter-body self-start rounded-lg bg-card p-6 shadow-card">
       {@render help()}
     </aside>
   </div>

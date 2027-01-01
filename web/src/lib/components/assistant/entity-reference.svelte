@@ -18,7 +18,7 @@
   import EffectRunTargetDrawer from "$lib/components/effect-run-target-drawer.svelte";
   import { Button } from "$lib/components/ui/button";
   import { Switch } from "$lib/components/ui/switch";
-  import { deviceStore, isRuntimeEnabledDevice, isLightControlDevice } from "$lib/stores/devices";
+  import { deviceStore, isRuntimeEnabledDevice } from "$lib/stores/devices";
   import { roomsStore } from "$lib/stores/rooms.svelte";
   import { groupsStore } from "$lib/stores/groups.svelte";
   import { scenesStore } from "$lib/stores/scenes.svelte";
@@ -26,7 +26,7 @@
   import { effectsStore } from "$lib/stores/effects.svelte";
   import { me } from "$lib/stores/me.svelte";
   import { resolveTargetDevices } from "$lib/target-resolve";
-  import { commitGroupToggle, commitGroupBrightness } from "$lib/group-commands";
+  import { commitGroupToggle, groupPower, commitGroupBrightness } from "$lib/group-commands";
   import { aggregateSensorReadings, aggregateLightAppearance } from "$lib/device-tint";
   import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { deviceIcon, deviceDisplayName, entityDisplayName, groupDisplayName } from "$lib/utils";
@@ -90,13 +90,15 @@
         : [],
   );
   const commandable = $derived(devices.filter(isRuntimeEnabledDevice));
-  const lights = $derived(commandable.filter(isLightControlDevice));
+  const power = $derived(groupPower(commandable));
   const readings = $derived(
     aggregateSensorReadings(devices, me.user?.temperatureUnit ?? "celsius", {
       includeGeneralContact: true,
     }),
   );
-  const appearance = $derived(aggregateLightAppearance(controlIntents.devices(commandable)));
+  const appearance = $derived(
+    aggregateLightAppearance(controlIntents.devices(device ? commandable : power.targets)),
+  );
   const hasBrightness = $derived(
     commandable.some((d) => d.type === "light" && d.state?.brightness != null),
   );
@@ -164,10 +166,10 @@
       {#snippet leadingActions()}
         {#if device && isRuntimeEnabledDevice(device)}
           <DeviceQuickControls {device} />
-        {:else if (room || group) && lights.length}
+        {:else if (room || group) && power.supported}
           <Switch
-            checked={controlIntents.devices(lights).some((d) => d.state?.on)}
-            disabled={busy}
+            checked={power.on}
+            disabled={busy || !power.targets.length}
             aria-label={m.device_toggle_named({ name: displayName }, options)}
             onCheckedChange={(on) => void perform(() => commitGroupToggle(client, commandable, on))}
           />
@@ -219,7 +221,7 @@
                   >{/each}
               </div>{/if}
             {#if hasBrightness}<BulkBrightnessSlider
-                devices={commandable}
+                devices={device ? commandable : power.targets}
                 disabled={busy || (device && !device.available)}
                 onbrightness={(brightness) =>
                   void perform(() => commitGroupBrightness(client, commandable, brightness), false)}

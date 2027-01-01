@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
-import { flushSync, mount, unmount } from "svelte";
+import { createRawSnippet, flushSync, mount, unmount } from "svelte";
+import IntegrationEditor from "$lib/components/integration-editor.svelte";
 import IntegrationsPage from "../../src/routes/integrations/+page.svelte";
 import { pageHeader } from "$lib/stores/page-header.svelte";
 import { createMockClient } from "../helpers/mock-client";
@@ -20,10 +21,72 @@ afterEach(async () => {
   if (instance) await unmount(instance);
   instance = null;
   host.remove();
+  vi.useRealTimers();
   pageHeader.reset();
 });
 
 describe("integration availability", () => {
+  it("shows Disabled on the list and omits the status for enabled Claude", async () => {
+    const mock = createMockClient();
+    mock.queueResult({
+      data: {
+        integrations: [
+          {
+            provider: "claude",
+            name: "Claude",
+            configured: true,
+            connection: null,
+            deviceCount: 0,
+          },
+          {
+            provider: "tuya",
+            name: "Tuya",
+            configured: true,
+            connection: { provider: "tuya", phase: "DISABLED", canRetry: false },
+            deviceCount: 0,
+          },
+        ],
+      },
+    });
+    instance = mount(IntegrationsPage, {
+      target: host,
+      context: new Map([["$$_urql", mock.client]]),
+    });
+    await vi.waitFor(() => {
+      flushSync();
+      expect(host.textContent).toContain("Claude");
+      expect(host.querySelectorAll('[role="status"]')).toHaveLength(1);
+      expect(host.querySelector('[role="status"]')?.textContent?.trim()).toBe("Disabled");
+    });
+  });
+
+  it("uses the settings switch alone to indicate a disabled integration", async () => {
+    const mock = createMockClient();
+    const content = createRawSnippet(() => ({ render: () => "<span></span>" }));
+    instance = mount(IntegrationEditor, {
+      target: host,
+      context: new Map([["$$_urql", mock.client]]),
+      props: {
+        provider: "tuya",
+        name: "Tuya",
+        revision: 1,
+        loaded: true,
+        enabled: false,
+        saving: false,
+        guard: { load: async () => {}, refresh: async () => {}, conflict: false },
+        children: content,
+        help: content,
+      },
+    });
+    flushSync();
+    mock.emit({
+      integrationConnections: [{ provider: "tuya", phase: "DISABLED", canRetry: false }],
+    });
+    flushSync();
+    expect(host.querySelector('[role="switch"]')?.getAttribute("aria-checked")).toBe("false");
+    expect(host.textContent).not.toContain("Disabled");
+  });
+
   it.each([0, 1, 2])(
     "enables Add only when a provider remains with %s configured",
     async (configuredCount) => {
@@ -34,8 +97,7 @@ describe("integration availability", () => {
             provider,
             name: provider,
             configured: index < configuredCount,
-            enabled: true,
-            connected: false,
+            connection: { provider, phase: "CONNECTING", canRetry: false },
             deviceCount: 0,
           })),
         },
@@ -64,8 +126,8 @@ describe("integration deletion", () => {
             provider,
             name: provider,
             configured: true,
-            enabled: true,
-            connected: true,
+            connection:
+              provider === "claude" ? null : { provider, phase: "CONNECTED", canRetry: false },
             deviceCount,
           },
         ],
@@ -109,4 +171,114 @@ describe("integration deletion", () => {
     expect(dialog.textContent).toContain("Continue");
     expect(mock.mutations).toHaveLength(0);
   });
+});
+
+it("shows live recovery and sends a manual retry only for the selected provider", async () => {
+  const mock = createMockClient();
+  const ready = { provider: "zigbee2mqtt", phase: "CONNECTED", canRetry: false };
+  mock.queueResult({
+    data: {
+      integrations: [
+        {
+          provider: "zigbee2mqtt",
+          name: "Zigbee2MQTT",
+          configured: true,
+          connection: ready,
+          deviceCount: 7,
+        },
+        {
+          provider: "tuya",
+          name: "Tuya",
+          configured: true,
+          connection: { ...ready, provider: "tuya" },
+          deviceCount: 1,
+        },
+      ],
+    },
+  });
+  instance = mount(IntegrationsPage, {
+    target: host,
+    context: new Map([["$$_urql", mock.client]]),
+  });
+  await vi.waitFor(() => {
+    flushSync();
+    expect(host.textContent).toContain("Connected");
+  });
+  const retry = () =>
+    Array.from(host.querySelectorAll("button")).find((el) => el.textContent?.includes("Retry now"));
+  vi.useFakeTimers();
+  mock.emit({
+    integrationConnections: [
+      {
+        ...ready,
+        phase: "RETRYING",
+        failure: "DNS",
+        canRetry: true,
+      },
+    ],
+  });
+  flushSync();
+  expect(host.textContent).toContain("DNS lookup failed.");
+  expect(host.textContent).toContain("Waiting to retry");
+  expect(retry()?.disabled).toBe(false);
+  expect(host.textContent).not.toContain("Attempt");
+  expect(host.textContent).toContain("Connected");
+  mock.queueMutationResult({ data: { retryIntegration: true } });
+  retry()!.click();
+  expect(mock.mutations).toEqual([{ variables: { provider: "zigbee2mqtt" } }]);
+  mock.emit({ integrationConnections: [{ ...ready, phase: "CONNECTING" }] });
+  flushSync();
+  expect(host.textContent).toContain("Connecting");
+  expect(host.textContent).toContain("DNS lookup failed.");
+  expect(retry()?.getAttribute("aria-busy")).toBe("true");
+  retry()?.click();
+  expect(mock.mutations).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(1500);
+  flushSync();
+  expect(retry()?.disabled).toBe(true);
+  expect(retry()?.getAttribute("aria-busy")).toBe("true");
+  retry()?.click();
+  expect(mock.mutations).toHaveLength(1);
+  mock.emit({
+    integrationConnections: [
+      {
+        ...ready,
+        phase: "NEEDS_ATTENTION",
+        failure: "AUTHENTICATION_FAILED",
+        canRetry: true,
+      },
+    ],
+  });
+  flushSync();
+  expect(retry()?.disabled).toBe(false);
+  expect(host.textContent).toContain("Failed");
+  mock.queueMutationResult({ data: { retryIntegration: true } });
+  retry()!.click();
+  mock.emit({ integrationConnections: [ready] });
+  await vi.advanceTimersByTimeAsync(999);
+  flushSync();
+  expect(retry()?.getAttribute("aria-busy")).toBe("true");
+  await vi.advanceTimersByTimeAsync(1);
+  flushSync();
+  mock.emit({
+    integrationConnections: [
+      {
+        ...ready,
+        phase: "RETRYING",
+        failure: "RATE_LIMITED",
+      },
+    ],
+  });
+  flushSync();
+  expect(host.textContent).toContain("Waiting to retry");
+  expect(host.textContent).not.toContain("limiting requests");
+  expect(retry()).toBeUndefined();
+  mock.emit({ integrationConnections: [ready] });
+  flushSync();
+  expect(host.textContent).not.toContain("Attempt");
+  expect(host.textContent).not.toContain("limiting requests");
+  expect(host.textContent?.match(/Connected/g)).toHaveLength(2);
+  await unmount(instance);
+  instance = null;
+  expect(mock.activeSubscriptions).toBe(0);
 });

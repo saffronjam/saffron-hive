@@ -1,3 +1,4 @@
+import { ConnectionPhase, type ConnectionFailure } from "$lib/gql/graphql";
 import { m } from "$lib/i18n/messages";
 import { locale } from "$lib/i18n/locale.svelte";
 
@@ -28,5 +29,41 @@ export function connectionResultMessage(result: ConnectionResult, broker = false
       return m.connection_unreachable({}, options);
     default:
       return m.connection_failed({}, options);
+  }
+}
+
+export function connectionLabel(phase: ConnectionPhase): string {
+  const options = locale.messageOptions();
+  switch (phase) {
+    case ConnectionPhase.Connected:
+      return m.integrations_status_connected({}, options);
+    case ConnectionPhase.Disabled:
+      return m.integrations_status_disabled({}, options);
+    case ConnectionPhase.Connecting:
+      return m.connection_connecting({}, options);
+    case ConnectionPhase.Retrying:
+      return m.connection_waiting_retry({}, options);
+    case ConnectionPhase.NeedsAttention:
+      return m.connection_attention({}, options);
+    case ConnectionPhase.WaitingForBridge:
+      return m.connection_waiting_bridge({}, options);
+    case ConnectionPhase.Discovering:
+      return m.connection_discovery({}, options);
+  }
+}
+
+export function failureLabel(code: ConnectionFailure) {
+  const options = locale.messageOptions();
+  switch (code) {
+    case "SUBSCRIPTION_EXPIRED":
+      return m.connection_subscription({}, options);
+    case "DNS":
+      return m.connection_dns({}, options);
+    case "RATE_LIMITED":
+      return "";
+    case "INVALID_CONFIGURATION":
+      return m.connection_configuration({}, options);
+    default:
+      return connectionResultMessage({ success: false, code });
   }
 }

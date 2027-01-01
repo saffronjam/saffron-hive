@@ -157,6 +157,14 @@ export function historyFieldLabel(field: string, fallbackLabel?: string | null):
     case "devicePosture":
     case "device_posture":
       return m.field_device_posture({}, options);
+    case "wifi_signal":
+      return m.field_wifi_signal({}, options);
+    case "device_uptime":
+      return m.field_device_uptime({}, options);
+    case "missed_polls":
+      return m.field_missed_polls({}, options);
+    case "last_poll":
+      return m.field_last_poll({}, options);
     case "linkQuality":
     case "link_quality":
       return m.field_link_quality({}, options);

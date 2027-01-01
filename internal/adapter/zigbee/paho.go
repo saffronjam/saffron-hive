@@ -2,20 +2,18 @@ package zigbee
 
 import (
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
 	"time"
 
 	paho "github.com/eclipse/paho.mqtt.golang"
+	"github.com/eclipse/paho.mqtt.golang/packets"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/mqtt"
 )
 
-// readyTimeout bounds how long Connect will block waiting for the first
-// OnConnectHandler cycle that successfully applies every subscription.
-// Generous because the TLS+WebSocket handshake on public brokers can take a
-// few seconds and we want to ride out one or two auto-reconnect cycles if
-// the first SUBSCRIBE races the WSS transport coming up.
 const readyTimeout = 30 * time.Second
 
 // maxReconnectInterval caps the exponential backoff paho applies between
@@ -30,7 +28,8 @@ type PahoClient struct {
 
 	mu        sync.Mutex
 	subs      []pahoSub
-	connected chan struct{}
+	connected chan error
+	lost      func(error)
 	state     ConnectionStateHandler
 }
 
@@ -42,12 +41,14 @@ type pahoSub struct {
 
 // PahoConfig holds the configuration for creating a PahoClient.
 type PahoConfig struct {
-	Broker    string
-	BrokerIP  string
-	Username  string
-	Password  string
-	Transport mqtt.Transport
-	ClientID  string
+	Broker        string
+	BrokerIP      string
+	Username      string
+	Password      string
+	Transport     mqtt.Transport
+	ClientID      string
+	Lost          func(error)
+	AutoReconnect bool
 }
 
 // NewPahoClient creates a new PahoClient from the given configuration.
@@ -60,13 +61,15 @@ func NewPahoClient(cfg PahoConfig) (*PahoClient, error) {
 
 	p := &PahoClient{
 		clientID:  cfg.ClientID,
-		connected: make(chan struct{}, 1),
+		connected: make(chan error, 1),
+		lost:      cfg.Lost,
 	}
 
 	opts := paho.NewClientOptions().
 		AddBroker(brokerURL).
 		SetClientID(cfg.ClientID).
-		SetAutoReconnect(true).
+		SetProtocolVersion(4).
+		SetAutoReconnect(cfg.AutoReconnect).
 		SetMaxReconnectInterval(maxReconnectInterval).
 		SetConnectTimeout(10 * time.Second).
 		SetKeepAlive(30 * time.Second).
@@ -87,16 +90,7 @@ func NewPahoClient(cfg PahoConfig) (*PahoClient, error) {
 	return p, nil
 }
 
-// onConnect runs on every successful (re)connection. It (re)subscribes all
-// registered topics inside paho's own "connection is fully live" callback —
-// which is the only point where every internal goroutine is guaranteed to be
-// running. Doing the subscribes here avoids the "connection lost before
-// Subscribe completed" race that occurs when SUBSCRIBE frames are fired
-// directly after CONNACK on a WSS transport whose reader isn't yet armed.
-//
-// If a subscribe fails, the connection is considered not-yet-ready: we do
-// NOT signal p.connected and instead let paho's auto-reconnect cycle fire
-// us again on a fresh transport. Connect() bounds the wait with readyTimeout.
+// Subscribe after CONNACK when the transport reader is active.
 func (p *PahoClient) onConnect(c paho.Client) {
 	p.mu.Lock()
 	subs := append([]pahoSub(nil), p.subs...)
@@ -109,27 +103,31 @@ func (p *PahoClient) onConnect(c paho.Client) {
 		})
 		token.Wait()
 		if err := token.Error(); err != nil {
-			logger.Warn("mqtt subscribe failed, awaiting auto-reconnect", "topic", s.topic, "error", err)
+			p.ready(err)
+			return
+		}
+		if ack, ok := token.(*paho.SubscribeToken); ok && ack.Result()[s.topic] == 0x80 {
+			p.ready(&connection.Failure{Reason: connection.Authentication, Err: errors.New("broker denied subscription")})
 			return
 		}
 	}
-
 	p.notifyConnectionState(true)
+	p.ready(nil)
+}
 
+func (p *PahoClient) ready(err error) {
 	select {
-	case p.connected <- struct{}{}:
+	case p.connected <- err:
 	default:
 	}
 }
 
-// onConnectionLost records why the broker link dropped. Auto-reconnect handles
-// recovery, so this is purely a signal: without it the link can drop and
-// re-establish repeatedly while every publish silently succeeds, since paho
-// discards QoS 0 messages handed to it mid-reconnect. A broker evicting a
-// duplicate client ID surfaces here as a stream of losses on both processes.
 func (p *PahoClient) onConnectionLost(_ paho.Client, err error) {
-	logger.Warn("mqtt connection lost, reconnecting", "client_id", p.clientID, "error", err)
+	logger.Warn("mqtt connection lost", "client_id", p.clientID, "error", err)
 	p.notifyConnectionState(false)
+	if p.lost != nil {
+		p.lost(err)
+	}
 }
 
 // SetConnectionStateHandler registers a callback for ready/lost transitions.
@@ -141,33 +139,32 @@ func (p *PahoClient) SetConnectionStateHandler(handler ConnectionStateHandler) {
 
 func (p *PahoClient) notifyConnectionState(connected bool) {
 	p.mu.Lock()
-	handler := p.state
-	p.mu.Unlock()
-	if handler != nil {
-		handler(connected)
+	defer p.mu.Unlock()
+	if p.state != nil {
+		p.state(connected)
 	}
 }
 
-// Connect establishes the MQTT connection and blocks until an OnConnectHandler
-// cycle has successfully applied every registered subscription. Callers must
-// register their subscriptions via Subscribe BEFORE calling Connect so the
-// subscribes happen inside paho's post-CONNACK callback, where the transport
-// is guaranteed to be fully ready.
-//
-// If the first onConnect cycle's SUBSCRIBE races the WSS transport coming up
-// and fails, paho's auto-reconnect re-fires onConnect on a fresh transport
-// and we wait for that cycle to succeed within readyTimeout.
+// Connect waits for acknowledgment of every subscription.
 func (p *PahoClient) Connect() error {
 	token := p.client.Connect()
 	token.Wait()
 	if err := token.Error(); err != nil {
+		switch {
+		case errors.Is(err, packets.ErrorRefusedServerUnavailable):
+			return &connection.Failure{Reason: connection.Unreachable, Err: err}
+		case errors.Is(err, packets.ErrorRefusedBadUsernameOrPassword), errors.Is(err, packets.ErrorRefusedNotAuthorised):
+			return &connection.Failure{Reason: connection.Authentication, Err: err}
+		case errors.Is(err, packets.ErrorRefusedIDRejected), errors.Is(err, packets.ErrorRefusedBadProtocolVersion):
+			return &connection.Failure{Reason: connection.Configuration, Err: err}
+		}
 		return err
 	}
 	select {
-	case <-p.connected:
-		return nil
+	case err := <-p.connected:
+		return err
 	case <-time.After(readyTimeout):
-		return fmt.Errorf("mqtt connected but transport never became ready within %s", readyTimeout)
+		return &connection.Failure{Reason: connection.Timeout, Err: fmt.Errorf("mqtt subscriptions timed out after %s", readyTimeout)}
 	}
 }
 

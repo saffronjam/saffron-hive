@@ -46,12 +46,13 @@ func printMQTT(ctx context.Context, topic string) error {
 	}
 
 	client, err := zigbee.NewPahoClient(zigbee.PahoConfig{
-		Broker:    cfg.Broker,
-		BrokerIP:  cfg.BrokerIP,
-		Username:  cfg.Username,
-		Password:  cfg.Password,
-		Transport: cfg.Transport,
-		ClientID:  config.SubClientID(appCfg.MQTTClientID, "mqttprint"),
+		AutoReconnect: true,
+		Broker:        cfg.Broker,
+		BrokerIP:      cfg.BrokerIP,
+		Username:      cfg.Username,
+		Password:      cfg.Password,
+		Transport:     cfg.Transport,
+		ClientID:      config.SubClientID(appCfg.MQTTClientID, "mqttprint"),
 	})
 	if err != nil {
 		return err

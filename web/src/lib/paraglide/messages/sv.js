@@ -860,15 +860,25 @@
 /** @typedef {{}} Common_UnsupportedInputs */
 /** @typedef {{}} Common_UploadingInputs */
 /** @typedef {{}} Common_YesInputs */
+/** @typedef {{}} Connection_AttentionInputs */
 /** @typedef {{}} Connection_Authentication_FailedInputs */
+/** @typedef {{}} Connection_ConfigurationInputs */
 /** @typedef {{}} Connection_ConnectedInputs */
+/** @typedef {{}} Connection_ConnectingInputs */
+/** @typedef {{}} Connection_DiscoveryInputs */
+/** @typedef {{}} Connection_DnsInputs */
 /** @typedef {{}} Connection_FailedInputs */
+/** @typedef {{}} Connection_Retry_NowInputs */
+/** @typedef {{}} Connection_SettingsInputs */
+/** @typedef {{}} Connection_SubscriptionInputs */
 /** @typedef {{}} Connection_TestInputs */
 /** @typedef {{}} Connection_TimeoutInputs */
 /** @typedef {{}} Connection_Tls_FailedInputs */
 /** @typedef {{}} Connection_UnavailableInputs */
 /** @typedef {{}} Connection_UnconfiguredInputs */
 /** @typedef {{}} Connection_UnreachableInputs */
+/** @typedef {{}} Connection_Waiting_BridgeInputs */
+/** @typedef {{}} Connection_Waiting_RetryInputs */
 /** @typedef {{ role: NonNullable<unknown> }} Contact_NameInputs */
 /** @typedef {{ role: NonNullable<unknown>, open: NonNullable<unknown>, unknown: NonNullable<unknown> }} Contact_Summary_MultipleInputs */
 /** @typedef {{ role: NonNullable<unknown>, state: NonNullable<unknown> }} Contact_Summary_SingleInputs */
@@ -933,14 +943,18 @@
 /** @typedef {{}} Device_IdInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Device_Image_AltInputs */
 /** @typedef {{}} Device_InfoInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Device_Last_ReadingInputs */
 /** @typedef {{}} Device_Memberships_EmptyInputs */
 /** @typedef {{}} Device_Memberships_SearchInputs */
 /** @typedef {{}} Device_ModeInputs */
 /** @typedef {{}} Device_NameInputs */
+/** @typedef {{}} Device_No_OutagesInputs */
 /** @typedef {{}} Device_No_StateInputs */
 /** @typedef {{}} Device_Not_FoundInputs */
 /** @typedef {{}} Device_Not_Found_HelpInputs */
+/** @typedef {{}} Device_Outage_OngoingInputs */
 /** @typedef {{}} Device_PowerInputs */
+/** @typedef {{}} Device_Recent_OutagesInputs */
 /** @typedef {{}} Device_RolesInputs */
 /** @typedef {{}} Device_Roles_ApplianceInputs */
 /** @typedef {{}} Device_Roles_ContactInputs */
@@ -1160,6 +1174,7 @@
 /** @typedef {{}} Field_CurrentInputs */
 /** @typedef {{}} Field_DeviceInputs */
 /** @typedef {{}} Field_Device_PostureInputs */
+/** @typedef {{}} Field_Device_UptimeInputs */
 /** @typedef {{}} Field_DisabledInputs */
 /** @typedef {{}} Field_EffectInputs */
 /** @typedef {{}} Field_EmptyInputs */
@@ -1170,10 +1185,12 @@
 /** @typedef {{}} Field_Humidity_CalibrationInputs */
 /** @typedef {{}} Field_Hvac_ModeInputs */
 /** @typedef {{}} Field_IlluminanceInputs */
+/** @typedef {{}} Field_Last_PollInputs */
 /** @typedef {{}} Field_Last_SeenInputs */
 /** @typedef {{}} Field_Link_QualityInputs */
 /** @typedef {{}} Field_Managed_ByInputs */
 /** @typedef {{}} Field_MembersInputs */
+/** @typedef {{}} Field_Missed_PollsInputs */
 /** @typedef {{}} Field_NameInputs */
 /** @typedef {{}} Field_NewInputs */
 /** @typedef {{}} Field_OccupancyInputs */
@@ -1193,6 +1210,7 @@
 /** @typedef {{}} Field_TransitionInputs */
 /** @typedef {{}} Field_TypeInputs */
 /** @typedef {{}} Field_VoltageInputs */
+/** @typedef {{}} Field_Wifi_SignalInputs */
 /** @typedef {{}} Group_AddInputs */
 /** @typedef {{}} Group_Add_DescriptionInputs */
 /** @typedef {{}} Group_Add_GenericInputs */
@@ -1302,7 +1320,6 @@
 /** @typedef {{}} Integrations_No_MatchInputs */
 /** @typedef {{}} Integrations_None_AvailableInputs */
 /** @typedef {{}} Integrations_SearchInputs */
-/** @typedef {{}} Integrations_Status_ConfiguredInputs */
 /** @typedef {{}} Integrations_Status_ConnectedInputs */
 /** @typedef {{}} Integrations_Status_DisabledInputs */
 /** @typedef {{}} Inventory_AddInputs */
@@ -1694,7 +1711,6 @@
 /** @typedef {{}} Room_Save_FailedInputs */
 /** @typedef {{}} Room_SearchInputs */
 /** @typedef {{}} Saved_Automation_Reload_FailedInputs */
-/** @typedef {{}} Saved_Connection_FailedInputs */
 /** @typedef {{}} Saved_Scene_Deactivation_FailedInputs */
 /** @typedef {{}} Saved_Timezone_FailedInputs */
 /** @typedef {{}} Scene_Action_ApplyInputs */
@@ -5205,7 +5221,7 @@ export const claude_model = /** @type {(inputs: Claude_ModelInputs) => Localized
 };
 
 export const claude_models_failed = /** @type {(inputs: Claude_Models_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Kunde inte läsa in Claude-modeller. Försök igen.`)
+	return /** @type {LocalizedString} */ (`Kunde inte läsa in modeller`)
 };
 
 export const claude_token = /** @type {(inputs: Claude_TokenInputs) => LocalizedString} */ () => {
@@ -5808,16 +5824,48 @@ export const common_yes = /** @type {(inputs: Common_YesInputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Ja`)
 };
 
+export const connection_attention = /** @type {(inputs: Connection_AttentionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Misslyckades`)
+};
+
 export const connection_authentication_failed = /** @type {(inputs: Connection_Authentication_FailedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Autentiseringen misslyckades. Kontrollera inloggningsuppgifterna.`)
+};
+
+export const connection_configuration = /** @type {(inputs: Connection_ConfigurationInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontrollera de sparade anslutningsinställningarna.`)
 };
 
 export const connection_connected = /** @type {(inputs: Connection_ConnectedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ansluten`)
 };
 
+export const connection_connecting = /** @type {(inputs: Connection_ConnectingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ansluter`)
+};
+
+export const connection_discovery = /** @type {(inputs: Connection_DiscoveryInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Söker efter enheter`)
+};
+
+export const connection_dns = /** @type {(inputs: Connection_DnsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`DNS-uppslaget misslyckades.`)
+};
+
 export const connection_failed = /** @type {(inputs: Connection_FailedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Anslutning misslyckades.`)
+};
+
+export const connection_retry_now = /** @type {(inputs: Connection_Retry_NowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Försök nu`)
+};
+
+export const connection_settings = /** @type {(inputs: Connection_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anslutningsinställningar`)
+};
+
+export const connection_subscription = /** @type {(inputs: Connection_SubscriptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tuyas molnabonnemang har gått ut. Förnya det och försök igen.`)
 };
 
 export const connection_test = /** @type {(inputs: Connection_TestInputs) => LocalizedString} */ () => {
@@ -5842,6 +5890,14 @@ export const connection_unconfigured = /** @type {(inputs: Connection_Unconfigur
 
 export const connection_unreachable = /** @type {(inputs: Connection_UnreachableInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tjänsten kunde inte nås.`)
+};
+
+export const connection_waiting_bridge = /** @type {(inputs: Connection_Waiting_BridgeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Väntar på Zigbee2MQTT`)
+};
+
+export const connection_waiting_retry = /** @type {(inputs: Connection_Waiting_RetryInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Väntar på nytt försök`)
 };
 
 export const contact_name = /** @type {(inputs: Contact_NameInputs) => LocalizedString} */ (i) => {
@@ -6133,6 +6189,10 @@ export const device_info = /** @type {(inputs: Device_InfoInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Enhetsinformation`)
 };
 
+export const device_last_reading = /** @type {(inputs: Device_Last_ReadingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Senaste värde · ${i?.time}`)
+};
+
 export const device_memberships_empty = /** @type {(inputs: Device_Memberships_EmptyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Inte i något rum eller grupp ännu.`)
 };
@@ -6149,6 +6209,10 @@ export const device_name = /** @type {(inputs: Device_NameInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Enhetens namn`)
 };
 
+export const device_no_outages = /** @type {(inputs: Device_No_OutagesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inga registrerade avbrott`)
+};
+
 export const device_no_state = /** @type {(inputs: Device_No_StateInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ingen tillståndsinformation tillgänglig för den här enheten.`)
 };
@@ -6161,8 +6225,16 @@ export const device_not_found_help = /** @type {(inputs: Device_Not_Found_HelpIn
 	return /** @type {LocalizedString} */ (`Enheten du letar efter finns inte eller har tagits bort.`)
 };
 
+export const device_outage_ongoing = /** @type {(inputs: Device_Outage_OngoingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fortfarande offline`)
+};
+
 export const device_power = /** @type {(inputs: Device_PowerInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`På/av`)
+};
+
+export const device_recent_outages = /** @type {(inputs: Device_Recent_OutagesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Senaste avbrott`)
 };
 
 export const device_roles = /** @type {(inputs: Device_RolesInputs) => LocalizedString} */ () => {
@@ -7052,6 +7124,10 @@ export const field_device_posture = /** @type {(inputs: Field_Device_PostureInpu
 	return /** @type {LocalizedString} */ (`Enhetens läge`)
 };
 
+export const field_device_uptime = /** @type {(inputs: Field_Device_UptimeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Drifttid`)
+};
+
 export const field_disabled = /** @type {(inputs: Field_DisabledInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Inaktiverad`)
 };
@@ -7092,6 +7168,10 @@ export const field_illuminance = /** @type {(inputs: Field_IlluminanceInputs) =>
 	return /** @type {LocalizedString} */ (`Belysningsstyrka`)
 };
 
+export const field_last_poll = /** @type {(inputs: Field_Last_PollInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Senaste lyckade avläsning`)
+};
+
 export const field_last_seen = /** @type {(inputs: Field_Last_SeenInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Senast sett`)
 };
@@ -7106,6 +7186,10 @@ export const field_managed_by = /** @type {(inputs: Field_Managed_ByInputs) => L
 
 export const field_members = /** @type {(inputs: Field_MembersInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Medlemmar`)
+};
+
+export const field_missed_polls = /** @type {(inputs: Field_Missed_PollsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Missade avläsningar i rad`)
 };
 
 export const field_name = /** @type {(inputs: Field_NameInputs) => LocalizedString} */ () => {
@@ -7182,6 +7266,10 @@ export const field_type = /** @type {(inputs: Field_TypeInputs) => LocalizedStri
 
 export const field_voltage = /** @type {(inputs: Field_VoltageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Spänning`)
+};
+
+export const field_wifi_signal = /** @type {(inputs: Field_Wifi_SignalInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wi-Fi-signal`)
 };
 
 export const group_add = /** @type {(inputs: Group_AddInputs) => LocalizedString} */ () => {
@@ -7529,7 +7617,7 @@ export const icon_search = /** @type {(inputs: Icon_SearchInputs) => LocalizedSt
 };
 
 export const integration_managed_credential = /** @type {(inputs: Integration_Managed_CredentialInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Styrs av miljövariabel`)
+	return /** @type {LocalizedString} */ (`Anges via miljövariabel`)
 };
 
 export const integration_sync_devices = /** @type {(inputs: Integration_Sync_DevicesInputs) => LocalizedString} */ () => {
@@ -7626,10 +7714,6 @@ export const integrations_none_available = /** @type {(inputs: Integrations_None
 
 export const integrations_search = /** @type {(inputs: Integrations_SearchInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sök bland integrationer…`)
-};
-
-export const integrations_status_configured = /** @type {(inputs: Integrations_Status_ConfiguredInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Konfigurerad`)
 };
 
 export const integrations_status_connected = /** @type {(inputs: Integrations_Status_ConnectedInputs) => LocalizedString} */ () => {
@@ -9204,10 +9288,6 @@ export const room_search = /** @type {(inputs: Room_SearchInputs) => LocalizedSt
 
 export const saved_automation_reload_failed = /** @type {(inputs: Saved_Automation_Reload_FailedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ändringarna sparades. Hive kunde inte läsa in automationerna igen. Tidigare regler är fortfarande aktiva.`)
-};
-
-export const saved_connection_failed = /** @type {(inputs: Saved_Connection_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Inställningarna sparades. Hive kunde inte ansluta med de här inställningarna.`)
 };
 
 export const saved_scene_deactivation_failed = /** @type {(inputs: Saved_Scene_Deactivation_FailedInputs) => LocalizedString} */ () => {

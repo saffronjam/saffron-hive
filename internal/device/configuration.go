@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"time"
 )
 
 // AttributeValue is one reported or requested value of a generic device
@@ -11,10 +12,11 @@ import (
 // model as typed state (diagnostic capability). Exactly one typed value is
 // non-nil.
 type AttributeValue struct {
-	Capability   string   `json:"capability"`
-	BooleanValue *bool    `json:"booleanValue,omitempty"`
-	NumberValue  *float64 `json:"numberValue,omitempty"`
-	StringValue  *string  `json:"stringValue,omitempty"`
+	SampledAt    *time.Time `json:"sampledAt,omitempty"`
+	Capability   string     `json:"capability"`
+	BooleanValue *bool      `json:"booleanValue,omitempty"`
+	NumberValue  *float64   `json:"numberValue,omitempty"`
+	StringValue  *string    `json:"stringValue,omitempty"`
 }
 
 // AttributeChange is a partial reported attribute update.

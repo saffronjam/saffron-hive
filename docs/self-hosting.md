@@ -69,15 +69,23 @@ Each passkey works on the hostname where you registered it. If you move Hive to 
 If you run an HTTPS reverse proxy on the same host, forward HTTP and WebSocket traffic to `127.0.0.1:8080`.
 Set `HIVE_TRUST_PROXY=true` only when the proxy controls the forwarded client IP headers and all requests reach Hive through it.
 
+## Connection recovery
+
+Open **System → Integrations** to see connection status and failure details. **Waiting to retry** means Hive will try again automatically. The delay starts around two seconds and doubles with some random variation up to one minute. A service can request a longer wait. **Retry now** skips the local delay when the service allows it.
+
+**Failed** means automatic retries are paused. Check the credentials, certificate or cloud subscription. Save corrected settings or select **Retry now** after fixing the service. Disabling or deleting the integration cancels its pending attempt. Connection recovery never replays device commands.
+
 ## MQTT
 
-Use a broker address reachable from the Hive container. Inside that container, `localhost` points to Hive itself.
+Use an MQTT 3.1.1 broker reachable from the Hive container. Inside that container, `localhost` points to Hive itself.
 
 **Find brokers** browses `_mqtt._tcp.local.` for MQTT over TCP and `_secure-mqtt._tcp.local.` for MQTT over TLS. The broker must advertise the service and multicast must reach the Hive server. Container networking and VLAN boundaries can block mDNS. Manual setup works without discovery.
 
-Selecting a result fills in the advertised port and transport and clears both credential fields. For a `.local` host, Hive shows and saves the advertised IP address. If that address changes, repeat discovery and select the broker again. TLS checks the hostname against a trusted certificate. Scanning and selecting leave the broker untouched. **Check connection** tests the endpoint, and **Save** connects if the integration is enabled.
+Selecting a result fills in the advertised port and transport and clears both credential fields. For a `.local` host, Hive shows and saves the advertised IP address. If that address changes, repeat discovery and select the broker again. TLS checks the hostname against a trusted certificate. Scanning and selecting leave the broker untouched. **Test connection** tests the endpoint, and **Save** connects if the integration is enabled.
 
 For MQTT over WebSockets, select **WebSocket (WS)** or **Secure WebSocket (WSS)** manually. Include the WebSocket path if needed, for example `mqtt.example.com:443/mqtt`.
+
+When Hive is waiting for Zigbee2MQTT, the broker has accepted the subscriptions. Check that Zigbee2MQTT is running and publishing its online state to `zigbee2mqtt/bridge/state`.
 
 Hive derives its MQTT client ID from the hostname. Set `HIVE_MQTT_CLIENT_ID` if your broker requires a fixed ID.
 Give each instance its own ID so one connection cannot displace another.

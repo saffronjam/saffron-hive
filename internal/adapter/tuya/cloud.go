@@ -17,6 +17,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/saffronjam/saffron-hive/internal/connection"
 )
 
 const tuyaTokenInvalidCode = 1010
@@ -75,6 +77,19 @@ func NewCloudClient(cfg Config) (*CloudClient, error) {
 	}, nil
 }
 
+func cloudFailure(operation string, code int) error {
+	reason := connection.Failed
+	switch code {
+	case 28841002:
+		reason = connection.Subscription
+	case 1004, 1106, 1114, 28841105:
+		reason = connection.Authentication
+	case 1110, 1113:
+		reason = connection.RateLimit
+	}
+	return &connection.Failure{Reason: reason, Err: fmt.Errorf("%s: code=%d", operation, code)}
+}
+
 func (c *CloudClient) Test(ctx context.Context) error {
 	_, err := c.getToken(ctx)
 	return err
@@ -84,14 +99,13 @@ func (c *CloudClient) ListDevices(ctx context.Context) ([]DeviceInfo, error) {
 	var out struct {
 		Success bool         `json:"success"`
 		Code    int          `json:"code"`
-		Msg     string       `json:"msg"`
 		Result  []DeviceInfo `json:"result"`
 	}
 	if err := c.do(ctx, http.MethodGet, "/v2.0/cloud/thing/device?page_size=20", nil, &out); err != nil {
 		return nil, err
 	}
 	if !out.Success {
-		return nil, fmt.Errorf("list tuya devices: code=%d msg=%s", out.Code, out.Msg)
+		return nil, cloudFailure("list tuya devices", out.Code)
 	}
 	return out.Result, nil
 }
@@ -100,14 +114,13 @@ func (c *CloudClient) DeviceStatus(ctx context.Context, deviceID string) ([]Stat
 	var out struct {
 		Success bool     `json:"success"`
 		Code    int      `json:"code"`
-		Msg     string   `json:"msg"`
 		Result  []Status `json:"result"`
 	}
 	if err := c.do(ctx, http.MethodGet, "/v1.0/devices/"+url.PathEscape(deviceID)+"/status", nil, &out); err != nil {
 		return nil, err
 	}
 	if !out.Success {
-		return nil, fmt.Errorf("get tuya status: code=%d msg=%s", out.Code, out.Msg)
+		return nil, cloudFailure("get tuya status", out.Code)
 	}
 	return out.Result, nil
 }
@@ -117,9 +130,8 @@ func (c *CloudClient) DeviceStatus(ctx context.Context, deviceID string) ([]Stat
 // UDP broadcast; it changes if the device is re-paired.
 func (c *CloudClient) DeviceLocalKey(ctx context.Context, deviceID string) (localKey, productID string, err error) {
 	var out struct {
-		Success bool   `json:"success"`
-		Code    int    `json:"code"`
-		Msg     string `json:"msg"`
+		Success bool `json:"success"`
+		Code    int  `json:"code"`
 		Result  struct {
 			LocalKey  string `json:"local_key"`
 			ProductID string `json:"product_id"`
@@ -129,16 +141,15 @@ func (c *CloudClient) DeviceLocalKey(ctx context.Context, deviceID string) (loca
 		return "", "", err
 	}
 	if !out.Success {
-		return "", "", fmt.Errorf("get tuya device: code=%d msg=%s", out.Code, out.Msg)
+		return "", "", cloudFailure("get tuya device", out.Code)
 	}
 	return out.Result.LocalKey, out.Result.ProductID, nil
 }
 
 func (c *CloudClient) DeviceFunctions(ctx context.Context, deviceID string) ([]Function, error) {
 	var out struct {
-		Success bool   `json:"success"`
-		Code    int    `json:"code"`
-		Msg     string `json:"msg"`
+		Success bool `json:"success"`
+		Code    int  `json:"code"`
 		Result  struct {
 			Functions []Function `json:"functions"`
 		} `json:"result"`
@@ -147,7 +158,7 @@ func (c *CloudClient) DeviceFunctions(ctx context.Context, deviceID string) ([]F
 		return nil, err
 	}
 	if !out.Success {
-		return nil, fmt.Errorf("get tuya functions: code=%d msg=%s", out.Code, out.Msg)
+		return nil, cloudFailure("get tuya functions", out.Code)
 	}
 	return out.Result.Functions, nil
 }
@@ -158,16 +169,15 @@ func (c *CloudClient) SendCommands(ctx context.Context, deviceID string, command
 		return err
 	}
 	var out struct {
-		Success bool   `json:"success"`
-		Code    int    `json:"code"`
-		Msg     string `json:"msg"`
-		Result  bool   `json:"result"`
+		Success bool `json:"success"`
+		Code    int  `json:"code"`
+		Result  bool `json:"result"`
 	}
 	if err := c.do(ctx, http.MethodPost, "/v1.0/devices/"+url.PathEscape(deviceID)+"/commands", body, &out); err != nil {
 		return err
 	}
 	if !out.Success {
-		return fmt.Errorf("send tuya command: code=%d msg=%s", out.Code, out.Msg)
+		return cloudFailure("send tuya command", out.Code)
 	}
 	return nil
 }
@@ -180,7 +190,7 @@ func (c *CloudClient) do(ctx context.Context, method, path string, body []byte, 
 		}
 		c.clearToken()
 	}
-	return errTokenInvalid
+	return &connection.Failure{Reason: connection.Authentication, Err: errTokenInvalid}
 }
 
 func (c *CloudClient) doOnce(ctx context.Context, method, path string, body []byte, out any) error {
@@ -202,7 +212,7 @@ func (c *CloudClient) doOnce(ctx context.Context, method, path string, body []by
 		return err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("tuya HTTP %d: %s", resp.StatusCode, string(data))
+		return connection.HTTPError("Tuya", resp)
 	}
 	if err := json.Unmarshal(data, out); err != nil {
 		return fmt.Errorf("decode tuya response: %w", err)
@@ -228,9 +238,8 @@ func (c *CloudClient) getToken(ctx context.Context) (string, error) {
 		return "", err
 	}
 	var out struct {
-		Success bool   `json:"success"`
-		Code    int    `json:"code"`
-		Msg     string `json:"msg"`
+		Success bool `json:"success"`
+		Code    int  `json:"code"`
 		Result  struct {
 			AccessToken string `json:"access_token"`
 		} `json:"result"`
@@ -244,11 +253,17 @@ func (c *CloudClient) getToken(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", connection.HTTPError("Tuya", resp)
+	}
 	if err := json.Unmarshal(data, &out); err != nil {
 		return "", fmt.Errorf("decode tuya token response: %w", err)
 	}
 	if !out.Success {
-		return "", fmt.Errorf("tuya token request failed: code=%d msg=%s", out.Code, out.Msg)
+		return "", cloudFailure("tuya token request failed", out.Code)
+	}
+	if out.Result.AccessToken == "" {
+		return "", errors.New("Tuya issued an empty token")
 	}
 	c.token = out.Result.AccessToken
 	return c.token, nil

@@ -911,6 +911,7 @@
           {#if !isVacuum}{@render deviceBattery()}{@render deviceSettings()}{/if}
 
           <DeviceDiagnosticsCard
+            deviceId={device.id}
             capabilities={device.capabilities}
             attributes={device.attributes}
             state={device.state}

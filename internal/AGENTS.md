@@ -12,6 +12,7 @@ The private Go packages live here. The `internal/` directory is a Go convention 
 - `automation/` — rule engine: expr evaluation, action executor, cooldown tracking, graph-based triggers (event and cron-scheduled), hold timers for device-state triggers (`hold.go`), per-automation macros (`macro.go`), and the field change tracker behind `since()` (`changes.go`).
 - `avatars/` — per-user avatar image serving. Files live on the filesystem under a configurable data directory; the `users` table stores only the filename (UUID + extension), keeping GraphQL focused on structured data.
 - `config/` — `HIVE_*` environment-variable parsing.
+- `connection/` — per-provider attempts, failure classification, backoff and manual retry.
 - `device/` — domain types (DeviceState, LightState, SensorState, etc.), target resolver contracts, and in-memory state store interfaces.
 - `effect/` — effect runtime: runs timed multi-track sequences ("timeline" effects) and named on-device programs ("native" effects). Handles preemption, drift detection, and per-target run lifecycle.
 - `eventbus/` — event bus interface (Publisher/Subscriber) and the channel-based implementation.
@@ -60,14 +61,14 @@ Consumers that need persistence declare a **narrow interface** locally listing o
 device/      ← domain types; depended on by nearly everything.
 eventbus/    ← Publisher/Subscriber interface; depended on by every component that emits or listens.
 
-adapter/<protocol>/  → device/, eventbus/; implements output.Actuator without importing output/
+adapter/<protocol>/  → connection/, device/, eventbus/; implements output.Actuator without importing output/
 activity/            → device/, eventbus/, automation/ (for payload types), narrow activityStore interface
 alarms/              → device/, pubsub/, narrow alarmStore interface
 auth/                → store/ types (param/result structs), narrow bootstrapStore interface
 automation/          → device/, eventbus/, alarms/, effect/, scene/, narrow automationStore interface
 avatars/             → auth/, narrow uploader/reader interfaces (uses *store.DB structurally), stdlib filesystem
 effect/              → device/, eventbus/, narrow EffectStore interface
-graph/               → device/, eventbus/, activity/, alarms/, auth/, automation/, effect/, history/, scene/, narrow GraphStore interface
+graph/               → connection/, device/, eventbus/, activity/, alarms/, auth/, automation/, effect/, history/, scene/, narrow GraphStore interface
                        Integration lifecycle (reconnect, connection test, delete) goes through the
                        narrow controller interfaces in resolver.go, satisfied by internal/server's
                        adapterManager, so graph/ never imports an adapter package.

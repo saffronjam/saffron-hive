@@ -163,6 +163,38 @@ describe("optimistic card power controls", () => {
     },
   );
 
+  it.each<Surface>(["apartment", "dashboard room", "room card", "group card"])(
+    "ignores stale power and sends only to responsive members on %s",
+    (surface) => {
+      const view = render(surface);
+      view.devices[1].capabilities.push({
+        name: "missed_polls",
+        type: "numeric",
+        category: CapabilityCategory.Diagnostic,
+        canGet: false,
+        canSet: false,
+        reportsValue: true,
+      });
+      view.devices[1].attributes = [{ capability: "missed_polls", numberValue: 1 }];
+      view.report(0, false, 80);
+      expect(view.toggle().getAttribute("aria-checked")).toBe("false");
+      view.queueMutationResult({ data: { setTargetState: "op-1" } });
+      view.toggle().click();
+      expect(view.mutations[0].variables).toEqual({
+        target: { type: "DEVICE_SET", deviceIds: ["a"], responsiveOnly: true },
+        state: { on: true },
+      });
+      expect(controlIntents.has([view.devices[1]])).toBe(false);
+      view.devices[0].available = false;
+      flushSync();
+      expect(view.toggle().hasAttribute("disabled")).toBe(true);
+      view.devices[1].attributes = [{ capability: "missed_polls", numberValue: 0 }];
+      flushSync();
+      expect(view.toggle().getAttribute("aria-checked")).toBe("true");
+      expect(view.mutations).toHaveLength(1);
+    },
+  );
+
   it("rolls a rejected toggle back to confirmed state", async () => {
     const view = render("apartment");
     view.queueMutationResult({ error: { message: "Rejected" } });

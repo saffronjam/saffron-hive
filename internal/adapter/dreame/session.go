@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/saffronjam/saffron-hive/internal/cleaning"
 	"net/http"
 	"net/mail"
 	"net/url"
@@ -14,6 +13,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/saffronjam/saffron-hive/internal/cleaning"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 )
 
 // DeviceInfo identifies a device and its command endpoint within Dreame cloud.
@@ -68,6 +70,10 @@ func (s *Session) authenticate(ctx context.Context) error {
 	if s.refreshToken != "" {
 		raw, err = s.client.request(ctx, "/dreame-auth/oauth/token", "application/x-www-form-urlencoded", []byte(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {s.refreshToken}, "scope": {"all"}}.Encode()))
 		if err != nil {
+			failure := connection.Classify(err)
+			if failure.Reason != connection.Authentication && failure.StatusCode != http.StatusBadRequest {
+				return err
+			}
 			s.refreshToken = ""
 		}
 	}
@@ -124,7 +130,7 @@ func (s *Session) Discover(ctx context.Context) ([]DeviceInfo, error) {
 			Size    int `json:"size"`
 			Shared  int `json:"sharedStatus"`
 		}{page, 100, 1})
-		raw, err := s.client.read(ctx, "/dreame-user-iot/iotuserbind/device/listV2", params)
+		raw, err := s.read(ctx, "/dreame-user-iot/iotuserbind/device/listV2", params)
 		if err != nil {
 			return nil, err
 		}
@@ -177,6 +183,19 @@ func (s *Session) Discover(ctx context.Context) ([]DeviceInfo, error) {
 	return devices, nil
 }
 
+// A rejected session needs a fresh login. Only the login itself can confirm
+// a bad password. Never replay a command after the response is lost.
+func (s *Session) read(ctx context.Context, path string, params json.RawMessage) (json.RawMessage, error) {
+	raw, err := s.client.read(ctx, path, params)
+	if err != nil && connection.Classify(err).StatusCode == http.StatusUnauthorized {
+		s.expires = time.Time{}
+		s.refreshToken = ""
+		s.client.token = ""
+		return nil, &connection.Failure{Reason: connection.Failed, Err: err}
+	}
+	return raw, err
+}
+
 func (s *Session) rpc(ctx context.Context, d DeviceInfo, method string, params json.RawMessage) (json.RawMessage, error) {
 	if !shardPattern.MatchString(d.Shard+".") || d.ID == "" {
 		return nil, errors.New("invalid Dreame device identity")
@@ -196,12 +215,8 @@ func (s *Session) rpc(ctx context.Context, d DeviceInfo, method string, params j
 		ID   int     `json:"id"`
 		Data command `json:"data"`
 	}{d.ID, s.nextID, command{d.ID, s.nextID, method, params}})
-	raw, err := s.client.read(ctx, "/dreame-iot-com-"+d.Shard+"/device/sendCommand", body)
+	raw, err := s.read(ctx, "/dreame-iot-com-"+d.Shard+"/device/sendCommand", body)
 	if err != nil {
-		if strings.Contains(err.Error(), "HTTP 401") {
-			s.expires = time.Time{}
-			s.refreshToken = ""
-		}
 		return nil, err
 	}
 	var response struct {

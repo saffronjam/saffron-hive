@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getContextClient } from "@urql/svelte";
-  import { isLightControlDevice, type Device } from "$lib/stores/devices";
+  import { type Device } from "$lib/stores/devices";
   import { Switch } from "$lib/components/ui/switch/index.js";
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
   import LightColorPicker from "$lib/components/light-color-picker.svelte";
@@ -10,6 +10,7 @@
   import { throttle, type Throttle } from "$lib/throttle";
   import {
     commitGroupToggle,
+    groupPower,
     commitGroupColor,
     commitGroupTemp,
     type CommandTarget,
@@ -27,8 +28,7 @@
   const client = getContextClient();
 
   const caps = $derived(capabilityUnion(devices));
-  const onOffDevices = $derived(devices.filter(isLightControlDevice));
-  const hasOnOff = $derived(onOffDevices.length > 0);
+  const power = $derived(groupPower(devices));
   const hasColor = $derived(hasCapability(caps, "color"));
   const hasColorTemp = $derived(hasCapability(caps, "color_temp"));
   const hasPopover = $derived(hasColor || hasColorTemp);
@@ -40,7 +40,6 @@
     return `linear-gradient(135deg, ${cs.join(", ")})`;
   });
 
-  const isOn = $derived(onOffDevices.some((d) => d.state?.on));
   const colorSeed = $derived(
     devices.find((d) => d.state?.on && d.state?.color)?.state?.color ?? null,
   );
@@ -64,9 +63,10 @@
   }
 </script>
 
-{#if hasOnOff}
+{#if power.supported}
   <Switch
-    checked={isOn}
+    checked={power.on}
+    disabled={!power.targets.length}
     onCheckedChange={handleToggle}
     aria-label={m.device_toggle_named({ name })}
   />

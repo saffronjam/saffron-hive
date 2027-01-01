@@ -395,6 +395,9 @@ func (a *ZigbeeAdapter) handleBridgeDevices(payload []byte) {
 			Timestamp: time.Now(),
 		})
 	}
+	if !a.InventoryReady() {
+		close(a.inventoryReady)
+	}
 }
 
 func mapBridgeMetadata(d z2mBridgeDevice) zigbeemetadata.Metadata {

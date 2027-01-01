@@ -9,6 +9,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/saffronjam/saffron-hive/internal/connection"
 )
 
 func sessionFixture(t *testing.T, handle func(http.ResponseWriter, *http.Request)) *Session {
@@ -148,5 +150,32 @@ func TestResetConsumableUsesReportedMaintenanceAction(t *testing.T) {
 	}
 	if calls != 4 {
 		t.Fatalf("reset calls=%d", calls)
+	}
+}
+
+func TestSessionRefreshRespectsServiceDelay(t *testing.T) {
+	var calls atomic.Int32
+	s := sessionFixture(t, func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		w.Header().Set("Retry-After", "45")
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	s.refreshToken = "refresh"
+	_, err := s.Discover(t.Context())
+	if err == nil || calls.Load() != 1 || connection.Classify(err).After != 45*time.Second {
+		t.Fatalf("calls=%d, error=%v", calls.Load(), err)
+	}
+}
+
+func TestLoginRejectedPausesButExpiredSessionCanRecover(t *testing.T) {
+	s := sessionFixture(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+	})
+	s.client.token = "expired"
+	if _, err := s.Discover(t.Context()); err == nil || connection.Classify(err).Permanent() {
+		t.Fatalf("session: %v", err)
+	}
+	if _, err := s.Discover(t.Context()); err == nil || connection.Classify(err).Reason != connection.Authentication {
+		t.Fatalf("login: %v", err)
 	}
 }

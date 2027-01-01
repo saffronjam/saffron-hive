@@ -35,6 +35,7 @@ capability's category says whether it is a setting or a diagnostic reading.
 A flags capability carries its bitmask in numberValue.
 """
 type DeviceAttributeValue {
+  sampledAt: DateTime
   capability: String!
   booleanValue: Boolean
   numberValue: Float
@@ -1261,7 +1262,40 @@ type ManagedCredentials {
   claudeToken: Boolean!
 }
 
+enum ConnectionPhase {
+  DISABLED
+  CONNECTING
+  CONNECTED
+  RETRYING
+  NEEDS_ATTENTION
+  WAITING_FOR_BRIDGE
+  DISCOVERING
+}
+
+enum ConnectionFailure {
+  AUTHENTICATION_FAILED
+  SUBSCRIPTION_EXPIRED
+  INVALID_CONFIGURATION
+  TLS_FAILED
+  RATE_LIMITED
+  DNS
+  UNREACHABLE
+  TIMEOUT
+  FAILED
+}
+
+type IntegrationConnection {
+  provider: String!
+  phase: ConnectionPhase!
+  failure: ConnectionFailure
+  attempts: Int!
+  nextAttemptAt: DateTime
+  canRetry: Boolean!
+}
+
 type Integration {
+  "Null for enabled integrations without a persistent connection."
+  connection: IntegrationConnection
   provider: String!
   name: String!
   configured: Boolean!
@@ -1590,6 +1624,8 @@ enum CommandTargetType {
 }
 
 input CommandTargetInput {
+  "Restrict aggregate power controls to responsive devices."
+  responsiveOnly: Boolean! = false
   type: CommandTargetType!
   id: ID
   deviceIds: [ID!]
@@ -2062,6 +2098,8 @@ type Mutation {
   updateTuyaConfig(input: TuyaConfigInput!, expectedRevision: Int!): TuyaConfigResult! @auth
   testTuyaConnection(input: TuyaConfigInput!): ConnectionTestResult! @auth
   syncTuyaDevices: [Device!]! @auth
+  "Start a connection attempt with the saved settings."
+  retryIntegration(provider: String!): Boolean! @auth
   deleteIntegration(provider: String!, removeDevices: Boolean! = false, confirmation: String! = "", snapshot: String! = ""): Int! @auth
   updateSetting(key: String!, value: String!, expectedRevision: Int!): Setting! @auth
   login(input: LoginInput!): AuthPayload!
@@ -2225,6 +2263,7 @@ type DreameDiagnosticsReport {
 }
 
 type Subscription {
+  integrationConnections: [IntegrationConnection!]! @auth
  cleaningChanged: ID! @auth
 
   deviceStateChanged(deviceId: ID): DeviceStateEvent! @auth(allowGuest: true)

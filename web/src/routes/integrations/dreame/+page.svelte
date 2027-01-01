@@ -1,6 +1,5 @@
 <script lang="ts">
   import ProviderDevices from "$lib/components/provider-devices.svelte";
-  import { toast } from "svelte-sonner";
   import { watchErrorToast } from "$lib/error-toast.svelte";
   import { slide } from "svelte/transition";
   import { prefersReducedMotion } from "svelte/motion";
@@ -9,6 +8,7 @@
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
+  import IntegrationSecretField from "$lib/components/integration-secret-field.svelte";
   import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import ConnectionTest from "$lib/components/connection-test.svelte";
   import IntegrationEditor from "$lib/components/integration-editor.svelte";
@@ -55,11 +55,6 @@
           password
           region
           enabled
-        }
-        application {
-          success
-          code
-          diagnostic
         }
       }
     }
@@ -220,8 +215,7 @@
         if (res.data) {
           apply(res.data.updateDreameConfig.config);
           guard.accept(res.data.updateDreameConfig.config);
-          result = res.data.updateDreameConfig.application;
-          if (result?.success === false) toast.warning(m.saved_connection_failed({}, options));
+          result = null;
           void cleaningStore.refresh(client).catch(() => {});
         }
       }
@@ -276,7 +270,15 @@
 
 <UnsavedGuard {dirty} />
 
-<IntegrationEditor provider="dreame" name="Dreame" {guard} bind:loaded bind:enabled {saving}>
+<IntegrationEditor
+  {revision}
+  provider="dreame"
+  name="Dreame"
+  {guard}
+  bind:loaded
+  bind:enabled
+  {saving}
+>
   <div class="grid gap-1.5">
     <label for="dreame-email" class="text-sm font-medium">{m.dreame_email({}, options)}</label
     ><Input
@@ -287,20 +289,15 @@
       disabled={saving}
     />
   </div>
-  <div class="grid gap-1.5">
-    <label for="dreame-password" class="text-sm font-medium">{m.dreame_password({}, options)}</label
-    ><Input
-      id="dreame-password"
-      type="password"
-      autocomplete="new-password"
-      bind:value={password}
-      disabled={saving || managed}
-      placeholder={managed ? "••••••••" : stored ? "••••••••" : ""}
-    />
-    {#if managed}
-      <p class="text-xs text-muted-foreground">{m.integration_managed_credential({}, options)}</p>
-    {/if}
-  </div>
+  <IntegrationSecretField
+    id="dreame-password"
+    label={m.dreame_password({}, options)}
+    {managed}
+    autocomplete="new-password"
+    bind:value={password}
+    disabled={saving}
+    placeholder={stored ? "••••••••" : ""}
+  />
   <div class="grid gap-1.5">
     <span class="text-sm font-medium">{m.dreame_region({}, options)}</span><Select
       type="single"

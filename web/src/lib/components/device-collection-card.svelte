@@ -3,6 +3,7 @@
   generics="T extends { id: string; name?: string | null; friendlyName?: string | null; icon?: string | null }"
 >
   import { onDestroy, type Component } from "svelte";
+  import { groupPower } from "$lib/group-commands";
   import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { isLightControlDevice, isRuntimeEnabledDevice, type Device } from "$lib/stores/devices";
   import EntityCard from "$lib/components/entity-card.svelte";
@@ -95,8 +96,7 @@
   const sensorFields = $derived(sensorReadings.map((r) => r.field));
 
   const onOffDevices = $derived(devices.filter(isLightControlDevice));
-  const hasOnOff = $derived(onOffDevices.length > 0);
-  const isOn = $derived(controlIntents.devices(onOffDevices).some((d) => d.state?.on));
+  const power = $derived(groupPower(devices));
 
   const hasColor = $derived(devices.some((d) => d.capabilities.some((c) => c.name === "color")));
   const hasColorTemp = $derived(
@@ -138,7 +138,7 @@
 
   const appearance = $derived(
     aggregateLightAppearance(
-      effectiveDevices,
+      controlIntents.devices(power.targets),
       userTouched && preview !== undefined ? { brightnessPreview: preview } : {},
     ),
   );
@@ -186,9 +186,10 @@
   class="h-full min-h-28"
 >
   {#snippet leadingActions()}
-    {#if hasOnOff}
+    {#if power.supported}
       <Switch
-        checked={isOn}
+        checked={power.on}
+        disabled={!power.targets.length}
         onCheckedChange={handleToggle}
         aria-label={m.device_toggle_named({ name: displayName }, locale.messageOptions())}
       />
@@ -266,7 +267,7 @@
         {/if}
         {#if hasLights}
           <BulkBrightnessSlider
-            {devices}
+            devices={power.targets}
             bind:value={preview}
             oninteract={handleSliderInteract}
             {onbrightness}

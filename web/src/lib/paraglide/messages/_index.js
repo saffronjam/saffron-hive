@@ -862,15 +862,25 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Common_UnsupportedInputs */
 /** @typedef {{}} Common_UploadingInputs */
 /** @typedef {{}} Common_YesInputs */
+/** @typedef {{}} Connection_AttentionInputs */
 /** @typedef {{}} Connection_Authentication_FailedInputs */
+/** @typedef {{}} Connection_ConfigurationInputs */
 /** @typedef {{}} Connection_ConnectedInputs */
+/** @typedef {{}} Connection_ConnectingInputs */
+/** @typedef {{}} Connection_DiscoveryInputs */
+/** @typedef {{}} Connection_DnsInputs */
 /** @typedef {{}} Connection_FailedInputs */
+/** @typedef {{}} Connection_Retry_NowInputs */
+/** @typedef {{}} Connection_SettingsInputs */
+/** @typedef {{}} Connection_SubscriptionInputs */
 /** @typedef {{}} Connection_TestInputs */
 /** @typedef {{}} Connection_TimeoutInputs */
 /** @typedef {{}} Connection_Tls_FailedInputs */
 /** @typedef {{}} Connection_UnavailableInputs */
 /** @typedef {{}} Connection_UnconfiguredInputs */
 /** @typedef {{}} Connection_UnreachableInputs */
+/** @typedef {{}} Connection_Waiting_BridgeInputs */
+/** @typedef {{}} Connection_Waiting_RetryInputs */
 /** @typedef {{ role: NonNullable<unknown> }} Contact_NameInputs */
 /** @typedef {{ role: NonNullable<unknown>, open: NonNullable<unknown>, unknown: NonNullable<unknown> }} Contact_Summary_MultipleInputs */
 /** @typedef {{ role: NonNullable<unknown>, state: NonNullable<unknown> }} Contact_Summary_SingleInputs */
@@ -935,14 +945,18 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Device_IdInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Device_Image_AltInputs */
 /** @typedef {{}} Device_InfoInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Device_Last_ReadingInputs */
 /** @typedef {{}} Device_Memberships_EmptyInputs */
 /** @typedef {{}} Device_Memberships_SearchInputs */
 /** @typedef {{}} Device_ModeInputs */
 /** @typedef {{}} Device_NameInputs */
+/** @typedef {{}} Device_No_OutagesInputs */
 /** @typedef {{}} Device_No_StateInputs */
 /** @typedef {{}} Device_Not_FoundInputs */
 /** @typedef {{}} Device_Not_Found_HelpInputs */
+/** @typedef {{}} Device_Outage_OngoingInputs */
 /** @typedef {{}} Device_PowerInputs */
+/** @typedef {{}} Device_Recent_OutagesInputs */
 /** @typedef {{}} Device_RolesInputs */
 /** @typedef {{}} Device_Roles_ApplianceInputs */
 /** @typedef {{}} Device_Roles_ContactInputs */
@@ -1162,6 +1176,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Field_CurrentInputs */
 /** @typedef {{}} Field_DeviceInputs */
 /** @typedef {{}} Field_Device_PostureInputs */
+/** @typedef {{}} Field_Device_UptimeInputs */
 /** @typedef {{}} Field_DisabledInputs */
 /** @typedef {{}} Field_EffectInputs */
 /** @typedef {{}} Field_EmptyInputs */
@@ -1172,10 +1187,12 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Field_Humidity_CalibrationInputs */
 /** @typedef {{}} Field_Hvac_ModeInputs */
 /** @typedef {{}} Field_IlluminanceInputs */
+/** @typedef {{}} Field_Last_PollInputs */
 /** @typedef {{}} Field_Last_SeenInputs */
 /** @typedef {{}} Field_Link_QualityInputs */
 /** @typedef {{}} Field_Managed_ByInputs */
 /** @typedef {{}} Field_MembersInputs */
+/** @typedef {{}} Field_Missed_PollsInputs */
 /** @typedef {{}} Field_NameInputs */
 /** @typedef {{}} Field_NewInputs */
 /** @typedef {{}} Field_OccupancyInputs */
@@ -1195,6 +1212,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Field_TransitionInputs */
 /** @typedef {{}} Field_TypeInputs */
 /** @typedef {{}} Field_VoltageInputs */
+/** @typedef {{}} Field_Wifi_SignalInputs */
 /** @typedef {{}} Group_AddInputs */
 /** @typedef {{}} Group_Add_DescriptionInputs */
 /** @typedef {{}} Group_Add_GenericInputs */
@@ -1304,7 +1322,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Integrations_No_MatchInputs */
 /** @typedef {{}} Integrations_None_AvailableInputs */
 /** @typedef {{}} Integrations_SearchInputs */
-/** @typedef {{}} Integrations_Status_ConfiguredInputs */
 /** @typedef {{}} Integrations_Status_ConnectedInputs */
 /** @typedef {{}} Integrations_Status_DisabledInputs */
 /** @typedef {{}} Inventory_AddInputs */
@@ -1696,7 +1713,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Room_Save_FailedInputs */
 /** @typedef {{}} Room_SearchInputs */
 /** @typedef {{}} Saved_Automation_Reload_FailedInputs */
-/** @typedef {{}} Saved_Connection_FailedInputs */
 /** @typedef {{}} Saved_Scene_Deactivation_FailedInputs */
 /** @typedef {{}} Saved_Timezone_FailedInputs */
 /** @typedef {{}} Scene_Action_ApplyInputs */
@@ -12993,7 +13009,7 @@ export const claude_model = /** @type {((inputs?: Claude_ModelInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Could not load Claude models. Try again." |
+* | "Failed to load models" |
 *
 * @param {Claude_Models_FailedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -15258,6 +15274,21 @@ export const common_yes = /** @type {((inputs?: Common_YesInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Failed" |
+*
+* @param {Connection_AttentionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_attention = /** @type {((inputs?: Connection_AttentionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_AttentionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_attention(inputs)
+	if (locale === "ru") return __ru.connection_attention(inputs)
+	return __en.connection_attention(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Authentication failed. Check the credentials." |
 *
 * @param {Connection_Authentication_FailedInputs} inputs
@@ -15269,6 +15300,21 @@ export const connection_authentication_failed = /** @type {((inputs?: Connection
 	if (locale === "sv") return __sv.connection_authentication_failed(inputs)
 	if (locale === "ru") return __ru.connection_authentication_failed(inputs)
 	return __en.connection_authentication_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Check the saved connection settings." |
+*
+* @param {Connection_ConfigurationInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_configuration = /** @type {((inputs?: Connection_ConfigurationInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_ConfigurationInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_configuration(inputs)
+	if (locale === "ru") return __ru.connection_configuration(inputs)
+	return __en.connection_configuration(inputs)
 });
 /**
 * | output |
@@ -15288,6 +15334,51 @@ export const connection_connected = /** @type {((inputs?: Connection_ConnectedIn
 /**
 * | output |
 * | --- |
+* | "Connecting" |
+*
+* @param {Connection_ConnectingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_connecting = /** @type {((inputs?: Connection_ConnectingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_ConnectingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_connecting(inputs)
+	if (locale === "ru") return __ru.connection_connecting(inputs)
+	return __en.connection_connecting(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Looking for devices" |
+*
+* @param {Connection_DiscoveryInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_discovery = /** @type {((inputs?: Connection_DiscoveryInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_DiscoveryInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_discovery(inputs)
+	if (locale === "ru") return __ru.connection_discovery(inputs)
+	return __en.connection_discovery(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "DNS lookup failed." |
+*
+* @param {Connection_DnsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_dns = /** @type {((inputs?: Connection_DnsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_DnsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_dns(inputs)
+	if (locale === "ru") return __ru.connection_dns(inputs)
+	return __en.connection_dns(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Connection failed." |
 *
 * @param {Connection_FailedInputs} inputs
@@ -15299,6 +15390,51 @@ export const connection_failed = /** @type {((inputs?: Connection_FailedInputs, 
 	if (locale === "sv") return __sv.connection_failed(inputs)
 	if (locale === "ru") return __ru.connection_failed(inputs)
 	return __en.connection_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Retry now" |
+*
+* @param {Connection_Retry_NowInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_retry_now = /** @type {((inputs?: Connection_Retry_NowInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_Retry_NowInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_retry_now(inputs)
+	if (locale === "ru") return __ru.connection_retry_now(inputs)
+	return __en.connection_retry_now(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connection settings" |
+*
+* @param {Connection_SettingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_settings = /** @type {((inputs?: Connection_SettingsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_SettingsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_settings(inputs)
+	if (locale === "ru") return __ru.connection_settings(inputs)
+	return __en.connection_settings(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Tuya cloud plan expired. Renew the plan, then retry." |
+*
+* @param {Connection_SubscriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_subscription = /** @type {((inputs?: Connection_SubscriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_SubscriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_subscription(inputs)
+	if (locale === "ru") return __ru.connection_subscription(inputs)
+	return __en.connection_subscription(inputs)
 });
 /**
 * | output |
@@ -15389,6 +15525,36 @@ export const connection_unreachable = /** @type {((inputs?: Connection_Unreachab
 	if (locale === "sv") return __sv.connection_unreachable(inputs)
 	if (locale === "ru") return __ru.connection_unreachable(inputs)
 	return __en.connection_unreachable(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Waiting for Zigbee2MQTT" |
+*
+* @param {Connection_Waiting_BridgeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_waiting_bridge = /** @type {((inputs?: Connection_Waiting_BridgeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_Waiting_BridgeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_waiting_bridge(inputs)
+	if (locale === "ru") return __ru.connection_waiting_bridge(inputs)
+	return __en.connection_waiting_bridge(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Waiting to retry" |
+*
+* @param {Connection_Waiting_RetryInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_waiting_retry = /** @type {((inputs?: Connection_Waiting_RetryInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_Waiting_RetryInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_waiting_retry(inputs)
+	if (locale === "ru") return __ru.connection_waiting_retry(inputs)
+	return __en.connection_waiting_retry(inputs)
 });
 /**
 * | role | output |
@@ -16380,6 +16546,21 @@ export const device_info = /** @type {((inputs?: Device_InfoInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "Last reading · {time}" |
+*
+* @param {Device_Last_ReadingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_last_reading = /** @type {((inputs: Device_Last_ReadingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Last_ReadingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.device_last_reading(inputs)
+	if (locale === "ru") return __ru.device_last_reading(inputs)
+	return __en.device_last_reading(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Not in any room or group yet." |
 *
 * @param {Device_Memberships_EmptyInputs} inputs
@@ -16440,6 +16621,21 @@ export const device_name = /** @type {((inputs?: Device_NameInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "No outages recorded" |
+*
+* @param {Device_No_OutagesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_no_outages = /** @type {((inputs?: Device_No_OutagesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_No_OutagesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.device_no_outages(inputs)
+	if (locale === "ru") return __ru.device_no_outages(inputs)
+	return __en.device_no_outages(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "No state information available for this device." |
 *
 * @param {Device_No_StateInputs} inputs
@@ -16485,6 +16681,21 @@ export const device_not_found_help = /** @type {((inputs?: Device_Not_Found_Help
 /**
 * | output |
 * | --- |
+* | "Still offline" |
+*
+* @param {Device_Outage_OngoingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_outage_ongoing = /** @type {((inputs?: Device_Outage_OngoingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Outage_OngoingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.device_outage_ongoing(inputs)
+	if (locale === "ru") return __ru.device_outage_ongoing(inputs)
+	return __en.device_outage_ongoing(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Power" |
 *
 * @param {Device_PowerInputs} inputs
@@ -16496,6 +16707,21 @@ export const device_power = /** @type {((inputs?: Device_PowerInputs, options?: 
 	if (locale === "sv") return __sv.device_power(inputs)
 	if (locale === "ru") return __ru.device_power(inputs)
 	return __en.device_power(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Recent outages" |
+*
+* @param {Device_Recent_OutagesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_recent_outages = /** @type {((inputs?: Device_Recent_OutagesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Recent_OutagesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.device_recent_outages(inputs)
+	if (locale === "ru") return __ru.device_recent_outages(inputs)
+	return __en.device_recent_outages(inputs)
 });
 /**
 * | output |
@@ -19791,6 +20017,21 @@ export const field_device_posture = /** @type {((inputs?: Field_Device_PostureIn
 /**
 * | output |
 * | --- |
+* | "Uptime" |
+*
+* @param {Field_Device_UptimeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_device_uptime = /** @type {((inputs?: Field_Device_UptimeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Device_UptimeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.field_device_uptime(inputs)
+	if (locale === "ru") return __ru.field_device_uptime(inputs)
+	return __en.field_device_uptime(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Disabled" |
 *
 * @param {Field_DisabledInputs} inputs
@@ -19941,6 +20182,21 @@ export const field_illuminance = /** @type {((inputs?: Field_IlluminanceInputs, 
 /**
 * | output |
 * | --- |
+* | "Last successful poll" |
+*
+* @param {Field_Last_PollInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_last_poll = /** @type {((inputs?: Field_Last_PollInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Last_PollInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.field_last_poll(inputs)
+	if (locale === "ru") return __ru.field_last_poll(inputs)
+	return __en.field_last_poll(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Last seen" |
 *
 * @param {Field_Last_SeenInputs} inputs
@@ -19997,6 +20253,21 @@ export const field_members = /** @type {((inputs?: Field_MembersInputs, options?
 	if (locale === "sv") return __sv.field_members(inputs)
 	if (locale === "ru") return __ru.field_members(inputs)
 	return __en.field_members(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Consecutive missed polls" |
+*
+* @param {Field_Missed_PollsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_missed_polls = /** @type {((inputs?: Field_Missed_PollsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Missed_PollsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.field_missed_polls(inputs)
+	if (locale === "ru") return __ru.field_missed_polls(inputs)
+	return __en.field_missed_polls(inputs)
 });
 /**
 * | output |
@@ -20282,6 +20553,21 @@ export const field_voltage = /** @type {((inputs?: Field_VoltageInputs, options?
 	if (locale === "sv") return __sv.field_voltage(inputs)
 	if (locale === "ru") return __ru.field_voltage(inputs)
 	return __en.field_voltage(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Wi-Fi signal" |
+*
+* @param {Field_Wifi_SignalInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_wifi_signal = /** @type {((inputs?: Field_Wifi_SignalInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Wifi_SignalInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.field_wifi_signal(inputs)
+	if (locale === "ru") return __ru.field_wifi_signal(inputs)
+	return __en.field_wifi_signal(inputs)
 });
 /**
 * | output |
@@ -21550,7 +21836,7 @@ export const icon_search = /** @type {((inputs?: Icon_SearchInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "Managed by environment" |
+* | "Provided by environment" |
 *
 * @param {Integration_Managed_CredentialInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -21921,21 +22207,6 @@ export const integrations_search = /** @type {((inputs?: Integrations_SearchInpu
 	if (locale === "sv") return __sv.integrations_search(inputs)
 	if (locale === "ru") return __ru.integrations_search(inputs)
 	return __en.integrations_search(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Configured" |
-*
-* @param {Integrations_Status_ConfiguredInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const integrations_status_configured = /** @type {((inputs?: Integrations_Status_ConfiguredInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integrations_Status_ConfiguredInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.integrations_status_configured(inputs)
-	if (locale === "ru") return __ru.integrations_status_configured(inputs)
-	return __en.integrations_status_configured(inputs)
 });
 /**
 * | output |
@@ -27806,21 +28077,6 @@ export const saved_automation_reload_failed = /** @type {((inputs?: Saved_Automa
 	if (locale === "sv") return __sv.saved_automation_reload_failed(inputs)
 	if (locale === "ru") return __ru.saved_automation_reload_failed(inputs)
 	return __en.saved_automation_reload_failed(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Settings saved. Hive could not connect with these settings." |
-*
-* @param {Saved_Connection_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const saved_connection_failed = /** @type {((inputs?: Saved_Connection_FailedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Saved_Connection_FailedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.saved_connection_failed(inputs)
-	if (locale === "ru") return __ru.saved_connection_failed(inputs)
-	return __en.saved_connection_failed(inputs)
 });
 /**
 * | output |

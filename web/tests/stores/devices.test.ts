@@ -123,6 +123,15 @@ describe("deviceStore", () => {
     expect(map["d2"].name).toBe("New");
   });
 
+  it("advances last seen on a successful poll and preserves it through missed polls", () => {
+    deviceStore.hydrate([makeDevice("cloud", "Cloud")]);
+    const poll = "2026-01-01T00:01:00Z";
+    deviceStore.updateAttributes("cloud", [{ capability: "last_poll", stringValue: poll }]);
+    expect(get(deviceStore).cloud.lastSeen).toBe(poll);
+    deviceStore.updateAttributes("cloud", [{ capability: "missed_polls", numberValue: 1 }]);
+    expect(get(deviceStore).cloud.lastSeen).toBe(poll);
+  });
+
   it("addDevice adds a device", () => {
     deviceStore.hydrate([makeDevice("d1", "A")]);
     deviceStore.addDevice(makeDevice("d2", "B"));

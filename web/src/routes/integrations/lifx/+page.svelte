@@ -140,6 +140,7 @@
 
 <UnsavedGuard {dirty} />
 <IntegrationEditor
+  {revision}
   provider="lifx"
   name={m.lifx_name({}, opts)}
   {guard}
@@ -158,7 +159,7 @@
       <label for="lifx-addresses" class="text-sm font-medium">{m.lifx_addresses({}, opts)}</label>
       <Input id="lifx-addresses" bind:value={addresses} placeholder="192.168.1.46, 192.168.1.47" />
     </div>
-    <div class="flex pt-2">
+    <div class="flex justify-end pt-2">
       <Button
         type="button"
         size="sm"

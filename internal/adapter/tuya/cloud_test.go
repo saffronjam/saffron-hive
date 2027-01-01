@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/saffronjam/saffron-hive/internal/connection"
 )
 
 func TestDoRefreshesTokenAfterTokenInvalidResponse(t *testing.T) {
@@ -71,5 +74,27 @@ func TestDoRefreshesTokenAfterTokenInvalidResponse(t *testing.T) {
 	}
 	if statusCalls != 2 {
 		t.Fatalf("status calls = %d, want 2", statusCalls)
+	}
+}
+
+func TestCloudFailureCodes(t *testing.T) {
+	for _, tc := range []struct {
+		code   int
+		reason connection.Reason
+	}{
+		{28841002, connection.Subscription}, {1004, connection.Authentication}, {1110, connection.RateLimit}, {1111, connection.Failed},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": false, "code": tc.code, "msg": "private-token"})
+		}))
+		client := &CloudClient{cfg: Config{AccessID: "id", AccessSecret: "secret"}, host: srv.URL, http: srv.Client()}
+		for _, token := range []string{"", "valid"} {
+			client.token = token
+			_, err := client.ListDevices(t.Context())
+			if err == nil || connection.Classify(err).Reason != tc.reason || strings.Contains(err.Error(), "private-token") {
+				t.Errorf("code %d error: %v", tc.code, err)
+			}
+		}
+		srv.Close()
 	}
 }

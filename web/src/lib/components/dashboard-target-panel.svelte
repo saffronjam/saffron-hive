@@ -52,6 +52,7 @@
     commitGroupColor,
     commitGroupTemp,
     commitGroupToggle,
+    groupPower,
   } from "$lib/group-commands";
   import { throttle, flushThrottle, type Throttle } from "$lib/throttle";
   import { markPopoverDismissed, popoverDismissedRecently } from "$lib/popover-guard";
@@ -154,8 +155,8 @@
   const fullWidthApplianceId = $derived(
     applianceDevices.length % 2 === 1 ? applianceDevices[applianceDevices.length - 1]?.id : null,
   );
-  const onLights = $derived(controlIntents.devices(lightDevices).filter((d) => d.state?.on));
-  const isOn = $derived(onLights.length > 0);
+  const power = $derived(groupPower(lightDevices));
+  const isOn = $derived(power.on);
 
   const roomHasColor = $derived(
     lightDevices.some((d) => d.capabilities.some((c) => c.name === "color")),
@@ -195,7 +196,7 @@
     roomDevices.filter((d) => d.type === "light" && d.state?.brightness != null),
   );
   const roomAvgBrightness = $derived.by((): number => {
-    const lit = onLights.filter((d) => d.state?.brightness != null);
+    const lit = power.onLights.filter((d) => d.state?.brightness != null);
     if (lit.length === 0) return 0;
     let sum = 0;
     for (const d of lit) sum += d.state!.brightness!;
@@ -206,7 +207,7 @@
   const ROOM_INTERACT_COOLDOWN_MS = 1500;
   const roomAppearance = $derived(
     aggregateLightAppearance(
-      controlIntents.devices(roomDevices),
+      controlIntents.devices(power.targets),
       roomPreviewBrightness == null ? {} : { brightnessPreview: roomPreviewBrightness },
     ),
   );
@@ -374,7 +375,7 @@
     onclick={desktop
       ? undefined
       : (_entity, event) => {
-          if (popoverDismissedRecently()) return;
+          if (popoverDismissedRecently() || !power.targets.length) return;
           haptics.play("selection", event);
           setOn(!isOn);
         }}
@@ -447,9 +448,10 @@
       {/if}
     {/snippet}
     {#snippet leadingActions()}
-      {#if desktop && lightDevices.length > 0}
+      {#if desktop && power.supported}
         <Switch
           checked={isOn}
+          disabled={!power.targets.length}
           onCheckedChange={setOn}
           aria-label={m.device_toggle_named({ name: displayName }, locale.messageOptions())}
         />
@@ -478,7 +480,7 @@
     {#snippet footer()}
       {#if desktop && roomDimmableLights.length > 0}
         <div class="pt-4">
-          <BulkBrightnessSlider devices={lightDevices} onbrightness={setBrightness} />
+          <BulkBrightnessSlider devices={power.targets} onbrightness={setBrightness} />
         </div>
       {/if}
     {/snippet}

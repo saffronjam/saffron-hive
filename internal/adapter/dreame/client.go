@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/saffronjam/saffron-hive/internal/connection"
 )
 
 const (
@@ -87,7 +89,9 @@ func (c *cloudClient) request(ctx context.Context, path, contentType string, bod
 		if ctx.Err() != nil {
 			return nil, errors.New("Dreame read was cancelled or its time limit was reached")
 		}
-		return nil, errors.New("could not reach Dreame cloud; check connectivity and server region")
+		failure := connection.Classify(err)
+		failure.Err = errors.New("could not reach Dreame cloud; check connectivity and server region")
+		return nil, &failure
 	}
 	defer func() { _ = res.Body.Close() }()
 	data, err := io.ReadAll(io.LimitReader(res.Body, maxResponseBytes+1))
@@ -97,12 +101,13 @@ func (c *cloudClient) request(ctx context.Context, path, contentType string, bod
 	if len(data) > maxResponseBytes {
 		return nil, errors.New("Dreame response exceeds the 4 MiB diagnostic limit")
 	}
+	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		return data, connection.HTTPError("Dreame", res)
+	}
 	if !json.Valid(data) {
 		return nil, fmt.Errorf("Dreame returned HTTP %d without a JSON response", res.StatusCode)
 	}
-	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		return data, fmt.Errorf("Dreame returned HTTP %d", res.StatusCode)
-	}
+
 	var envelope response
 	if err := json.Unmarshal(data, &envelope); err != nil {
 		return data, errors.New("Dreame returned an unexpected response shape")
@@ -131,6 +136,12 @@ func (c *cloudClient) login(ctx context.Context, password string) (json.RawMessa
 		"grant_type": {"password"}, "scope": {"all"}, "platform": {"ANDROID"}, "type": {"account"}, "username": {c.email}, "password": {hash},
 	}.Encode()))
 	if err != nil {
+		var body struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(data, &body) == nil && (body.Error == "invalid_grant" || body.Error == "invalid_client") {
+			return data, &connection.Failure{Reason: connection.Authentication, Err: errors.New("Dreame rejected login")}
+		}
 		return data, err
 	}
 	var auth struct {
@@ -142,7 +153,7 @@ func (c *cloudClient) login(ctx context.Context, password string) (json.RawMessa
 		Country      string `json:"country"`
 	}
 	if json.Unmarshal(data, &auth) != nil || auth.AccessToken == "" {
-		return data, errors.New("Dreame did not issue an authentication token; check the app email, password and server region")
+		return data, &connection.Failure{Reason: connection.Authentication, Err: errors.New("Dreame did not issue an authentication token; check the app email, password and server region")}
 	}
 	c.token = auth.AccessToken
 	c.tenant = auth.Tenant

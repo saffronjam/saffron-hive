@@ -1,5 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { integrationMeta } from "$lib/integrations";
+import { connectionLabel, failureLabel } from "$lib/i18n/connection";
+import { ConnectionPhase, ConnectionFailure } from "$lib/gql/graphql";
 
 describe("integrationMeta", () => {
   it("describes zigbee2mqtt", () => {
@@ -31,5 +33,20 @@ describe("integrationMeta", () => {
 
   it("falls back for an empty provider id", () => {
     expect(integrationMeta("").description).toBe("Device adapter");
+  });
+});
+
+describe("integration recovery", () => {
+  it("distinguishes the bridge from the broker", () => {
+    expect(connectionLabel(ConnectionPhase.WaitingForBridge)).toBe("Waiting for Zigbee2MQTT");
+  });
+
+  it("shows a single label for active attempts and distinguishes pending retries", () => {
+    expect(connectionLabel(ConnectionPhase.Connecting)).toBe("Connecting");
+    expect(connectionLabel(ConnectionPhase.Retrying)).toBe("Waiting to retry");
+    expect(connectionLabel(ConnectionPhase.NeedsAttention)).toBe("Failed");
+    expect(failureLabel(ConnectionFailure.RateLimited)).toBe("");
+    expect(failureLabel(ConnectionFailure.SubscriptionExpired)).toContain("Renew the plan");
+    expect(failureLabel(ConnectionFailure.Dns)).toBe("DNS lookup failed.");
   });
 });

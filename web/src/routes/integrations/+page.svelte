@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { integrationConnections } from "$lib/stores/integration-connections.svelte";
+  import type { IntegrationsPageQuery } from "$lib/gql/graphql";
+  import IntegrationStatus from "$lib/components/integration-status.svelte";
+  import IntegrationPhase from "$lib/components/integration-phase.svelte";
   import { assistantAvailability } from "$lib/stores/assistant-availability.svelte";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
@@ -37,10 +41,13 @@
         provider
         name
         configured
-        enabled
-        connected
         deviceCount
-        message
+        connection {
+          provider
+          phase
+          failure
+          canRetry
+        }
       }
     }
   `);
@@ -51,20 +58,13 @@
     }
   `);
 
-  type Integration = {
-    provider: string;
-    name: string;
-    configured: boolean;
-    enabled: boolean;
-    connected: boolean;
-    deviceCount: number;
-    message?: string | null;
-  };
+  type Integration = IntegrationsPageQuery["integrations"][number];
 
   const client = getContextClient();
   const messageOptions = $derived(locale.messageOptions());
   const searchChipConfigs: ChipConfig[] = [];
-  const INTEGRATIONS_CACHE_VERSION = 1;
+  const live = integrationConnections();
+  const INTEGRATIONS_CACHE_VERSION = 3;
   const restoredIntegrations = loadSessionSnapshot<Integration[]>(
     typeof window === "undefined" ? null : window.sessionStorage,
     "integrations",
@@ -158,12 +158,6 @@
     }
   }
 
-  function statusLabel(integration: Integration): string {
-    if (!integration.enabled) return m.integrations_status_disabled({}, messageOptions);
-    if (integration.connected) return m.integrations_status_connected({}, messageOptions);
-    return m.integrations_status_configured({}, messageOptions);
-  }
-
   $effect(() => {
     pageHeader.actions = [
       {
@@ -200,25 +194,33 @@
       <AnimatedGrid>
         {#each configuredIntegrations as integration (integration.provider)}
           {@const meta = integrationMeta(integration.provider)}
-          <EntityCard
-            entity={{ id: integration.provider, name: integration.name, icon: null }}
-            fallbackIcon={meta.icon}
-            subtitle={statusLabel(integration)}
-            editHref={`/integrations/${integration.provider}`}
-            ondelete={() => {
-              removeAllDevices = false;
-              deleteConfirmIntegration = integration;
-            }}
-            editLabel={m.integrations_configure({}, messageOptions)}
-            deleteLabel={m.integrations_delete({}, messageOptions)}
-            iconEditable={false}
-            readOnly={false}
-            class="min-h-32 justify-center"
-          >
-            {#snippet iconArea()}
-              <meta.icon class="size-10 shrink-0" />
-            {/snippet}
-          </EntityCard>
+          {@const status = live(integration.provider) ?? integration.connection}
+          <div class="@container">
+            <EntityCard
+              entity={{ id: integration.provider, name: integration.name, icon: null }}
+              fallbackIcon={meta.icon}
+              editHref={`/integrations/${integration.provider}`}
+              ondelete={() => {
+                removeAllDevices = false;
+                deleteConfirmIntegration = integration;
+              }}
+              editLabel={m.integrations_configure({}, messageOptions)}
+              deleteLabel={m.integrations_delete({}, messageOptions)}
+              iconEditable={false}
+              readOnly={false}
+              class="min-h-42 justify-center @min-[26rem]:min-h-32"
+            >
+              {#snippet iconArea()}
+                <meta.icon class="size-10 shrink-0" />
+              {/snippet}
+              {#snippet subtitleTrailing()}
+                {#if status}<IntegrationPhase phase={status.phase} />{/if}
+              {/snippet}
+              {#snippet footer()}
+                {#if status}<IntegrationStatus {status} compact />{/if}
+              {/snippet}
+            </EntityCard>
+          </div>
         {/each}
       </AnimatedGrid>
     {/if}

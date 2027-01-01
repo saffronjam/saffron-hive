@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 func toggleLight(id device.DeviceID) device.Device {
 	return device.Device{
 		ID:           id,
+		Available:    true,
 		FriendlyName: string(id),
 		Type:         device.Light,
 		Capabilities: []device.Capability{{
@@ -293,4 +295,51 @@ func collectCommands(t *testing.T, ch <-chan eventbus.Event, want int, timeout t
 		}
 	}
 	return out
+}
+
+type toggleCommands struct {
+	*mockStore
+	sent []device.TargetCommand
+}
+
+func (c *toggleCommands) CommandTarget(_ context.Context, target device.TargetCommand) error {
+	c.sent = append(c.sent, target)
+	return nil
+}
+
+func TestRoomToggleSkipsStalePower(t *testing.T) {
+	reader := newMockStateReader()
+	commands := &toggleCommands{mockStore: newMockStore()}
+	active := []device.DeviceID{"ceiling", "lava", "unicorn"}
+	for _, id := range active {
+		reader.addDevice(toggleLight(id))
+		reader.setDeviceState(id, &device.DeviceState{On: device.Ptr(false)})
+	}
+	cloud := toggleLight("cloud")
+	cloud.Available = false
+	reader.addDevice(cloud)
+	reader.setDeviceState("cloud", &device.DeviceState{On: device.Ptr(true)})
+	commands.setRoomDevices("gaming", append(active, "cloud"))
+	engine := NewEngine(eventbus.NewChannelBus(), reader, commands, commands, nil, nil, nil, nil)
+	press := func() {
+		engine.executeAction(t.Context(), Node{Config: ActionConfig{ActionType: ActionToggleDeviceState, TargetType: TargetRoom, TargetID: "gaming"}}, "switch")
+	}
+	for i, want := range []bool{true, false, true} {
+		press()
+		if len(commands.sent) != i+1 {
+			t.Fatalf("press %d sent %d total commands", i, len(commands.sent))
+		}
+		cmd := commands.sent[i]
+		if !cmd.ResponsiveOnly || cmd.TargetType != device.TargetDeviceSet || !slices.Equal(cmd.DeviceIDs, active) || cmd.State.On == nil || *cmd.State.On != want {
+			t.Fatalf("press %d: wanted on=%t for reachable devices, got %+v", i, want, cmd)
+		}
+		for _, id := range active {
+			reader.setDeviceState(id, &device.DeviceState{On: device.Ptr(want)})
+		}
+	}
+	commands.setRoomDevices("gaming", []device.DeviceID{"cloud"})
+	press()
+	if len(commands.sent) != 3 {
+		t.Fatal("all offline must be a no-op")
+	}
 }

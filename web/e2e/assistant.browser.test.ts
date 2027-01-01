@@ -124,9 +124,10 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       .getByRole("button", { name: /Claude/ })
       .click();
     expect(await page.locator('a[href="/assistant"]:visible').count()).toBe(0);
+    const modelSelect = page.getByLabel("Assistant model", { exact: true });
+    expect(await modelSelect.innerText()).toBe("Choose a model");
     await page.getByLabel("Setup token", { exact: true }).fill("fixture-token");
     await page.getByLabel("Setup token", { exact: true }).blur();
-    const modelSelect = page.getByLabel("Assistant model", { exact: true });
     await expect.poll(() => modelSelect.textContent()).toContain("Default");
     await page.getByLabel("Setup token", { exact: true }).fill("");
     await page.getByLabel("Setup token", { exact: true }).blur();
@@ -1105,7 +1106,8 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).waitFor();
   });
-  it("keeps model failures stable and retries without an empty popup", async () => {
+  it("retries model loading inline without a toast or an empty popup", async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
     const intercept = async (route: import("playwright-core").Route) => {
       if (route.request().postData()?.includes("ClaudeIntegrationModels")) {
         await route.fulfill({ json: { errors: [{ message: "Catalog unavailable" }] } });
@@ -1113,21 +1115,44 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     };
     await page.route("**/graphql", intercept);
     await page.goto(`${getContext().appUrl}/integrations/claude`);
-    await page.getByText("Could not load Claude models. Try again.", { exact: true }).waitFor();
-    expect(await page.getByLabel("Assistant model", { exact: true }).isDisabled()).toBe(true);
-    await page.getByLabel("Assistant model", { exact: true }).click({ force: true });
+    const modelSelect = page.getByLabel("Assistant model", { exact: true });
+    const retry = page.getByRole("button", { name: "Try again", exact: true });
+    const toasts = page.locator("[data-sonner-toast]");
+    await retry.waitFor();
+    expect(await toasts.count()).toBe(0);
+    expect(await modelSelect.innerText()).toBe("Failed to load models");
+    expect(await modelSelect.isDisabled()).toBe(true);
+    await modelSelect.click({ force: true });
     expect(await page.getByRole("listbox").count()).toBe(0);
-    expect(
-      await page.getByRole("button", { name: "Test connection", exact: true }).isEnabled(),
-    ).toBe(true);
+    const testConnection = page.getByRole("button", { name: "Test connection", exact: true });
+    expect(await testConnection.isEnabled()).toBe(true);
+    const modelBox = await stableBounds(modelSelect);
+    expect((await stableBounds(retry)).x).toBeCloseTo(modelBox.x, 0);
+    expect((await stableBounds(testConnection)).x).toBeCloseTo(modelBox.x, 0);
     await page.screenshot({ animations: "disabled", path: "/tmp/hive-claude-model-failure.png" });
+    const started = performance.now();
+    await retry.click();
+    expect(await retry.isDisabled()).toBe(true);
+    expect(await retry.getAttribute("aria-busy")).toBe("true");
+    expect(
+      await retry.locator("svg").evaluate((icon) => getComputedStyle(icon).animationName),
+    ).not.toBe("none");
+    await retry.and(page.locator(":enabled")).waitFor();
+    expect(performance.now() - started).toBeGreaterThanOrEqual(1000);
+    expect(await modelSelect.innerText()).toBe("Failed to load models");
+    expect(await toasts.count()).toBe(0);
     await page.unroute("**/graphql", intercept);
-    await page.getByRole("button", { name: "Try again", exact: true }).click();
-    await expect
-      .poll(() => page.getByLabel("Assistant model", { exact: true }).isEnabled())
-      .toBe(true);
-    await page.getByRole("button", { name: "Test connection", exact: true }).click();
-    await page.getByText("Connected", { exact: true }).waitFor();
+    await retry.click();
+    await retry.waitFor({ state: "detached" });
+    expect(await modelSelect.isEnabled()).toBe(true);
+    expect(await modelSelect.innerText()).toBe("Fable");
+    await testConnection.click();
+    const connected = page.getByText("Connected", { exact: true });
+    await connected.waitFor();
+    const buttonBox = await stableBounds(testConnection);
+    const resultBox = await stableBounds(connected);
+    expect(resultBox.x).toBeGreaterThan(buttonBox.x + buttonBox.width);
+    expect(resultBox.y + resultBox.height / 2).toBeCloseTo(buttonBox.y + buttonBox.height / 2, 0);
     await page.screenshot({ animations: "disabled", path: "/tmp/hive-claude-integration.png" });
   });
   it("fits the Swedish header label when font metrics change", async () => {

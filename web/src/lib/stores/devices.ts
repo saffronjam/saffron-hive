@@ -21,6 +21,13 @@ export function isRuntimeEnabledDevice(device: Pick<Device, "disabled" | "detach
   return !device.disabled && !device.detached;
 }
 
+/** A missed poll makes the last power reading uncertain during the offline grace period. */
+export function isResponsiveDevice(device: Device): boolean {
+  if (!device.available || !isRuntimeEnabledDevice(device)) return false;
+  if (!deviceHasCapability(device, "missed_polls")) return true;
+  return device.attributes.find((value) => value.capability === "missed_polls")?.numberValue === 0;
+}
+
 export function isLightControlDevice(device: Device): boolean {
   return device.type === "light" || device.roles.controlledLoad === ControlledLoadRole.Light;
 }
@@ -166,6 +173,7 @@ const DEVICES_QUERY = graphql(`
         booleanValue
         numberValue
         stringValue
+        sampledAt
       }
     }
   }
@@ -227,6 +235,7 @@ const DEVICE_ATTRIBUTES_CHANGED = graphql(`
         booleanValue
         numberValue
         stringValue
+        sampledAt
       }
     }
   }
@@ -317,6 +326,7 @@ const DEVICE_ADDED = graphql(`
         booleanValue
         numberValue
         stringValue
+        sampledAt
       }
     }
   }
@@ -407,6 +417,7 @@ const DEVICE_UPDATED = graphql(`
         booleanValue
         numberValue
         stringValue
+        sampledAt
       }
     }
   }
@@ -414,7 +425,7 @@ const DEVICE_UPDATED = graphql(`
 
 /** Cache name and schema version for the disk snapshot. Bump on any change to `DEVICES_QUERY`. */
 const SNAPSHOT_NAME = "devices";
-const SNAPSHOT_VERSION = 6;
+const SNAPSHOT_VERSION = 7;
 const PERSIST_DEBOUNCE_MS = 250;
 
 function storage(): Storage | null {
@@ -520,7 +531,12 @@ export function createDeviceStore() {
     const attributes = [...byCapability.values()].sort((a, b) =>
       a.capability.localeCompare(b.capability),
     );
-    set({ ...current, [deviceId]: { ...device, attributes } });
+    const poll = values.find((value) => value.capability === "last_poll")?.stringValue;
+    const lastSeen =
+      poll && Date.parse(poll) > (device.lastSeen ? Date.parse(device.lastSeen) : 0)
+        ? poll
+        : device.lastSeen;
+    set({ ...current, [deviceId]: { ...device, attributes, lastSeen } });
   }
 
   function addDevice(device: Device) {

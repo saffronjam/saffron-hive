@@ -3,6 +3,8 @@ import { graphql } from "$lib/gql";
 import { rgbToXy } from "$lib/color";
 import {
   deviceStore,
+  deviceSceneCapabilities,
+  isResponsiveDevice,
   isLightControlDevice,
   isRuntimeEnabledDevice,
   type Device,
@@ -42,6 +44,7 @@ async function commitState(
   targets: Device[],
   state: DeviceStateInput,
   target?: CommandTarget,
+  responsiveOnly = false,
 ) {
   const active = commandable(devices);
   const commandTarget =
@@ -49,7 +52,10 @@ async function commitState(
       ? { type: target.targetType, id: target.targetId }
       : { type: CommandTargetType.DeviceSet, deviceIds: targets.map((device) => device.id) };
   return client
-    .mutation(GROUP_COMMANDS_SET_DEVICE_STATE, { target: commandTarget, state })
+    .mutation(GROUP_COMMANDS_SET_DEVICE_STATE, {
+      target: responsiveOnly ? { ...commandTarget, responsiveOnly } : commandTarget,
+      state,
+    })
     .toPromise();
 }
 
@@ -123,18 +129,32 @@ export async function commitGroupBrightness(
   );
 }
 
+export function groupPower(devices: Device[]) {
+  const members = devices.filter(
+    (d) =>
+      isLightControlDevice(d) && isRuntimeEnabledDevice(d) && deviceSceneCapabilities(d).hasOnOff,
+  );
+  const targets = members.filter(isResponsiveDevice);
+  const onLights = controlIntents.devices(targets).filter((d) => d.state?.on);
+  return { targets, onLights, supported: members.length > 0, on: onLights.length > 0 };
+}
+
 export async function commitGroupToggle(
   client: Client,
   devices: Device[],
   on: boolean,
   target?: CommandTarget,
+  scope: "aggregate" | "direct" = "aggregate",
 ): Promise<void> {
-  const targets = commandable(devices).filter(isLightControlDevice);
+  const targets =
+    scope === "aggregate"
+      ? groupPower(devices).targets
+      : commandable(devices).filter(isLightControlDevice);
   if (targets.length === 0) return;
   await controlIntents.toggle(
     targets,
     on,
-    () => commitState(client, devices, targets, { on }, target),
+    () => commitState(client, devices, targets, { on }, target, scope === "aggregate"),
     () => deviceStore.refresh(client),
   );
 }

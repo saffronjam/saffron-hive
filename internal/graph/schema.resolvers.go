@@ -341,10 +341,11 @@ func (r *mutationResolver) SetTargetState(ctx context.Context, target model.Comm
 		return "", fmt.Errorf("target commander is unavailable")
 	}
 	if err := r.TargetCommander.CommandTarget(ctx, device.TargetCommand{
-		TargetType: domainType,
-		TargetID:   targetID,
-		DeviceIDs:  targetDeviceIDs,
-		State:      cmd,
+		TargetType:     domainType,
+		TargetID:       targetID,
+		DeviceIDs:      targetDeviceIDs,
+		ResponsiveOnly: target.ResponsiveOnly,
+		State:          cmd,
 	}); err != nil {
 		return "", err
 	}
@@ -1290,6 +1291,14 @@ func (r *mutationResolver) SyncTuyaDevices(ctx context.Context) ([]*model.Device
 		result[i] = mapDeviceFromReader(r.StateReader, d)
 	}
 	return result, nil
+}
+
+// RetryIntegration is the resolver for the retryIntegration field.
+func (r *mutationResolver) RetryIntegration(ctx context.Context, provider string) (bool, error) {
+	if r.Connections == nil {
+		return false, errors.New("connection manager unavailable")
+	}
+	return r.Connections.RetryIntegration(provider), nil
 }
 
 // DeleteIntegration is the resolver for the deleteIntegration field.
@@ -3072,7 +3081,7 @@ func (r *queryResolver) Integrations(ctx context.Context) ([]*model.Integration,
 			return nil, err
 		}
 	}
-	return []*model.Integration{
+	items := []*model.Integration{
 		{
 			Kind:        model.IntegrationKindDeviceProvider,
 			Provider:    string(device.SourceZigbee2MQTT),
@@ -3094,7 +3103,14 @@ func (r *queryResolver) Integrations(ctx context.Context) ([]*model.Integration,
 		{Kind: model.IntegrationKindDeviceProvider, Provider: "lifx", Name: "LIFX", Configured: lifxConfig.Revision > 0, Enabled: lifxConfig.Enabled, Connected: r.Resolver.Integrations != nil && r.Resolver.Integrations.LifxConnected(), DeviceCount: countBySource[device.SourceLIFX]},
 		{Kind: model.IntegrationKindDeviceProvider, Provider: string(device.SourceDreame), Name: "Dreame", Configured: dreameConfigured, Enabled: dreameEnabled, Connected: dreameEnabled && r.DreameIntegration != nil && r.DreameIntegration.DreameConnected(), DeviceCount: countBySource[device.SourceDreame]},
 		{Provider: "claude", Name: "Claude", Kind: model.IntegrationKindAssistant, Configured: claudeConfigured, Enabled: claudeEnabled, Connected: claudeEnabled && claudeReady},
-	}, nil
+	}
+	for _, item := range items {
+		item.Connection = r.connectionFor(item)
+		if r.Connections != nil && item.Connection != nil {
+			item.Connected = item.Connection.Phase == model.ConnectionPhaseConnected
+		}
+	}
+	return items, nil
 }
 
 // Zigbee2MqttConfig is the resolver for the zigbee2MqttConfig field. Returns nil
@@ -3556,6 +3572,14 @@ func (r *queryResolver) Audit(ctx context.Context, filter *model.AuditFilter, be
 // ObserveEvents is the resolver for the observeEvents field.
 func (r *queryResolver) ObserveEvents(ctx context.Context, stream model.ObservationStream, after *string, auditFilter *model.AuditFilter, activityFilter *model.ActivityFilter, search *string, waitSeconds *int, limit *int) (*model.ObservationResult, error) {
 	return r.observe(ctx, stream, after, auditFilter, activityFilter, search, waitSeconds, limit)
+}
+
+// IntegrationConnections is the resolver for the integrationConnections field.
+func (r *subscriptionResolver) IntegrationConnections(ctx context.Context) (<-chan []*model.IntegrationConnection, error) {
+	if r.Connections == nil {
+		return nil, errors.New("connection manager unavailable")
+	}
+	return watchConnections(ctx, r.Connections), nil
 }
 
 // CleaningChanged is the resolver for the cleaningChanged field.

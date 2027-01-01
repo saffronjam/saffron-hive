@@ -12,7 +12,7 @@
   } from "$lib/device-tint";
   import { isLightControlDevice, type Device } from "$lib/stores/devices";
   import { type Client } from "@urql/svelte";
-  import { commitGroupBrightness, commitGroupToggle } from "$lib/group-commands";
+  import { commitGroupBrightness, commitGroupToggle, groupPower } from "$lib/group-commands";
   import { haptics } from "$lib/stores/haptics.svelte";
   import { popoverDismissedRecently } from "$lib/popover-guard";
   import { throttle, flushThrottle, type Throttle } from "$lib/throttle";
@@ -44,8 +44,8 @@
   });
 
   const lights = $derived(devices.filter(isLightControlDevice));
-  const onLights = $derived(controlIntents.devices(lights).filter((d) => d.state?.on));
-  const isOn = $derived(onLights.length > 0);
+  const power = $derived(groupPower(lights));
+  const isOn = $derived(power.on);
 
   const sensors = $derived(devices.filter((d) => d.type === "sensor"));
   const sensorReadings = $derived(
@@ -60,7 +60,7 @@
     devices.filter((d) => isLightControlDevice(d) && d.state?.brightness != null),
   );
   const avgBrightness = $derived.by((): number => {
-    const lit = onLights.filter((d) => d.state?.brightness != null);
+    const lit = power.onLights.filter((d) => d.state?.brightness != null);
     if (lit.length === 0) return 0;
     let sum = 0;
     for (const d of lit) sum += d.state!.brightness!;
@@ -72,7 +72,7 @@
   const INTERACT_COOLDOWN_MS = 1500;
   const appearance = $derived(
     aggregateLightAppearance(
-      controlIntents.devices(devices),
+      controlIntents.devices(power.targets),
       previewBrightness == null ? {} : { brightnessPreview: previewBrightness },
     ),
   );
@@ -141,7 +141,7 @@
       onselect();
       return;
     }
-    if (lights.length === 0) return;
+    if (!power.targets.length) return;
     haptics.play("selection", event);
     void commitGroupToggle(client, lights, !isOn);
   }}

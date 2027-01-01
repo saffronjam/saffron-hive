@@ -12,6 +12,7 @@
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
+  import IntegrationSecretField from "$lib/components/integration-secret-field.svelte";
   import {
     Select,
     SelectContent,
@@ -47,11 +48,6 @@
           accessSecret
           region
           enabled
-        }
-        application {
-          success
-          code
-          diagnostic
         }
       }
     }
@@ -161,9 +157,7 @@
       if (result.error) throw result.error;
       applyConfig(result.data?.updateTuyaConfig.config ?? null);
       refreshGuard.accept(result.data?.updateTuyaConfig.config ?? null);
-      testResult = result.data?.updateTuyaConfig.application ?? null;
-      if (testResult?.success === false)
-        toast.warning(m.saved_connection_failed({}, messageOptions));
+      testResult = null;
     } catch (e) {
       console.error(e);
       toast.error(graphqlErrorMessage(e, m.tuya_save_failed({}, messageOptions)));
@@ -225,6 +219,7 @@
 </script>
 
 <IntegrationEditor
+  revision={savedRevision}
   provider="tuya"
   name="Tuya"
   guard={refreshGuard}
@@ -239,28 +234,14 @@
     <Input id="tuya-access-id" bind:value={accessId} autocomplete="off" />
   </div>
 
-  <div class="grid gap-1.5">
-    <label for="tuya-access-secret" class="text-sm font-medium"
-      >{m.tuya_access_secret({}, messageOptions)}</label
-    >
-    <Input
-      id="tuya-access-secret"
-      type="password"
-      disabled={managed}
-      bind:value={accessSecret}
-      autocomplete="off"
-      placeholder={managed
-        ? "••••••••"
-        : hasStoredSecret
-          ? m.tuya_secret_keep({}, messageOptions)
-          : ""}
-    />
-    {#if managed}
-      <p class="text-xs text-muted-foreground">
-        {m.integration_managed_credential({}, messageOptions)}
-      </p>
-    {/if}
-  </div>
+  <IntegrationSecretField
+    id="tuya-access-secret"
+    label={m.tuya_access_secret({}, messageOptions)}
+    {managed}
+    bind:value={accessSecret}
+    autocomplete="off"
+    placeholder={hasStoredSecret ? m.tuya_secret_keep({}, messageOptions) : ""}
+  />
 
   <div class="grid gap-1.5">
     <span class="text-sm font-medium">{m.tuya_region({}, messageOptions)}</span>

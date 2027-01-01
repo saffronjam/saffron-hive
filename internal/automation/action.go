@@ -106,7 +106,7 @@ func NewActionExecutor(bus eventbus.Publisher, reader device.StateReader, s auto
 	return executor
 }
 
-func (a *ActionExecutor) executeTargetState(ctx context.Context, cfg ActionConfig, targetType device.TargetType, memberIDs []device.DeviceID) {
+func (a *ActionExecutor) executeTargetState(ctx context.Context, cfg ActionConfig, target device.TargetCommand, memberIDs []device.DeviceID) {
 	var desired map[string]any
 	if err := json.Unmarshal([]byte(cfg.Payload), &desired); err != nil {
 		logger.Error("invalid action payload", "target_id", cfg.TargetID, "error", err)
@@ -128,12 +128,9 @@ func (a *ActionExecutor) executeTargetState(ctx context.Context, cfg ActionConfi
 	}
 	cmd := buildCommand("", desired)
 	cmd.Origin = device.OriginAutomation(cfg.AutomationID)
-	if err := a.commander.CommandTarget(ctx, device.TargetCommand{
-		TargetType: targetType,
-		TargetID:   cfg.TargetID,
-		State:      cmd,
-	}); err != nil {
-		logger.Error("automation target command failed", "automation_id", cfg.AutomationID, "target_type", targetType, "target_id", cfg.TargetID, "error", err)
+	target.State = cmd
+	if err := a.commander.CommandTarget(ctx, target); err != nil {
+		logger.Error("automation target command failed", "automation_id", cfg.AutomationID, "target_type", target.TargetType, "target_id", cfg.TargetID, "error", err)
 	}
 }
 
@@ -700,27 +697,6 @@ func aggregateOn(reader device.StateReader, ids []device.DeviceID) bool {
 		}
 	}
 	return false
-}
-
-// aggregateControllableOn reports the aggregate state of devices that accept
-// on/off commands and whether the target contains any such device.
-func aggregateControllableOn(reader device.StateReader, ids []device.DeviceID) (bool, bool) {
-	hasTarget := false
-	for _, id := range ids {
-		dev, ok := reader.GetDevice(id)
-		if !ok {
-			continue
-		}
-		capability, ok := dev.Capability(device.CapOnOff)
-		if !ok || !capability.CanSet() {
-			continue
-		}
-		hasTarget = true
-		if st, ok := reader.GetDeviceState(id); ok && st != nil && st.On != nil && *st.On {
-			return true, true
-		}
-	}
-	return false, hasTarget
 }
 
 func (a *ActionExecutor) stateMatches(deviceID device.DeviceID, desired map[string]any) bool {

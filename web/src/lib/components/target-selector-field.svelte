@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { motionDuration } from "$lib/motion-duration";
   import { tick } from "svelte";
   import { flip } from "svelte/animate";
   import { fly } from "svelte/transition";
@@ -59,14 +60,6 @@
   let activeIdx = $state(0);
   let inputRef = $state<HTMLInputElement | null>(null);
   let wrapperRef = $state<HTMLDivElement | null>(null);
-
-  function motionDuration(duration: number): number {
-    if (typeof window === "undefined" || typeof Element.prototype.animate !== "function") return 0;
-    return typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : duration;
-  }
 
   function onFocusOut(e: FocusEvent) {
     const next = e.relatedTarget as Node | null;

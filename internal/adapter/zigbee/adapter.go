@@ -96,6 +96,7 @@ type ZigbeeAdapter struct {
 	bridgeStateKnown    bool
 	bridgeOnline        bool
 	networkOnline       atomic.Bool
+	inventoryReady      chan struct{}
 	lastBridgeSignal    time.Time
 
 	// pendingOrigin holds the origin of the most recent outgoing command per
@@ -145,6 +146,7 @@ func NewZigbeeAdapter(mqtt MQTTClient, bus eventbus.EventBus, sw StateWriter, sr
 		pendingConfigurationOrigin: make(map[device.DeviceID]device.CommandOrigin),
 		pendingNativeEffects:       make(map[device.DeviceID]*pendingNativeEffect),
 		stopCh:                     make(chan struct{}),
+		inventoryReady:             make(chan struct{}),
 		dispatchCh:                 make(chan incomingMsg, dispatchBufferSize),
 		dispatchDone:               make(chan struct{}),
 	}
@@ -326,27 +328,56 @@ func (a *ZigbeeAdapter) stop(offline bool) {
 	}
 }
 
+// BrokerConnected reports whether the current session still owns its client ID.
+func (a *ZigbeeAdapter) BrokerConnected() bool {
+	return a.mqtt.IsConnectionOpen()
+}
+
 // BridgeConnected reports whether Hive's MQTT subscriptions are ready and
 // Zigbee2MQTT reports its bridge online.
 func (a *ZigbeeAdapter) BridgeConnected() bool {
 	return a.networkOnline.Load()
 }
 
-func (a *ZigbeeAdapter) acceptsCommand(deviceID device.DeviceID) bool {
-	dev, found := a.stateReader.GetDevice(deviceID)
-	if !found {
-		return a.Admit == nil
-	}
-	if dev.RuntimeDisabled() {
+// InventoryReady reports whether the bridge has sent its first device list.
+func (a *ZigbeeAdapter) InventoryReady() bool {
+	select {
+	case <-a.inventoryReady:
+		return true
+	default:
 		return false
 	}
-	return dev.Source == device.SourceZigbee2MQTT
+}
+
+// A device restored from storage can receive work before the bridge supplies
+// its current MQTT topic. The dispatch deadline also bounds that wait.
+func (a *ZigbeeAdapter) validateCommand(ctx context.Context, id device.DeviceID) error {
+	dev, found := a.stateReader.GetDevice(id)
+	if found && !a.InventoryReady() && !dev.RuntimeDisabled() && dev.Source == device.SourceZigbee2MQTT {
+		a.mu.RLock()
+		_, mapped := a.idToName[id]
+		a.mu.RUnlock()
+		if !mapped {
+			select {
+			case <-a.inventoryReady:
+				dev, found = a.stateReader.GetDevice(id)
+			case <-a.stopCh:
+				return context.Canceled
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+	}
+	if !found && a.Admit != nil || found && (dev.RuntimeDisabled() || dev.Source != device.SourceZigbee2MQTT) {
+		return fmt.Errorf("device %q is not writable through Zigbee2MQTT", id)
+	}
+	return ctx.Err()
 }
 
 // DispatchState writes one state command through Zigbee2MQTT.
-func (a *ZigbeeAdapter) DispatchState(_ context.Context, command device.Command) error {
-	if !a.acceptsCommand(command.DeviceID) {
-		return fmt.Errorf("device %q is not writable through Zigbee2MQTT", command.DeviceID)
+func (a *ZigbeeAdapter) DispatchState(ctx context.Context, command device.Command) error {
+	if err := a.validateCommand(ctx, command.DeviceID); err != nil {
+		return err
 	}
 	return a.handleCommand(command)
 }
@@ -360,25 +391,25 @@ func (a *ZigbeeAdapter) DispatchGroupState(_ context.Context, request device.Pro
 }
 
 // DispatchConfiguration writes one device configuration batch through Zigbee2MQTT.
-func (a *ZigbeeAdapter) DispatchConfiguration(_ context.Context, request device.ConfigurationRequest) error {
-	if !a.acceptsCommand(request.DeviceID) {
-		return fmt.Errorf("device %q is not writable through Zigbee2MQTT", request.DeviceID)
+func (a *ZigbeeAdapter) DispatchConfiguration(ctx context.Context, request device.ConfigurationRequest) error {
+	if err := a.validateCommand(ctx, request.DeviceID); err != nil {
+		return err
 	}
 	return a.handleConfigurationRequest(request)
 }
 
 // DispatchDeviceCommand writes one write-only device command through Zigbee2MQTT.
-func (a *ZigbeeAdapter) DispatchDeviceCommand(_ context.Context, request device.DeviceCommandRequest) error {
-	if !a.acceptsCommand(request.DeviceID) {
-		return fmt.Errorf("device %q is not writable through Zigbee2MQTT", request.DeviceID)
+func (a *ZigbeeAdapter) DispatchDeviceCommand(ctx context.Context, request device.DeviceCommandRequest) error {
+	if err := a.validateCommand(ctx, request.DeviceID); err != nil {
+		return err
 	}
 	return a.handleDeviceCommand(request)
 }
 
 // DispatchNativeEffect starts one native effect through Zigbee2MQTT.
-func (a *ZigbeeAdapter) DispatchNativeEffect(_ context.Context, request device.NativeEffectRequest) error {
-	if !a.acceptsCommand(request.DeviceID) {
-		return fmt.Errorf("device %q is not writable through Zigbee2MQTT", request.DeviceID)
+func (a *ZigbeeAdapter) DispatchNativeEffect(ctx context.Context, request device.NativeEffectRequest) error {
+	if err := a.validateCommand(ctx, request.DeviceID); err != nil {
+		return err
 	}
 	return a.handleNativeEffect(request)
 }

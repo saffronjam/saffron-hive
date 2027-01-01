@@ -108,7 +108,7 @@ describe("dashboard target panel", () => {
     expect(host!.querySelectorAll('[role="switch"]')).toHaveLength(1);
     host!.querySelector<HTMLElement>('[role="switch"]')!.click();
     expect(mock.mutations[0].variables).toEqual({
-      target: { type: "DEVICE_SET", deviceIds: [lamp.id, unassigned.id] },
+      target: { type: "DEVICE_SET", responsiveOnly: true, deviceIds: [lamp.id, unassigned.id] },
       state: { on: false },
     });
   });
@@ -124,7 +124,7 @@ describe("dashboard target panel", () => {
     expect(switches).toHaveLength(3);
     switches[0].click();
     expect(mock.mutations[0].variables).toEqual({
-      target: { type: "DEVICE_SET", deviceIds: [lamp.id] },
+      target: { type: "DEVICE_SET", responsiveOnly: true, deviceIds: [lamp.id] },
       state: { on: false },
     });
     expect(host!.querySelectorAll('[role="slider"]')).toHaveLength(2);
@@ -161,7 +161,7 @@ describe("dashboard target panel", () => {
     const mock = renderPanel({ target: { kind: "room", room: groupedRoom }, groups: [group] });
     host!.querySelectorAll<HTMLElement>('[role="switch"]')[1].click();
     expect(mock.mutations[0].variables).toEqual({
-      target: { type: "DEVICE_SET", deviceIds: [lamp.id] },
+      target: { type: "DEVICE_SET", responsiveOnly: true, deviceIds: [lamp.id] },
       state: { on: false },
     });
   });

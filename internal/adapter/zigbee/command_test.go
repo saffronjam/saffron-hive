@@ -3,7 +3,9 @@ package zigbee
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/saffronjam/saffron-hive/internal/device"
@@ -351,4 +353,34 @@ func TestCommandTranslation_WithTransition(t *testing.T) {
 	if payload.State != "ON" {
 		t.Fatalf("expected state ON, got %s", payload.State)
 	}
+}
+
+func TestDispatchDuringInitialDiscovery(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		adapter, mqtt, _, state := newAvailabilityTestAdapter(t)
+		defer adapter.Stop()
+		state.Register(device.Device{ID: "0xlight", Source: device.SourceZigbee2MQTT, Type: device.Light, FriendlyName: "Old name"})
+		injectSync(adapter, mqtt, "zigbee2mqtt/bridge/state", []byte(`{"state":"online"}`))
+		command := device.Command{DeviceID: "0xlight", On: device.Ptr(true)}
+		expired, cancel := context.WithTimeout(t.Context(), time.Second)
+		defer cancel()
+		if err := adapter.DispatchState(expired, command); !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expired command: %v", err)
+		}
+		ctx, stop := context.WithTimeout(t.Context(), 5*time.Second)
+		defer stop()
+		done := make(chan error, 1)
+		go func() { done <- adapter.DispatchState(ctx, command) }()
+		synctest.Wait()
+		if len(mqtt.GetPublished()) != 0 || len(done) != 0 {
+			t.Fatal("command completed before the registry arrived")
+		}
+		injectSync(adapter, mqtt, "zigbee2mqtt/bridge/devices", []byte(bridgeDevicesWithLight))
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		if pubs := mqtt.GetPublished(); len(pubs) != 1 || pubs[0].Topic != "zigbee2mqtt/Desk Light/set" {
+			t.Fatalf("dispatched %v", pubs)
+		}
+	})
 }

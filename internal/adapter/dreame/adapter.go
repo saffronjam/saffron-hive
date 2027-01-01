@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 	"github.com/saffronjam/saffron-hive/internal/logging"
@@ -53,7 +54,7 @@ func NewAdapter(session *Session, bus eventbus.EventBus, state device.StateStore
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Adapter{session: session, bus: bus, state: state, store: store, ctx: ctx, cancel: cancel, devices: map[device.DeviceID]DeviceInfo{}, snapshots: map[device.DeviceID]cleaning.Snapshot{}, known: map[device.DeviceID]string{}}
 }
-func (a *Adapter) Start(ctx context.Context) error {
+func (a *Adapter) Start(ctx context.Context, lost func(error)) error {
 	a.mu.Lock()
 	if a.stopped {
 		a.mu.Unlock()
@@ -69,9 +70,12 @@ func (a *Adapter) Start(ctx context.Context) error {
 			a.snapshots[device.DeviceID(snapshot.DeviceID)] = snapshot
 		}
 	}
-	_, startErr := a.Sync(ctx)
-	go func() { defer a.wg.Done(); a.run(ctx) }()
-	return startErr
+	if _, err := a.Sync(ctx); err != nil {
+		a.wg.Done()
+		return err
+	}
+	go func() { defer a.wg.Done(); a.run(ctx, lost) }()
+	return nil
 }
 func (a *Adapter) Stop() { a.stop(true) }
 
@@ -189,17 +193,27 @@ func (a *Adapter) availability(id device.DeviceID, available bool) {
 	a.state.SetAvailability(id, available)
 	a.bus.Publish(eventbus.Event{Type: eventbus.EventDeviceAvailabilityChanged, DeviceID: string(id), Timestamp: time.Now(), Payload: available})
 }
-func (a *Adapter) run(ctx context.Context) {
+func (a *Adapter) lost(err error, notify func(error)) {
+	a.mu.Lock()
+	if a.stopped || a.ctx.Err() != nil {
+		a.mu.Unlock()
+		return
+	}
+	a.cancel()
+	for id := range a.devices {
+		a.availability(id, false)
+	}
+	a.mu.Unlock()
+	notify(err)
+}
+
+func (a *Adapter) run(ctx context.Context, lost func(error)) {
 	timer := time.NewTimer(0)
 	defer timer.Stop()
 	next := map[device.DeviceID]time.Time{}
 	metadata := map[device.DeviceID]time.Time{}
 	discovery := time.Now().Add(15 * time.Minute)
-	a.mu.Lock()
-	if len(a.devices) == 0 {
-		discovery = time.Now()
-	}
-	a.mu.Unlock()
+
 	for {
 		select {
 		case <-ctx.Done():
@@ -207,8 +221,8 @@ func (a *Adapter) run(ctx context.Context) {
 		case now := <-timer.C:
 			if now.After(discovery) {
 				if _, err := a.Sync(ctx); err != nil {
-					logger.Warn("device discovery failed", "error", err)
-					discovery = now.Add(time.Minute)
+					a.lost(err, lost)
+					return
 				} else {
 					discovery = now.Add(15 * time.Minute)
 				}
@@ -235,6 +249,11 @@ func (a *Adapter) run(ctx context.Context) {
 				if err != nil {
 					logger.Debug("device read failed", "device_id", id, "error", err)
 					a.availability(id, false)
+					var failure *connection.Failure
+					if errors.As(err, &failure) {
+						a.lost(err, lost)
+						return
+					}
 					delay = 30 * time.Second
 				} else if refresh {
 					metadata[id] = now.Add(5 * time.Minute)

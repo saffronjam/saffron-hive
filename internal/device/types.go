@@ -76,6 +76,7 @@ type DeviceRoles struct {
 
 // Capability constants for known device capabilities.
 const (
+	CapMissedPolls       = "missed_polls"
 	CapMultizone         = "multizone"
 	CapCleaning          = "cleaning"
 	CapOnOff             = "on_off"

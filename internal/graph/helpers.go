@@ -423,6 +423,7 @@ func mapAttributeValues(values []device.AttributeValue) []*model.DeviceAttribute
 	out := make([]*model.DeviceAttributeValue, 0, len(values))
 	for _, value := range values {
 		out = append(out, &model.DeviceAttributeValue{
+			SampledAt:    value.SampledAt,
 			Capability:   value.Capability,
 			BooleanValue: value.BooleanValue,
 			NumberValue:  value.NumberValue,

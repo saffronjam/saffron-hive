@@ -662,3 +662,49 @@ func TestControllerDoesNotLetOneProviderBlockAnother(t *testing.T) {
 	}
 	t.Fatal("Zigbee dispatch was blocked by Tuya")
 }
+
+func TestResponsiveGroupDelivery(t *testing.T) {
+	for _, stage := range []string{"before acceptance", "before dispatch", "all available"} {
+		t.Run(stage, func(t *testing.T) {
+			a := device.Device{ID: "a", Source: device.SourceZigbee2MQTT, Available: true, Capabilities: []device.Capability{writable(device.CapOnOff)}}
+			b := a
+			b.ID = "b"
+			c, s, reader, act, _, _ := newFixture(a, b)
+			s.group = store.Group{ID: "g", Provider: store.GroupProviderZigbee2MQTT, ProviderGroupID: device.Ptr("7")}
+			s.resolved = []device.DeviceID{"a", "b"}
+			for _, id := range s.resolved {
+				s.members = append(s.members, store.GroupMember{MemberType: device.GroupMemberDevice, MemberID: string(id), ProviderEndpoint: device.Ptr(int64(1))})
+			}
+			if stage == "before acceptance" {
+				reader.SetAvailability("b", false)
+			}
+			err := c.CommandTarget(t.Context(), device.TargetCommand{TargetType: device.TargetGroup, TargetID: "g", ResponsiveOnly: true, State: device.Command{On: device.Ptr(true)}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if stage == "before dispatch" {
+				reader.SetAvailability("b", false)
+			}
+			now := time.Unix(100, 0)
+			c.dispatchOne(t.Context(), now)
+			if stage == "all available" {
+				if len(act.groups) != 1 || len(act.states) != 0 {
+					t.Fatal("expected multicast")
+				}
+				return
+			}
+			c.dispatchOne(t.Context(), now.Add(200*time.Millisecond))
+			if len(act.groups) != 0 || len(act.states) != 1 || act.states[0].DeviceID != "a" {
+				t.Fatalf("group=%v states=%v", act.groups, act.states)
+			}
+			reader.SetAvailability("a", false)
+			c.dispatchOne(t.Context(), now.Add(10*time.Second))
+			reader.SetAvailability("b", true)
+			reader.SetAvailability("a", true)
+			c.dispatchOne(t.Context(), now.Add(30*time.Second))
+			if len(act.states) != 1 || len(c.deliveries) != 0 {
+				t.Fatal("retried a skipped command")
+			}
+		})
+	}
+}

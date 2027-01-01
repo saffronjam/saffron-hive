@@ -12,10 +12,10 @@
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { withMinimumFeedback } from "$lib/minimum-feedback";
   import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
+  import IntegrationSecretField from "$lib/components/integration-secret-field.svelte";
   import { Select, SelectContent, SelectItem, SelectTrigger } from "$lib/components/ui/select";
   import ConnectionTest from "$lib/components/connection-test.svelte";
-  import { Save, Loader2 } from "@lucide/svelte";
+  import { Loader2, RefreshCw, Save } from "@lucide/svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
   const CONFIG = graphql(`
@@ -91,11 +91,12 @@
     if (!hasToken) return;
     const generation = ++discoveryGeneration;
     discovering = true;
-    modelsFailed = false;
     try {
-      const r = await client.mutation(MODELS, { token: input().token }).toPromise();
+      const request = client.mutation(MODELS, { token: input().token }).toPromise();
+      const r = await (modelsFailed ? withMinimumFeedback(request) : request);
       if (generation !== discoveryGeneration) return;
       if (r.error) throw r.error;
+      modelsFailed = false;
       models = r.data?.discoverClaudeModels ?? [];
       modelNames = {
         ...modelNames,
@@ -103,10 +104,7 @@
       };
       if (!model) model = models[0]?.id ?? "";
     } catch {
-      if (generation === discoveryGeneration) {
-        modelsFailed = true;
-        toast.error(m.claude_models_failed({}, messageOptions));
-      }
+      if (generation === discoveryGeneration) modelsFailed = true;
     } finally {
       if (generation === discoveryGeneration) discovering = false;
     }
@@ -193,6 +191,7 @@
 </script>
 
 <IntegrationEditor
+  revision={savedRevision}
   provider="claude"
   name="Claude"
   guard={refreshGuard}
@@ -200,47 +199,48 @@
   bind:enabled
   {saving}
 >
-  <div class="grid gap-1.5">
-    <label for="claude-token" class="text-sm font-medium"
-      >{m.claude_token({}, messageOptions)}</label
-    >
-    <Input
-      id="claude-token"
-      type="password"
-      disabled={managed}
-      bind:value={token}
-      autocomplete="new-password"
-      data-1p-ignore
-      data-lpignore="true"
-      placeholder={managed ? "••••••••" : stored ? m.claude_token_keep({}, messageOptions) : ""}
-      onblur={() => {
-        void discoverModels();
-      }}
-      oninput={() => {
-        discoveryGeneration++;
-        discovering = false;
-        models = [];
-        modelsFailed = false;
-        testResult = null;
-      }}
-    />
-    {#if managed}
-      <p class="text-xs text-muted-foreground">
-        {m.integration_managed_credential({}, messageOptions)}
-      </p>
-    {/if}
-  </div>
+  <IntegrationSecretField
+    id="claude-token"
+    label={m.claude_token({}, messageOptions)}
+    {managed}
+    bind:value={token}
+    autocomplete="new-password"
+    data-1p-ignore
+    data-lpignore="true"
+    placeholder={stored ? m.claude_token_keep({}, messageOptions) : ""}
+    onblur={() => {
+      void discoverModels();
+    }}
+    oninput={() => {
+      discoveryGeneration++;
+      discovering = false;
+      models = [];
+      modelsFailed = false;
+      testResult = null;
+    }}
+  />
   <div class="grid gap-1.5">
     <div class="flex items-center gap-2">
       <span id="claude-model-label" class="text-sm font-medium"
         >{m.claude_model({}, messageOptions)}</span
       >
-      {#if discovering}<Loader2 class="size-3.5 animate-spin text-muted-foreground" />{/if}
+      {#if discovering && !modelsFailed}
+        <Loader2 class="size-3.5 text-muted-foreground motion-safe:animate-spin" />
+      {/if}
     </div>
     <Select type="single" bind:value={model} disabled={discovering || models.length === 0}>
-      <SelectTrigger aria-labelledby="claude-model-label" class="w-full"
-        >{modelNames[model] || m.claude_choose_model({}, messageOptions)}</SelectTrigger
+      <SelectTrigger
+        aria-labelledby="claude-model-label"
+        class={["w-full", modelsFailed && "disabled:opacity-100"]}
       >
+        {#if modelsFailed}
+          <span id="claude-model-error" class="truncate text-muted-foreground">
+            {m.claude_models_failed({}, messageOptions)}
+          </span>
+        {:else}
+          {modelNames[model] || m.claude_choose_model({}, messageOptions)}
+        {/if}
+      </SelectTrigger>
       <SelectContent>
         {#each models as item (item.id)}<SelectItem value={item.id}>{item.name}</SelectItem>{/each}
       </SelectContent>
@@ -249,10 +249,15 @@
       <Button
         variant="outline"
         size="sm"
-        class="w-fit"
+        class="justify-self-start"
+        aria-busy={discovering}
+        aria-describedby="claude-model-error"
         disabled={discovering || !hasToken}
-        onclick={discoverModels}>{m.common_try_again({}, messageOptions)}</Button
+        onclick={discoverModels}
       >
+        <RefreshCw class={discovering ? "size-3.5 motion-safe:animate-spin" : "size-3.5"} />
+        {m.common_try_again({}, messageOptions)}
+      </Button>
     {/if}
   </div>
   <ConnectionTest {testing} disabled={!hasToken} result={testResult} ontest={test} />

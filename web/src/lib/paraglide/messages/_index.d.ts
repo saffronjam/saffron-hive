@@ -9942,7 +9942,7 @@ export const claude_model: ((inputs?: Claude_ModelInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Could not load Claude models. Try again." |
+* | "Failed to load models" |
 *
 * @param {Claude_Models_FailedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12056,6 +12056,20 @@ export const common_yes: ((inputs?: Common_YesInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Failed" |
+*
+* @param {Connection_AttentionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_attention: ((inputs?: Connection_AttentionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_AttentionInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Authentication failed. Check the credentials." |
 *
 * @param {Connection_Authentication_FailedInputs} inputs
@@ -12065,6 +12079,20 @@ export const common_yes: ((inputs?: Common_YesInputs, options?: {
 export const connection_authentication_failed: ((inputs?: Connection_Authentication_FailedInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_Authentication_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Check the saved connection settings." |
+*
+* @param {Connection_ConfigurationInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_configuration: ((inputs?: Connection_ConfigurationInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_ConfigurationInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -12084,6 +12112,48 @@ export const connection_connected: ((inputs?: Connection_ConnectedInputs, option
 /**
 * | output |
 * | --- |
+* | "Connecting" |
+*
+* @param {Connection_ConnectingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_connecting: ((inputs?: Connection_ConnectingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_ConnectingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Looking for devices" |
+*
+* @param {Connection_DiscoveryInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_discovery: ((inputs?: Connection_DiscoveryInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_DiscoveryInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "DNS lookup failed." |
+*
+* @param {Connection_DnsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_dns: ((inputs?: Connection_DnsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_DnsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Connection failed." |
 *
 * @param {Connection_FailedInputs} inputs
@@ -12093,6 +12163,48 @@ export const connection_connected: ((inputs?: Connection_ConnectedInputs, option
 export const connection_failed: ((inputs?: Connection_FailedInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_FailedInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Retry now" |
+*
+* @param {Connection_Retry_NowInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_retry_now: ((inputs?: Connection_Retry_NowInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_Retry_NowInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Connection settings" |
+*
+* @param {Connection_SettingsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_settings: ((inputs?: Connection_SettingsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_SettingsInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Tuya cloud plan expired. Renew the plan, then retry." |
+*
+* @param {Connection_SubscriptionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_subscription: ((inputs?: Connection_SubscriptionInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_SubscriptionInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -12177,6 +12289,34 @@ export const connection_unconfigured: ((inputs?: Connection_UnconfiguredInputs, 
 export const connection_unreachable: ((inputs?: Connection_UnreachableInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_UnreachableInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Waiting for Zigbee2MQTT" |
+*
+* @param {Connection_Waiting_BridgeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_waiting_bridge: ((inputs?: Connection_Waiting_BridgeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_Waiting_BridgeInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Waiting to retry" |
+*
+* @param {Connection_Waiting_RetryInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_waiting_retry: ((inputs?: Connection_Waiting_RetryInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Connection_Waiting_RetryInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -13105,6 +13245,20 @@ export const device_info: ((inputs?: Device_InfoInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Last reading · {time}" |
+*
+* @param {Device_Last_ReadingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_last_reading: ((inputs: Device_Last_ReadingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Device_Last_ReadingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Not in any room or group yet." |
 *
 * @param {Device_Memberships_EmptyInputs} inputs
@@ -13161,6 +13315,20 @@ export const device_name: ((inputs?: Device_NameInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "No outages recorded" |
+*
+* @param {Device_No_OutagesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_no_outages: ((inputs?: Device_No_OutagesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Device_No_OutagesInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "No state information available for this device." |
 *
 * @param {Device_No_StateInputs} inputs
@@ -13203,6 +13371,20 @@ export const device_not_found_help: ((inputs?: Device_Not_Found_HelpInputs, opti
 /**
 * | output |
 * | --- |
+* | "Still offline" |
+*
+* @param {Device_Outage_OngoingInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_outage_ongoing: ((inputs?: Device_Outage_OngoingInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Device_Outage_OngoingInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Power" |
 *
 * @param {Device_PowerInputs} inputs
@@ -13212,6 +13394,20 @@ export const device_not_found_help: ((inputs?: Device_Not_Found_HelpInputs, opti
 export const device_power: ((inputs?: Device_PowerInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Device_PowerInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Recent outages" |
+*
+* @param {Device_Recent_OutagesInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const device_recent_outages: ((inputs?: Device_Recent_OutagesInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Device_Recent_OutagesInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -16289,6 +16485,20 @@ export const field_device_posture: ((inputs?: Field_Device_PostureInputs, option
 /**
 * | output |
 * | --- |
+* | "Uptime" |
+*
+* @param {Field_Device_UptimeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_device_uptime: ((inputs?: Field_Device_UptimeInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_Device_UptimeInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Disabled" |
 *
 * @param {Field_DisabledInputs} inputs
@@ -16429,6 +16639,20 @@ export const field_illuminance: ((inputs?: Field_IlluminanceInputs, options?: {
 /**
 * | output |
 * | --- |
+* | "Last successful poll" |
+*
+* @param {Field_Last_PollInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_last_poll: ((inputs?: Field_Last_PollInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_Last_PollInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Last seen" |
 *
 * @param {Field_Last_SeenInputs} inputs
@@ -16480,6 +16704,20 @@ export const field_managed_by: ((inputs?: Field_Managed_ByInputs, options?: {
 export const field_members: ((inputs?: Field_MembersInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_MembersInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Consecutive missed polls" |
+*
+* @param {Field_Missed_PollsInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_missed_polls: ((inputs?: Field_Missed_PollsInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_Missed_PollsInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -16746,6 +16984,20 @@ export const field_type: ((inputs?: Field_TypeInputs, options?: {
 export const field_voltage: ((inputs?: Field_VoltageInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_VoltageInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Wi-Fi signal" |
+*
+* @param {Field_Wifi_SignalInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const field_wifi_signal: ((inputs?: Field_Wifi_SignalInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Field_Wifi_SignalInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -17931,7 +18183,7 @@ export const icon_search: ((inputs?: Icon_SearchInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Managed by environment" |
+* | "Provided by environment" |
 *
 * @param {Integration_Managed_CredentialInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -18276,20 +18528,6 @@ export const integrations_none_available: ((inputs?: Integrations_None_Available
 export const integrations_search: ((inputs?: Integrations_SearchInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_SearchInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Configured" |
-*
-* @param {Integrations_Status_ConfiguredInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const integrations_status_configured: ((inputs?: Integrations_Status_ConfiguredInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Integrations_Status_ConfiguredInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -23769,20 +24007,6 @@ export const room_search: ((inputs?: Room_SearchInputs, options?: {
 export const saved_automation_reload_failed: ((inputs?: Saved_Automation_Reload_FailedInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Saved_Automation_Reload_FailedInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
-* | "Settings saved. Hive could not connect with these settings." |
-*
-* @param {Saved_Connection_FailedInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const saved_connection_failed: ((inputs?: Saved_Connection_FailedInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Saved_Connection_FailedInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -33847,15 +34071,25 @@ export type Common_Unknown_ValueInputs = {
 export type Common_UnsupportedInputs = {};
 export type Common_UploadingInputs = {};
 export type Common_YesInputs = {};
+export type Connection_AttentionInputs = {};
 export type Connection_Authentication_FailedInputs = {};
+export type Connection_ConfigurationInputs = {};
 export type Connection_ConnectedInputs = {};
+export type Connection_ConnectingInputs = {};
+export type Connection_DiscoveryInputs = {};
+export type Connection_DnsInputs = {};
 export type Connection_FailedInputs = {};
+export type Connection_Retry_NowInputs = {};
+export type Connection_SettingsInputs = {};
+export type Connection_SubscriptionInputs = {};
 export type Connection_TestInputs = {};
 export type Connection_TimeoutInputs = {};
 export type Connection_Tls_FailedInputs = {};
 export type Connection_UnavailableInputs = {};
 export type Connection_UnconfiguredInputs = {};
 export type Connection_UnreachableInputs = {};
+export type Connection_Waiting_BridgeInputs = {};
+export type Connection_Waiting_RetryInputs = {};
 export type Contact_NameInputs = {
     role: NonNullable<unknown>;
 };
@@ -33948,14 +34182,20 @@ export type Device_Image_AltInputs = {
     name: NonNullable<unknown>;
 };
 export type Device_InfoInputs = {};
+export type Device_Last_ReadingInputs = {
+    time: NonNullable<unknown>;
+};
 export type Device_Memberships_EmptyInputs = {};
 export type Device_Memberships_SearchInputs = {};
 export type Device_ModeInputs = {};
 export type Device_NameInputs = {};
+export type Device_No_OutagesInputs = {};
 export type Device_No_StateInputs = {};
 export type Device_Not_FoundInputs = {};
 export type Device_Not_Found_HelpInputs = {};
+export type Device_Outage_OngoingInputs = {};
 export type Device_PowerInputs = {};
+export type Device_Recent_OutagesInputs = {};
 export type Device_RolesInputs = {};
 export type Device_Roles_ApplianceInputs = {};
 export type Device_Roles_ContactInputs = {};
@@ -34229,6 +34469,7 @@ export type Field_Created_ByInputs = {};
 export type Field_CurrentInputs = {};
 export type Field_DeviceInputs = {};
 export type Field_Device_PostureInputs = {};
+export type Field_Device_UptimeInputs = {};
 export type Field_DisabledInputs = {};
 export type Field_EffectInputs = {};
 export type Field_EmptyInputs = {};
@@ -34239,10 +34480,12 @@ export type Field_HumidityInputs = {};
 export type Field_Humidity_CalibrationInputs = {};
 export type Field_Hvac_ModeInputs = {};
 export type Field_IlluminanceInputs = {};
+export type Field_Last_PollInputs = {};
 export type Field_Last_SeenInputs = {};
 export type Field_Link_QualityInputs = {};
 export type Field_Managed_ByInputs = {};
 export type Field_MembersInputs = {};
+export type Field_Missed_PollsInputs = {};
 export type Field_NameInputs = {};
 export type Field_NewInputs = {};
 export type Field_OccupancyInputs = {};
@@ -34262,6 +34505,7 @@ export type Field_Temperature_CalibrationInputs = {};
 export type Field_TransitionInputs = {};
 export type Field_TypeInputs = {};
 export type Field_VoltageInputs = {};
+export type Field_Wifi_SignalInputs = {};
 export type Group_AddInputs = {};
 export type Group_Add_DescriptionInputs = {};
 export type Group_Add_GenericInputs = {};
@@ -34395,7 +34639,6 @@ export type Integrations_EmptyInputs = {};
 export type Integrations_No_MatchInputs = {};
 export type Integrations_None_AvailableInputs = {};
 export type Integrations_SearchInputs = {};
-export type Integrations_Status_ConfiguredInputs = {};
 export type Integrations_Status_ConnectedInputs = {};
 export type Integrations_Status_DisabledInputs = {};
 export type Inventory_AddInputs = {};
@@ -34876,7 +35119,6 @@ export type Room_Rename_FailedInputs = {};
 export type Room_Save_FailedInputs = {};
 export type Room_SearchInputs = {};
 export type Saved_Automation_Reload_FailedInputs = {};
-export type Saved_Connection_FailedInputs = {};
 export type Saved_Scene_Deactivation_FailedInputs = {};
 export type Saved_Timezone_FailedInputs = {};
 export type Scene_Action_ApplyInputs = {};

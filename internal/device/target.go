@@ -24,11 +24,12 @@ type TargetResolver interface {
 // TargetCommand describes one desired operation against a structural target.
 // State and NativeEffect are mutually exclusive.
 type TargetCommand struct {
-	TargetType   TargetType
-	TargetID     string
-	DeviceIDs    []DeviceID
-	State        Command
-	NativeEffect string
+	TargetType     TargetType
+	TargetID       string
+	DeviceIDs      []DeviceID
+	State          Command
+	NativeEffect   string
+	ResponsiveOnly bool
 }
 
 // TargetCommander sends state and native-effect operations to devices,
@@ -59,4 +60,26 @@ type ProviderGroupCommand struct {
 	MemberIDs       []DeviceID
 	State           Command
 	NativeEffect    string
+}
+
+// ResponsivePowerTarget excludes stale readings during an adapter's offline grace period.
+func ResponsivePowerTarget(reader StateReader, id DeviceID) bool {
+	d, ok := reader.GetDevice(id)
+	if !ok || !d.Available || d.RuntimeDisabled() || d.Removed {
+		return false
+	}
+	if cap, ok := d.Capability(CapOnOff); !ok || !cap.CanSet() {
+		return false
+	}
+	if _, monitored := d.Capability(CapMissedPolls); !monitored {
+		return true
+	}
+	if attrs, ok := reader.(AttributeReader); ok {
+		for _, reading := range attrs.GetDeviceAttributes(id) {
+			if reading.Capability == CapMissedPolls && reading.NumberValue != nil {
+				return *reading.NumberValue == 0
+			}
+		}
+	}
+	return false
 }

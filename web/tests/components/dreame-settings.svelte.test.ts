@@ -230,8 +230,12 @@ it("locks an environment password before the account is configured", async () =>
   instance = mount(DreameSettings, { target: host, context: new Map([["$$_urql", mock.client]]) });
   await vi.waitFor(() => {
     flushSync();
-    expect(host.querySelector<HTMLInputElement>("#dreame-password")?.disabled).toBe(true);
+    const password = host.querySelector<HTMLInputElement>("#dreame-password");
+    expect(password?.disabled).toBe(true);
+    expect(password?.value).toBe("");
+    expect(password?.placeholder).toBe("Provided by environment");
+    const source = password?.getAttribute("aria-describedby");
+    expect(host.querySelector(`#${source}`)?.textContent).toBe("Provided by environment");
     expect(host.querySelector<HTMLInputElement>("#dreame-email")?.disabled).toBe(false);
-    expect(host.textContent).toContain("Managed by environment");
   });
 });

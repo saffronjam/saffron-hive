@@ -667,38 +667,37 @@ func (e *Engine) executeAction(ctx context.Context, node Node, automationID stri
 		)
 	}
 
+	target := device.TargetCommand{TargetType: device.TargetType(actionCfg.TargetType), TargetID: actionCfg.TargetID}
 	if actionCfg.ActionType == ActionToggleDeviceState {
-		// Toggle on a group/room flips the aggregate, not each member: any
-		// controllable member on => all off, all controllable members off =>
-		// all on. Computing once and dispatching as set_device_state avoids
-		// per-member flipping that
-		// would scramble half-on rooms.
-		anyOn, hasTarget := aggregateControllableOn(e.reader, deviceIDs)
-		if !hasTarget {
+		if target.TargetType != device.TargetDevice {
+			target.ResponsiveOnly = true
+			eligible := make([]device.DeviceID, 0, len(deviceIDs))
+			for _, id := range deviceIDs {
+				if device.ResponsivePowerTarget(e.reader, id) {
+					eligible = append(eligible, id)
+				}
+			}
+			if len(eligible) != len(deviceIDs) || target.TargetType == device.TargetExpression {
+				target.TargetType, target.TargetID, target.DeviceIDs = device.TargetDeviceSet, "", eligible
+			}
+			deviceIDs = eligible
+		} else {
+			d, ok := e.reader.GetDevice(device.DeviceID(target.TargetID))
+			capability, _ := d.Capability(device.CapOnOff)
+			if !ok || !capability.CanSet() {
+				return
+			}
+		}
+		if len(deviceIDs) == 0 {
 			return
 		}
-		nextOn := !anyOn
-		payload, _ := json.Marshal(map[string]any{"on": nextOn})
-		if e.commander != nil && actionCfg.TargetType != TargetType(device.TargetExpression) {
-			actionCfg.ActionType = ActionSetDeviceState
-			actionCfg.Payload = string(payload)
-			e.executor.executeTargetState(ctx, actionCfg, device.TargetType(actionCfg.TargetType), deviceIDs)
-			return
-		}
-		for _, devID := range deviceIDs {
-			e.executor.ExecuteGraphAction(ctx, ActionConfig{
-				ActionType:   ActionSetDeviceState,
-				TargetType:   TargetDevice,
-				TargetID:     string(devID),
-				Payload:      string(payload),
-				AutomationID: automationID,
-			})
-		}
-		return
+		payload, _ := json.Marshal(map[string]bool{"on": !aggregateOn(e.reader, deviceIDs)})
+		actionCfg.ActionType = ActionSetDeviceState
+		actionCfg.Payload = string(payload)
 	}
 
-	if actionCfg.ActionType == ActionSetDeviceState && e.commander != nil && actionCfg.TargetType != TargetType(device.TargetExpression) {
-		e.executor.executeTargetState(ctx, actionCfg, device.TargetType(actionCfg.TargetType), deviceIDs)
+	if actionCfg.ActionType == ActionSetDeviceState && e.commander != nil && target.TargetType != device.TargetExpression {
+		e.executor.executeTargetState(ctx, actionCfg, target, deviceIDs)
 		return
 	}
 

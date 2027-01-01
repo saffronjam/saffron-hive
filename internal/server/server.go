@@ -36,6 +36,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/avatars"
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
 	"github.com/saffronjam/saffron-hive/internal/config"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/deviceimage"
 	"github.com/saffronjam/saffron-hive/internal/effect"
@@ -171,6 +172,8 @@ func Run(ctx context.Context) error {
 		mqttClientID: cfg.MQTTClientID,
 	}
 
+	mgr.initConnections()
+
 	// bgWG tracks every long-running background goroutine so shutdown waits
 	// for them to drain before the process exits. Without it, HTTP shutdown
 	// cancels ctx and returns, and the recorder/engine/monitor goroutines
@@ -301,15 +304,8 @@ func Run(ctx context.Context) error {
 		maintenance.Run(ctx, maintenanceSvc, maintenanceEvents)
 	})
 
-	if err := mgr.ReconnectZigbee2MQTT(ctx); err != nil {
-		serveLogger.Warn("Zigbee2MQTT integration did not start", "error", err)
-	}
-	if err := mgr.ReconnectTuya(ctx); err != nil {
-		serveLogger.Warn("Tuya integration did not start", "error", err)
-	}
-
-	if err := mgr.ReconnectDreame(ctx); err != nil {
-		serveLogger.Warn("Dreame integration did not start", "error", err)
+	for _, source := range []device.Source{device.SourceZigbee2MQTT, device.SourceTuya, device.SourceDreame} {
+		spawn(string(source), func() { _ = mgr.links[source].Apply() })
 	}
 
 	engine := automation.NewEngine(bus, memStore, sqlStore, targetCommander, alarmSvc, effectRunner, sceneRunner, cleaningService)
@@ -368,6 +364,7 @@ func Run(ctx context.Context) error {
 		DreameIntegration:   mgr,
 		Cleaning:            cleaningService,
 		Integrations:        mgr,
+		Connections:         mgr,
 		InventoryStore:      sqlStore,
 		EffectRunner:        effectRunner,
 		SceneRunner:         sceneRunner,
@@ -668,6 +665,8 @@ func seedInitialUser(ctx context.Context, cfg config.Config, s *store.DB) error 
 }
 
 type adapterManager struct {
+	links              map[device.Source]*connection.Link
+	inventoryMu        sync.RWMutex
 	lifx               *lifx.Adapter
 	images             *deviceimage.Cache
 	ctx                context.Context
@@ -782,6 +781,9 @@ func (m *adapterManager) Zigbee2MQTTEnabled() bool {
 
 // Stop shuts down the current adapter if one is running.
 func (m *adapterManager) Stop() {
+	for _, link := range m.links {
+		link.Close()
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.stopLifxLocked()
@@ -809,36 +811,29 @@ func (m *adapterManager) Stop() {
 	}
 }
 
-// ReconnectZigbee2MQTT switches the adapter and scan schedule together.
-func (m *adapterManager) ReconnectZigbee2MQTT(ctx context.Context) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+func (m *adapterManager) startZigbee2MQTT(ctx context.Context, lost func(error)) error {
 	cfg, err := m.store.GetZigbee2MQTTConfig(ctx)
 	if err != nil {
 		return fmt.Errorf("read zigbee2mqtt config: %w", err)
 	}
 
+	m.mu.Lock()
 	// Set before attempting Start so a configured integration whose broker is
 	// unreachable still counts as enabled, and the connectivity alarm fires.
 	m.zigbee2mqttEnabled = cfg != nil && cfg.Enabled && cfg.Broker != ""
 	if !m.zigbee2mqttEnabled {
-		m.stopScanCronLocked()
-		if m.adapter != nil {
-			if m.output != nil {
-				m.output.UnregisterActuator(device.SourceZigbee2MQTT, m.adapter)
-			}
-			m.adapter.Stop()
-			m.adapter = nil
-		}
-		m.activeMQTTClientID = ""
-		return nil
+		m.stopProviderLocked(device.SourceZigbee2MQTT)
+		m.mu.Unlock()
+		return connection.ErrDisabled
 	}
 
 	clientID := m.mqttClientID
-	if m.adapter != nil && m.activeMQTTClientID == clientID {
+	if m.adapter != nil && m.activeMQTTClientID == clientID && m.adapter.BrokerConnected() {
 		clientID = config.SubClientID(clientID, "alternate")
 	}
+	m.mu.Unlock()
 	client, err := zigbee.NewPahoClient(zigbee.PahoConfig{
+		Lost:      lost,
 		Broker:    cfg.Broker,
 		BrokerIP:  cfg.BrokerIP,
 		Username:  cfg.Username,
@@ -847,7 +842,7 @@ func (m *adapterManager) ReconnectZigbee2MQTT(ctx context.Context) error {
 		ClientID:  clientID,
 	})
 	if err != nil {
-		return err
+		return &connection.Failure{Reason: connection.Configuration, Err: err}
 	}
 
 	adapter := zigbee.NewZigbeeAdapter(client, m.bus, m.memStore, m.memStore)
@@ -859,6 +854,8 @@ func (m *adapterManager) ReconnectZigbee2MQTT(ctx context.Context) error {
 		adapter.Retire()
 		return fmt.Errorf("start zigbee2mqtt adapter: %w", err)
 	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if m.adapter != nil {
 		m.adapter.Retire()
 	}
@@ -922,32 +919,22 @@ func (m *adapterManager) TestZigbee2MQTT(_ context.Context, cfg store.Zigbee2MQT
 	if err != nil {
 		return err
 	}
-	if err := client.Connect(); err != nil {
-		return err
-	}
-	client.Disconnect(250)
-	return nil
+	defer client.Disconnect(250)
+	return client.Connect()
 }
 
-func (m *adapterManager) ReconnectTuya(ctx context.Context) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+func (m *adapterManager) startTuya(ctx context.Context, _ func(error)) error {
 	cfg, err := m.store.GetTuyaConfig(ctx)
 	if err != nil {
 		return fmt.Errorf("read tuya config: %w", err)
 	}
 
 	if cfg == nil || !cfg.Enabled || cfg.AccessID == "" || cfg.AccessSecret == "" || cfg.Region == "" {
-		if m.tuya != nil {
-			if m.output != nil {
-				m.output.UnregisterActuator(device.SourceTuya, m.tuya)
-			}
-			m.tuya.Stop()
-			m.tuya = nil
-		}
-		return nil
+		m.mu.Lock()
+		m.stopProviderLocked(device.SourceTuya)
+		m.mu.Unlock()
+		return connection.ErrDisabled
 	}
-
 	client, err := tuya.NewCloudClient(tuya.Config{
 		AccessID:     cfg.AccessID,
 		AccessSecret: cfg.AccessSecret,
@@ -955,21 +942,19 @@ func (m *adapterManager) ReconnectTuya(ctx context.Context) error {
 		Enabled:      cfg.Enabled,
 	})
 	if err != nil {
-		return err
+		return &connection.Failure{Reason: connection.Configuration, Err: err}
 	}
 	adapter := tuya.NewAdapter(client, m.bus, m.memStore, m.store)
 	adapter.Admit = m.store.Discover
 	if m.output != nil {
 		adapter.SetOutputObserver(m.output)
 	}
-	runtimeCtx := m.ctx
-	if runtimeCtx == nil {
-		runtimeCtx = context.WithoutCancel(ctx)
-	}
-	if err := adapter.Start(runtimeCtx); err != nil {
+	if err := adapter.Start(ctx); err != nil {
 		adapter.Stop()
 		return fmt.Errorf("start tuya adapter: %w", err)
 	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if m.tuya != nil {
 		m.tuya.Stop()
 	}
@@ -995,32 +980,21 @@ func (m *adapterManager) TestTuya(ctx context.Context, cfg store.TuyaConfig) err
 }
 
 func (m *adapterManager) SyncTuya(ctx context.Context) ([]device.Device, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	adapter := m.tuya
-	if adapter != nil {
-		return adapter.Sync(ctx)
-	}
-
-	cfg, err := m.store.GetTuyaConfig(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("read tuya config: %w", err)
-	}
-	if cfg == nil || !cfg.Enabled || cfg.AccessID == "" || cfg.AccessSecret == "" || cfg.Region == "" {
-		return nil, errors.New("Tuya integration is not configured")
-	}
-	client, err := tuya.NewCloudClient(tuya.Config{
-		AccessID:     cfg.AccessID,
-		AccessSecret: cfg.AccessSecret,
-		Region:       cfg.Region,
-		Enabled:      cfg.Enabled,
+	var devices []device.Device
+	err := m.links[device.SourceTuya].Check(func() error {
+		m.inventoryMu.RLock()
+		defer m.inventoryMu.RUnlock()
+		m.mu.Lock()
+		adapter := m.tuya
+		m.mu.Unlock()
+		if adapter == nil {
+			return connection.ErrDisabled
+		}
+		var err error
+		devices, err = adapter.Sync(ctx)
+		return err
 	})
-	if err != nil {
-		return nil, err
-	}
-	adapter = tuya.NewAdapter(client, m.bus, m.memStore, m.store)
-	adapter.Admit = m.store.Discover
-	return adapter.Sync(ctx)
+	return devices, err
 }
 
 func (m *adapterManager) stopProviderLocked(source device.Source) {
@@ -1033,6 +1007,7 @@ func (m *adapterManager) stopProviderLocked(source device.Source) {
 			m.adapter.Stop()
 			m.adapter = nil
 		}
+		m.activeMQTTClientID = ""
 		m.zigbee2mqttEnabled = false
 		m.stopScanCronLocked()
 	case device.SourceDreame:
@@ -1163,50 +1138,41 @@ func persistDeviceRegistryEvent(ctx context.Context, evt eventbus.Event, s *stor
 	return s.UpsertDevice(ctx, store.CreateDeviceParams{ID: d.ID, FriendlyName: d.FriendlyName, Source: d.Source, Type: d.Type, Capabilities: d.Capabilities})
 }
 
-func (m *adapterManager) ReconnectDreame(ctx context.Context) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+func (m *adapterManager) startDreame(ctx context.Context, lost func(error)) error {
 	cfg, err := m.store.GetDreameConfig(ctx)
 	if err != nil {
 		return err
 	}
 
 	if cfg == nil || !cfg.Enabled {
-		if m.dreame != nil {
-			if m.output != nil {
-				m.output.UnregisterActuator(device.SourceDreame, m.dreame)
-			}
-			m.dreame.Stop()
-			m.dreame = nil
-		}
-		return nil
+		m.mu.Lock()
+		m.stopProviderLocked(device.SourceDreame)
+		m.mu.Unlock()
+		return connection.ErrDisabled
 	}
 	session, err := dreame.NewSession(dreame.Credentials{Email: cfg.Email, Password: cfg.Password, Region: cfg.Region})
 	if err != nil {
-		return err
+		return &connection.Failure{Reason: connection.Configuration, Err: err}
 	}
 	adapter := dreame.NewAdapter(session, m.bus, m.memStore, m.store)
 	adapter.Admit = m.store.Discover
 	if m.output != nil {
 		adapter.SetOutputObserver(m.output)
 	}
-	runtimeCtx := m.ctx
-	if runtimeCtx == nil {
-		runtimeCtx = context.WithoutCancel(ctx)
+	if err := adapter.Start(ctx, lost); err != nil {
+		adapter.Retire()
+		return fmt.Errorf("start dreame adapter: %w", err)
 	}
-	startErr := adapter.Start(runtimeCtx)
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if m.dreame != nil {
-		if startErr != nil {
-			adapter.Retire()
-			return startErr
-		}
 		m.dreame.Retire()
 	}
 	m.dreame = adapter
 	if m.output != nil {
 		m.output.RegisterActuator(device.SourceDreame, adapter, output.Policy{InteractivePerSecond: 1, ContinuousPerSecond: 1})
 	}
-	return startErr
+	return nil
 }
 func (m *adapterManager) TestDreame(ctx context.Context, cfg store.DreameConfig) error {
 	session, err := dreame.NewSession(dreame.Credentials{Email: cfg.Email, Password: cfg.Password, Region: cfg.Region})

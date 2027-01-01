@@ -162,7 +162,12 @@
   import { BRUSH_RADIUS_PX, createStrokeAccumulator } from "$lib/floorplan/brush";
   import { profile } from "$lib/stores/profile.svelte";
   import { localizedNamesStore } from "$lib/stores/localized-names.svelte";
-  import { commitGroupColor, commitGroupTemp, commitGroupToggle } from "$lib/group-commands";
+  import {
+    commitGroupColor,
+    commitGroupTemp,
+    commitGroupToggle,
+    groupPower,
+  } from "$lib/group-commands";
   import { dropPointerFocus } from "$lib/pointer-focus";
   import { popoverDismissedRecently } from "$lib/popover-guard";
   import { flushThrottle, throttle, type Throttle } from "$lib/throttle";
@@ -393,7 +398,7 @@
     if (devices.length === 0) return;
     if (armed.kind === "color") commitGroupColor(client, devices, armed.color);
     else if (armed.kind === "temp") commitGroupTemp(client, devices, armed.mireds);
-    else commitGroupToggle(client, devices, armed.on);
+    else commitGroupToggle(client, devices, armed.on, undefined, "direct");
   }
 
   // The stroke reports placement keys; expanding them here means a group and a
@@ -1902,18 +1907,25 @@
 
   function handleMarkerTap(pl: PlacementView) {
     if (popoverDismissedRecently()) return;
-    const devices = placementDeviceList(pl).filter(
-      (d) => !d.disabled && d.available && isLightControlDevice(d),
-    );
-    if (devices.length === 0) return;
-    commitGroupToggle(
-      client,
-      devices,
-      !devices.some((d) => d.state?.on),
-      pl.kind === "group"
-        ? { targetType: CommandTargetType.Group, targetId: pl.group.id }
-        : { targetType: CommandTargetType.Device, targetId: pl.device.id },
-    );
+    if (pl.kind === "group") {
+      const devices = placementDeviceList(pl);
+      const power = groupPower(devices);
+      if (power.targets.length)
+        void commitGroupToggle(client, devices, !power.on, {
+          targetType: CommandTargetType.Group,
+          targetId: pl.group.id,
+        });
+    } else {
+      const d = pl.device;
+      if (isRuntimeEnabledDevice(d) && d.available && isLightControlDevice(d))
+        void commitGroupToggle(
+          client,
+          [d],
+          !d.state?.on,
+          { targetType: CommandTargetType.Device, targetId: d.id },
+          "direct",
+        );
+    }
   }
 
   function handleMarkerMenu(placement: PlacementView, clientX: number, clientY: number) {

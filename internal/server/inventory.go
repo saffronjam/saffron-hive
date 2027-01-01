@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/saffronjam/saffron-hive/internal/adapter/lifx"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 	"github.com/saffronjam/saffron-hive/internal/output"
@@ -25,7 +26,7 @@ func (m *adapterManager) stopLifxLocked() {
 	}
 }
 
-func (m *adapterManager) ReconnectLIFX(ctx context.Context) error {
+func (m *adapterManager) startLIFX(ctx context.Context, _ func(error)) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	cfg, err := m.store.GetLifxConfig(ctx)
@@ -34,7 +35,7 @@ func (m *adapterManager) ReconnectLIFX(ctx context.Context) error {
 	}
 	m.stopLifxLocked()
 	if !cfg.Enabled {
-		return nil
+		return connection.ErrDisabled
 	}
 	m.lifx = lifx.New(m.bus, m.memStore, m.store.Discover, m.output, cfg.Addresses)
 	if m.output != nil {
@@ -55,23 +56,12 @@ func (m *adapterManager) RefreshLifx(ctx context.Context) error {
 	if a == nil {
 		return errors.New("LIFX is disabled")
 	}
-	return a.Refresh(ctx)
+	return a.Discovery().Check(func() error { return a.Refresh(ctx) })
 }
 
-func (m *adapterManager) reconnect(ctx context.Context, source device.Source) {
-	var err error
-	switch source {
-	case device.SourceLIFX:
-		err = m.ReconnectLIFX(ctx)
-	case device.SourceZigbee2MQTT:
-		err = m.ReconnectZigbee2MQTT(ctx)
-	case device.SourceDreame:
-		err = m.ReconnectDreame(ctx)
-	case device.SourceTuya:
-		err = m.ReconnectTuya(ctx)
-	}
-	if err != nil {
-		serveLogger.Warn("Provider reconnect failed", "provider", source, "error", err)
+func (m *adapterManager) reconnect(source device.Source) {
+	if link := m.links[source]; link != nil {
+		_ = link.Apply()
 	}
 }
 
@@ -89,7 +79,7 @@ func (m *adapterManager) AddDevices(ctx context.Context, provider string, ids []
 		return 0, err
 	}
 	if len(ds) > 0 {
-		m.reconnect(context.WithoutCancel(ctx), device.Source(provider))
+		m.reconnect(device.Source(provider))
 	}
 	return len(ds), nil
 }
@@ -120,12 +110,14 @@ func (m *adapterManager) forgetDevices(ds []device.Device, remove bool) {
 	}
 }
 func (m *adapterManager) RemoveDevices(ctx context.Context, ids []string, confirmation, snapshot string) (int, error) {
+	m.inventoryMu.Lock()
 	m.mu.Lock()
 	providers := map[device.Source]bool{}
 	for _, id := range ids {
 		d, err := m.store.GetDevice(ctx, device.DeviceID(id))
 		if err != nil {
 			m.mu.Unlock()
+			m.inventoryMu.Unlock()
 			return 0, err
 		}
 		providers[d.Source] = true
@@ -138,23 +130,33 @@ func (m *adapterManager) RemoveDevices(ctx context.Context, ids []string, confir
 		m.forgetDevices(ds, true)
 	}
 	m.mu.Unlock()
+	m.inventoryMu.Unlock()
 	if err != nil {
 		return 0, err
 	}
 	for p := range providers {
-		m.reconnect(context.WithoutCancel(ctx), p)
+		m.reconnect(p)
 	}
 	return len(ds), nil
 }
 func (m *adapterManager) DeleteIntegration(ctx context.Context, provider string, remove bool, confirmation, snapshot string) (int, error) {
 	source := device.Source(provider)
-	m.mu.Lock()
-	ds, err := m.store.DeleteProviderConfiguration(ctx, source, remove, confirmation, snapshot)
-	if err == nil {
-		m.stopProviderLocked(source)
-		m.forgetDevices(ds, remove)
+	link := m.links[source]
+	if link == nil {
+		return 0, errors.New("unknown integration")
 	}
-	m.mu.Unlock()
+	var ds []device.Device
+	err := link.Remove(func() error {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		var err error
+		ds, err = m.store.DeleteProviderConfiguration(ctx, source, remove, confirmation, snapshot)
+		if err == nil {
+			m.stopProviderLocked(source)
+			m.forgetDevices(ds, remove)
+		}
+		return err
+	})
 	if err != nil || !remove {
 		return 0, err
 	}

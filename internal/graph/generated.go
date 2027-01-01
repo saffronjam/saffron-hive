@@ -745,6 +745,7 @@ type ComplexityRoot struct {
 		BooleanValue func(childComplexity int) int
 		Capability   func(childComplexity int) int
 		NumberValue  func(childComplexity int) int
+		SampledAt    func(childComplexity int) int
 		StringValue  func(childComplexity int) int
 	}
 
@@ -1074,12 +1075,22 @@ type ComplexityRoot struct {
 	Integration struct {
 		Configured  func(childComplexity int) int
 		Connected   func(childComplexity int) int
+		Connection  func(childComplexity int) int
 		DeviceCount func(childComplexity int) int
 		Enabled     func(childComplexity int) int
 		Kind        func(childComplexity int) int
 		Message     func(childComplexity int) int
 		Name        func(childComplexity int) int
 		Provider    func(childComplexity int) int
+	}
+
+	IntegrationConnection struct {
+		Attempts      func(childComplexity int) int
+		CanRetry      func(childComplexity int) int
+		Failure       func(childComplexity int) int
+		NextAttemptAt func(childComplexity int) int
+		Phase         func(childComplexity int) int
+		Provider      func(childComplexity int) int
 	}
 
 	LifxConfig struct {
@@ -1219,6 +1230,7 @@ type ComplexityRoot struct {
 		RenamePasskey               func(childComplexity int, id string, expectedRevision int, name string) int
 		ResetUserPassword           func(childComplexity int, id string, newPassword string) int
 		RespondToAssistantAction    func(childComplexity int, input model.AssistantActionResponseInput) int
+		RetryIntegration            func(childComplexity int, provider string) int
 		RotateWebhookEndpointSecret func(childComplexity int, id string) int
 		RunDeviceCommand            func(childComplexity int, deviceID string, capability string, value string) int
 		RunEffect                   func(childComplexity int, effectID string, targetType string, targetID string) int
@@ -1568,6 +1580,7 @@ type ComplexityRoot struct {
 		EffectStepActivated          func(childComplexity int, runID *string) int
 		GroupsChanged                func(childComplexity int) int
 		GuestChanged                 func(childComplexity int) int
+		IntegrationConnections       func(childComplexity int) int
 		LogStream                    func(childComplexity int) int
 		MaintenanceChanged           func(childComplexity int) int
 		NativeEffectSupportChanged   func(childComplexity int) int
@@ -1842,6 +1855,7 @@ type MutationResolver interface {
 	UpdateTuyaConfig(ctx context.Context, input model.TuyaConfigInput, expectedRevision int) (*model.TuyaConfigResult, error)
 	TestTuyaConnection(ctx context.Context, input model.TuyaConfigInput) (*model.ConnectionTestResult, error)
 	SyncTuyaDevices(ctx context.Context) ([]*model.Device, error)
+	RetryIntegration(ctx context.Context, provider string) (bool, error)
 	DeleteIntegration(ctx context.Context, provider string, removeDevices bool, confirmation string, snapshot string) (int, error)
 	UpdateSetting(ctx context.Context, key string, value string, expectedRevision int) (*model.Setting, error)
 	Login(ctx context.Context, input model.LoginInput) (*model.AuthPayload, error)
@@ -1963,6 +1977,7 @@ type QueryResolver interface {
 	SceneAuthoring(ctx context.Context, input model.SceneAuthoringInput) ([]*model.SceneAuthoredState, error)
 }
 type SubscriptionResolver interface {
+	IntegrationConnections(ctx context.Context) (<-chan []*model.IntegrationConnection, error)
 	CleaningChanged(ctx context.Context) (<-chan string, error)
 	DeviceStateChanged(ctx context.Context, deviceID *string) (<-chan *model.DeviceStateEvent, error)
 	DeviceAttributesChanged(ctx context.Context, deviceID *string) (<-chan *model.DeviceAttributesEvent, error)
@@ -4917,6 +4932,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DeviceAttributeValue.NumberValue(childComplexity), true
+	case "DeviceAttributeValue.sampledAt":
+		if e.ComplexityRoot.DeviceAttributeValue.SampledAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DeviceAttributeValue.SampledAt(childComplexity), true
 	case "DeviceAttributeValue.stringValue":
 		if e.ComplexityRoot.DeviceAttributeValue.StringValue == nil {
 			break
@@ -6177,6 +6198,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Integration.Connected(childComplexity), true
+	case "Integration.connection":
+		if e.ComplexityRoot.Integration.Connection == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Integration.Connection(childComplexity), true
 	case "Integration.deviceCount":
 		if e.ComplexityRoot.Integration.DeviceCount == nil {
 			break
@@ -6213,6 +6240,43 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Integration.Provider(childComplexity), true
+
+	case "IntegrationConnection.attempts":
+		if e.ComplexityRoot.IntegrationConnection.Attempts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IntegrationConnection.Attempts(childComplexity), true
+	case "IntegrationConnection.canRetry":
+		if e.ComplexityRoot.IntegrationConnection.CanRetry == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IntegrationConnection.CanRetry(childComplexity), true
+	case "IntegrationConnection.failure":
+		if e.ComplexityRoot.IntegrationConnection.Failure == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IntegrationConnection.Failure(childComplexity), true
+	case "IntegrationConnection.nextAttemptAt":
+		if e.ComplexityRoot.IntegrationConnection.NextAttemptAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IntegrationConnection.NextAttemptAt(childComplexity), true
+	case "IntegrationConnection.phase":
+		if e.ComplexityRoot.IntegrationConnection.Phase == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IntegrationConnection.Phase(childComplexity), true
+	case "IntegrationConnection.provider":
+		if e.ComplexityRoot.IntegrationConnection.Provider == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IntegrationConnection.Provider(childComplexity), true
 
 	case "LifxConfig.addresses":
 		if e.ComplexityRoot.LifxConfig.Addresses == nil {
@@ -7175,6 +7239,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RespondToAssistantAction(childComplexity, args["input"].(model.AssistantActionResponseInput)), true
+	case "Mutation.retryIntegration":
+		if e.ComplexityRoot.Mutation.RetryIntegration == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_retryIntegration_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RetryIntegration(childComplexity, args["provider"].(string)), true
 	case "Mutation.rotateWebhookEndpointSecret":
 		if e.ComplexityRoot.Mutation.RotateWebhookEndpointSecret == nil {
 			break
@@ -9084,6 +9159,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subscription.GuestChanged(childComplexity), true
+	case "Subscription.integrationConnections":
+		if e.ComplexityRoot.Subscription.IntegrationConnections == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subscription.IntegrationConnections(childComplexity), true
 	case "Subscription.logStream":
 		if e.ComplexityRoot.Subscription.LogStream == nil {
 			break
@@ -10265,6 +10346,7 @@ capability's category says whether it is a setting or a diagnostic reading.
 A flags capability carries its bitmask in numberValue.
 """
 type DeviceAttributeValue {
+  sampledAt: DateTime
   capability: String!
   booleanValue: Boolean
   numberValue: Float
@@ -11491,7 +11573,40 @@ type ManagedCredentials {
   claudeToken: Boolean!
 }
 
+enum ConnectionPhase {
+  DISABLED
+  CONNECTING
+  CONNECTED
+  RETRYING
+  NEEDS_ATTENTION
+  WAITING_FOR_BRIDGE
+  DISCOVERING
+}
+
+enum ConnectionFailure {
+  AUTHENTICATION_FAILED
+  SUBSCRIPTION_EXPIRED
+  INVALID_CONFIGURATION
+  TLS_FAILED
+  RATE_LIMITED
+  DNS
+  UNREACHABLE
+  TIMEOUT
+  FAILED
+}
+
+type IntegrationConnection {
+  provider: String!
+  phase: ConnectionPhase!
+  failure: ConnectionFailure
+  attempts: Int!
+  nextAttemptAt: DateTime
+  canRetry: Boolean!
+}
+
 type Integration {
+  "Null for enabled integrations without a persistent connection."
+  connection: IntegrationConnection
   provider: String!
   name: String!
   configured: Boolean!
@@ -11820,6 +11935,8 @@ enum CommandTargetType {
 }
 
 input CommandTargetInput {
+  "Restrict aggregate power controls to responsive devices."
+  responsiveOnly: Boolean! = false
   type: CommandTargetType!
   id: ID
   deviceIds: [ID!]
@@ -12292,6 +12409,8 @@ type Mutation {
   updateTuyaConfig(input: TuyaConfigInput!, expectedRevision: Int!): TuyaConfigResult! @auth
   testTuyaConnection(input: TuyaConfigInput!): ConnectionTestResult! @auth
   syncTuyaDevices: [Device!]! @auth
+  "Start a connection attempt with the saved settings."
+  retryIntegration(provider: String!): Boolean! @auth
   deleteIntegration(provider: String!, removeDevices: Boolean! = false, confirmation: String! = "", snapshot: String! = ""): Int! @auth
   updateSetting(key: String!, value: String!, expectedRevision: Int!): Setting! @auth
   login(input: LoginInput!): AuthPayload!
@@ -12455,6 +12574,7 @@ type DreameDiagnosticsReport {
 }
 
 type Subscription {
+  integrationConnections: [IntegrationConnection!]! @auth
  cleaningChanged: ID! @auth
 
   deviceStateChanged(deviceId: ID): DeviceStateEvent! @auth(allowGuest: true)
@@ -13982,6 +14102,17 @@ func (ec *executionContext) field_Mutation_respondToAssistantAction_args(ctx con
 		return nil, err
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_retryIntegration_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "provider", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["provider"] = arg0
 	return args, nil
 }
 
@@ -29561,6 +29692,8 @@ func (ec *executionContext) fieldContext_Device_attributes(_ context.Context, fi
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "sampledAt":
+				return ec.fieldContext_DeviceAttributeValue_sampledAt(ctx, field)
 			case "capability":
 				return ec.fieldContext_DeviceAttributeValue_capability(ctx, field)
 			case "booleanValue":
@@ -29765,6 +29898,35 @@ func (ec *executionContext) fieldContext_DeviceActionEvent_firedAt(_ context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _DeviceAttributeValue_sampledAt(ctx context.Context, field graphql.CollectedField, obj *model.DeviceAttributeValue) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_DeviceAttributeValue_sampledAt,
+		func(ctx context.Context) (any, error) {
+			return obj.SampledAt, nil
+		},
+		nil,
+		ec.marshalODateTime2ᚖtimeᚐTime,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_DeviceAttributeValue_sampledAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DeviceAttributeValue",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _DeviceAttributeValue_capability(ctx context.Context, field graphql.CollectedField, obj *model.DeviceAttributeValue) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -29934,6 +30096,8 @@ func (ec *executionContext) fieldContext_DeviceAttributesEvent_values(_ context.
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "sampledAt":
+				return ec.fieldContext_DeviceAttributeValue_sampledAt(ctx, field)
 			case "capability":
 				return ec.fieldContext_DeviceAttributeValue_capability(ctx, field)
 			case "booleanValue":
@@ -36247,6 +36411,49 @@ func (ec *executionContext) fieldContext_GuidedVibeRound_options(_ context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Integration_connection(ctx context.Context, field graphql.CollectedField, obj *model.Integration) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Integration_connection,
+		func(ctx context.Context) (any, error) {
+			return obj.Connection, nil
+		},
+		nil,
+		ec.marshalOIntegrationConnection2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationConnection,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_Integration_connection(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Integration",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "provider":
+				return ec.fieldContext_IntegrationConnection_provider(ctx, field)
+			case "phase":
+				return ec.fieldContext_IntegrationConnection_phase(ctx, field)
+			case "failure":
+				return ec.fieldContext_IntegrationConnection_failure(ctx, field)
+			case "attempts":
+				return ec.fieldContext_IntegrationConnection_attempts(ctx, field)
+			case "nextAttemptAt":
+				return ec.fieldContext_IntegrationConnection_nextAttemptAt(ctx, field)
+			case "canRetry":
+				return ec.fieldContext_IntegrationConnection_canRetry(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type IntegrationConnection", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Integration_provider(ctx context.Context, field graphql.CollectedField, obj *model.Integration) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -36474,6 +36681,180 @@ func (ec *executionContext) fieldContext_Integration_kind(_ context.Context, fie
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type IntegrationKind does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _IntegrationConnection_provider(ctx context.Context, field graphql.CollectedField, obj *model.IntegrationConnection) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_IntegrationConnection_provider,
+		func(ctx context.Context) (any, error) {
+			return obj.Provider, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_IntegrationConnection_provider(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "IntegrationConnection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _IntegrationConnection_phase(ctx context.Context, field graphql.CollectedField, obj *model.IntegrationConnection) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_IntegrationConnection_phase,
+		func(ctx context.Context) (any, error) {
+			return obj.Phase, nil
+		},
+		nil,
+		ec.marshalNConnectionPhase2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionPhase,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_IntegrationConnection_phase(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "IntegrationConnection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ConnectionPhase does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _IntegrationConnection_failure(ctx context.Context, field graphql.CollectedField, obj *model.IntegrationConnection) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_IntegrationConnection_failure,
+		func(ctx context.Context) (any, error) {
+			return obj.Failure, nil
+		},
+		nil,
+		ec.marshalOConnectionFailure2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionFailure,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_IntegrationConnection_failure(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "IntegrationConnection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ConnectionFailure does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _IntegrationConnection_attempts(ctx context.Context, field graphql.CollectedField, obj *model.IntegrationConnection) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_IntegrationConnection_attempts,
+		func(ctx context.Context) (any, error) {
+			return obj.Attempts, nil
+		},
+		nil,
+		ec.marshalNInt2int,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_IntegrationConnection_attempts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "IntegrationConnection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _IntegrationConnection_nextAttemptAt(ctx context.Context, field graphql.CollectedField, obj *model.IntegrationConnection) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_IntegrationConnection_nextAttemptAt,
+		func(ctx context.Context) (any, error) {
+			return obj.NextAttemptAt, nil
+		},
+		nil,
+		ec.marshalODateTime2ᚖtimeᚐTime,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_IntegrationConnection_nextAttemptAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "IntegrationConnection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _IntegrationConnection_canRetry(ctx context.Context, field graphql.CollectedField, obj *model.IntegrationConnection) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_IntegrationConnection_canRetry,
+		func(ctx context.Context) (any, error) {
+			return obj.CanRetry, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_IntegrationConnection_canRetry(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "IntegrationConnection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -41297,6 +41678,65 @@ func (ec *executionContext) fieldContext_Mutation_syncTuyaDevices(_ context.Cont
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Device", field.Name)
 		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_retryIntegration(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Mutation_retryIntegration,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RetryIntegration(ctx, fc.Args["provider"].(string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Mutation_retryIntegration(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_retryIntegration_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -49350,6 +49790,8 @@ func (ec *executionContext) fieldContext_Query_integrations(_ context.Context, f
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "connection":
+				return ec.fieldContext_Integration_connection(ctx, field)
 			case "provider":
 				return ec.fieldContext_Integration_provider(ctx, field)
 			case "name":
@@ -53700,6 +54142,67 @@ func (ec *executionContext) fieldContext_StateSeriesPoint_textValue(_ context.Co
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subscription_integrationConnections(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
+	return graphql.ResolveFieldStream(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Subscription_integrationConnections,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Subscription().IntegrationConnections(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				allowGuest, err := ec.unmarshalNBoolean2bool(ctx, false)
+				if err != nil {
+					var zeroVal []*model.IntegrationConnection
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal []*model.IntegrationConnection
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, allowGuest)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNIntegrationConnection2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationConnectionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Subscription_integrationConnections(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subscription",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "provider":
+				return ec.fieldContext_IntegrationConnection_provider(ctx, field)
+			case "phase":
+				return ec.fieldContext_IntegrationConnection_phase(ctx, field)
+			case "failure":
+				return ec.fieldContext_IntegrationConnection_failure(ctx, field)
+			case "attempts":
+				return ec.fieldContext_IntegrationConnection_attempts(ctx, field)
+			case "nextAttemptAt":
+				return ec.fieldContext_IntegrationConnection_nextAttemptAt(ctx, field)
+			case "canRetry":
+				return ec.fieldContext_IntegrationConnection_canRetry(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type IntegrationConnection", field.Name)
 		},
 	}
 	return fc, nil
@@ -63365,13 +63868,24 @@ func (ec *executionContext) unmarshalInputCommandTargetInput(ctx context.Context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"type", "id", "deviceIds"}
+	if _, present := asMap["responsiveOnly"]; !present {
+		asMap["responsiveOnly"] = false
+	}
+
+	fieldsInOrder := [...]string{"responsiveOnly", "type", "id", "deviceIds"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "responsiveOnly":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("responsiveOnly"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ResponsiveOnly = data
 		case "type":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("type"))
 			data, err := ec.unmarshalNCommandTargetType2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐCommandTargetType(ctx, v)
@@ -71737,6 +72251,8 @@ func (ec *executionContext) _DeviceAttributeValue(ctx context.Context, sel ast.S
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("DeviceAttributeValue")
+		case "sampledAt":
+			out.Values[i] = ec._DeviceAttributeValue_sampledAt(ctx, field, obj)
 		case "capability":
 			out.Values[i] = ec._DeviceAttributeValue_capability(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -74014,6 +74530,8 @@ func (ec *executionContext) _Integration(ctx context.Context, sel ast.SelectionS
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Integration")
+		case "connection":
+			out.Values[i] = ec._Integration_connection(ctx, field, obj)
 		case "provider":
 			out.Values[i] = ec._Integration_provider(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -74048,6 +74566,64 @@ func (ec *executionContext) _Integration(ctx context.Context, sel ast.SelectionS
 			out.Values[i] = ec._Integration_message(ctx, field, obj)
 		case "kind":
 			out.Values[i] = ec._Integration_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var integrationConnectionImplementors = []string{"IntegrationConnection"}
+
+func (ec *executionContext) _IntegrationConnection(ctx context.Context, sel ast.SelectionSet, obj *model.IntegrationConnection) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, integrationConnectionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("IntegrationConnection")
+		case "provider":
+			out.Values[i] = ec._IntegrationConnection_provider(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "phase":
+			out.Values[i] = ec._IntegrationConnection_phase(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "failure":
+			out.Values[i] = ec._IntegrationConnection_failure(ctx, field, obj)
+		case "attempts":
+			out.Values[i] = ec._IntegrationConnection_attempts(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "nextAttemptAt":
+			out.Values[i] = ec._IntegrationConnection_nextAttemptAt(ctx, field, obj)
+		case "canRetry":
+			out.Values[i] = ec._IntegrationConnection_canRetry(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -74965,6 +75541,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "syncTuyaDevices":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_syncTuyaDevices(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "retryIntegration":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_retryIntegration(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -78399,6 +78982,8 @@ func (ec *executionContext) _Subscription(ctx context.Context, sel ast.Selection
 	}
 
 	switch fields[0].Name {
+	case "integrationConnections":
+		return ec._Subscription_integrationConnections(ctx, fields[0])
 	case "cleaningChanged":
 		return ec._Subscription_cleaningChanged(ctx, fields[0])
 	case "deviceStateChanged":
@@ -81757,6 +82342,16 @@ func (ec *executionContext) marshalNConfigurationValidation2ᚖgithubᚗcomᚋsa
 	return ec._ConfigurationValidation(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNConnectionPhase2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionPhase(ctx context.Context, v any) (model.ConnectionPhase, error) {
+	var res model.ConnectionPhase
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNConnectionPhase2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionPhase(ctx context.Context, sel ast.SelectionSet, v model.ConnectionPhase) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNConnectionTestCode2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionTestCode(ctx context.Context, v any) (model.ConnectionTestCode, error) {
 	var res model.ConnectionTestCode
 	err := res.UnmarshalGQL(v)
@@ -83098,6 +83693,32 @@ func (ec *executionContext) marshalNIntegration2ᚖgithubᚗcomᚋsaffronjamᚋs
 		return graphql.Null
 	}
 	return ec._Integration(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNIntegrationConnection2ᚕᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationConnectionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.IntegrationConnection) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNIntegrationConnection2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationConnection(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNIntegrationConnection2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationConnection(ctx context.Context, sel ast.SelectionSet, v *model.IntegrationConnection) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._IntegrationConnection(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNIntegrationKind2githubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationKind(ctx context.Context, v any) (model.IntegrationKind, error) {
@@ -85345,6 +85966,22 @@ func (ec *executionContext) unmarshalOColorInput2ᚖgithubᚗcomᚋsaffronjamᚋ
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalOConnectionFailure2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionFailure(ctx context.Context, v any) (*model.ConnectionFailure, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.ConnectionFailure)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOConnectionFailure2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐConnectionFailure(ctx context.Context, sel ast.SelectionSet, v *model.ConnectionFailure) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalOContactRole2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐContactRole(ctx context.Context, v any) (*model.ContactRole, error) {
 	if v == nil {
 		return nil, nil
@@ -85774,6 +86411,13 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	_ = ctx
 	res := graphql.MarshalInt(*v)
 	return res
+}
+
+func (ec *executionContext) marshalOIntegrationConnection2ᚖgithubᚗcomᚋsaffronjamᚋsaffronᚑhiveᚋinternalᚋgraphᚋmodelᚐIntegrationConnection(ctx context.Context, sel ast.SelectionSet, v *model.IntegrationConnection) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._IntegrationConnection(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOJSON2ᚕencodingᚋjsonᚐRawMessageᚄ(ctx context.Context, v any) ([]json.RawMessage, error) {

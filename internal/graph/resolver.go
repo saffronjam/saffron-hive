@@ -5,6 +5,7 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/adapter/dreame"
 	"github.com/saffronjam/saffron-hive/internal/assistant"
 	"github.com/saffronjam/saffron-hive/internal/cleaning"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/pubsub"
 	"log/slog"
 	"sync/atomic"
@@ -86,6 +87,11 @@ type DreameController interface {
 	ReconnectDreame(context.Context) error
 	TestDreame(context.Context, store.DreameConfig) error
 	DreameConnected() bool
+}
+
+type ConnectionManager interface {
+	ConnectionStatus(provider string) connection.Status
+	RetryIntegration(provider string) bool
 }
 
 // IntegrationManager owns the provider-agnostic integration lifecycle.
@@ -292,6 +298,7 @@ type Resolver struct {
 	DreameIntegration   DreameController
 	Cleaning            *cleaning.Service
 	Integrations        IntegrationManager
+	Connections         ConnectionManager
 	EffectRunner        EffectRunner
 	SceneRunner         SceneRunner
 	OutputStatus        OutputStatusReader
