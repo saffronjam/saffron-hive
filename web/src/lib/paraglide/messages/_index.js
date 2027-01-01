@@ -605,6 +605,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Validation_Device_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Effect_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Event_RequiredInputs */
+/** @typedef {{}} Automation_Validation_Event_UnsupportedInputs */
 /** @typedef {{}} Automation_Validation_Expression_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Field_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Filter_Number_Operator_TypeInputs */
@@ -11389,6 +11390,21 @@ export const automation_validation_event_required = /** @type {((inputs?: Automa
 	if (locale === "sv") return __sv.automation_validation_event_required(inputs)
 	if (locale === "ru") return __ru.automation_validation_event_required(inputs)
 	return __en.automation_validation_event_required(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This device does not offer the selected event. Choose a different event." |
+*
+* @param {Automation_Validation_Event_UnsupportedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_event_unsupported = /** @type {((inputs?: Automation_Validation_Event_UnsupportedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Validation_Event_UnsupportedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_validation_event_unsupported(inputs)
+	if (locale === "ru") return __ru.automation_validation_event_unsupported(inputs)
+	return __en.automation_validation_event_unsupported(inputs)
 });
 /**
 * | output |

@@ -6,10 +6,13 @@ import {
   serializeActionConfig,
   serializeTriggerConfig,
   supportsDeviceEvents,
+  reportsState,
+  retargetTrigger,
   validateActionConfig,
   validateTriggerConfig,
   type TriggerConfig,
 } from "$lib/components/graph/trigger-expr";
+import { validateConditionConfig } from "$lib/components/graph/condition-expr";
 import { TargetClauseOperator, TargetClauseSubject } from "$lib/gql/graphql";
 
 describe("capabilityToExprProperty", () => {
@@ -159,4 +162,80 @@ it("requires webhook filter values matching their operators", () => {
       ],
     }),
   ).toBeNull();
+});
+
+describe("button authoring", () => {
+  it("offers reported state without exposing button actions and arbitrary attributes", () => {
+    const capabilities = ["action", "battery", "link_quality", "diagnostic_only"].map((name) => ({
+      name,
+      reportsValue: true,
+    }));
+    expect(supportsDeviceEvents({ capabilities })).toBe(true);
+    expect(capabilities.filter(reportsState).map((c) => capabilityToExprProperty(c.name))).toEqual([
+      "battery",
+      "linkQuality",
+    ]);
+    expect(reportsState({ name: "temperature", reportsValue: false })).toBe(false);
+    expect(reportsState({ name: "transition", reportsValue: false })).toBe(false);
+    expect(
+      validateTriggerConfig({
+        mode: "device_state",
+        deviceId: "light",
+        property: "transition",
+        comparator: "==",
+        value: "1",
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects action as a state property even when supplied directly", () => {
+    const fields = { property: "action", value: "on_press" };
+    expect(
+      validateTriggerConfig({ mode: "device_state", deviceId: "button", ...fields }),
+    ).toMatchObject({ field: "property" });
+    expect(
+      validateConditionConfig({
+        mode: "device_state",
+        targetType: "device",
+        targetId: "button",
+        ...fields,
+      }),
+    ).toMatchObject({ field: "property" });
+  });
+
+  it("requires a matching press only for devices with explicit choices", () => {
+    const config: TriggerConfig = {
+      mode: "device_event",
+      deviceId: "bedroom",
+      eventValue: "on_press",
+    };
+    const devices = [
+      { id: "bedroom", capabilities: [{ name: "action", values: ["on_press"] }] },
+      { id: "office", capabilities: [{ name: "action", values: ["single", "double"] }] },
+      { id: "other", capabilities: [{ name: "action", values: [] }] },
+    ];
+    const copy = retargetTrigger(config, "office", "Office");
+    expect(validateTriggerConfig(config, devices)).toBeNull();
+    expect(validateTriggerConfig(copy, devices)).toEqual({
+      field: "eventValue",
+      code: "event_unsupported",
+    });
+    expect(validateTriggerConfig({ ...copy, eventValue: "single" }, devices)).toBeNull();
+    expect(validateTriggerConfig({ ...copy, eventValue: "" }, devices)).toBeNull();
+    expect(validateTriggerConfig({ ...copy, deviceId: "other" }, devices)).toBeNull();
+  });
+
+  it("keeps the press filter when retargeting and reopening a copy", () => {
+    const original: TriggerConfig = {
+      mode: "device_event",
+      eventType: "device.action_fired",
+      deviceId: "bedroom",
+      eventValue: "on_press",
+    };
+    const copy = retargetTrigger({ ...original }, "living", "Living room");
+    const restored = normalizeTriggerConfig(JSON.parse(serializeTriggerConfig(copy)));
+    expect(restored).toMatchObject({ ...original, deviceId: "living" });
+    expect(original.deviceId).toBe("bedroom");
+    expect(validateTriggerConfig(restored)).toBeNull();
+  });
 });

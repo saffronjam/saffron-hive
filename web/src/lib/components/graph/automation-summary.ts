@@ -113,7 +113,7 @@ function stateComparison(
 }
 
 export function summarizeTrigger(config: TriggerConfig, lookups: SummaryLookups): NodeSummary {
-  const error = validateTriggerConfig(config);
+  const error = validateTriggerConfig(config, lookups.devices);
   if (error) return invalid(error.code);
   const options = locale.messageOptions();
   switch (config.mode) {

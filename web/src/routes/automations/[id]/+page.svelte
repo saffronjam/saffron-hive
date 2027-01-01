@@ -675,7 +675,7 @@
       const nodeType = n.type ?? "";
       const config = (n.data as Record<string, unknown>).config;
       let err: { field: string; code: string } | null = null;
-      if (nodeType === "trigger") err = validateTriggerConfig(config as TriggerConfig);
+      if (nodeType === "trigger") err = validateTriggerConfig(config as TriggerConfig, devices);
       else if (nodeType === "condition") err = validateConditionConfig(config as ConditionConfig);
       else if (nodeType === "action") err = validateActionConfig(config as ActionConfig);
       if (err) return true;

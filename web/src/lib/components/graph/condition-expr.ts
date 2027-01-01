@@ -1,6 +1,8 @@
 import type { AutomationConfigInput, AutomationConditionInput } from "$lib/gql/graphql";
 import { fromLiteral, toLiteral, readValueType } from "$lib/automation-authoring";
 import { fullDayName, parseDay } from "$lib/automation-dsl/values";
+import { isStateProperty } from "./trigger-expr";
+
 export type ConditionMode = "" | "time_window" | "weekday" | "device_state" | "custom" | "macro";
 export type ConditionTargetType = "device" | "group" | "room";
 
@@ -53,7 +55,8 @@ export function validateConditionConfig(config: ConditionConfig): ConditionValid
       return null;
     case "device_state":
       if (!config.targetId) return { field: "target", code: "target_required" };
-      if (!config.property) return { field: "property", code: "property_required" };
+      if (!isStateProperty(config.property))
+        return { field: "property", code: "property_required" };
       if (config.value === undefined || (config.value === "" && config.valueType !== "string")) {
         return { field: "value", code: "value_required" };
       }

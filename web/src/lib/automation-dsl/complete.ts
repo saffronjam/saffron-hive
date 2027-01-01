@@ -20,7 +20,11 @@ import {
   triggerOptions,
 } from "$lib/components/graph/automation-node-options";
 import { operatorOptions } from "$lib/components/graph/automation-node-options";
-import { capabilityToExprProperty, weekdayLabel } from "$lib/components/graph/trigger-expr";
+import {
+  capabilityToExprProperty,
+  reportsState,
+  weekdayLabel,
+} from "$lib/components/graph/trigger-expr";
 import type { Capability } from "$lib/stores/devices";
 import { COMPARATORS } from "./expr";
 import { cursorContext, type CursorContext } from "./json-paths";
@@ -307,7 +311,7 @@ class Suggester {
     const fields = new Map<string, Option>();
     for (const capability of this.capabilities(siblings)) {
       if (capability.name === "action") continue;
-      if (settable && !capability.canSet) continue;
+      if (settable ? !capability.canSet : !reportsState(capability)) continue;
       const field = capabilityToExprProperty(capability.name);
       fields.set(
         field,

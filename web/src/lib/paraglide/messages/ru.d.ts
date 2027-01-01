@@ -601,6 +601,7 @@ export const automation_validation_delta_non_zero: (inputs: Automation_Validatio
 export const automation_validation_device_required: (inputs: Automation_Validation_Device_RequiredInputs) => LocalizedString;
 export const automation_validation_effect_required: (inputs: Automation_Validation_Effect_RequiredInputs) => LocalizedString;
 export const automation_validation_event_required: (inputs: Automation_Validation_Event_RequiredInputs) => LocalizedString;
+export const automation_validation_event_unsupported: (inputs: Automation_Validation_Event_UnsupportedInputs) => LocalizedString;
 export const automation_validation_expression_required: (inputs: Automation_Validation_Expression_RequiredInputs) => LocalizedString;
 export const automation_validation_field_required: (inputs: Automation_Validation_Field_RequiredInputs) => LocalizedString;
 export const automation_validation_filter_number_operator_type: (inputs: Automation_Validation_Filter_Number_Operator_TypeInputs) => LocalizedString;
@@ -3117,6 +3118,7 @@ export type Automation_Validation_Delta_Non_ZeroInputs = {};
 export type Automation_Validation_Device_RequiredInputs = {};
 export type Automation_Validation_Effect_RequiredInputs = {};
 export type Automation_Validation_Event_RequiredInputs = {};
+export type Automation_Validation_Event_UnsupportedInputs = {};
 export type Automation_Validation_Expression_RequiredInputs = {};
 export type Automation_Validation_Field_RequiredInputs = {};
 export type Automation_Validation_Filter_Number_Operator_TypeInputs = {};

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -2003,6 +2004,11 @@ func validateAutomationReferences(ctx context.Context, s GraphStore, definitions
 		}
 		switch cfg := config.(type) {
 		case automation.TriggerConfig:
+			if cfg.EventType == string(eventbus.EventDeviceActionFired) {
+				if err := validateButtonAction(ctx, s, expanded); err != nil {
+					return err
+				}
+			}
 			if cfg.HoldDeviceID != "" {
 				if err := validateEntityReference(ctx, s, "device", cfg.HoldDeviceID); err != nil {
 					return err
@@ -2015,6 +2021,28 @@ func validateAutomationReferences(ctx context.Context, s GraphStore, definitions
 				}
 			}
 		}
+	}
+	return nil
+}
+
+// Only standard, specific press filters can be checked against an action
+// enumeration. Custom expressions and free-text devices need no such check.
+func validateButtonAction(ctx context.Context, s GraphStore, raw string) error {
+	authoring, err := automation.InterpretAuthoring(automation.NodeTrigger, raw)
+	if err != nil {
+		return err
+	}
+	trigger := authoring.Trigger
+	if trigger == nil || trigger.Mode != "device_event" || trigger.EventValue == "" {
+		return nil
+	}
+	d, err := s.GetDevice(ctx, device.DeviceID(trigger.DeviceID))
+	if err != nil {
+		return fmt.Errorf("device %q not found: %w", trigger.DeviceID, err)
+	}
+	action, ok := d.Capability(device.CapAction)
+	if ok && len(action.Values) > 0 && !slices.Contains(action.Values, trigger.EventValue) {
+		return fmt.Errorf("device %q does not offer action %q", trigger.DeviceID, trigger.EventValue)
 	}
 	return nil
 }

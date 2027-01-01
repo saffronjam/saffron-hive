@@ -1189,6 +1189,7 @@
   "automation_validation_property_required": "Välj en fastighet",
   "automation_validation_value_required": "Ange ett värde",
   "automation_validation_event_required": "Välj en händelse",
+  "automation_validation_event_unsupported": "Den här enheten har inte den valda händelsen. Välj en annan händelse.",
   "automation_validation_webhook_required": "Välj en webhook",
   "automation_validation_filter_path_required": "Ställ in varje filterväg",
   "automation_validation_filter_value_type_required": "Ställ in varje filtervärdestyp",

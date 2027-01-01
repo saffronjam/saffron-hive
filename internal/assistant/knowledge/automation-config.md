@@ -3,7 +3,7 @@
 These are GraphQL input and result types. Use discover for operation arguments and selection sets. Configuration objects contain exactly one matching variant.
 
 <!-- source: api/schema.graphql sha256: 0f77829be6499e365c6763bc4b78cb8d21347facac879556cc841005f6378d10 -->
-<!-- source: api/authoring.graphql sha256: 1f1afd06be8ae7796e17dc3408fdb440171483d99b71948e39e5e39c577b4f3c -->
+<!-- source: api/authoring.graphql sha256: 94cecccfc4170523f56460467490e344939653c2172fed9a95b2a383e488f4b4 -->
 
 ```graphql
 input AuthoringAttributeInput {
@@ -71,6 +71,9 @@ input AutomationConditionInput {
 	weekdays: [String!]
 	targetType: String
 	targetId: String
+	"""
+	Reported scalar DeviceState field in camelCase. Use a device_event trigger for button actions.
+	"""
 	property: String
 	comparator: String
 	value: AutomationLiteralInput
@@ -118,9 +121,15 @@ input AutomationOperatorInput {
 input AutomationTriggerInput {
 	mode: String!
 	deviceId: String
+	"""
+	Reported scalar DeviceState field in camelCase. Use a device_event trigger for button actions.
+	"""
 	property: String
 	comparator: String
 	value: AutomationLiteralInput
+	"""
+	For device_event, an action offered by the selected device. Omit to match any action.
+	"""
 	eventValue: String
 	eventType: String
 	customExpr: String

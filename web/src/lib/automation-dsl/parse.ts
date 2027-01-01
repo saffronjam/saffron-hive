@@ -632,7 +632,7 @@ class Compiler {
       config.graceMs = this.duration(object.grace, [...path, "grace"]);
     if (object.cooldown !== undefined)
       config.cooldownMs = this.duration(object.cooldown, [...path, "cooldown"]);
-    const error = validateTriggerConfig(config);
+    const error = validateTriggerConfig(config, this.names.lookups.devices);
     if (error) this.fail(path, automationValidationMessage(error.code));
     return serializeTriggerConfig(config);
   }

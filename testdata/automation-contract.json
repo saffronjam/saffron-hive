@@ -8,6 +8,10 @@
     "config": {"kind":"event","event_type":"device.state_changed","filter_expr":"trigger.device_id == \"0xmotion\" && trigger.payload.state.hvacMode != nil && trigger.payload.state.hvacMode == \"false\""}
   },
   {
+    "name": "specific button action",
+    "config": {"kind":"event","event_type":"device.action_fired","filter_expr":"trigger.device_id == \"0xswitch\" && trigger.payload.action == \"on_press\""}
+  },
+  {
     "name": "any button action",
     "config": {"kind":"event","event_type":"device.action_fired","filter_expr":"trigger.device_id == \"0xswitch\""}
   }

@@ -603,6 +603,7 @@
 /** @typedef {{}} Automation_Validation_Device_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Effect_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Event_RequiredInputs */
+/** @typedef {{}} Automation_Validation_Event_UnsupportedInputs */
 /** @typedef {{}} Automation_Validation_Expression_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Field_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Filter_Number_Operator_TypeInputs */
@@ -4795,6 +4796,10 @@ export const automation_validation_effect_required = /** @type {(inputs: Automat
 
 export const automation_validation_event_required = /** @type {(inputs: Automation_Validation_Event_RequiredInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Выберите событие`)
+};
+
+export const automation_validation_event_unsupported = /** @type {(inputs: Automation_Validation_Event_UnsupportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Это устройство не поддерживает выбранное событие. Выберите другое событие.`)
 };
 
 export const automation_validation_expression_required = /** @type {(inputs: Automation_Validation_Expression_RequiredInputs) => LocalizedString} */ () => {
