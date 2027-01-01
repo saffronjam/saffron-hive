@@ -5,6 +5,7 @@ import type { Clause as TargetClause } from "$lib/target-resolve";
 import {
   serializeActionConfig,
   serializeTriggerConfig,
+  isStateProperty,
   validateActionConfig,
   validateTriggerConfig,
   type TriggerConfig,
@@ -71,6 +72,7 @@ function quoteList(keys: readonly string[]): string {
 
 class Compiler {
   readonly diagnostics: Diagnostic[] = [];
+  readonly deviceIssues: Diagnostic[] = [];
   private readonly kinds = new Map<string, DefinitionKind>();
   private readonly compiled: Record<string, StoredDefinition> = {};
   private readonly options = locale.messageOptions();
@@ -307,7 +309,17 @@ class Compiler {
     const fields = Object.keys(state);
     if (fields.length !== 1)
       this.fail(path, m.automation_code_one_of({ keys: "state" }, this.options));
+    this.checkStateField(fields[0], [...path, fields[0]]);
     return [fields[0], this.stateValue(fields[0], state[fields[0]], [...path, fields[0]])];
+  }
+
+  private checkStateField(field: string, path: Path, target = "device") {
+    if (!isStateProperty(field) || (target !== "device" && field !== "on")) {
+      this.fail(
+        path,
+        automationValidationMessage(field === "action" ? "button_as_state" : "invalid_state_field"),
+      );
+    }
   }
 
   private stateValue(field: string, value: unknown, path: Path): Literal {
@@ -455,6 +467,7 @@ class Compiler {
         const clauses: string[] = [];
         for (const [field, raw] of Object.entries(state)) {
           const fieldAt: Path = [...at, field];
+          this.checkStateField(field, fieldAt, target.targetType);
           const accessor = `${target.targetType}(${JSON.stringify(target.targetId)}).${field}`;
           const ops = isObject(raw)
             ? this.comparisons(raw, fieldAt, true)
@@ -501,6 +514,7 @@ class Compiler {
         this.allowKeys(body, at, [...TARGET_KEYS, "field", ...COMPARATORS]);
         const target = this.exprTarget(body, at);
         const field = this.string(body.field, [...at, "field"]);
+        this.checkStateField(field, [...at, "field"]);
         const call = `${AGGREGATE_FUNCTIONS[primary]}(${literalText(target)}, ${JSON.stringify(field)})`;
         return this.comparisons(body, at, true)
           .map(([op, operand]) => {
@@ -551,6 +565,7 @@ class Compiler {
         if (fields.length !== 1)
           this.fail(at, m.automation_code_one_of({ keys: "state" }, this.options));
         const property = fields[0];
+        this.checkStateField(property, [...at, property]);
         const raw = state[property];
         let comparator: Comparator = "==";
         let operand: JsonValue = raw;
@@ -632,8 +647,19 @@ class Compiler {
       config.graceMs = this.duration(object.grace, [...path, "grace"]);
     if (object.cooldown !== undefined)
       config.cooldownMs = this.duration(object.cooldown, [...path, "cooldown"]);
-    const error = validateTriggerConfig(config, this.names.lookups.devices);
-    if (error) this.fail(path, automationValidationMessage(error.code));
+    const { devices, devicesHydrated } = this.names.lookups;
+    const error = validateTriggerConfig(config, devicesHydrated === false ? undefined : devices);
+    if (error) {
+      const message = automationValidationMessage(error.code);
+      if (error.code === "event_unsupported" || error.code === "button_required") {
+        this.deviceIssues.push({
+          path: [...path, error.field === "device" ? "device" : "event"],
+          message,
+        });
+      } else {
+        this.fail(path, message);
+      }
+    }
     return serializeTriggerConfig(config);
   }
 
@@ -1048,7 +1074,7 @@ export function parseAutomation(doc: unknown, names: Names): ParseResult {
   });
   return {
     automation: compiler.diagnostics.length === 0 ? result : null,
-    diagnostics: compiler.diagnostics,
+    diagnostics: [...compiler.diagnostics, ...compiler.deviceIssues],
   };
 }
 

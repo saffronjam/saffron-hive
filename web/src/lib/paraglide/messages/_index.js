@@ -492,6 +492,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ duration: NonNullable<unknown> }} Automation_Node_Grace_ShortInputs */
 /** @typedef {{}} Automation_Node_HoldInputs */
 /** @typedef {{}} Automation_Node_Hold_AboutInputs */
+/** @typedef {{}} Automation_Node_Hold_DeviceInputs */
 /** @typedef {{}} Automation_Node_Hold_HelpInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Automation_Node_Hold_PendingInputs */
 /** @typedef {{}} Automation_Node_HoursInputs */
@@ -598,6 +599,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Trigger_Webhook_DescriptionInputs */
 /** @typedef {{}} Automation_Validation_Action_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Alarm_Id_RequiredInputs */
+/** @typedef {{}} Automation_Validation_Button_As_StateInputs */
+/** @typedef {{}} Automation_Validation_Button_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Change_Mode_InvalidInputs */
 /** @typedef {{}} Automation_Validation_Condition_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Cron_RequiredInputs */
@@ -614,6 +617,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Automation_Validation_Filter_Value_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Filter_Value_Type_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Interval_PositiveInputs */
+/** @typedef {{}} Automation_Validation_Invalid_State_FieldInputs */
 /** @typedef {{}} Automation_Validation_Json_InvalidInputs */
 /** @typedef {{}} Automation_Validation_Property_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Rules_RequiredInputs */
@@ -9695,6 +9699,21 @@ export const automation_node_hold_about = /** @type {((inputs?: Automation_Node_
 /**
 * | output |
 * | --- |
+* | "Device for hold timing" |
+*
+* @param {Automation_Node_Hold_DeviceInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_node_hold_device = /** @type {((inputs?: Automation_Node_Hold_DeviceInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Node_Hold_DeviceInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_node_hold_device(inputs)
+	if (locale === "ru") return __ru.automation_node_hold_device(inputs)
+	return __en.automation_node_hold_device(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Fires once the condition has stayed true this long, based on the device's current state. Fires again only after the condition has been false." |
 *
 * @param {Automation_Node_Hold_HelpInputs} inputs
@@ -11289,6 +11308,36 @@ export const automation_validation_alarm_id_required = /** @type {((inputs?: Aut
 /**
 * | output |
 * | --- |
+* | "Button presses require a Device event trigger." |
+*
+* @param {Automation_Validation_Button_As_StateInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_button_as_state = /** @type {((inputs?: Automation_Validation_Button_As_StateInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Validation_Button_As_StateInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_validation_button_as_state(inputs)
+	if (locale === "ru") return __ru.automation_validation_button_as_state(inputs)
+	return __en.automation_validation_button_as_state(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose a device that reports button presses." |
+*
+* @param {Automation_Validation_Button_RequiredInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_button_required = /** @type {((inputs?: Automation_Validation_Button_RequiredInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Validation_Button_RequiredInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_validation_button_required(inputs)
+	if (locale === "ru") return __ru.automation_validation_button_required(inputs)
+	return __en.automation_validation_button_required(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Mode must be absolute or percent" |
 *
 * @param {Automation_Validation_Change_Mode_InvalidInputs} inputs
@@ -11394,7 +11443,7 @@ export const automation_validation_event_required = /** @type {((inputs?: Automa
 /**
 * | output |
 * | --- |
-* | "This device does not offer the selected event. Choose a different event." |
+* | "Choose a press this button supports." |
 *
 * @param {Automation_Validation_Event_UnsupportedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -11525,6 +11574,21 @@ export const automation_validation_interval_positive = /** @type {((inputs?: Aut
 	if (locale === "sv") return __sv.automation_validation_interval_positive(inputs)
 	if (locale === "ru") return __ru.automation_validation_interval_positive(inputs)
 	return __en.automation_validation_interval_positive(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose a state property available on this target." |
+*
+* @param {Automation_Validation_Invalid_State_FieldInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_invalid_state_field = /** @type {((inputs?: Automation_Validation_Invalid_State_FieldInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Automation_Validation_Invalid_State_FieldInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.automation_validation_invalid_state_field(inputs)
+	if (locale === "ru") return __ru.automation_validation_invalid_state_field(inputs)
+	return __en.automation_validation_invalid_state_field(inputs)
 });
 /**
 * | output |

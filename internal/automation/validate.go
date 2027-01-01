@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/expr-lang/expr/ast"
 	"github.com/robfig/cron/v3"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 	"github.com/saffronjam/saffron-hive/internal/webhook"
@@ -11,9 +12,10 @@ import (
 
 // ValidationError represents a structural problem found during graph validation.
 type ValidationError struct {
-	NodeID  NodeID
-	Field   string
-	Message string
+	NodeID            NodeID
+	Field             string
+	Message           string
+	InvalidStateField string
 }
 
 func (e ValidationError) Error() string {
@@ -114,12 +116,7 @@ func ValidateGraph(g AutomationGraph) ValidationResult {
 					})
 				}
 				if tc.FilterExpr != "" {
-					if err := ValidateExpression(tc.FilterExpr); err != nil {
-						result.Errors = append(result.Errors, ValidationError{
-							NodeID:  n.ID,
-							Message: fmt.Sprintf("invalid filter expression: %v", err),
-						})
-					}
+					result.checkExpression(n.ID, tc.FilterExpr, "filter", tc.EventType == string(eventbus.EventDeviceStateChanged))
 				}
 				if err := ValidateTriggerHold(tc); err != nil {
 					result.Errors = append(result.Errors, ValidationError{NodeID: n.ID, Message: err.Error()})
@@ -144,12 +141,7 @@ func ValidateGraph(g AutomationGraph) ValidationResult {
 				if strings.TrimSpace(cc.Expr) == "" {
 					result.Errors = append(result.Errors, ValidationError{NodeID: n.ID, Message: "condition expression is required"})
 				}
-				if err := ValidateExpression(cc.Expr); err != nil {
-					result.Errors = append(result.Errors, ValidationError{
-						NodeID:  n.ID,
-						Message: fmt.Sprintf("invalid condition expression: %v", err),
-					})
-				}
+				result.checkExpression(n.ID, cc.Expr, "condition", false)
 			}
 		case NodeAction:
 			if cfg, ok := n.Config.(ActionConfig); ok {
@@ -271,4 +263,82 @@ func detectCycle(nodes []Node, edges []Edge) NodeID {
 		}
 	}
 	return ""
+}
+
+func (r *ValidationResult) checkExpression(id NodeID, expression, kind string, stateEvent bool) {
+	program, err := compileExpr(expression)
+	if err != nil {
+		r.Errors = append(r.Errors, ValidationError{NodeID: id, Message: fmt.Sprintf("invalid %s expression: %v", kind, err)})
+		return
+	}
+	tree := program.Node()
+	check := stateReadCheck{stateEvent: stateEvent}
+	ast.Walk(&tree, &check)
+	if field := check.invalid; field != "" {
+		message := fmt.Sprintf("invalid state property %q", field)
+		if field == "action" {
+			message = "Button presses require a Device event trigger."
+		}
+		r.Errors = append(r.Errors, ValidationError{NodeID: id, Message: message, InvalidStateField: field})
+	}
+}
+
+// State maps and trigger payloads are dynamic in ExprEnv. Check only literal
+// field names on known state accessors, leaving other event payloads alone.
+type stateReadCheck struct {
+	stateEvent bool
+	invalid    string
+}
+
+func (c *stateReadCheck) Visit(node *ast.Node) {
+	if c.invalid != "" {
+		return
+	}
+	switch n := (*node).(type) {
+	case *ast.MemberNode:
+		field, ok := stringNode(n.Property)
+		if !ok {
+			return
+		}
+		name, _, _ := callParts(n.Node)
+		switch name {
+		case "room", "group":
+			if field != "on" {
+				c.invalid = field
+			}
+		case "device":
+			if !scalarStateFields[field] {
+				c.invalid = field
+			}
+		default:
+			if _, known := scalarStateFields[field]; c.stateEvent && !known && isTriggerState(n.Node) {
+				c.invalid = field
+			}
+		}
+	case *ast.CallNode:
+		if len(n.Arguments) < 2 {
+			return
+		}
+		switch n.Callee.String() {
+		case "any_of", "all_of", "count_of", "avg_of", "min_of", "max_of", "since":
+			if field, ok := stringNode(n.Arguments[1]); ok && !scalarStateFields[field] {
+				c.invalid = field
+			}
+		}
+	}
+}
+
+func isTriggerState(node ast.Node) bool {
+	for _, name := range []string{"state", "payload"} {
+		member, ok := node.(*ast.MemberNode)
+		if !ok {
+			return false
+		}
+		if field, ok := stringNode(member.Property); !ok || field != name {
+			return false
+		}
+		node = member.Node
+	}
+	root, ok := node.(*ast.IdentifierNode)
+	return ok && root.Value == "trigger"
 }

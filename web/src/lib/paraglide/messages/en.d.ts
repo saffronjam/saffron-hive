@@ -488,6 +488,7 @@ export const automation_node_grace_help: (inputs: Automation_Node_Grace_HelpInpu
 export const automation_node_grace_short: (inputs: Automation_Node_Grace_ShortInputs) => LocalizedString;
 export const automation_node_hold: (inputs: Automation_Node_HoldInputs) => LocalizedString;
 export const automation_node_hold_about: (inputs: Automation_Node_Hold_AboutInputs) => LocalizedString;
+export const automation_node_hold_device: (inputs: Automation_Node_Hold_DeviceInputs) => LocalizedString;
 export const automation_node_hold_help: (inputs: Automation_Node_Hold_HelpInputs) => LocalizedString;
 export const automation_node_hold_pending: (inputs: Automation_Node_Hold_PendingInputs) => LocalizedString;
 export const automation_node_hours: (inputs: Automation_Node_HoursInputs) => LocalizedString;
@@ -594,6 +595,8 @@ export const automation_trigger_webhook: (inputs: Automation_Trigger_WebhookInpu
 export const automation_trigger_webhook_description: (inputs: Automation_Trigger_Webhook_DescriptionInputs) => LocalizedString;
 export const automation_validation_action_required: (inputs: Automation_Validation_Action_RequiredInputs) => LocalizedString;
 export const automation_validation_alarm_id_required: (inputs: Automation_Validation_Alarm_Id_RequiredInputs) => LocalizedString;
+export const automation_validation_button_as_state: (inputs: Automation_Validation_Button_As_StateInputs) => LocalizedString;
+export const automation_validation_button_required: (inputs: Automation_Validation_Button_RequiredInputs) => LocalizedString;
 export const automation_validation_change_mode_invalid: (inputs: Automation_Validation_Change_Mode_InvalidInputs) => LocalizedString;
 export const automation_validation_condition_required: (inputs: Automation_Validation_Condition_RequiredInputs) => LocalizedString;
 export const automation_validation_cron_required: (inputs: Automation_Validation_Cron_RequiredInputs) => LocalizedString;
@@ -610,6 +613,7 @@ export const automation_validation_filter_text_operator_type: (inputs: Automatio
 export const automation_validation_filter_value_required: (inputs: Automation_Validation_Filter_Value_RequiredInputs) => LocalizedString;
 export const automation_validation_filter_value_type_required: (inputs: Automation_Validation_Filter_Value_Type_RequiredInputs) => LocalizedString;
 export const automation_validation_interval_positive: (inputs: Automation_Validation_Interval_PositiveInputs) => LocalizedString;
+export const automation_validation_invalid_state_field: (inputs: Automation_Validation_Invalid_State_FieldInputs) => LocalizedString;
 export const automation_validation_json_invalid: (inputs: Automation_Validation_Json_InvalidInputs) => LocalizedString;
 export const automation_validation_property_required: (inputs: Automation_Validation_Property_RequiredInputs) => LocalizedString;
 export const automation_validation_rules_required: (inputs: Automation_Validation_Rules_RequiredInputs) => LocalizedString;
@@ -2962,6 +2966,7 @@ export type Automation_Node_Grace_ShortInputs = {
 };
 export type Automation_Node_HoldInputs = {};
 export type Automation_Node_Hold_AboutInputs = {};
+export type Automation_Node_Hold_DeviceInputs = {};
 export type Automation_Node_Hold_HelpInputs = {};
 export type Automation_Node_Hold_PendingInputs = {
     duration: NonNullable<unknown>;
@@ -3111,6 +3116,8 @@ export type Automation_Trigger_WebhookInputs = {};
 export type Automation_Trigger_Webhook_DescriptionInputs = {};
 export type Automation_Validation_Action_RequiredInputs = {};
 export type Automation_Validation_Alarm_Id_RequiredInputs = {};
+export type Automation_Validation_Button_As_StateInputs = {};
+export type Automation_Validation_Button_RequiredInputs = {};
 export type Automation_Validation_Change_Mode_InvalidInputs = {};
 export type Automation_Validation_Condition_RequiredInputs = {};
 export type Automation_Validation_Cron_RequiredInputs = {};
@@ -3127,6 +3134,7 @@ export type Automation_Validation_Filter_Text_Operator_TypeInputs = {};
 export type Automation_Validation_Filter_Value_RequiredInputs = {};
 export type Automation_Validation_Filter_Value_Type_RequiredInputs = {};
 export type Automation_Validation_Interval_PositiveInputs = {};
+export type Automation_Validation_Invalid_State_FieldInputs = {};
 export type Automation_Validation_Json_InvalidInputs = {};
 export type Automation_Validation_Property_RequiredInputs = {};
 export type Automation_Validation_Rules_RequiredInputs = {};

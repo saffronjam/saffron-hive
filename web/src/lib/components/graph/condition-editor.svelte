@@ -213,6 +213,7 @@
   });
 
   const editor = getGraphEditorContext();
+  const expressionError = $derived(editor.expressionError(id));
   const validationError = $derived(
     editor.deferValidation(id) ? null : validateConditionConfig(data.config),
   );
@@ -471,11 +472,13 @@
       }}
       placeholder={m.automation_node_custom_expression_placeholder({}, messageOptions)}
       class="text-xs font-mono"
-      aria-invalid={validationError?.field === "customExpr" ? "true" : undefined}
+      aria-invalid={expressionError || validationError?.field === "customExpr" ? "true" : undefined}
     />
   {/if}
 
-  {#if validationError && !data.readOnly}
+  {#if expressionError}
+    <FieldError message={expressionError} />
+  {:else if validationError && !data.readOnly}
     <FieldError message={automationValidationMessage(validationError.code)} />
   {/if}
   <div class="flex items-center gap-2 pt-2">

@@ -442,6 +442,9 @@ func stateFields(st *device.DeviceState) map[string]any {
 	if st.ColorTemp != nil {
 		result["colorTemp"] = *st.ColorTemp
 	}
+	if st.Transition != nil {
+		result["transition"] = *st.Transition
+	}
 	if st.Temperature != nil {
 		result["temperature"] = *st.Temperature
 	}

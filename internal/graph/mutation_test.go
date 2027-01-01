@@ -411,7 +411,8 @@ func TestMutationDeleteScene(t *testing.T) {
 
 func TestButtonActionMustMatchSelectedDevice(t *testing.T) {
 	env := newTestEnv(t)
-	env.store.putDevice(device.Device{ID: "lamp", Type: device.Light})
+	env.store.putDevice(device.Device{ID: "lamp", Type: device.Light, Capabilities: []device.Capability{{Name: device.CapOnOff}}})
+	env.store.putDevice(device.Device{ID: "free", Capabilities: []device.Capability{{Name: device.CapAction}}})
 	env.store.putDevice(device.Device{ID: "office", Capabilities: []device.Capability{
 		{Name: device.CapAction, Values: []string{"single", "double", "hold"}},
 	}})
@@ -426,6 +427,23 @@ func TestButtonActionMustMatchSelectedDevice(t *testing.T) {
 		},
 		"edges": []map[string]any{{"fromNodeId": "t", "toNodeId": "a"}},
 	}}
+	for _, id := range []string{"lamp", "missing", ""} {
+		for _, press := range []string{"", "single"} {
+			trigger["deviceId"], trigger["eventValue"] = id, press
+			result := env.query(t, validate, args)
+			if len(result.Errors) > 0 || !strings.Contains(string(result.Data), `"valid":false`) || !strings.Contains(string(result.Data), id) {
+				t.Errorf("invalid target %q with press %q: %s %v", id, press, result.Data, result.Errors)
+			}
+			if result := env.query(t, save, args); len(result.Errors) == 0 {
+				t.Errorf("accepted target %q with press %q", id, press)
+			}
+		}
+	}
+	trigger["deviceId"], trigger["eventValue"] = "free", "on_press"
+	if result := env.query(t, validate, args); len(result.Errors) > 0 || !strings.Contains(string(result.Data), `"valid":true`) {
+		t.Fatalf("free-text press: %s %v", result.Data, result.Errors)
+	}
+	trigger["deviceId"] = "office"
 	bad := env.query(t, validate, args)
 	if len(bad.Errors) > 0 || !strings.Contains(string(bad.Data), `"valid":false`) || !strings.Contains(string(bad.Data), "on_press") {
 		t.Fatalf("unsupported action not reported: %s %v", bad.Data, bad.Errors)
@@ -676,5 +694,50 @@ func drainDeviceUpdate(t *testing.T, ch <-chan eventbus.Event, sr *mockStateRead
 		sr.applyUserFields(d)
 	case <-time.After(time.Second):
 		t.Fatal("timed out waiting for device.updated")
+	}
+}
+
+func TestRepairStoredButtonTrigger(t *testing.T) {
+	env := newTestEnv(t)
+	env.store.putDevice(device.Device{ID: "lamp", Type: device.Light, Capabilities: []device.Capability{{Name: device.CapOnOff}}})
+	env.store.putDevice(device.Device{ID: "living", Capabilities: []device.Capability{{Name: device.CapAction, Values: []string{"on_press", "off_press"}}}})
+	const broken = `{"event_type":"device.state_changed","filter_expr":"trigger.device_id == \"bedroom\" && trigger.payload.state.action != nil && trigger.payload.state.action == \"on_press\""}`
+	env.store.automations["rule"] = store.Automation{ID: "rule", Name: "Living", Enabled: true}
+	env.store.automationNodes["rule"] = []store.AutomationNode{
+		{ID: "t", Type: "trigger", Config: broken},
+		{ID: "a", Type: "action", Config: `{"action_type":"set_device_state","target_type":"device","target_id":"lamp","payload":"{\"on\":true}"}`},
+	}
+	env.store.automationEdges["rule"] = []store.AutomationEdge{{FromNodeID: "t", ToNodeID: "a"}}
+	const read = `{automation(id:"rule"){enabled validation{valid issues{nodeId code}} nodes{config{trigger{mode deviceId eventValue customExpr}}}}}`
+	got := env.query(t, read, nil)
+	if len(got.Errors) > 0 || !strings.Contains(string(got.Data), `"valid":false`) || !strings.Contains(string(got.Data), `"nodeId":"t"`) || !strings.Contains(string(got.Data), "BUTTON_AS_STATE") {
+		t.Errorf("stored validation: %s %v", got.Data, got.Errors)
+	}
+	const toggle = `mutation($enabled:Boolean!,$rev:Int!){toggleAutomation(id:"rule",enabled:$enabled,expectedRevision:$rev){enabled}}`
+	if r := env.query(t, toggle, map[string]any{"enabled": false, "rev": 0}); len(r.Errors) > 0 || env.store.automationNodes["rule"][0].Config != broken {
+		t.Fatalf("disable must preserve filter: %v", r.Errors)
+	}
+	if r := env.query(t, toggle, map[string]any{"enabled": true, "rev": 1}); len(r.Errors) == 0 {
+		t.Fatal("enabled a broken rule")
+	}
+	const update = `mutation($input:UpdateAutomationInput!){updateAutomation(id:"rule",input:$input){validation{valid}}}`
+	trigger := map[string]any{"mode": "device_event", "deviceId": "lamp"}
+	input := map[string]any{"expectedRevision": 1, "enabled": true, "nodes": []map[string]any{
+		{"id": "t", "type": "trigger", "config": map[string]any{"trigger": trigger}},
+		{"id": "a", "type": "action", "config": json.RawMessage(`{"action":{"actionType":"set_device_state","targetType":"device","targetId":"lamp","payload":{"on":true}}}`)},
+	}, "edges": []map[string]any{{"fromNodeId": "t", "toNodeId": "a"}}}
+	args := map[string]any{"input": input}
+	if r := env.query(t, update, args); len(r.Errors) == 0 {
+		t.Fatal("enabled a rule on a lamp")
+	}
+	trigger["deviceId"], trigger["eventValue"] = "living", "on_press"
+	if r := env.query(t, update, args); len(r.Errors) > 0 {
+		t.Fatal(r.Errors)
+	}
+	got = env.query(t, read, nil)
+	for _, want := range []string{`"valid":true`, `"enabled":true`, `"mode":"device_event"`, `"deviceId":"living"`, `"eventValue":"on_press"`} {
+		if !strings.Contains(string(got.Data), want) {
+			t.Fatalf("missing %s after repair: %s %v", want, got.Data, got.Errors)
+		}
 	}
 }

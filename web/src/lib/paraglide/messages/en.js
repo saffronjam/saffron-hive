@@ -490,6 +490,7 @@
 /** @typedef {{ duration: NonNullable<unknown> }} Automation_Node_Grace_ShortInputs */
 /** @typedef {{}} Automation_Node_HoldInputs */
 /** @typedef {{}} Automation_Node_Hold_AboutInputs */
+/** @typedef {{}} Automation_Node_Hold_DeviceInputs */
 /** @typedef {{}} Automation_Node_Hold_HelpInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Automation_Node_Hold_PendingInputs */
 /** @typedef {{}} Automation_Node_HoursInputs */
@@ -596,6 +597,8 @@
 /** @typedef {{}} Automation_Trigger_Webhook_DescriptionInputs */
 /** @typedef {{}} Automation_Validation_Action_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Alarm_Id_RequiredInputs */
+/** @typedef {{}} Automation_Validation_Button_As_StateInputs */
+/** @typedef {{}} Automation_Validation_Button_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Change_Mode_InvalidInputs */
 /** @typedef {{}} Automation_Validation_Condition_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Cron_RequiredInputs */
@@ -612,6 +615,7 @@
 /** @typedef {{}} Automation_Validation_Filter_Value_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Filter_Value_Type_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Interval_PositiveInputs */
+/** @typedef {{}} Automation_Validation_Invalid_State_FieldInputs */
 /** @typedef {{}} Automation_Validation_Json_InvalidInputs */
 /** @typedef {{}} Automation_Validation_Property_RequiredInputs */
 /** @typedef {{}} Automation_Validation_Rules_RequiredInputs */
@@ -4306,6 +4310,10 @@ export const automation_node_hold_about = /** @type {(inputs: Automation_Node_Ho
 	return /** @type {LocalizedString} */ (`About For`)
 };
 
+export const automation_node_hold_device = /** @type {(inputs: Automation_Node_Hold_DeviceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Device for hold timing`)
+};
+
 export const automation_node_hold_help = /** @type {(inputs: Automation_Node_Hold_HelpInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Fires once the condition has stayed true this long, based on the device's current state. Fires again only after the condition has been false.`)
 };
@@ -4738,6 +4746,14 @@ export const automation_validation_alarm_id_required = /** @type {(inputs: Autom
 	return /** @type {LocalizedString} */ (`Set an alarm ID`)
 };
 
+export const automation_validation_button_as_state = /** @type {(inputs: Automation_Validation_Button_As_StateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Button presses require a Device event trigger.`)
+};
+
+export const automation_validation_button_required = /** @type {(inputs: Automation_Validation_Button_RequiredInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Choose a device that reports button presses.`)
+};
+
 export const automation_validation_change_mode_invalid = /** @type {(inputs: Automation_Validation_Change_Mode_InvalidInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Mode must be absolute or percent`)
 };
@@ -4767,7 +4783,7 @@ export const automation_validation_event_required = /** @type {(inputs: Automati
 };
 
 export const automation_validation_event_unsupported = /** @type {(inputs: Automation_Validation_Event_UnsupportedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`This device does not offer the selected event. Choose a different event.`)
+	return /** @type {LocalizedString} */ (`Choose a press this button supports.`)
 };
 
 export const automation_validation_expression_required = /** @type {(inputs: Automation_Validation_Expression_RequiredInputs) => LocalizedString} */ () => {
@@ -4800,6 +4816,10 @@ export const automation_validation_filter_value_type_required = /** @type {(inpu
 
 export const automation_validation_interval_positive = /** @type {(inputs: Automation_Validation_Interval_PositiveInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Set a positive interval`)
+};
+
+export const automation_validation_invalid_state_field = /** @type {(inputs: Automation_Validation_Invalid_State_FieldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Choose a state property available on this target.`)
 };
 
 export const automation_validation_json_invalid = /** @type {(inputs: Automation_Validation_Json_InvalidInputs) => LocalizedString} */ () => {

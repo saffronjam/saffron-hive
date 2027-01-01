@@ -44,6 +44,17 @@ const lookups: SummaryLookups = {
       },
     ]),
     device("lamp", "Lava lamp"),
+    device("button", "Office button", [
+      {
+        name: "action",
+        type: "enum",
+        category: CapabilityCategory.State,
+        reportsValue: true,
+        canGet: false,
+        canSet: false,
+        values: ["single"],
+      },
+    ]),
   ],
   groups: [],
   rooms: [
@@ -92,9 +103,9 @@ describe("summarizeTrigger", () => {
 
   it("names the button event and the webhook", () => {
     expect(
-      summarizeTrigger({ mode: "device_event", deviceId: "motion", eventValue: "single" }, lookups)
+      summarizeTrigger({ mode: "device_event", deviceId: "button", eventValue: "single" }, lookups)
         .text,
-    ).toContain("Motion sensor");
+    ).toContain("Office button");
     expect(summarizeTrigger({ mode: "webhook", endpointId: "hook" }, lookups).text).toBe(
       "Webhook Doorbell",
     );

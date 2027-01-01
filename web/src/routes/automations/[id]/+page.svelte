@@ -66,6 +66,7 @@
     automationValid = auto.validation.valid;
     savedIssues = auto.validation.issues;
     flowNodes = automationNodesToFlowNodes(auto.nodes, auto.edges, editMode, activatedNodes);
+    expressionIssues = stateReadIssues(savedIssues, flowNodes, automationDefinitions);
     flowEdges = automationEdgesToFlowEdges(auto.edges);
     if (loading) initialAutoLayoutPending = placementMode === "auto" && flowNodes.length > 0;
     loading = false;
@@ -117,7 +118,12 @@
   import type { FlowApi } from "$lib/components/graph/flow-bridge.svelte";
   import AutomationNodePanel from "$lib/components/graph/automation-node-panel.svelte";
   import type { SummaryLookups } from "$lib/components/graph/automation-summary";
-  import { graphConnectionErrors } from "$lib/components/graph/graph-validation";
+  import {
+    graphConnectionErrors,
+    stateReadIssues,
+    stateReadErrors,
+  } from "$lib/components/graph/graph-validation";
+  import { automationValidationMessage } from "$lib/i18n/automation-validation";
   import { setGraphEditorContext, type GraphNodeData } from "$lib/components/graph/node-data";
   import { webhooksStore } from "$lib/stores/webhooks.svelte";
   import JsonEditor from "$lib/components/json-editor.svelte";
@@ -172,7 +178,12 @@
     type Connection,
     type OnConnectEnd,
   } from "@xyflow/svelte";
-  import { deviceStore, isRuntimeEnabledDevice, type Device } from "$lib/stores/devices";
+  import {
+    deviceStore,
+    devicesHydrated,
+    isRuntimeEnabledDevice,
+    type Device,
+  } from "$lib/stores/devices";
   import { roomsStore } from "$lib/stores/rooms.svelte";
   import { groupsStore } from "$lib/stores/groups.svelte";
   import { scenesStore } from "$lib/stores/scenes.svelte";
@@ -460,6 +471,7 @@
   let savedAutomationEnabled = $state(false);
   let automationValid = $state(false);
   let savedIssues = $state<AutomationData["validation"]["issues"]>([]);
+  let expressionIssues = $state.raw<ReturnType<typeof stateReadIssues>>(new Map());
   let flowNodes = $state.raw<Node[]>([]);
   let flowEdges = $state.raw<Edge[]>([]);
 
@@ -493,6 +505,7 @@
 
   const summaryLookups = $derived<SummaryLookups>({
     devices,
+    devicesHydrated: $devicesHydrated,
     groups,
     rooms,
     scenes,
@@ -504,6 +517,9 @@
   let activeNodeId = $state<string | null>(null);
   let draftNodeId = $state<string | null>(null);
   const connectionErrors = $derived(graphConnectionErrors(flowNodes, flowEdges));
+  const expressionErrors = $derived(
+    stateReadErrors(expressionIssues, flowNodes, automationDefinitions),
+  );
   setGraphEditorContext({
     lookups: () => summaryLookups,
     isActive: (id) => activeNodeId === id,
@@ -512,6 +528,7 @@
     showValidation: (id) => {
       if (id === draftNodeId) draftNodeId = null;
     },
+    expressionError: (id) => expressionErrors.get(id),
     connectionError: (id) => (draftNodeId === id ? undefined : connectionErrors.get(id)),
   });
   const activeNode = $derived(
@@ -655,6 +672,8 @@
     const messages = new Set<string>();
     for (const issue of savedIssues) {
       if (issue.severity !== "error") continue;
+      if (issue.nodeId && (expressionIssues.has(issue.nodeId) || triggerErrors.has(issue.nodeId)))
+        continue;
       if (issue.code === "INVALID_GRAPH" && !hasTrigger) continue;
       const message =
         issue.code === "INVALID_REFERENCE"
@@ -668,15 +687,33 @@
     }
     return [...messages];
   });
+  const triggerErrors = $derived.by(() => {
+    const errors = new Map<string, string>();
+    for (const node of flowNodes) {
+      if (node.type !== "trigger") continue;
+      const error = validateTriggerConfig(
+        node.data.config as TriggerConfig,
+        $devicesHydrated ? devices : undefined,
+      );
+      if (error) errors.set(node.id, automationValidationMessage(error.code));
+    }
+    return errors;
+  });
   const hasValidationErrors = $derived.by(() => {
     if (loading) return !summary?.nodes.some((node) => node.type === "trigger");
-    if (!hasTrigger || jsonError || connectionErrors.size > 0) return true;
+    if (
+      !hasTrigger ||
+      jsonError ||
+      triggerErrors.size > 0 ||
+      connectionErrors.size > 0 ||
+      expressionErrors.size > 0
+    )
+      return true;
     for (const n of flowNodes) {
       const nodeType = n.type ?? "";
       const config = (n.data as Record<string, unknown>).config;
       let err: { field: string; code: string } | null = null;
-      if (nodeType === "trigger") err = validateTriggerConfig(config as TriggerConfig, devices);
-      else if (nodeType === "condition") err = validateConditionConfig(config as ConditionConfig);
+      if (nodeType === "condition") err = validateConditionConfig(config as ConditionConfig);
       else if (nodeType === "action") err = validateActionConfig(config as ActionConfig);
       if (err) return true;
     }
@@ -1947,6 +1984,8 @@
     if (saving || externalConflict || jsonError) return;
     saving = true;
 
+    const submittedNodes = flowNodes;
+    const submittedDefinitions = automationDefinitions;
     const result = await client
       .mutation<UpdateAutomationResult>(UPDATE_AUTOMATION, {
         id: automationId,
@@ -1968,6 +2007,14 @@
     saving = false;
 
     if (result.error) {
+      const issues = result.error.graphQLErrors[0]?.extensions?.issues;
+      if (Array.isArray(issues)) {
+        const rejected = stateReadIssues(issues, submittedNodes, submittedDefinitions);
+        if (rejected.size) {
+          expressionIssues = rejected;
+          return;
+        }
+      }
       console.error(result.error);
       toast.error(m.automation_editor_save_failed({}, messageOptions));
       return;
@@ -1999,6 +2046,7 @@
       savedRevision = auto.revision;
       automationValid = auto.validation.valid;
       savedIssues = auto.validation.issues;
+      expressionIssues = stateReadIssues(savedIssues, submittedNodes, submittedDefinitions);
       const oldIds = flowNodes.map((n) => n.id);
       const newIds = auto.nodes.map((n) => n.id);
       const idsChanged =
@@ -2638,6 +2686,8 @@
       </div>
       <FieldError
         message={jsonError ??
+          triggerErrors.values().next().value ??
+          expressionErrors.values().next().value ??
           (!hasTrigger
             ? m.automation_code_needs_trigger({}, messageOptions)
             : !isDirty

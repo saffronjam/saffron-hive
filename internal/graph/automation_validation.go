@@ -131,7 +131,13 @@ func automationValidation(ctx context.Context, s GraphStore, definitions string,
 				}
 			}
 		}
-		add("INVALID_GRAPH", path, id, issue.Message)
+		code := "INVALID_GRAPH"
+		if issue.InvalidStateField == "action" {
+			code = "BUTTON_AS_STATE"
+		} else if issue.InvalidStateField != "" {
+			code = "INVALID_STATE_FIELD"
+		}
+		add(code, path, id, issue.Message)
 	}
 	for _, issue := range validation.Warnings {
 		var id *string

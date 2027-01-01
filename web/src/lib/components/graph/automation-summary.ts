@@ -27,6 +27,7 @@ import type { JsonObject, JsonValue } from "$lib/automation-dsl/model";
 /** The names a summary resolves ids against. */
 export interface SummaryLookups {
   devices: Device[];
+  devicesHydrated?: boolean;
   groups: GroupLite[];
   rooms: (RoomLite & { name: string })[];
   scenes: { id: string; name: string; rooms?: { id: string; name: string }[] }[];
@@ -113,7 +114,10 @@ function stateComparison(
 }
 
 export function summarizeTrigger(config: TriggerConfig, lookups: SummaryLookups): NodeSummary {
-  const error = validateTriggerConfig(config, lookups.devices);
+  const error = validateTriggerConfig(
+    config,
+    lookups.devicesHydrated === false ? undefined : lookups.devices,
+  );
   if (error) return invalid(error.code);
   const options = locale.messageOptions();
   switch (config.mode) {

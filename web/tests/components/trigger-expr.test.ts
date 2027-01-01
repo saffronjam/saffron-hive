@@ -239,3 +239,14 @@ describe("button authoring", () => {
     expect(validateTriggerConfig(restored)).toBeNull();
   });
 });
+
+it("requires a button even for an any-press trigger once inventory is available", () => {
+  const devices = [{ id: "lamp", capabilities: [{ name: "on_off" }] }];
+  for (const deviceId of ["missing", "lamp"]) {
+    for (const eventValue of ["", "single"]) {
+      const config: TriggerConfig = { mode: "device_event", deviceId, eventValue };
+      expect(validateTriggerConfig(config)).toBeNull();
+      expect(validateTriggerConfig(config, devices)?.field).toBe("device");
+    }
+  }
+});

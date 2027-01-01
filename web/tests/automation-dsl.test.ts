@@ -34,7 +34,21 @@ const lookups: SummaryLookups = {
     device("0xmotion", "Motion sensor"),
     device("0x54ef44100165238f", "Hall motion"),
     device("0xlamp", "Lava lamp"),
-    device("0xswitch", "Bedroom switch"),
+    {
+      ...device("0xswitch", "Bedroom switch"),
+      type: "button",
+      capabilities: [
+        {
+          name: "action",
+          type: "enum",
+          values: ["on_press", "single"],
+          category: CapabilityCategory.State,
+          canSet: false,
+          reportsValue: true,
+          canGet: false,
+        },
+      ],
+    },
     device("0xtwin1", "Twin"),
     device("0xtwin2", "Twin"),
   ],
@@ -641,4 +655,73 @@ it("identifies the rule that needs a trigger", () => {
       "Add a trigger to rule 2 before enabling it.",
     );
   }
+});
+
+describe("button and state diagnostics", () => {
+  const turnOff = { set: { device: "Lava lamp", state: { on: false } } };
+  const when = { device: "Bedroom switch", event: "single" };
+  it("keeps an incompatible press in an editable draft", () => {
+    for (const device of ["Bedroom switch", "Lava lamp"]) {
+      const parsed = parseAutomation(
+        { name: "Button", rules: [{ when: { device, event: "hold" }, do: turnOff }] },
+        names,
+      );
+      expect(parsed.diagnostics.map((d) => d.path)).toEqual([
+        ["rules", 0, "when", device === "Lava lamp" ? "device" : "event"],
+      ]);
+      expect(JSON.parse(parsed.automation!.nodes[0].config).trigger.eventValue).toBe("hold");
+    }
+  });
+  it("checks each field in a compound condition, a macro and aggregates", () => {
+    const bad = { device: "Bedroom switch", state: { battery: 100, action: "hold" } };
+    const parsed = parseAutomation(
+      {
+        name: "Button",
+        define: { bad },
+        rules: [
+          {
+            when,
+            if: [
+              bad,
+              { not: bad },
+              { any: { device: "Bedroom switch", state: { action: "hold" } } },
+              { since: { device: "Bedroom switch", field: "action", ">": "1m" } },
+            ],
+            do: turnOff,
+          },
+        ],
+      },
+      names,
+    );
+    expect(parsed.automation).toBeNull();
+    expect(parsed.diagnostics.map((d) => d.path)).toEqual([
+      ["define", "bad", "state", "action"],
+      ["rules", 0, "if", 0, "state", "action"],
+      ["rules", 0, "if", 1, "not", "state", "action"],
+      ["rules", 0, "if", 2, "any", "state", "action"],
+      ["rules", 0, "if", 3, "since", "field"],
+    ]);
+    for (const d of parsed.diagnostics) expect(d.message).toContain("Device event");
+  });
+  it("keeps real state conditions, writable properties and explicit expressions intact", () => {
+    const parsed = parseAutomation(
+      {
+        name: "Light",
+        rules: [
+          {
+            when,
+            if: [
+              { device: "Bedroom switch", state: { battery: 100, linkQuality: 120 } },
+              { room: "Bedroom", state: { on: true } },
+              { expr: 'trigger.payload.action == "single"' },
+            ],
+            do: turnOff,
+          },
+        ],
+      },
+      names,
+    );
+    expect(parsed.diagnostics).toEqual([]);
+    expect(parsed.automation).not.toBeNull();
+  });
 });

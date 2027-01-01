@@ -360,6 +360,9 @@ export type AutomationValidationCode =
   | "value_required"
   | "event_required"
   | "event_unsupported"
+  | "button_required"
+  | "button_as_state"
+  | "invalid_state_field"
   | "webhook_required"
   | "filter_path_required"
   | "filter_value_type_required"
@@ -386,10 +389,10 @@ export type AutomationValidationCode =
 
 export function validateTriggerConfig(
   config: TriggerConfig,
-  devices: readonly {
+  devices?: readonly {
     id: string;
     capabilities: readonly Pick<Capability, "name" | "values">[];
-  }[] = [],
+  }[],
 ): ValidationError<TriggerField> | null {
   if (!config.mode) return { field: "mode", code: "trigger_required" };
   if (config.holdMs && !config.deviceId) return { field: "device", code: "device_required" };
@@ -404,9 +407,11 @@ export function validateTriggerConfig(
       return null;
     case "device_event": {
       if (!config.deviceId) return { field: "device", code: "device_required" };
-      const choices = devices
-        .find((d) => d.id === config.deviceId)
-        ?.capabilities.find((c) => c.name === "action")?.values;
+      if (!devices) return null;
+      const device = devices.find((d) => d.id === config.deviceId);
+      if (!device || !supportsDeviceEvents(device))
+        return { field: "device", code: "button_required" };
+      const choices = device.capabilities.find((c) => c.name === "action")?.values;
       // An empty filter intentionally matches any press. Some devices accept
       // free text and do not publish an enumeration.
       if (config.eventValue && choices?.length && !choices.includes(config.eventValue)) {

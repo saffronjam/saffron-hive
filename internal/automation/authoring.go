@@ -190,9 +190,9 @@ type AuthoringActionPayload struct {
 	Message           *string                 `json:"message,omitempty"`
 }
 
-// Structured comparisons accept scalar state fields only. A button action
-// is reported by the adapter, but belongs to the action event payload.
-var authoringStateFields = func() map[string]bool {
+// Every tagged field can be read from a state event. Only scalar fields
+// support structured comparisons and the device state map.
+var scalarStateFields = func() map[string]bool {
 	fields := make(map[string]bool)
 	for _, field := range reflect.VisibleFields(reflect.TypeFor[device.DeviceState]()) {
 		name := field.Tag.Get("expr")
@@ -202,6 +202,8 @@ var authoringStateFields = func() map[string]bool {
 		switch field.Type.Elem().Kind() {
 		case reflect.Bool, reflect.String, reflect.Int, reflect.Float64:
 			fields[name] = true
+		default:
+			fields[name] = false
 		}
 	}
 	return fields
@@ -331,7 +333,7 @@ func compileAuthoringTrigger(t AuthoringTrigger) (authoredTriggerWire, error) {
 			w.FilterExpr = "true"
 			break
 		}
-		if !authoringStateFields[t.Property] {
+		if !scalarStateFields[t.Property] {
 			return authoredTriggerWire{}, fmt.Errorf("invalid state property %q", t.Property)
 		}
 		field := "trigger.payload.state." + t.Property
@@ -502,7 +504,7 @@ func compileAuthoringCondition(c AuthoringCondition) (string, error) {
 		if c.TargetID == "" || c.Property == "" || c.Value == nil {
 			return "true", nil
 		}
-		if !authoringStateFields[c.Property] {
+		if !scalarStateFields[c.Property] {
 			return "", fmt.Errorf("invalid state property %q", c.Property)
 		}
 		switch c.TargetType {
@@ -675,6 +677,7 @@ func interpretTrigger(w authoredTriggerWire) AuthoringTrigger {
 	}
 	terms := flattenAnd(expressionTree(w.FilterExpr))
 	var id string
+	var literalID bool
 	var comparison *ast.BinaryNode
 	for _, term := range terms {
 		b, ok := term.(*ast.BinaryNode)
@@ -682,7 +685,7 @@ func interpretTrigger(w authoredTriggerWire) AuthoringTrigger {
 			continue
 		}
 		if b.Operator == "==" && b.Left.String() == "trigger.device_id" {
-			id, _ = stringNode(b.Right)
+			id, literalID = stringNode(b.Right)
 			continue
 		}
 		if b.Left.String() != "trigger.device_id" {
@@ -694,7 +697,7 @@ func interpretTrigger(w authoredTriggerWire) AuthoringTrigger {
 			comparison = b
 		}
 	}
-	if id != "" && len(terms) == 1 && (w.EventType == string(eventbus.EventDeviceAvailabilityChanged) || w.EventType == string(eventbus.EventDeviceActionFired)) {
+	if len(terms) == 1 && ((id != "" && w.EventType == string(eventbus.EventDeviceAvailabilityChanged)) || (literalID && w.EventType == string(eventbus.EventDeviceActionFired))) {
 		t.Mode = "availability"
 		if w.EventType == string(eventbus.EventDeviceActionFired) {
 			t.Mode = "device_event"
@@ -706,7 +709,7 @@ func interpretTrigger(w authoredTriggerWire) AuthoringTrigger {
 	if comparison == nil {
 		return t
 	}
-	if id != "" && w.EventType == string(eventbus.EventDeviceActionFired) && comparison.Operator == "==" && comparison.Left.String() == "trigger.payload.action" && len(terms) == 2 {
+	if literalID && w.EventType == string(eventbus.EventDeviceActionFired) && comparison.Operator == "==" && comparison.Left.String() == "trigger.payload.action" && len(terms) == 2 {
 		if value, ok := stringNode(comparison.Right); ok {
 			t.Mode = "device_event"
 			t.DeviceID = id
@@ -742,7 +745,7 @@ func interpretTrigger(w authoredTriggerWire) AuthoringTrigger {
 			}
 		}
 	}
-	if property == "" || !authoringStateFields[property] || (w.DeviceID != "" && w.DeviceID != id) {
+	if property == "" || !scalarStateFields[property] || (w.DeviceID != "" && w.DeviceID != id) {
 		return t
 	}
 	candidate := t

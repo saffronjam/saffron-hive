@@ -133,3 +133,21 @@ func TestNodesWithoutMacrosPassThrough(t *testing.T) {
 		t.Fatalf("expanded = %s", expanded)
 	}
 }
+
+func TestGraphRejectsButtonStateInExpandedCondition(t *testing.T) {
+	defs, err := ParseDefinitions(`{"button":{"kind":"condition","expr":"device(\"office\").battery > 40 && device(\"office\").action == \"single\""}}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config, err := defs.ParseNodeConfig(NodeCondition, `{"use":"button","negate":true}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := ValidateGraph(AutomationGraph{Nodes: []Node{
+		{ID: "t", Type: NodeTrigger, Config: TriggerConfig{EventType: "device.action_fired", FilterExpr: "true"}},
+		{ID: "c", Type: NodeCondition, Config: config},
+	}, Edges: []Edge{{FromNodeID: "t", ToNodeID: "c"}}})
+	if len(result.Errors) != 1 || result.Errors[0].NodeID != "c" || result.Errors[0].InvalidStateField != "action" {
+		t.Fatalf("want a button error on c, got %v", result.Errors)
+	}
+}

@@ -238,7 +238,9 @@ func (e *Engine) reload(ctx context.Context, location *time.Location) error {
 		}
 		cg, triggers, err := compileGraph(domainGraph)
 		if err != nil {
-			if replacing {
+			// A stored rule with an impossible state read must not block edits to other rules.
+			issue, invalid := err.(ValidationError)
+			if replacing && (!invalid || issue.InvalidStateField == "") {
 				return fmt.Errorf("load automation %s: %w", a.ID, err)
 			}
 			logger.Warn("skipping automation, compile error", "id", a.ID, "name", a.Name, "error", err)
@@ -755,6 +757,11 @@ func (e *Engine) recordAutomationFired(automationID string, now time.Time) {
 func compileGraph(g AutomationGraph) (compiledGraph, []compiledTrigger, error) {
 	validation := ValidateGraph(g)
 	if !validation.Valid() {
+		for _, issue := range validation.Errors {
+			if issue.InvalidStateField == "" {
+				return compiledGraph{}, nil, issue
+			}
+		}
 		return compiledGraph{}, nil, validation.Errors[0]
 	}
 

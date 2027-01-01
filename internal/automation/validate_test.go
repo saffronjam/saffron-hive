@@ -609,3 +609,42 @@ func TestIncomingWebhookTriggerValidation(t *testing.T) {
 		})
 	}
 }
+
+func TestGraphStateReads(t *testing.T) {
+	for _, tc := range []struct {
+		name, event, filter, condition string
+		badNode                        NodeID
+	}{
+		{"button as state", "device.state_changed", `trigger.payload.state.action == "on_press"`, "true", "t"},
+		{"brackets", "device.state_changed", `trigger["payload"]["state"]["action"] != nil`, "true", "t"},
+		{"optional member", "device.state_changed", `trigger.payload?.state?.action != nil`, "true", "t"},
+		{"unknown property", "device.state_changed", `trigger.payload.state.unknown == 1`, "true", "t"},
+		{"compound", "device.state_changed", "true", `device("b").battery > 30 && device("b").action == "hold"`, "c"},
+		{"negated", "device.state_changed", "true", `!(device("b")["action"] == "single")`, "c"},
+		{"aggregate", "device.state_changed", "true", `any_of("b", "action", "hold")`, "c"},
+		{"since", "device.state_changed", "true", `since("b", "unknown") > 1`, "c"},
+		{"group", "device.state_changed", "true", `group("g").temperature > 5`, "c"},
+		{"action", "device.action_fired", `trigger.payload.action == "single"`, `device("b").battery > 30 && device("b").linkQuality > 1`, ""},
+		{"custom color", "device.state_changed", `trigger.payload.state.color != nil`, `group("g").on || room("r").on`, ""},
+		{"literal", "device.state_changed", `trigger.device_id == "trigger.payload.state.action"`, `avg_of("r", "battery") > 5`, ""},
+		{"webhook", "webhook.received", `trigger.payload.state.action == "hold"`, "true", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			trigger := TriggerConfig{EventType: tc.event, FilterExpr: tc.filter}
+			if tc.event == "webhook.received" {
+				trigger.EndpointID = "hook"
+			}
+			result := ValidateGraph(AutomationGraph{
+				Nodes: []Node{
+					{ID: "t", Type: NodeTrigger, Config: trigger},
+					{ID: "c", Type: NodeCondition, Config: ConditionConfig{Expr: tc.condition}},
+					{ID: "a", Type: NodeAction, Config: ActionConfig{ActionType: ActionSetDeviceState, TargetType: TargetDevice, TargetID: "lamp", Payload: `{"on":true}`}},
+				},
+				Edges: []Edge{{FromNodeID: "t", ToNodeID: "c"}, {FromNodeID: "c", ToNodeID: "a"}},
+			})
+			if tc.badNode == "" && !result.Valid() || tc.badNode != "" && (len(result.Errors) != 1 || result.Errors[0].NodeID != tc.badNode) {
+				t.Fatalf("want invalid node %q, got %v", tc.badNode, result.Errors)
+			}
+		})
+	}
+}

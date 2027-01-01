@@ -1,6 +1,29 @@
 import { expect, it } from "bun:test";
 import type { Node, Edge } from "@xyflow/svelte";
-import { graphConnectionErrors } from "$lib/components/graph/graph-validation";
+import {
+  graphConnectionErrors,
+  stateReadIssues,
+  stateReadErrors,
+} from "$lib/components/graph/graph-validation";
+
+it("keeps a saved button issue on its expression until repaired", () => {
+  const node = (customExpr: string, deviceId: string): Node => ({
+    id: "t",
+    type: "trigger",
+    position: { x: 0, y: 0 },
+    data: { config: { mode: "custom", eventType: "device.state_changed", customExpr, deviceId } },
+  });
+  const bad = 'trigger.payload.state.action == "hold"';
+  const issues = stateReadIssues(
+    [{ nodeId: "t", code: "BUTTON_AS_STATE" }],
+    [node(bad, "bedroom")],
+    "{}",
+  );
+  expect(stateReadErrors(issues, [node(bad, "living")], "{}").get("t")).toContain("Device event");
+  expect(
+    stateReadErrors(issues, [node("trigger.payload.state.battery > 70", "living")], "{}").size,
+  ).toBe(0);
+});
 
 const nodes: Node[] = [
   { id: "t", type: "trigger", position: { x: 0, y: 0 }, data: {} },

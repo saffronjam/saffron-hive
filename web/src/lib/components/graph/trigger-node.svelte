@@ -10,6 +10,7 @@
 
   let { data, id }: { data: GraphNodeData<TriggerConfig>; id: string } = $props();
   const editor = getGraphEditorContext();
+  const nodeError = $derived(editor.expressionError(id));
 
   const summary = $derived(summarizeTrigger(data.config, editor.lookups()));
 
@@ -42,8 +43,8 @@
   kind="trigger"
   icon={Zap}
   title={m.automation_node_trigger({}, locale.messageOptions())}
-  summary={summary.text}
-  invalid={!editor.deferValidation(id) && summary.invalid}
+  summary={nodeError ?? summary.text}
+  invalid={!!nodeError || (!editor.deferValidation(id) && summary.invalid)}
   activated={data.activated}
   active={editor.isActive(id)}
   align="right"

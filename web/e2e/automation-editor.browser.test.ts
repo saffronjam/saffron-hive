@@ -527,3 +527,107 @@ it("repairs a disconnected gate and preserves inversion through save and reopen"
     });
   }
 });
+
+it("saves a mismatched button press disabled and enables the repaired draft", async () => {
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  const enabled = page.getByRole("switch").first();
+  const visual = page.getByRole("button", { name: "Visual", exact: true });
+  const warning = "Choose a press this button supports.";
+  const { graphqlClient } = getContext();
+  const savedPress = async () => {
+    const result = await graphqlClient
+      .query(AUTOMATION_CONFIG, { id: automationId! }, { requestPolicy: "network-only" })
+      .toPromise();
+    return result.data?.automation?.nodes.find((n) => n.type === "trigger")?.config.trigger
+      ?.eventValue;
+  };
+  await page.getByRole("button", { name: "Code", exact: true }).click();
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText("{");
+  await expect.poll(() => visual.isDisabled()).toBe(true);
+  expect(await save.isDisabled()).toBe(true);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText(
+    JSON.stringify({
+      name: "Office switch",
+      rules: [
+        {
+          when: { device: "Office Button", event: "on_press" },
+          do: { toggle: { device: "0x00158d0001a2b3c4" } },
+        },
+      ],
+    }),
+  );
+  await page.getByRole("alert").filter({ hasText: warning }).waitFor();
+  expect(await enabled.isDisabled()).toBe(true);
+  await visual.click();
+  await save.click();
+  await expect.poll(savedPress).toBe("on_press");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const trigger = page.locator(".svelte-flow__node", { hasText: warning });
+  await trigger.dblclick();
+  expect(await page.getByText(/A target is unavailable/).count()).toBe(0);
+  await panel().getByText("On press", { exact: true }).waitFor();
+  await panel().getByRole("button", { name: "Open options" }).last().click();
+  await page.getByRole("option", { name: /^single$/i }).click();
+  await expect.poll(() => enabled.isDisabled()).toBe(false);
+  await enabled.click();
+  await save.click();
+  await expect.poll(savedPress).toBe("single");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".svelte-flow__node", { hasText: /single on Office Button/i }).waitFor();
+  expect(await enabled.getAttribute("aria-checked")).toBe("true");
+});
+
+it("flags a saved state expression on its trigger and clears the issue on repair", async () => {
+  const { graphqlClient } = getContext();
+  const result = await graphqlClient
+    .mutation(
+      `mutation($id:ID!,$input:UpdateAutomationInput!) {updateAutomation(id:$id,input:$input){revision}}`,
+      {
+        id: automationId!,
+        input: {
+          expectedRevision: await revision(graphqlClient, "automation", automationId!),
+          nodes: [
+            {
+              id: "t1",
+              type: "trigger",
+              config: {
+                trigger: {
+                  mode: "custom",
+                  eventType: "device.state_changed",
+                  customExpr: 'trigger.payload.state.action == "on_press"',
+                },
+              },
+            },
+            {
+              id: "a1",
+              type: "action",
+              config: {
+                action: {
+                  actionType: "toggle_device_state",
+                  targetType: "device",
+                  targetId: "0x00158d0001a2b3c4",
+                },
+              },
+            },
+          ],
+          edges: [{ fromNodeId: "t1", toNodeId: "a1" }],
+        },
+      },
+    )
+    .toPromise();
+  expect(result.error).toBeUndefined();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const message = "Button presses require a Device event trigger";
+  await expect.poll(() => node("t1").innerText()).toContain(message);
+  const enabled = page.getByRole("switch").first();
+  expect(await enabled.isDisabled()).toBe(true);
+  await node("t1").dblclick();
+  await panel().getByRole("alert").filter({ hasText: message }).waitFor();
+  await panel().getByText("Device for hold timing").waitFor();
+  await panel().locator("input.font-mono").fill("trigger.payload.state.battery != nil");
+  await expect.poll(() => enabled.isDisabled()).toBe(false);
+  await expect.poll(() => node("t1").innerText()).not.toContain(message);
+});

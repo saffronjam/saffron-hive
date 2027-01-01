@@ -9,7 +9,7 @@
 
   let { data, id }: { data: GraphNodeData<ConditionConfig>; id: string } = $props();
   const editor = getGraphEditorContext();
-  const connectionError = $derived(editor.connectionError(id));
+  const nodeError = $derived(editor.expressionError(id) ?? editor.connectionError(id));
 
   const summary = $derived(summarizeCondition(data.config, editor.lookups()));
 </script>
@@ -19,8 +19,8 @@
   kind="condition"
   icon={ShieldCheck}
   title={m.automation_node_condition({}, locale.messageOptions())}
-  summary={connectionError ?? summary.text}
-  invalid={!!connectionError || (!editor.deferValidation(id) && summary.invalid)}
+  summary={nodeError ?? summary.text}
+  invalid={!!nodeError || (!editor.deferValidation(id) && summary.invalid)}
   activated={data.activated}
   active={editor.isActive(id)}
   align="center"

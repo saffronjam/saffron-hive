@@ -408,3 +408,13 @@ func TestExprAddressesDeviceByResolvedName(t *testing.T) {
 		})
 	}
 }
+
+func TestCompoundButtonStateCondition(t *testing.T) {
+	reader := newMockStateReader()
+	reader.addDevice(device.Device{ID: "button"})
+	reader.setDeviceState("button", &device.DeviceState{Battery: device.Ptr(84.0), LinkQuality: device.Ptr(120.0)})
+	ok, err := evalTestExpr(t, `device("button").battery > 30 && device("button").linkQuality > 50`, reader, eventbus.Event{}, time.Now())
+	if err != nil || !ok {
+		t.Fatalf("compound state condition: %v, %v", ok, err)
+	}
+}

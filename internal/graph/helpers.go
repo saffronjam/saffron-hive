@@ -2025,15 +2025,13 @@ func validateAutomationReferences(ctx context.Context, s GraphStore, definitions
 	return nil
 }
 
-// Only standard, specific press filters can be checked against an action
-// enumeration. Custom expressions and free-text devices need no such check.
 func validateButtonAction(ctx context.Context, s GraphStore, raw string) error {
 	authoring, err := automation.InterpretAuthoring(automation.NodeTrigger, raw)
 	if err != nil {
 		return err
 	}
 	trigger := authoring.Trigger
-	if trigger == nil || trigger.Mode != "device_event" || trigger.EventValue == "" {
+	if trigger == nil || trigger.Mode != "device_event" {
 		return nil
 	}
 	d, err := s.GetDevice(ctx, device.DeviceID(trigger.DeviceID))
@@ -2041,7 +2039,10 @@ func validateButtonAction(ctx context.Context, s GraphStore, raw string) error {
 		return fmt.Errorf("device %q not found: %w", trigger.DeviceID, err)
 	}
 	action, ok := d.Capability(device.CapAction)
-	if ok && len(action.Values) > 0 && !slices.Contains(action.Values, trigger.EventValue) {
+	if !ok {
+		return fmt.Errorf("device %q does not report button actions", trigger.DeviceID)
+	}
+	if trigger.EventValue != "" && len(action.Values) > 0 && !slices.Contains(action.Values, trigger.EventValue) {
 		return fmt.Errorf("device %q does not offer action %q", trigger.DeviceID, trigger.EventValue)
 	}
 	return nil

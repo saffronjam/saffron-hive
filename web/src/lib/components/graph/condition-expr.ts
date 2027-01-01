@@ -55,7 +55,11 @@ export function validateConditionConfig(config: ConditionConfig): ConditionValid
       return null;
     case "device_state":
       if (!config.targetId) return { field: "target", code: "target_required" };
-      if (!isStateProperty(config.property))
+      if (
+        !isStateProperty(config.property) ||
+        ((config.targetType === "group" || config.targetType === "room") &&
+          config.property !== "on")
+      )
         return { field: "property", code: "property_required" };
       if (config.value === undefined || (config.value === "" && config.valueType !== "string")) {
         return { field: "value", code: "value_required" };

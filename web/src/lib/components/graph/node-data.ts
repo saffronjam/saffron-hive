@@ -7,6 +7,7 @@ interface GraphEditorContext {
   activate: (id: string) => void;
   deferValidation: (id: string) => boolean;
   showValidation: (id: string) => void;
+  expressionError: (id: string) => string | undefined;
   connectionError: (id: string) => string | undefined;
 }
 

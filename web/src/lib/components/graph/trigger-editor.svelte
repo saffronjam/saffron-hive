@@ -231,8 +231,14 @@
   });
   const humanSchedule = $derived(humanizeCron(generatedCron));
   const editor = getGraphEditorContext();
+  const expressionError = $derived(editor.expressionError(id));
   const validationError = $derived(
-    editor.deferValidation(id) ? null : validateTriggerConfig(data.config, data.devices),
+    editor.deferValidation(id)
+      ? null
+      : validateTriggerConfig(
+          data.config,
+          editor.lookups().devicesHydrated === false ? undefined : data.devices,
+        ),
   );
   const timingOptions = $derived.by(() => timingPresets());
   const INVALID_CLS = "border-destructive ring-2 ring-destructive/40";
@@ -308,6 +314,7 @@
       <HiveSelectAutocomplete
         items={devicesForMode}
         value={data.config.deviceId ?? ""}
+        selectedFallback={selectedDevice}
         getValue={(d) => d.id}
         getLabel={(d) => deviceDisplayName(d)}
         chipConfigs={deviceChipConfigs}
@@ -535,6 +542,7 @@
         <HiveSelectAutocomplete
           items={eventCapability.values}
           value={data.config.eventValue ?? ""}
+          selectedFallback={data.config.eventValue || null}
           getValue={(v) => v}
           getLabel={(v) => identifierLabel(v)}
           placeholder={m.automation_node_select_event({}, messageOptions)}
@@ -685,7 +693,11 @@
         </SelectContent>
       </Select>
       {#if data.config.eventType === "device.state_changed"}
+        <span id="trigger-{id}-hold-device" class="text-xs text-muted-foreground"
+          >{m.automation_node_hold_device({}, messageOptions)}</span
+        >
         <HiveSelectAutocomplete
+          labelledBy="trigger-{id}-hold-device"
           items={data.devices ?? []}
           value={data.config.deviceId ?? ""}
           getValue={(d) => d.id}
@@ -725,11 +737,15 @@
         }}
         placeholder={m.automation_node_condition_expression({}, messageOptions)}
         class="text-xs font-mono"
-        aria-invalid={validationError?.field === "customExpr" ? "true" : undefined}
+        aria-invalid={expressionError || validationError?.field === "customExpr"
+          ? "true"
+          : undefined}
       />
     {/if}
 
-    {#if validationError && !data.readOnly}
+    {#if expressionError}
+      <FieldError message={expressionError} />
+    {:else if validationError && !data.readOnly}
       <FieldError message={automationValidationMessage(validationError.code)} />
     {/if}
   </fieldset>

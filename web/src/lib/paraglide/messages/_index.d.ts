@@ -6867,6 +6867,20 @@ export const automation_node_hold_about: ((inputs?: Automation_Node_Hold_AboutIn
 /**
 * | output |
 * | --- |
+* | "Device for hold timing" |
+*
+* @param {Automation_Node_Hold_DeviceInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_node_hold_device: ((inputs?: Automation_Node_Hold_DeviceInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Node_Hold_DeviceInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Fires once the condition has stayed true this long, based on the device's current state. Fires again only after the condition has been false." |
 *
 * @param {Automation_Node_Hold_HelpInputs} inputs
@@ -8355,6 +8369,34 @@ export const automation_validation_alarm_id_required: ((inputs?: Automation_Vali
 /**
 * | output |
 * | --- |
+* | "Button presses require a Device event trigger." |
+*
+* @param {Automation_Validation_Button_As_StateInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_button_as_state: ((inputs?: Automation_Validation_Button_As_StateInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Validation_Button_As_StateInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose a device that reports button presses." |
+*
+* @param {Automation_Validation_Button_RequiredInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_button_required: ((inputs?: Automation_Validation_Button_RequiredInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Validation_Button_RequiredInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
 * | "Mode must be absolute or percent" |
 *
 * @param {Automation_Validation_Change_Mode_InvalidInputs} inputs
@@ -8453,7 +8495,7 @@ export const automation_validation_event_required: ((inputs?: Automation_Validat
 /**
 * | output |
 * | --- |
-* | "This device does not offer the selected event. Choose a different event." |
+* | "Choose a press this button supports." |
 *
 * @param {Automation_Validation_Event_UnsupportedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -8574,6 +8616,20 @@ export const automation_validation_filter_value_type_required: ((inputs?: Automa
 export const automation_validation_interval_positive: ((inputs?: Automation_Validation_Interval_PositiveInputs, options?: {
     locale?: "en" | "sv" | "ru";
 }) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Validation_Interval_PositiveInputs, {
+    locale?: "en" | "sv" | "ru";
+}, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose a state property available on this target." |
+*
+* @param {Automation_Validation_Invalid_State_FieldInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const automation_validation_invalid_state_field: ((inputs?: Automation_Validation_Invalid_State_FieldInputs, options?: {
+    locale?: "en" | "sv" | "ru";
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Automation_Validation_Invalid_State_FieldInputs, {
     locale?: "en" | "sv" | "ru";
 }, {}>;
 /**
@@ -33339,6 +33395,7 @@ export type Automation_Node_Grace_ShortInputs = {
 };
 export type Automation_Node_HoldInputs = {};
 export type Automation_Node_Hold_AboutInputs = {};
+export type Automation_Node_Hold_DeviceInputs = {};
 export type Automation_Node_Hold_HelpInputs = {};
 export type Automation_Node_Hold_PendingInputs = {
     duration: NonNullable<unknown>;
@@ -33488,6 +33545,8 @@ export type Automation_Trigger_WebhookInputs = {};
 export type Automation_Trigger_Webhook_DescriptionInputs = {};
 export type Automation_Validation_Action_RequiredInputs = {};
 export type Automation_Validation_Alarm_Id_RequiredInputs = {};
+export type Automation_Validation_Button_As_StateInputs = {};
+export type Automation_Validation_Button_RequiredInputs = {};
 export type Automation_Validation_Change_Mode_InvalidInputs = {};
 export type Automation_Validation_Condition_RequiredInputs = {};
 export type Automation_Validation_Cron_RequiredInputs = {};
@@ -33504,6 +33563,7 @@ export type Automation_Validation_Filter_Text_Operator_TypeInputs = {};
 export type Automation_Validation_Filter_Value_RequiredInputs = {};
 export type Automation_Validation_Filter_Value_Type_RequiredInputs = {};
 export type Automation_Validation_Interval_PositiveInputs = {};
+export type Automation_Validation_Invalid_State_FieldInputs = {};
 export type Automation_Validation_Json_InvalidInputs = {};
 export type Automation_Validation_Property_RequiredInputs = {};
 export type Automation_Validation_Rules_RequiredInputs = {};
