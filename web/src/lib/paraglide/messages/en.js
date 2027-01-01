@@ -707,7 +707,6 @@
 /** @typedef {{}} Claude_Connect_ModelInputs */
 /** @typedef {{}} Claude_Connect_SaveInputs */
 /** @typedef {{}} Claude_Connect_TokenInputs */
-/** @typedef {{}} Claude_ConnectingInputs */
 /** @typedef {{}} Claude_ModelInputs */
 /** @typedef {{}} Claude_Models_FailedInputs */
 /** @typedef {{}} Claude_TokenInputs */
@@ -868,6 +867,7 @@
 /** @typedef {{}} Connection_DiscoveryInputs */
 /** @typedef {{}} Connection_DnsInputs */
 /** @typedef {{}} Connection_FailedInputs */
+/** @typedef {{}} Connection_Local_OnlyInputs */
 /** @typedef {{}} Connection_Retry_NowInputs */
 /** @typedef {{}} Connection_SettingsInputs */
 /** @typedef {{}} Connection_SubscriptionInputs */
@@ -1005,7 +1005,6 @@
 /** @typedef {{}} Dreame_Connect_ManagedInputs */
 /** @typedef {{}} Dreame_Connect_RegionInputs */
 /** @typedef {{}} Dreame_Connect_SaveInputs */
-/** @typedef {{}} Dreame_ConnectingInputs */
 /** @typedef {{}} Dreame_EmailInputs */
 /** @typedef {{}} Dreame_PasswordInputs */
 /** @typedef {{}} Dreame_ReadInputs */
@@ -1295,6 +1294,7 @@
 /** @typedef {{}} Icon_ClearInputs */
 /** @typedef {{}} Icon_NoneInputs */
 /** @typedef {{}} Icon_SearchInputs */
+/** @typedef {{}} Integration_How_To_ConnectInputs */
 /** @typedef {{}} Integration_Managed_CredentialInputs */
 /** @typedef {{}} Integration_Sync_DevicesInputs */
 /** @typedef {{}} Integrations_AddInputs */
@@ -1338,7 +1338,6 @@
 /** @typedef {{}} Lifx_Connect_MissingInputs */
 /** @typedef {{}} Lifx_Connect_NetworkInputs */
 /** @typedef {{}} Lifx_Connect_SaveInputs */
-/** @typedef {{}} Lifx_ConnectingInputs */
 /** @typedef {{}} Lifx_DescriptionInputs */
 /** @typedef {{}} Lifx_NameInputs */
 /** @typedef {{}} Logs_LiveInputs */
@@ -2056,11 +2055,13 @@
 /** @typedef {{}} Translation_Standard_Rooms_HelpInputs */
 /** @typedef {{}} Tuya_Access_IdInputs */
 /** @typedef {{}} Tuya_Access_SecretInputs */
-/** @typedef {{}} Tuya_Cloud_KeysInputs */
+/** @typedef {{}} Tuya_Cloud_ServicesInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AccountInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AppInputs */
 /** @typedef {{}} Tuya_Cloud_Step_KeysInputs */
+/** @typedef {{}} Tuya_Cloud_Step_ManagedInputs */
 /** @typedef {{}} Tuya_Cloud_Step_ProjectInputs */
+/** @typedef {{}} Tuya_Local_ControlInputs */
 /** @typedef {{}} Tuya_RegionInputs */
 /** @typedef {{}} Tuya_Region_CnInputs */
 /** @typedef {{}} Tuya_Region_EuInputs */
@@ -2282,7 +2283,6 @@
 /** @typedef {{}} Zigbee_Connect_Step_AvailabilityInputs */
 /** @typedef {{}} Zigbee_Connect_Step_BrokerInputs */
 /** @typedef {{}} Zigbee_Connect_Step_RegistryInputs */
-/** @typedef {{}} Zigbee_ConnectingInputs */
 /** @typedef {{}} Zigbee_Continuous_RateInputs */
 /** @typedef {{}} Zigbee_Continuous_Rate_AboutInputs */
 /** @typedef {{}} Zigbee_Continuous_Rate_HelpInputs */
@@ -5197,23 +5197,19 @@ export const claude_choose_model = /** @type {(inputs: Claude_Choose_ModelInputs
 };
 
 export const claude_connect_managed = /** @type {(inputs: Claude_Connect_ManagedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`1. Hive uses the setup token from the environment.`)
+	return /** @type {LocalizedString} */ (`Hive uses the setup token from the environment.`)
 };
 
 export const claude_connect_model = /** @type {(inputs: Claude_Connect_ModelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`2. Choose a model from the list provided by Claude.`)
+	return /** @type {LocalizedString} */ (`Choose a model from the list provided by Claude.`)
 };
 
 export const claude_connect_save = /** @type {(inputs: Claude_Connect_SaveInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`3. Enable and save the integration to make Assistant available in the sidebar.`)
+	return /** @type {LocalizedString} */ (`Enable and save the integration to make Assistant available in the sidebar.`)
 };
 
 export const claude_connect_token = /** @type {(inputs: Claude_Connect_TokenInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`1. Run claude setup-token on your computer and paste the token here.`)
-};
-
-export const claude_connecting = /** @type {(inputs: Claude_ConnectingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`How to connect`)
+	return /** @type {LocalizedString} */ (`Run claude setup-token on your computer and paste the token here.`)
 };
 
 export const claude_model = /** @type {(inputs: Claude_ModelInputs) => LocalizedString} */ () => {
@@ -5856,6 +5852,10 @@ export const connection_failed = /** @type {(inputs: Connection_FailedInputs) =>
 	return /** @type {LocalizedString} */ (`Connection failed.`)
 };
 
+export const connection_local_only = /** @type {(inputs: Connection_Local_OnlyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Local only`)
+};
+
 export const connection_retry_now = /** @type {(inputs: Connection_Retry_NowInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Retry now`)
 };
@@ -5865,7 +5865,7 @@ export const connection_settings = /** @type {(inputs: Connection_SettingsInputs
 };
 
 export const connection_subscription = /** @type {(inputs: Connection_SubscriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Tuya cloud plan expired. Renew the plan, then retry.`)
+	return /** @type {LocalizedString} */ (`Tuya cloud plan expired. Renew to sync devices.`)
 };
 
 export const connection_test = /** @type {(inputs: Connection_TestInputs) => LocalizedString} */ () => {
@@ -6422,23 +6422,19 @@ export const devices_trigger_event = /** @type {(inputs: Devices_Trigger_EventIn
 };
 
 export const dreame_connect_account = /** @type {(inputs: Dreame_Connect_AccountInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`1. Enter your Dreamehome email and password.`)
+	return /** @type {LocalizedString} */ (`Enter your Dreamehome email and password.`)
 };
 
 export const dreame_connect_managed = /** @type {(inputs: Dreame_Connect_ManagedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`1. Enter your Dreamehome email.`)
+	return /** @type {LocalizedString} */ (`Enter your Dreamehome email.`)
 };
 
 export const dreame_connect_region = /** @type {(inputs: Dreame_Connect_RegionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`2. Choose the same cloud server as the app.`)
+	return /** @type {LocalizedString} */ (`Choose the same cloud server as the app.`)
 };
 
 export const dreame_connect_save = /** @type {(inputs: Dreame_Connect_SaveInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`3. Enable and save to discover your vacuums.`)
-};
-
-export const dreame_connecting = /** @type {(inputs: Dreame_ConnectingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`How to connect`)
+	return /** @type {LocalizedString} */ (`Enable and save to discover your vacuums.`)
 };
 
 export const dreame_email = /** @type {(inputs: Dreame_EmailInputs) => LocalizedString} */ () => {
@@ -7616,6 +7612,10 @@ export const icon_search = /** @type {(inputs: Icon_SearchInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Search icons…`)
 };
 
+export const integration_how_to_connect = /** @type {(inputs: Integration_How_To_ConnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`How to connect`)
+};
+
 export const integration_managed_credential = /** @type {(inputs: Integration_Managed_CredentialInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Provided by environment`)
 };
@@ -7693,7 +7693,7 @@ export const integrations_description_generic = /** @type {(inputs: Integrations
 };
 
 export const integrations_description_tuya = /** @type {(inputs: Integrations_Description_TuyaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Cloud API device adapter`)
+	return /** @type {LocalizedString} */ (`Control Tuya devices on your local network.`)
 };
 
 export const integrations_description_zigbee2mqtt = /** @type {(inputs: Integrations_Description_Zigbee2mqttInputs) => LocalizedString} */ () => {
@@ -7786,10 +7786,6 @@ export const lifx_connect_network = /** @type {(inputs: Lifx_Connect_NetworkInpu
 
 export const lifx_connect_save = /** @type {(inputs: Lifx_Connect_SaveInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Enable LIFX and save to discover lights automatically.`)
-};
-
-export const lifx_connecting = /** @type {(inputs: Lifx_ConnectingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Connecting your lights`)
 };
 
 export const lifx_description = /** @type {(inputs: Lifx_DescriptionInputs) => LocalizedString} */ () => {
@@ -10694,24 +10690,32 @@ export const tuya_access_secret = /** @type {(inputs: Tuya_Access_SecretInputs) 
 	return /** @type {LocalizedString} */ (`Access Secret / Client Secret`)
 };
 
-export const tuya_cloud_keys = /** @type {(inputs: Tuya_Cloud_KeysInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Cloud keys`)
+export const tuya_cloud_services = /** @type {(inputs: Tuya_Cloud_ServicesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Manage Tuya cloud services`)
 };
 
 export const tuya_cloud_step_account = /** @type {(inputs: Tuya_Cloud_Step_AccountInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`3. Connect the app account to the Tuya cloud project.`)
+	return /** @type {LocalizedString} */ (`In the project, open Devices → Link App Account. Add your account and scan the QR code with the app.`)
 };
 
 export const tuya_cloud_step_app = /** @type {(inputs: Tuya_Cloud_Step_AppInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`1. Connect the device to the Tuya app.`)
+	return /** @type {LocalizedString} */ (`Pair your device in Tuya Smart or Smart Life on the same network as Hive.`)
 };
 
 export const tuya_cloud_step_keys = /** @type {(inputs: Tuya_Cloud_Step_KeysInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`4. Register the cloud service API keys from Tuya here.`)
+	return /** @type {LocalizedString} */ (`Copy the Access ID and Access Secret from Overview. Select the matching region in Hive, enable Tuya and save.`)
+};
+
+export const tuya_cloud_step_managed = /** @type {(inputs: Tuya_Cloud_Step_ManagedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy the Access ID from Overview. Select the matching region in Hive, enable Tuya and save.`)
 };
 
 export const tuya_cloud_step_project = /** @type {(inputs: Tuya_Cloud_Step_ProjectInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`2. Set up a Tuya cloud project.`)
+	return /** @type {LocalizedString} */ (`Create a Smart Home project on the Tuya Developer Platform. Choose the data center for your app account.`)
+};
+
+export const tuya_local_control = /** @type {(inputs: Tuya_Local_ControlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hive uses Tuya Cloud to find devices and refresh their keys. Paired devices with valid keys can keep working locally if the plan expires.`)
 };
 
 export const tuya_region = /** @type {(inputs: Tuya_RegionInputs) => LocalizedString} */ () => {
@@ -11597,19 +11601,15 @@ export const zigbee_config_save_failed = /** @type {(inputs: Zigbee_Config_Save_
 };
 
 export const zigbee_connect_step_availability = /** @type {(inputs: Zigbee_Connect_Step_AvailabilityInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`3. Enable Zigbee2MQTT's availability feature for online and offline state.`)
+	return /** @type {LocalizedString} */ (`Enable device availability in Zigbee2MQTT, then enable and save the integration in Hive.`)
 };
 
 export const zigbee_connect_step_broker = /** @type {(inputs: Zigbee_Connect_Step_BrokerInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`1. Point Hive at the same MQTT broker your Zigbee2MQTT instance publishes to.`)
+	return /** @type {LocalizedString} */ (`Enter the address and port of the MQTT broker used by Zigbee2MQTT.`)
 };
 
 export const zigbee_connect_step_registry = /** @type {(inputs: Zigbee_Connect_Step_RegistryInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`2. Hive reads the device registry from zigbee2mqtt/bridge/devices.`)
-};
-
-export const zigbee_connecting = /** @type {(inputs: Zigbee_ConnectingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Connecting`)
+	return /** @type {LocalizedString} */ (`Keep zigbee2mqtt as the base topic in Zigbee2MQTT so Hive can find your devices.`)
 };
 
 export const zigbee_continuous_rate = /** @type {(inputs: Zigbee_Continuous_RateInputs) => LocalizedString} */ () => {

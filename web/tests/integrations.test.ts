@@ -13,7 +13,7 @@ describe("integrationMeta", () => {
 
   it("describes tuya", () => {
     const meta = integrationMeta("tuya");
-    expect(meta.description).toBe("Cloud API device adapter");
+    expect(meta.description).toBe("Control Tuya devices on your local network.");
 
     expect(meta.icon).toBeDefined();
   });
@@ -46,7 +46,7 @@ describe("integration recovery", () => {
     expect(connectionLabel(ConnectionPhase.Retrying)).toBe("Waiting to retry");
     expect(connectionLabel(ConnectionPhase.NeedsAttention)).toBe("Failed");
     expect(failureLabel(ConnectionFailure.RateLimited)).toBe("");
-    expect(failureLabel(ConnectionFailure.SubscriptionExpired)).toContain("Renew the plan");
+    expect(failureLabel(ConnectionFailure.SubscriptionExpired)).toContain("Renew to sync devices");
     expect(failureLabel(ConnectionFailure.Dns)).toBe("DNS lookup failed.");
   });
 });

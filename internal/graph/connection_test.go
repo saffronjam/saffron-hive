@@ -98,3 +98,19 @@ func TestConnectionStatusAndManualRetry(t *testing.T) {
 		}
 	})
 }
+
+func TestLocalOnlyCloudStatus(t *testing.T) {
+	status := connection.Status{Phase: connection.LocalOnly, Reason: connection.Subscription}
+	mapped := mapConnection("tuya", status)
+	if !mapped.CanRetry || mapped.Phase != model.ConnectionPhaseLocalOnly || mapped.Failure == nil || *mapped.Failure != model.ConnectionFailureSubscriptionExpired {
+		t.Fatalf("expected a recoverable cloud warning, got %v", mapped)
+	}
+	if connectionTestCode(&connection.Failure{Reason: connection.Subscription}) != model.ConnectionTestCodeSubscriptionExpired {
+		t.Fatal("test connection lost expiry reason")
+	}
+	status.Reason = connection.RateLimit
+	status.Limited = true
+	if mapConnection("tuya", status).CanRetry {
+		t.Fatal("local control bypassed cloud retry limit")
+	}
+}

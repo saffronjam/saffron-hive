@@ -118,3 +118,45 @@ func TestRejectUnencryptedAndSwappedSecrets(t *testing.T) {
 		t.Fatal("accepted corrupt check value")
 	}
 }
+
+func TestTuyaAddressUpdatesPreserveEnrollment(t *testing.T) {
+	s := newTestStore(t)
+	ctx := t.Context()
+	cfg := TuyaDevice{DeviceID: "ac", LocalKey: "test-key", ProductID: "test"}
+	if err := s.UpsertTuyaDevice(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	read := func() string {
+		t.Helper()
+		var encrypted string
+		if err := s.db.QueryRow("SELECT local_key FROM tuya_devices WHERE device_id='ac'").Scan(&encrypted); err != nil {
+			t.Fatal(err)
+		}
+		return encrypted
+	}
+	encrypted := read()
+	cfg.LANIP = "192.0.2.1"
+	cfg.ProtocolVersion = "3.3"
+	for _, id := range []string{"ac", "forgotten"} {
+		if err := s.UpdateTuyaAddress(ctx, id, cfg.LANIP, cfg.ProtocolVersion); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if encrypted == cfg.LocalKey || read() != encrypted {
+		t.Fatal("updating the address changed the stored key")
+	}
+	devices, err := s.ListTuyaDevices(ctx)
+	if err != nil || len(devices) != 1 || devices[0] != cfg {
+		t.Fatalf("expected only the enrolled device with its saved key and updated address: %v", err)
+	}
+	cfg.LocalKey = "rotated-key"
+	refresh := cfg
+	refresh.LANIP, refresh.ProtocolVersion = "192.0.2.9", "3.4"
+	if err := s.UpsertTuyaDevice(ctx, refresh); err != nil {
+		t.Fatal(err)
+	}
+	devices, err = s.ListTuyaDevices(ctx)
+	if err != nil || len(devices) != 1 || devices[0] != cfg {
+		t.Fatalf("key rotation must preserve the last confirmed address: %v", err)
+	}
+}

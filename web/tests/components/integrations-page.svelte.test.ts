@@ -60,6 +60,41 @@ describe("integration availability", () => {
     });
   });
 
+  it("shows a cloud warning for working LAN devices and clears it on recovery", async () => {
+    const mock = createMockClient();
+    const local = {
+      provider: "tuya",
+      phase: "LOCAL_ONLY",
+      failure: "SUBSCRIPTION_EXPIRED",
+      canRetry: true,
+    };
+    mock.queueResult({
+      data: {
+        integrations: [
+          { provider: "tuya", name: "Tuya", configured: true, connection: local, deviceCount: 1 },
+        ],
+      },
+    });
+    instance = mount(IntegrationsPage, {
+      target: host,
+      context: new Map([["$$_urql", mock.client]]),
+    });
+    await vi.waitFor(() => {
+      flushSync();
+      expect(host.querySelector('[role="status"]')?.textContent?.trim()).toBe("Local only");
+    });
+    expect(host.textContent).toContain("Tuya cloud plan expired");
+    expect(host.textContent).toContain("Retry now");
+    expect(host.textContent).not.toContain("Failed");
+    mock.emit({
+      integrationConnections: [{ provider: "tuya", phase: "CONNECTED", canRetry: false }],
+    });
+    flushSync();
+    expect(host.textContent).toContain("Connected");
+    expect(host.textContent).not.toContain("expired");
+    expect(host.textContent).not.toContain("Retry now");
+  });
+
   it("uses the settings switch alone to indicate a disabled integration", async () => {
     const mock = createMockClient();
     const content = createRawSnippet(() => ({ render: () => "<span></span>" }));
@@ -83,6 +118,7 @@ describe("integration availability", () => {
       integrationConnections: [{ provider: "tuya", phase: "DISABLED", canRetry: false }],
     });
     flushSync();
+    expect(host.querySelector("aside h2")?.textContent).toBe("How to connect");
     expect(host.querySelector('[role="switch"]')?.getAttribute("aria-checked")).toBe("false");
     expect(host.textContent).not.toContain("Disabled");
   });

@@ -15,6 +15,7 @@ const (
 	Disabled      Phase = "DISABLED"
 	Connecting    Phase = "CONNECTING"
 	Connected     Phase = "CONNECTED"
+	LocalOnly     Phase = "LOCAL_ONLY"
 	Retrying      Phase = "RETRYING"
 	Attention     Phase = "NEEDS_ATTENTION"
 	WaitingBridge Phase = "WAITING_FOR_BRIDGE"

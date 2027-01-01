@@ -15,6 +15,8 @@ export function connectionResultMessage(result: ConnectionResult, broker = false
   switch (result.code) {
     case "CONNECTED":
       return m.connection_connected({}, options);
+    case "SUBSCRIPTION_EXPIRED":
+      return m.connection_subscription({}, options);
     case "UNAVAILABLE":
       return m.connection_unavailable({}, options);
     case "UNCONFIGURED":
@@ -37,6 +39,8 @@ export function connectionLabel(phase: ConnectionPhase): string {
   switch (phase) {
     case ConnectionPhase.Connected:
       return m.integrations_status_connected({}, options);
+    case ConnectionPhase.LocalOnly:
+      return m.connection_local_only({}, options);
     case ConnectionPhase.Disabled:
       return m.integrations_status_disabled({}, options);
     case ConnectionPhase.Connecting:
@@ -55,8 +59,6 @@ export function connectionLabel(phase: ConnectionPhase): string {
 export function failureLabel(code: ConnectionFailure) {
   const options = locale.messageOptions();
   switch (code) {
-    case "SUBSCRIPTION_EXPIRED":
-      return m.connection_subscription({}, options);
     case "DNS":
       return m.connection_dns({}, options);
     case "RATE_LIMITED":

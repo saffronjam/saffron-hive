@@ -262,15 +262,12 @@
   </div>
   <ConnectionTest {testing} disabled={!hasToken} result={testResult} ontest={test} />
   {#snippet help()}
-    <h2 class="text-sm font-semibold">{m.claude_connecting({}, messageOptions)}</h2>
-    <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>
-        {managed
-          ? m.claude_connect_managed({}, messageOptions)
-          : m.claude_connect_token({}, messageOptions)}
-      </li>
-      <li>{m.claude_connect_model({}, messageOptions)}</li>
-      <li>{m.claude_connect_save({}, messageOptions)}</li>
-    </ol>
+    <li>
+      {managed
+        ? m.claude_connect_managed({}, messageOptions)
+        : m.claude_connect_token({}, messageOptions)}
+    </li>
+    <li>{m.claude_connect_model({}, messageOptions)}</li>
+    <li>{m.claude_connect_save({}, messageOptions)}</li>
   {/snippet}
 </IntegrationEditor>

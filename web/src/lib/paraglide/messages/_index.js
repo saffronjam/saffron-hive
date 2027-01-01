@@ -709,7 +709,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Claude_Connect_ModelInputs */
 /** @typedef {{}} Claude_Connect_SaveInputs */
 /** @typedef {{}} Claude_Connect_TokenInputs */
-/** @typedef {{}} Claude_ConnectingInputs */
 /** @typedef {{}} Claude_ModelInputs */
 /** @typedef {{}} Claude_Models_FailedInputs */
 /** @typedef {{}} Claude_TokenInputs */
@@ -870,6 +869,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Connection_DiscoveryInputs */
 /** @typedef {{}} Connection_DnsInputs */
 /** @typedef {{}} Connection_FailedInputs */
+/** @typedef {{}} Connection_Local_OnlyInputs */
 /** @typedef {{}} Connection_Retry_NowInputs */
 /** @typedef {{}} Connection_SettingsInputs */
 /** @typedef {{}} Connection_SubscriptionInputs */
@@ -1007,7 +1007,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Dreame_Connect_ManagedInputs */
 /** @typedef {{}} Dreame_Connect_RegionInputs */
 /** @typedef {{}} Dreame_Connect_SaveInputs */
-/** @typedef {{}} Dreame_ConnectingInputs */
 /** @typedef {{}} Dreame_EmailInputs */
 /** @typedef {{}} Dreame_PasswordInputs */
 /** @typedef {{}} Dreame_ReadInputs */
@@ -1297,6 +1296,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Icon_ClearInputs */
 /** @typedef {{}} Icon_NoneInputs */
 /** @typedef {{}} Icon_SearchInputs */
+/** @typedef {{}} Integration_How_To_ConnectInputs */
 /** @typedef {{}} Integration_Managed_CredentialInputs */
 /** @typedef {{}} Integration_Sync_DevicesInputs */
 /** @typedef {{}} Integrations_AddInputs */
@@ -1340,7 +1340,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Lifx_Connect_MissingInputs */
 /** @typedef {{}} Lifx_Connect_NetworkInputs */
 /** @typedef {{}} Lifx_Connect_SaveInputs */
-/** @typedef {{}} Lifx_ConnectingInputs */
 /** @typedef {{}} Lifx_DescriptionInputs */
 /** @typedef {{}} Lifx_NameInputs */
 /** @typedef {{}} Logs_LiveInputs */
@@ -2058,11 +2057,13 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Translation_Standard_Rooms_HelpInputs */
 /** @typedef {{}} Tuya_Access_IdInputs */
 /** @typedef {{}} Tuya_Access_SecretInputs */
-/** @typedef {{}} Tuya_Cloud_KeysInputs */
+/** @typedef {{}} Tuya_Cloud_ServicesInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AccountInputs */
 /** @typedef {{}} Tuya_Cloud_Step_AppInputs */
 /** @typedef {{}} Tuya_Cloud_Step_KeysInputs */
+/** @typedef {{}} Tuya_Cloud_Step_ManagedInputs */
 /** @typedef {{}} Tuya_Cloud_Step_ProjectInputs */
+/** @typedef {{}} Tuya_Local_ControlInputs */
 /** @typedef {{}} Tuya_RegionInputs */
 /** @typedef {{}} Tuya_Region_CnInputs */
 /** @typedef {{}} Tuya_Region_EuInputs */
@@ -2284,7 +2285,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Zigbee_Connect_Step_AvailabilityInputs */
 /** @typedef {{}} Zigbee_Connect_Step_BrokerInputs */
 /** @typedef {{}} Zigbee_Connect_Step_RegistryInputs */
-/** @typedef {{}} Zigbee_ConnectingInputs */
 /** @typedef {{}} Zigbee_Continuous_RateInputs */
 /** @typedef {{}} Zigbee_Continuous_Rate_AboutInputs */
 /** @typedef {{}} Zigbee_Continuous_Rate_HelpInputs */
@@ -12919,7 +12919,7 @@ export const claude_choose_model = /** @type {((inputs?: Claude_Choose_ModelInpu
 /**
 * | output |
 * | --- |
-* | "1. Hive uses the setup token from the environment." |
+* | "Hive uses the setup token from the environment." |
 *
 * @param {Claude_Connect_ManagedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12934,7 +12934,7 @@ export const claude_connect_managed = /** @type {((inputs?: Claude_Connect_Manag
 /**
 * | output |
 * | --- |
-* | "2. Choose a model from the list provided by Claude." |
+* | "Choose a model from the list provided by Claude." |
 *
 * @param {Claude_Connect_ModelInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12949,7 +12949,7 @@ export const claude_connect_model = /** @type {((inputs?: Claude_Connect_ModelIn
 /**
 * | output |
 * | --- |
-* | "3. Enable and save the integration to make Assistant available in the sidebar." |
+* | "Enable and save the integration to make Assistant available in the sidebar." |
 *
 * @param {Claude_Connect_SaveInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12964,7 +12964,7 @@ export const claude_connect_save = /** @type {((inputs?: Claude_Connect_SaveInpu
 /**
 * | output |
 * | --- |
-* | "1. Run claude setup-token on your computer and paste the token here." |
+* | "Run claude setup-token on your computer and paste the token here." |
 *
 * @param {Claude_Connect_TokenInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -12975,21 +12975,6 @@ export const claude_connect_token = /** @type {((inputs?: Claude_Connect_TokenIn
 	if (locale === "sv") return __sv.claude_connect_token(inputs)
 	if (locale === "ru") return __ru.claude_connect_token(inputs)
 	return __en.claude_connect_token(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "How to connect" |
-*
-* @param {Claude_ConnectingInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const claude_connecting = /** @type {((inputs?: Claude_ConnectingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_ConnectingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.claude_connecting(inputs)
-	if (locale === "ru") return __ru.claude_connecting(inputs)
-	return __en.claude_connecting(inputs)
 });
 /**
 * | output |
@@ -15394,6 +15379,21 @@ export const connection_failed = /** @type {((inputs?: Connection_FailedInputs, 
 /**
 * | output |
 * | --- |
+* | "Local only" |
+*
+* @param {Connection_Local_OnlyInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const connection_local_only = /** @type {((inputs?: Connection_Local_OnlyInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connection_Local_OnlyInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.connection_local_only(inputs)
+	if (locale === "ru") return __ru.connection_local_only(inputs)
+	return __en.connection_local_only(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Retry now" |
 *
 * @param {Connection_Retry_NowInputs} inputs
@@ -15424,7 +15424,7 @@ export const connection_settings = /** @type {((inputs?: Connection_SettingsInpu
 /**
 * | output |
 * | --- |
-* | "Tuya cloud plan expired. Renew the plan, then retry." |
+* | "Tuya cloud plan expired. Renew to sync devices." |
 *
 * @param {Connection_SubscriptionInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17416,7 +17416,7 @@ export const devices_trigger_event = /** @type {((inputs: Devices_Trigger_EventI
 /**
 * | output |
 * | --- |
-* | "1. Enter your Dreamehome email and password." |
+* | "Enter your Dreamehome email and password." |
 *
 * @param {Dreame_Connect_AccountInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17431,7 +17431,7 @@ export const dreame_connect_account = /** @type {((inputs?: Dreame_Connect_Accou
 /**
 * | output |
 * | --- |
-* | "1. Enter your Dreamehome email." |
+* | "Enter your Dreamehome email." |
 *
 * @param {Dreame_Connect_ManagedInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17446,7 +17446,7 @@ export const dreame_connect_managed = /** @type {((inputs?: Dreame_Connect_Manag
 /**
 * | output |
 * | --- |
-* | "2. Choose the same cloud server as the app." |
+* | "Choose the same cloud server as the app." |
 *
 * @param {Dreame_Connect_RegionInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17461,7 +17461,7 @@ export const dreame_connect_region = /** @type {((inputs?: Dreame_Connect_Region
 /**
 * | output |
 * | --- |
-* | "3. Enable and save to discover your vacuums." |
+* | "Enable and save to discover your vacuums." |
 *
 * @param {Dreame_Connect_SaveInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -17472,21 +17472,6 @@ export const dreame_connect_save = /** @type {((inputs?: Dreame_Connect_SaveInpu
 	if (locale === "sv") return __sv.dreame_connect_save(inputs)
 	if (locale === "ru") return __ru.dreame_connect_save(inputs)
 	return __en.dreame_connect_save(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "How to connect" |
-*
-* @param {Dreame_ConnectingInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const dreame_connecting = /** @type {((inputs?: Dreame_ConnectingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dreame_ConnectingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.dreame_connecting(inputs)
-	if (locale === "ru") return __ru.dreame_connecting(inputs)
-	return __en.dreame_connecting(inputs)
 });
 /**
 * | output |
@@ -21836,6 +21821,21 @@ export const icon_search = /** @type {((inputs?: Icon_SearchInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "How to connect" |
+*
+* @param {Integration_How_To_ConnectInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const integration_how_to_connect = /** @type {((inputs?: Integration_How_To_ConnectInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Integration_How_To_ConnectInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.integration_how_to_connect(inputs)
+	if (locale === "ru") return __ru.integration_how_to_connect(inputs)
+	return __en.integration_how_to_connect(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Provided by environment" |
 *
 * @param {Integration_Managed_CredentialInputs} inputs
@@ -22121,7 +22121,7 @@ export const integrations_description_generic = /** @type {((inputs?: Integratio
 /**
 * | output |
 * | --- |
-* | "Cloud API device adapter" |
+* | "Control Tuya devices on your local network." |
 *
 * @param {Integrations_Description_TuyaInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -22477,21 +22477,6 @@ export const lifx_connect_save = /** @type {((inputs?: Lifx_Connect_SaveInputs, 
 	if (locale === "sv") return __sv.lifx_connect_save(inputs)
 	if (locale === "ru") return __ru.lifx_connect_save(inputs)
 	return __en.lifx_connect_save(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Connecting your lights" |
-*
-* @param {Lifx_ConnectingInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const lifx_connecting = /** @type {((inputs?: Lifx_ConnectingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lifx_ConnectingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.lifx_connecting(inputs)
-	if (locale === "ru") return __ru.lifx_connecting(inputs)
-	return __en.lifx_connecting(inputs)
 });
 /**
 * | output |
@@ -33268,22 +33253,22 @@ export const tuya_access_secret = /** @type {((inputs?: Tuya_Access_SecretInputs
 /**
 * | output |
 * | --- |
-* | "Cloud keys" |
+* | "Manage Tuya cloud services" |
 *
-* @param {Tuya_Cloud_KeysInputs} inputs
+* @param {Tuya_Cloud_ServicesInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const tuya_cloud_keys = /** @type {((inputs?: Tuya_Cloud_KeysInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Cloud_KeysInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const tuya_cloud_services = /** @type {((inputs?: Tuya_Cloud_ServicesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Cloud_ServicesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.tuya_cloud_keys(inputs)
-	if (locale === "ru") return __ru.tuya_cloud_keys(inputs)
-	return __en.tuya_cloud_keys(inputs)
+	if (locale === "sv") return __sv.tuya_cloud_services(inputs)
+	if (locale === "ru") return __ru.tuya_cloud_services(inputs)
+	return __en.tuya_cloud_services(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "3. Connect the app account to the Tuya cloud project." |
+* | "In the project, open Devices → Link App Account. Add your account and scan the QR code with the app." |
 *
 * @param {Tuya_Cloud_Step_AccountInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -33298,7 +33283,7 @@ export const tuya_cloud_step_account = /** @type {((inputs?: Tuya_Cloud_Step_Acc
 /**
 * | output |
 * | --- |
-* | "1. Connect the device to the Tuya app." |
+* | "Pair your device in Tuya Smart or Smart Life on the same network as Hive." |
 *
 * @param {Tuya_Cloud_Step_AppInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -33313,7 +33298,7 @@ export const tuya_cloud_step_app = /** @type {((inputs?: Tuya_Cloud_Step_AppInpu
 /**
 * | output |
 * | --- |
-* | "4. Register the cloud service API keys from Tuya here." |
+* | "Copy the Access ID and Access Secret from Overview. Select the matching region in Hive, enable Tuya and save." |
 *
 * @param {Tuya_Cloud_Step_KeysInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -33328,7 +33313,22 @@ export const tuya_cloud_step_keys = /** @type {((inputs?: Tuya_Cloud_Step_KeysIn
 /**
 * | output |
 * | --- |
-* | "2. Set up a Tuya cloud project." |
+* | "Copy the Access ID from Overview. Select the matching region in Hive, enable Tuya and save." |
+*
+* @param {Tuya_Cloud_Step_ManagedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const tuya_cloud_step_managed = /** @type {((inputs?: Tuya_Cloud_Step_ManagedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Cloud_Step_ManagedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.tuya_cloud_step_managed(inputs)
+	if (locale === "ru") return __ru.tuya_cloud_step_managed(inputs)
+	return __en.tuya_cloud_step_managed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Create a Smart Home project on the Tuya Developer Platform. Choose the data center for your app account." |
 *
 * @param {Tuya_Cloud_Step_ProjectInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -33339,6 +33339,21 @@ export const tuya_cloud_step_project = /** @type {((inputs?: Tuya_Cloud_Step_Pro
 	if (locale === "sv") return __sv.tuya_cloud_step_project(inputs)
 	if (locale === "ru") return __ru.tuya_cloud_step_project(inputs)
 	return __en.tuya_cloud_step_project(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hive uses Tuya Cloud to find devices and refresh their keys. Paired devices with valid keys can keep working locally if the plan expires." |
+*
+* @param {Tuya_Local_ControlInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const tuya_local_control = /** @type {((inputs?: Tuya_Local_ControlInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tuya_Local_ControlInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.tuya_local_control(inputs)
+	if (locale === "ru") return __ru.tuya_local_control(inputs)
+	return __en.tuya_local_control(inputs)
 });
 /**
 * | output |
@@ -36618,7 +36633,7 @@ export const zigbee_config_save_failed = /** @type {((inputs?: Zigbee_Config_Sav
 /**
 * | output |
 * | --- |
-* | "3. Enable Zigbee2MQTT's availability feature for online and offline state." |
+* | "Enable device availability in Zigbee2MQTT, then enable and save the integration in Hive." |
 *
 * @param {Zigbee_Connect_Step_AvailabilityInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -36633,7 +36648,7 @@ export const zigbee_connect_step_availability = /** @type {((inputs?: Zigbee_Con
 /**
 * | output |
 * | --- |
-* | "1. Point Hive at the same MQTT broker your Zigbee2MQTT instance publishes to." |
+* | "Enter the address and port of the MQTT broker used by Zigbee2MQTT." |
 *
 * @param {Zigbee_Connect_Step_BrokerInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -36648,7 +36663,7 @@ export const zigbee_connect_step_broker = /** @type {((inputs?: Zigbee_Connect_S
 /**
 * | output |
 * | --- |
-* | "2. Hive reads the device registry from zigbee2mqtt/bridge/devices." |
+* | "Keep zigbee2mqtt as the base topic in Zigbee2MQTT so Hive can find your devices." |
 *
 * @param {Zigbee_Connect_Step_RegistryInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -36659,21 +36674,6 @@ export const zigbee_connect_step_registry = /** @type {((inputs?: Zigbee_Connect
 	if (locale === "sv") return __sv.zigbee_connect_step_registry(inputs)
 	if (locale === "ru") return __ru.zigbee_connect_step_registry(inputs)
 	return __en.zigbee_connect_step_registry(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Connecting" |
-*
-* @param {Zigbee_ConnectingInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const zigbee_connecting = /** @type {((inputs?: Zigbee_ConnectingInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Zigbee_ConnectingInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.zigbee_connecting(inputs)
-	if (locale === "ru") return __ru.zigbee_connecting(inputs)
-	return __en.zigbee_connecting(inputs)
 });
 /**
 * | output |

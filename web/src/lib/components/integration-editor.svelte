@@ -6,7 +6,10 @@
   import { graphqlErrorMessage } from "$lib/graphql-error";
   import { locale } from "$lib/i18n/locale.svelte";
   import { m } from "$lib/i18n/messages";
-  import { integrationConnections } from "$lib/stores/integration-connections.svelte";
+  import {
+    integrationConnections,
+    type Connection,
+  } from "$lib/stores/integration-connections.svelte";
   import IntegrationStatus from "./integration-status.svelte";
   import { integrationMeta } from "$lib/integrations";
   import ExternalChangeBanner from "./external-change-banner.svelte";
@@ -23,6 +26,7 @@
     saving,
     children,
     help,
+    helpFooter,
     extra,
   }: {
     provider: string;
@@ -32,8 +36,9 @@
     loaded: boolean;
     enabled: boolean;
     saving: boolean;
-    children: Snippet;
+    children: Snippet<[Connection | undefined]>;
     help: Snippet;
+    helpFooter?: Snippet;
     extra?: Snippet;
   } = $props();
 
@@ -88,12 +93,18 @@
     <section class="editor-enter-body min-w-0 rounded-lg bg-card p-6 shadow-card" inert={saving}>
       <h2 class="mb-5 text-sm font-semibold">{m.connection_settings({}, options)}</h2>
       <div class="grid min-w-0 gap-4">
-        {@render children()}
+        {@render children(status)}
       </div>
       {@render extra?.()}
     </section>
     <aside class="editor-enter-body self-start rounded-lg bg-card p-6 shadow-card">
-      {@render help()}
+      <h2 class="text-sm font-semibold">{m.integration_how_to_connect({}, options)}</h2>
+      <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+        {@render help()}
+      </ol>
+      {#if helpFooter}
+        <div class="mt-4 space-y-3 text-sm text-muted-foreground">{@render helpFooter()}</div>
+      {/if}
     </aside>
   </div>
 {:else if error}

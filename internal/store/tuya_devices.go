@@ -18,7 +18,7 @@ type TuyaDevice struct {
 	ProductID       string
 }
 
-// UpsertTuyaDevice inserts or updates a Tuya device's local-control metadata.
+// UpsertTuyaDevice enrolls a device or refreshes its key and product ID.
 func (s *DB) UpsertTuyaDevice(ctx context.Context, d TuyaDevice) error {
 	return s.atomic(ctx, func(s *DB) error {
 		if err := s.q.UpsertTuyaDevice(ctx, sqlite.UpsertTuyaDeviceParams{
@@ -55,4 +55,11 @@ func (s *DB) ListTuyaDevices(ctx context.Context) ([]TuyaDevice, error) {
 		}
 	}
 	return out, nil
+}
+
+// UpdateTuyaAddress records a confirmed LAN endpoint only while the device is enrolled.
+func (s *DB) UpdateTuyaAddress(ctx context.Context, id, ip, version string) error {
+	return s.atomic(ctx, func(s *DB) error {
+		return s.q.UpdateTuyaAddress(ctx, sqlite.UpdateTuyaAddressParams{DeviceID: id, LanIp: ip, ProtocolVersion: version})
+	})
 }

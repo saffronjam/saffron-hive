@@ -15,6 +15,43 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/testdb"
 )
 
+func TestTuyaCloudFailureRetainsAdapterUntilDisabled(t *testing.T) {
+	db, err := registryAuditTemplate.Open(filepath.Join(t.TempDir(), "connect.db"), "_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	ctx := t.Context()
+	m := &adapterManager{ctx: ctx, store: store.New(db, testdb.Key), bus: eventbus.NewChannelBus(), memStore: device.NewMemoryStore()}
+	m.initConnections()
+	defer m.Stop()
+	cfg := store.TuyaConfig{AccessID: "test", AccessSecret: "test", Region: "invalid", Enabled: true}
+	if err := m.store.UpsertTuyaConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.ReconnectTuya(ctx); err == nil || m.tuya == nil {
+		t.Fatal("expected a LAN adapter despite the cloud configuration error")
+	}
+	if s := m.ConnectionStatus("tuya"); s.Phase != connection.Attention || s.Reason != connection.Configuration || m.TuyaConnected() {
+		t.Fatalf("no devices have replied on the LAN, got %+v", s)
+	}
+	adapter := m.tuya
+	if err := m.ReconnectTuya(ctx); err == nil || m.tuya != adapter {
+		t.Fatal("cloud retry did not retain the LAN adapter")
+	}
+	cfg.Revision++
+	cfg.Enabled = false
+	if err := m.store.UpsertTuyaConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.ReconnectTuya(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if m.tuya != nil || m.ConnectionStatus("tuya").Phase != connection.Disabled || m.RetryIntegration("tuya") {
+		t.Fatal("disabling Tuya must stop both LAN and cloud activity")
+	}
+}
+
 func TestBrokerRecoveryAcrossStartupAndDisconnect(t *testing.T) {
 	db, err := registryAuditTemplate.Open(filepath.Join(t.TempDir(), "connect.db"), "_pragma=foreign_keys(1)")
 	if err != nil {

@@ -412,6 +412,7 @@ type Querier interface {
 	UpdateSceneName(ctx context.Context, arg UpdateSceneNameParams) error
 	UpdateSceneTarget(ctx context.Context, arg UpdateSceneTargetParams) (int64, error)
 	UpdateSetting(ctx context.Context, arg UpdateSettingParams) (int64, error)
+	UpdateTuyaAddress(ctx context.Context, arg UpdateTuyaAddressParams) error
 	UpdateUserPasswordHash(ctx context.Context, arg UpdateUserPasswordHashParams) error
 	// Partial update of mutable profile fields. Nil narg values leave their column
 	// untouched. avatar_path can be set to a value here but cannot be cleared to

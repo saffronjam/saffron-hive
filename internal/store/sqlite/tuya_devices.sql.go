@@ -43,14 +43,30 @@ func (q *Queries) ListTuyaDevices(ctx context.Context) ([]TuyaDevice, error) {
 	return items, nil
 }
 
+const updateTuyaAddress = `-- name: UpdateTuyaAddress :exec
+UPDATE tuya_devices
+SET lan_ip = ?1, protocol_version = ?2
+WHERE device_id = ?3
+  AND (lan_ip <> ?1 OR protocol_version <> ?2)
+`
+
+type UpdateTuyaAddressParams struct {
+	LanIp           string
+	ProtocolVersion string
+	DeviceID        string
+}
+
+func (q *Queries) UpdateTuyaAddress(ctx context.Context, arg UpdateTuyaAddressParams) error {
+	_, err := q.db.ExecContext(ctx, updateTuyaAddress, arg.LanIp, arg.ProtocolVersion, arg.DeviceID)
+	return err
+}
+
 const upsertTuyaDevice = `-- name: UpsertTuyaDevice :exec
 INSERT INTO tuya_devices (device_id, local_key, protocol_version, lan_ip, product_id)
 VALUES (?, ?, ?, ?, ?)
 ON CONFLICT(device_id) DO UPDATE SET
-    local_key        = excluded.local_key,
-    protocol_version = excluded.protocol_version,
-    lan_ip           = excluded.lan_ip,
-    product_id       = excluded.product_id
+    local_key  = excluded.local_key,
+    product_id = excluded.product_id
 `
 
 type UpsertTuyaDeviceParams struct {

@@ -924,46 +924,43 @@ func (m *adapterManager) TestZigbee2MQTT(_ context.Context, cfg store.Zigbee2MQT
 }
 
 func (m *adapterManager) startTuya(ctx context.Context, _ func(error)) error {
+	_, err := m.refreshTuya(ctx)
+	return err
+}
+
+func (m *adapterManager) refreshTuya(ctx context.Context) ([]device.Device, error) {
 	cfg, err := m.store.GetTuyaConfig(ctx)
 	if err != nil {
-		return fmt.Errorf("read tuya config: %w", err)
+		return nil, fmt.Errorf("read tuya config: %w", err)
 	}
-
-	if cfg == nil || !cfg.Enabled || cfg.AccessID == "" || cfg.AccessSecret == "" || cfg.Region == "" {
+	if cfg == nil || !cfg.Enabled {
 		m.mu.Lock()
 		m.stopProviderLocked(device.SourceTuya)
 		m.mu.Unlock()
-		return connection.ErrDisabled
-	}
-	client, err := tuya.NewCloudClient(tuya.Config{
-		AccessID:     cfg.AccessID,
-		AccessSecret: cfg.AccessSecret,
-		Region:       cfg.Region,
-		Enabled:      cfg.Enabled,
-	})
-	if err != nil {
-		return &connection.Failure{Reason: connection.Configuration, Err: err}
-	}
-	adapter := tuya.NewAdapter(client, m.bus, m.memStore, m.store)
-	adapter.Admit = m.store.Discover
-	if m.output != nil {
-		adapter.SetOutputObserver(m.output)
-	}
-	if err := adapter.Start(ctx); err != nil {
-		adapter.Stop()
-		return fmt.Errorf("start tuya adapter: %w", err)
+		return nil, connection.ErrDisabled
 	}
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.tuya != nil {
-		m.tuya.Stop()
+	adapter := m.tuya
+	m.mu.Unlock()
+	if adapter == nil {
+		adapter = tuya.NewAdapter(m.bus, m.memStore, m.store)
+		adapter.Admit = m.store.Discover
+		if m.output != nil {
+			adapter.SetOutputObserver(m.output)
+		}
+		if err := adapter.Start(m.ctx); err != nil {
+			return nil, fmt.Errorf("start tuya adapter: %w", err)
+		}
+		m.mu.Lock()
+		if m.output != nil {
+			m.output.RegisterActuator(device.SourceTuya, adapter, output.Policy{InteractivePerSecond: 1000, ContinuousPerSecond: 1})
+		}
+		m.tuya = adapter
+		m.mu.Unlock()
 	}
-	if m.output != nil {
-		m.output.RegisterActuator(device.SourceTuya, adapter, output.Policy{InteractivePerSecond: 1000, ContinuousPerSecond: 1})
-	}
-	m.tuya = adapter
-	serveLogger.Info("Tuya integration connected", "region", cfg.Region)
-	return nil
+	return adapter.Sync(ctx, tuya.Config{
+		AccessID: cfg.AccessID, AccessSecret: cfg.AccessSecret, Region: cfg.Region, Enabled: cfg.Enabled,
+	})
 }
 
 func (m *adapterManager) TestTuya(ctx context.Context, cfg store.TuyaConfig) error {
@@ -984,14 +981,8 @@ func (m *adapterManager) SyncTuya(ctx context.Context) ([]device.Device, error) 
 	err := m.links[device.SourceTuya].Check(func() error {
 		m.inventoryMu.RLock()
 		defer m.inventoryMu.RUnlock()
-		m.mu.Lock()
-		adapter := m.tuya
-		m.mu.Unlock()
-		if adapter == nil {
-			return connection.ErrDisabled
-		}
 		var err error
-		devices, err = adapter.Sync(ctx)
+		devices, err = m.refreshTuya(ctx)
 		return err
 	})
 	return devices, err
@@ -1032,9 +1023,11 @@ func (m *adapterManager) stopProviderLocked(source device.Source) {
 	}
 }
 func (m *adapterManager) TuyaConnected() bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.tuya != nil
+	switch m.ConnectionStatus(string(device.SourceTuya)).Phase {
+	case connection.Connected, connection.LocalOnly:
+		return true
+	}
+	return false
 }
 
 // zigbeeTerminator wraps the package-level zigbee.TerminatorFor lookup so it

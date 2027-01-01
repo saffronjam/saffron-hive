@@ -3051,6 +3051,7 @@ func (e ConnectionFailure) MarshalJSON() ([]byte, error) {
 type ConnectionPhase string
 
 const (
+	ConnectionPhaseLocalOnly        ConnectionPhase = "LOCAL_ONLY"
 	ConnectionPhaseDisabled         ConnectionPhase = "DISABLED"
 	ConnectionPhaseConnecting       ConnectionPhase = "CONNECTING"
 	ConnectionPhaseConnected        ConnectionPhase = "CONNECTED"
@@ -3061,6 +3062,7 @@ const (
 )
 
 var AllConnectionPhase = []ConnectionPhase{
+	ConnectionPhaseLocalOnly,
 	ConnectionPhaseDisabled,
 	ConnectionPhaseConnecting,
 	ConnectionPhaseConnected,
@@ -3072,7 +3074,7 @@ var AllConnectionPhase = []ConnectionPhase{
 
 func (e ConnectionPhase) IsValid() bool {
 	switch e {
-	case ConnectionPhaseDisabled, ConnectionPhaseConnecting, ConnectionPhaseConnected, ConnectionPhaseRetrying, ConnectionPhaseNeedsAttention, ConnectionPhaseWaitingForBridge, ConnectionPhaseDiscovering:
+	case ConnectionPhaseLocalOnly, ConnectionPhaseDisabled, ConnectionPhaseConnecting, ConnectionPhaseConnected, ConnectionPhaseRetrying, ConnectionPhaseNeedsAttention, ConnectionPhaseWaitingForBridge, ConnectionPhaseDiscovering:
 		return true
 	}
 	return false
@@ -3116,6 +3118,7 @@ func (e ConnectionPhase) MarshalJSON() ([]byte, error) {
 type ConnectionTestCode string
 
 const (
+	ConnectionTestCodeSubscriptionExpired  ConnectionTestCode = "SUBSCRIPTION_EXPIRED"
 	ConnectionTestCodeConnected            ConnectionTestCode = "CONNECTED"
 	ConnectionTestCodeUnavailable          ConnectionTestCode = "UNAVAILABLE"
 	ConnectionTestCodeUnconfigured         ConnectionTestCode = "UNCONFIGURED"
@@ -3127,6 +3130,7 @@ const (
 )
 
 var AllConnectionTestCode = []ConnectionTestCode{
+	ConnectionTestCodeSubscriptionExpired,
 	ConnectionTestCodeConnected,
 	ConnectionTestCodeUnavailable,
 	ConnectionTestCodeUnconfigured,
@@ -3139,7 +3143,7 @@ var AllConnectionTestCode = []ConnectionTestCode{
 
 func (e ConnectionTestCode) IsValid() bool {
 	switch e {
-	case ConnectionTestCodeConnected, ConnectionTestCodeUnavailable, ConnectionTestCodeUnconfigured, ConnectionTestCodeAuthenticationFailed, ConnectionTestCodeTimeout, ConnectionTestCodeTLSFailed, ConnectionTestCodeUnreachable, ConnectionTestCodeFailed:
+	case ConnectionTestCodeSubscriptionExpired, ConnectionTestCodeConnected, ConnectionTestCodeUnavailable, ConnectionTestCodeUnconfigured, ConnectionTestCodeAuthenticationFailed, ConnectionTestCodeTimeout, ConnectionTestCodeTLSFailed, ConnectionTestCodeUnreachable, ConnectionTestCodeFailed:
 		return true
 	}
 	return false

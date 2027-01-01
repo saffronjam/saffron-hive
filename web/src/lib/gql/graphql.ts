@@ -1203,6 +1203,7 @@ export enum ConnectionPhase {
   Connecting = 'CONNECTING',
   Disabled = 'DISABLED',
   Discovering = 'DISCOVERING',
+  LocalOnly = 'LOCAL_ONLY',
   NeedsAttention = 'NEEDS_ATTENTION',
   Retrying = 'RETRYING',
   WaitingForBridge = 'WAITING_FOR_BRIDGE'
@@ -1212,6 +1213,7 @@ export enum ConnectionTestCode {
   AuthenticationFailed = 'AUTHENTICATION_FAILED',
   Connected = 'CONNECTED',
   Failed = 'FAILED',
+  SubscriptionExpired = 'SUBSCRIPTION_EXPIRED',
   Timeout = 'TIMEOUT',
   TlsFailed = 'TLS_FAILED',
   Unavailable = 'UNAVAILABLE',

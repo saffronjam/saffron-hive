@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/saffronjam/saffron-hive/internal/adapter/tuya/local"
+	"github.com/saffronjam/saffron-hive/internal/connection"
 	"github.com/saffronjam/saffron-hive/internal/device"
 	"github.com/saffronjam/saffron-hive/internal/eventbus"
 	"github.com/saffronjam/saffron-hive/internal/logging"
@@ -21,7 +22,6 @@ const (
 	connectTimeout   = 8 * time.Second
 	readTimeout      = 70 * time.Second
 	heartbeatEvery   = 20 * time.Second
-	discoveryWindow  = 6 * time.Second
 	maxReconnectWait = 30 * time.Second
 )
 
@@ -30,13 +30,34 @@ const (
 // each Sync.
 type deviceStore interface {
 	UpsertTuyaDevice(context.Context, store.TuyaDevice) error
+	UpdateTuyaAddress(ctx context.Context, id, ip, version string) error
 	ListTuyaDevices(context.Context) ([]store.TuyaDevice, error)
 }
 
-// conn is the adapter's handle to one device's persistent local connection. The
-// manager goroutine is the sole writer; commands are funnelled through cmds so
-// all writes happen on that goroutine.
+type lanDevice interface {
+	SendStatusQuery() error
+	SendControl(map[string]any) error
+	SendHeartbeat() error
+	ReadMessage(time.Duration) (map[string]any, error)
+	Close() error
+}
+
+func dial(ctx context.Context, cr store.TuyaDevice) (lanDevice, error) {
+	dev := local.NewDevice(cr.DeviceID, cr.LANIP, cr.LocalKey, cr.ProtocolVersion)
+	if err := dev.Connect(ctx, connectTimeout); err != nil {
+		return nil, err
+	}
+	return dev, nil
+}
+
+type worker struct {
+	record store.TuyaDevice
+	cancel context.CancelFunc
+	done   chan struct{}
+}
+
 type conn struct {
+	done      chan struct{}
 	productID string
 	cmds      chan localCommand
 }
@@ -60,49 +81,85 @@ type Adapter struct {
 	reader device.StateReader
 	writer device.StateWriter
 	store  deviceStore
+	dial   func(context.Context, store.TuyaDevice) (lanDevice, error)
 
+	ctx    context.Context
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
 
 	mu           sync.Mutex
 	conns        map[device.DeviceID]*conn
 	knownDevices map[device.DeviceID]string
-	creds        map[device.DeviceID]store.TuyaDevice
+	workersMu    sync.Mutex
+	workers      map[device.DeviceID]*worker
 	observer     OutputObserver
 }
 
 // NewAdapter creates the Tuya adapter. ds persists per-device local-control
 // metadata.
-func NewAdapter(client *CloudClient, bus eventbus.EventBus, state device.StateStore, ds deviceStore) *Adapter {
+func NewAdapter(bus eventbus.EventBus, state device.StateStore, ds deviceStore) *Adapter {
 	return &Adapter{
-		client:       client,
 		bus:          bus,
 		reader:       state,
 		writer:       state,
 		store:        ds,
+		dial:         dial,
 		conns:        make(map[device.DeviceID]*conn),
 		knownDevices: make(map[device.DeviceID]string),
-		creds:        make(map[device.DeviceID]store.TuyaDevice),
+		workers:      make(map[device.DeviceID]*worker),
 	}
 }
 
-// Start syncs devices from the cloud, then opens a persistent local connection
-// per device and begins routing commands.
+// Start restores enrolled devices without waiting for cloud discovery.
 func (a *Adapter) Start(ctx context.Context) error {
-	ctx, a.cancel = context.WithCancel(ctx)
-	if _, err := a.Sync(ctx); err != nil {
+	saved, err := a.store.ListTuyaDevices(ctx)
+	if err != nil {
 		return err
 	}
-	a.mu.Lock()
-	creds := make(map[device.DeviceID]store.TuyaDevice, len(a.creds))
-	for id, cr := range a.creds {
-		creds[id] = cr
+	a.ctx, a.cancel = context.WithCancel(ctx)
+	for _, cr := range saved {
+		id := device.DeviceID(cr.DeviceID)
+		d, ok := a.reader.GetDevice(id)
+		if !ok || d.Source != device.SourceTuya || d.Removed || d.Detached {
+			continue
+		}
+		a.knownDevices[id] = device.AdapterFingerprint(d)
+		a.startConn(d, cr)
 	}
-	a.mu.Unlock()
-	for id, cr := range creds {
-		a.startConn(ctx, id, cr)
-	}
+	updates := a.bus.Subscribe(eventbus.EventDeviceUpdated)
+	a.wg.Go(func() {
+		defer a.bus.Unsubscribe(updates)
+		for {
+			select {
+			case <-a.ctx.Done():
+				return
+			case evt := <-updates:
+				d, ok := evt.Payload.(device.Device)
+				if !ok || d.Source != device.SourceTuya {
+					continue
+				}
+				a.workersMu.Lock()
+				if w := a.workers[d.ID]; w != nil {
+					a.startConn(d, w.record)
+				}
+				a.workersMu.Unlock()
+			}
+		}
+	})
+	a.wg.Go(func() { local.Watch(a.ctx, a.discovered) })
 	return nil
+}
+
+// LocalConnected reports a device that has supplied state over the LAN.
+func (a *Adapter) LocalConnected() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for id := range a.conns {
+		if d, ok := a.reader.GetDevice(id); ok && !d.RuntimeDisabled() && !d.Removed && d.Available {
+			return true
+		}
+	}
+	return false
 }
 
 // Stop tears down all connections and loops.
@@ -120,51 +177,40 @@ func (a *Adapter) SetOutputObserver(observer OutputObserver) {
 	a.mu.Unlock()
 }
 
-// Sync enumerates devices from the cloud, registers them, refreshes their
-// local-control metadata (local key from the cloud, LAN ip/version from UDP
-// discovery), and returns the registered devices.
-func (a *Adapter) Sync(ctx context.Context) ([]device.Device, error) {
+// Sync refreshes the cloud inventory without interrupting working LAN sessions.
+func (a *Adapter) Sync(ctx context.Context, cfg Config) ([]device.Device, error) {
+	if cfg.AccessID == "" || cfg.AccessSecret == "" || cfg.Region == "" {
+		return nil, &connection.Failure{Reason: connection.Configuration, Err: errors.New("missing Tuya cloud settings")}
+	}
+	if a.client == nil || a.client.cfg != cfg {
+		client, err := NewCloudClient(cfg)
+		if err != nil {
+			return nil, &connection.Failure{Reason: connection.Configuration, Err: err}
+		}
+		a.client = client
+	}
 	infos, err := a.client.ListDevices(ctx)
 	if err != nil {
 		return nil, err
 	}
-	discovered := local.Discover(ctx, discoveryWindow)
-	logger.Info("tuya sync", "cloud_devices", len(infos), "discovered_on_lan", len(discovered))
-
-	// Last-known LAN ip/version/key survive a sync where discovery (UDP
-	// broadcast) sees nothing — e.g. when the server is not on the device's L2
-	// segment but can still reach it by unicast.
-	stored := make(map[string]store.TuyaDevice)
-	if prev, err := a.store.ListTuyaDevices(ctx); err == nil {
-		for _, d := range prev {
-			stored[d.DeviceID] = d
-		}
-	}
-
+	var syncErr error
 	out := make([]device.Device, 0, len(infos))
 	for _, info := range infos {
 		functions, err := a.client.DeviceFunctions(ctx, info.ID)
-		if err != nil {
-			logger.Warn("failed to fetch tuya functions", "device_id", info.ID, "error", err)
+		var key, productID string
+		if err == nil {
+			key, productID, err = a.client.DeviceLocalKey(ctx, info.ID)
 		}
-		key, productID, err := a.client.DeviceLocalKey(ctx, info.ID)
 		if err != nil {
-			logger.Warn("failed to fetch tuya local key", "device_id", info.ID, "error", err)
+			if reason := connection.Classify(err).Reason; reason == connection.Subscription || reason == connection.RateLimit {
+				return out, err
+			}
+			syncErr = err
+			continue
 		}
 		if productID == "" {
 			productID = info.ProductID
 		}
-
-		ip := discovered[info.ID].IP
-		ver := discovered[info.ID].Version
-		prev := stored[info.ID]
-		if ip == "" {
-			ip, ver = prev.LANIP, prev.ProtocolVersion
-		}
-		if key == "" {
-			key = prev.LocalKey
-		}
-
 		dev := mapDevice(info, functions)
 		dev.Capabilities = augmentCapabilities(dev.Capabilities, productID)
 		if a.Admit != nil {
@@ -205,60 +251,98 @@ func (a *Adapter) Sync(ctx context.Context) ([]device.Device, error) {
 		}
 		out = append(out, dev)
 
-		logger.Debug("tuya device resolved", "device_id", info.ID, "name", dev.Name,
-			"lan_ip", ip, "version", ver, "have_key", key != "",
-			"ip_from", ipSource(discovered[info.ID].IP, prev.LANIP))
-
-		cr := store.TuyaDevice{
-			DeviceID:        info.ID,
-			LocalKey:        key,
-			ProtocolVersion: ver,
-			LANIP:           ip,
-			ProductID:       productID,
+		if err := a.enroll(ctx, dev.ID, key, productID); err != nil {
+			return out, err
 		}
-		if err := a.store.UpsertTuyaDevice(ctx, cr); err != nil {
-			logger.Warn("failed to persist tuya device", "device_id", info.ID, "error", err)
-		}
-		a.mu.Lock()
-		a.creds[device.DeviceID(info.ID)] = cr
-		a.mu.Unlock()
 	}
-	return out, nil
+	return out, syncErr
 }
 
-func ipSource(discoveredIP, storedIP string) string {
-	switch {
-	case discoveredIP != "":
-		return "discovery"
-	case storedIP != "":
-		return "stored"
-	default:
-		return "none"
+func (a *Adapter) enroll(ctx context.Context, id device.DeviceID, key, productID string) error {
+	a.workersMu.Lock()
+	defer a.workersMu.Unlock()
+	cr := store.TuyaDevice{DeviceID: string(id)}
+	w := a.workers[id]
+	if w != nil {
+		cr = w.record
 	}
+	if key != "" {
+		cr.LocalKey = key
+	}
+	if productID != "" {
+		cr.ProductID = productID
+	}
+	if w != nil && w.record == cr {
+		return nil
+	}
+	if err := a.store.UpsertTuyaDevice(ctx, cr); err != nil {
+		return err
+	}
+	if d, ok := a.reader.GetDevice(id); ok {
+		a.startConn(d, cr)
+	}
+	return nil
 }
 
-func (a *Adapter) startConn(ctx context.Context, id device.DeviceID, cr store.TuyaDevice) {
-	if cr.LANIP == "" || cr.LocalKey == "" {
-		if cr.LocalKey == "" {
-			logger.Warn("tuya device has no local key", "device_id", id)
-		}
+func (a *Adapter) discovered(d local.Discovered) {
+	id := device.DeviceID(d.GwID)
+	a.workersMu.Lock()
+	defer a.workersMu.Unlock()
+	w := a.workers[id]
+	if w == nil || a.ctx.Err() != nil {
+		return
+	}
+	current, ok := a.reader.GetDevice(id)
+	if !ok || current.Available || current.RuntimeDisabled() || current.Removed {
+		return
+	}
+	cr := w.record
+	cr.LANIP = d.IP
+	if d.Version != "" {
+		cr.ProtocolVersion = d.Version
+	}
+	a.startConn(current, cr)
+}
+
+func (a *Adapter) startConn(d device.Device, cr store.TuyaDevice) {
+	id := d.ID
+	active := !d.RuntimeDisabled() && !d.Removed && cr.LANIP != "" && cr.LocalKey != ""
+	old := a.workers[id]
+	if old != nil && old.record == cr && (old.cancel != nil) == active {
+		return
+	}
+	if old != nil && old.cancel != nil {
+		old.cancel()
+		<-old.done
+	}
+	w := &worker{record: cr}
+	a.workers[id] = w
+	if !active {
 		a.setAvailability(id, false)
 		return
 	}
-	c := &conn{productID: cr.ProductID, cmds: make(chan localCommand)}
-	a.mu.Lock()
-	a.conns[id] = c
-	a.mu.Unlock()
-	a.wg.Add(1)
-	go a.runConn(ctx, id, cr, c)
+	ctx, cancel := context.WithCancel(a.ctx)
+	w.cancel = cancel
+	w.done = make(chan struct{})
+	a.wg.Go(func() {
+		defer close(w.done)
+		a.runConn(ctx, id, cr)
+	})
 }
 
-func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.TuyaDevice, c *conn) {
-	defer a.wg.Done()
+func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.TuyaDevice) {
 	backoff := time.Second
 	for ctx.Err() == nil {
-		dev := local.NewDevice(string(id), cr.LANIP, cr.LocalKey, cr.ProtocolVersion)
-		if err := dev.Connect(connectTimeout); err != nil {
+		dev, err := a.dial(ctx, cr)
+		if err == nil {
+			if err = dev.SendStatusQuery(); err != nil {
+				_ = dev.Close()
+			}
+		}
+		if err != nil {
+			if ctx.Err() != nil {
+				return
+			}
 			if op, ok := errors.AsType[*net.OpError](err); ok && op.Op == "dial" {
 				logger.Debug("tuya device unreachable", "device_id", id, "error", err)
 			} else {
@@ -271,10 +355,11 @@ func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.Tuya
 			backoff = nextBackoff(backoff)
 			continue
 		}
-		logger.Info("tuya local connection established", "device_id", id, "ip", cr.LANIP, "version", cr.ProtocolVersion)
-		a.setAvailability(id, true)
-		backoff = time.Second
-		_ = dev.SendStatusQuery()
+		if ctx.Err() != nil {
+			_ = dev.Close()
+			return
+		}
+		c := &conn{productID: cr.ProductID, cmds: make(chan localCommand), done: make(chan struct{})}
 
 		dpsCh := make(chan map[string]any, 8)
 		readErr := make(chan struct{})
@@ -294,6 +379,8 @@ func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.Tuya
 			}
 		}()
 
+		online := false
+		firstReport := time.NewTimer(connectTimeout)
 		ticker := time.NewTicker(heartbeatEvery)
 		for live := true; live; {
 			select {
@@ -301,7 +388,22 @@ func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.Tuya
 				live = false
 			case <-readErr:
 				live = false
+			case <-firstReport.C:
+				live = false
 			case dps := <-dpsCh:
+				if !online {
+					firstReport.Stop()
+					online = true
+					backoff = time.Second
+					a.mu.Lock()
+					a.conns[id] = c
+					a.mu.Unlock()
+					a.setAvailability(id, true)
+					if err := a.store.UpdateTuyaAddress(ctx, cr.DeviceID, cr.LANIP, cr.ProtocolVersion); err != nil && ctx.Err() == nil {
+						logger.Warn("failed to save Tuya address", "device_id", id, "error", err)
+					}
+					logger.Info("tuya local connection established", "device_id", id)
+				}
 				a.publishLocalState(id, dps, c.productID)
 			case command := <-c.cmds:
 				err := dev.SendControl(command.dps)
@@ -316,7 +418,13 @@ func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.Tuya
 			}
 		}
 		ticker.Stop()
+		firstReport.Stop()
+		a.mu.Lock()
+		delete(a.conns, id)
+		close(c.done)
+		a.mu.Unlock()
 		_ = dev.Close()
+		<-readErr
 		a.setAvailability(id, false)
 		if !sleepCtx(ctx, backoff) {
 			return
@@ -328,7 +436,7 @@ func (a *Adapter) runConn(ctx context.Context, id device.DeviceID, cr store.Tuya
 // DispatchState serializes one command through the device's persistent LAN connection.
 func (a *Adapter) DispatchState(ctx context.Context, command device.Command) error {
 	dev, found := a.reader.GetDevice(command.DeviceID)
-	if !found || dev.RuntimeDisabled() || dev.Source != device.SourceTuya {
+	if !found || dev.RuntimeDisabled() || dev.Removed || dev.Source != device.SourceTuya {
 		return fmt.Errorf("device %q is not writable through Tuya", command.DeviceID)
 	}
 	a.mu.Lock()
@@ -345,6 +453,8 @@ func (a *Adapter) DispatchState(ctx context.Context, command device.Command) err
 	request := localCommand{dps: dps, result: result}
 	select {
 	case connection.cmds <- request:
+	case <-connection.done:
+		return errors.New("Tuya device disconnected")
 	case <-ctx.Done():
 		return ctx.Err()
 	}

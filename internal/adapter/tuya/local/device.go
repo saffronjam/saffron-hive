@@ -2,6 +2,7 @@ package local
 
 import (
 	"bytes"
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/json"
@@ -69,13 +70,16 @@ func (d *Device) hmacKey() []byte {
 func (d *Device) nextSeq() uint32 { d.seq++; return d.seq }
 
 // Connect dials the device and performs the v3.4 session handshake when needed.
-func (d *Device) Connect(timeout time.Duration) error {
-	conn, err := net.DialTimeout("tcp", d.addr, timeout)
+func (d *Device) Connect(ctx context.Context, timeout time.Duration) error {
+	dialer := net.Dialer{Timeout: timeout}
+	conn, err := dialer.DialContext(ctx, "tcp", d.addr)
 	if err != nil {
 		return fmt.Errorf("dial %s: %w", d.addr, err)
 	}
 	d.conn = conn
 	if d.isV34() {
+		stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+		defer stop()
 		if err := d.negotiate(timeout); err != nil {
 			_ = d.Close()
 			return fmt.Errorf("v3.4 handshake: %w", err)
@@ -89,10 +93,7 @@ func (d *Device) Close() error {
 	if d.conn == nil {
 		return nil
 	}
-	err := d.conn.Close()
-	d.conn = nil
-	d.sessionKey = nil
-	return err
+	return d.conn.Close()
 }
 
 func (d *Device) negotiate(timeout time.Duration) error {

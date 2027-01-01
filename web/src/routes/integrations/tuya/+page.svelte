@@ -19,7 +19,7 @@
     SelectItem,
     SelectTrigger,
   } from "$lib/components/ui/select/index.js";
-  import { Loader2, RefreshCw, Save } from "@lucide/svelte";
+  import { ExternalLink, Loader2, RefreshCw, Save } from "@lucide/svelte";
   import { withMinimumFeedback } from "$lib/minimum-feedback";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -227,61 +227,76 @@
   bind:enabled
   {saving}
 >
-  <div class="grid gap-1.5">
-    <label for="tuya-access-id" class="text-sm font-medium"
-      >{m.tuya_access_id({}, messageOptions)}</label
+  {#snippet children(status)}
+    <div class="grid gap-1.5">
+      <label for="tuya-access-id" class="text-sm font-medium"
+        >{m.tuya_access_id({}, messageOptions)}</label
+      >
+      <Input id="tuya-access-id" bind:value={accessId} autocomplete="off" />
+    </div>
+
+    <IntegrationSecretField
+      id="tuya-access-secret"
+      label={m.tuya_access_secret({}, messageOptions)}
+      {managed}
+      bind:value={accessSecret}
+      autocomplete="off"
+      placeholder={hasStoredSecret ? m.tuya_secret_keep({}, messageOptions) : ""}
+    />
+
+    <div class="grid gap-1.5">
+      <span class="text-sm font-medium">{m.tuya_region({}, messageOptions)}</span>
+      <Select type="single" bind:value={region}>
+        <SelectTrigger class="w-full" aria-label={m.tuya_region({}, messageOptions)}>
+          {regionOptions.find((r) => r.value === region)?.label ??
+            m.tuya_select_region({}, messageOptions)}
+        </SelectTrigger>
+        <SelectContent>
+          {#each regionOptions as option (option.value)}
+            <SelectItem value={option.value}>{option.label}</SelectItem>
+          {/each}
+        </SelectContent>
+      </Select>
+    </div>
+
+    <ConnectionTest {testing} result={testResult} ontest={testConnection}
+      ><Button
+        variant="outline"
+        size="sm"
+        onclick={syncDevices}
+        aria-busy={syncing}
+        disabled={syncing || isDirty || status?.phase !== "CONNECTED"}
+      >
+        {#if syncing}
+          <Loader2 class="size-4 animate-spin motion-reduce:animate-none" />
+        {:else}
+          <RefreshCw class="size-4" />
+        {/if}
+        {m.integration_sync_devices({}, messageOptions)}
+      </Button></ConnectionTest
     >
-    <Input id="tuya-access-id" bind:value={accessId} autocomplete="off" />
-  </div>
-
-  <IntegrationSecretField
-    id="tuya-access-secret"
-    label={m.tuya_access_secret({}, messageOptions)}
-    {managed}
-    bind:value={accessSecret}
-    autocomplete="off"
-    placeholder={hasStoredSecret ? m.tuya_secret_keep({}, messageOptions) : ""}
-  />
-
-  <div class="grid gap-1.5">
-    <span class="text-sm font-medium">{m.tuya_region({}, messageOptions)}</span>
-    <Select type="single" bind:value={region}>
-      <SelectTrigger class="w-full" aria-label={m.tuya_region({}, messageOptions)}>
-        {regionOptions.find((r) => r.value === region)?.label ??
-          m.tuya_select_region({}, messageOptions)}
-      </SelectTrigger>
-      <SelectContent>
-        {#each regionOptions as option (option.value)}
-          <SelectItem value={option.value}>{option.label}</SelectItem>
-        {/each}
-      </SelectContent>
-    </Select>
-  </div>
-
-  <ConnectionTest {testing} result={testResult} ontest={testConnection}
-    ><Button
-      variant="outline"
-      size="sm"
-      onclick={syncDevices}
-      aria-busy={syncing}
-      disabled={syncing || isDirty}
-    >
-      {#if syncing}
-        <Loader2 class="size-4 animate-spin motion-reduce:animate-none" />
-      {:else}
-        <RefreshCw class="size-4" />
-      {/if}
-      {m.integration_sync_devices({}, messageOptions)}
-    </Button></ConnectionTest
-  >
+  {/snippet}
   {#snippet help()}
-    <h2 class="text-sm font-semibold">{m.tuya_cloud_keys({}, messageOptions)}</h2>
-    <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>{m.tuya_cloud_step_app({}, messageOptions)}</li>
-      <li>{m.tuya_cloud_step_project({}, messageOptions)}</li>
-      <li>{m.tuya_cloud_step_account({}, messageOptions)}</li>
-      {#if !managed}<li>{m.tuya_cloud_step_keys({}, messageOptions)}</li>{/if}
-    </ol>
+    <li>{m.tuya_cloud_step_app({}, messageOptions)}</li>
+    <li>{m.tuya_cloud_step_project({}, messageOptions)}</li>
+    <li>{m.tuya_cloud_step_account({}, messageOptions)}</li>
+    <li>
+      {managed
+        ? m.tuya_cloud_step_managed({}, messageOptions)
+        : m.tuya_cloud_step_keys({}, messageOptions)}
+    </li>
+  {/snippet}
+  {#snippet helpFooter()}
+    <p>{m.tuya_local_control({}, messageOptions)}</p>
+    <a
+      class="inline-flex items-center gap-1.5 font-medium text-foreground hover:underline"
+      href="https://platform.tuya.com/cloud/products?productTabs=opened&productType=all"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {m.tuya_cloud_services({}, messageOptions)}
+      <ExternalLink class="size-3.5" />
+    </a>
   {/snippet}
 </IntegrationEditor>
 

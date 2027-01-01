@@ -7,7 +7,6 @@ import (
 	"net"
 	"sync"
 	"syscall"
-	"time"
 )
 
 // udpBroadcastKey is the well-known key Tuya uses to encrypt v3.3+ discovery
@@ -41,44 +40,32 @@ func reuseControl(_, _ string, c syscall.RawConn) error {
 	return serr
 }
 
-// Discover listens for Tuya UDP broadcasts on ports 6666 (plaintext) and 6667
-// (encrypted) for the given duration and returns the devices seen, keyed by
-// gateway id. Ports that cannot be bound are skipped.
-func Discover(ctx context.Context, dur time.Duration) map[string]Discovered {
+// Watch listens for LAN address changes independently of cloud discovery.
+func Watch(ctx context.Context, report func(Discovered)) {
 	lc := net.ListenConfig{Control: reuseControl}
-	out := map[string]Discovered{}
-	var mu sync.Mutex
 	var wg sync.WaitGroup
-	deadline := time.Now().Add(dur)
-
 	for _, addr := range []string{":6666", ":6667"} {
 		pc, err := lc.ListenPacket(ctx, "udp4", addr)
 		if err != nil {
 			continue
 		}
-		wg.Add(1)
-		go func(pc net.PacketConn) {
-			defer wg.Done()
+		wg.Go(func() {
+			stop := context.AfterFunc(ctx, func() { _ = pc.Close() })
+			defer stop()
 			defer func() { _ = pc.Close() }()
 			buf := make([]byte, 2048)
-			for {
-				_ = pc.SetReadDeadline(deadline)
-				n, _, err := pc.ReadFrom(buf)
-				if n > 0 {
-					if d, ok := parseBroadcast(buf[:n]); ok {
-						mu.Lock()
-						out[d.GwID] = d
-						mu.Unlock()
-					}
-				}
-				if err != nil || time.Now().After(deadline) {
+			for ctx.Err() == nil {
+				n, from, err := pc.ReadFrom(buf)
+				if err != nil {
 					return
 				}
+				if d, ok := parseBroadcast(buf[:n]); ok && from.(*net.UDPAddr).IP.Equal(net.ParseIP(d.IP)) {
+					report(d)
+				}
 			}
-		}(pc)
+		})
 	}
 	wg.Wait()
-	return out
 }
 
 func parseBroadcast(data []byte) (Discovered, bool) {

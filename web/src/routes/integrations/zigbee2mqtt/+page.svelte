@@ -707,15 +707,12 @@
     </div>
   {/snippet}
   {#snippet help()}
-    <h2 class="text-sm font-semibold">{m.zigbee_connecting({}, messageOptions)}</h2>
-    <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>{m.zigbee_connect_step_broker({}, messageOptions)}</li>
-      <li>{m.zigbee_connect_step_registry({}, messageOptions)}</li>
-      <li>{m.zigbee_connect_step_availability({}, messageOptions)}</li>
-    </ol>
-    <p class="mt-4 text-sm text-muted-foreground">
-      {m.zigbee_reconnect_help({}, messageOptions)}
-    </p>
+    <li>{m.zigbee_connect_step_broker({}, messageOptions)}</li>
+    <li>{m.zigbee_connect_step_registry({}, messageOptions)}</li>
+    <li>{m.zigbee_connect_step_availability({}, messageOptions)}</li>
+  {/snippet}
+  {#snippet helpFooter()}
+    <p>{m.zigbee_reconnect_help({}, messageOptions)}</p>
   {/snippet}
 </IntegrationEditor>
 

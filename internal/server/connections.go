@@ -59,6 +59,13 @@ func (m *adapterManager) ConnectionStatus(provider string) connection.Status {
 		return connection.Status{Phase: connection.Disabled}
 	}
 	s := link.Status()
+	if device.Source(provider) == device.SourceTuya && (s.Phase == connection.Attention || s.Phase == connection.Retrying) {
+		m.mu.Lock()
+		if m.tuya != nil && m.tuya.LocalConnected() {
+			s.Phase = connection.LocalOnly
+		}
+		m.mu.Unlock()
+	}
 	if s.Phase == connection.Connected {
 		switch device.Source(provider) {
 		case device.SourceZigbee2MQTT:

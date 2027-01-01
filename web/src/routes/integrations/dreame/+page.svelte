@@ -318,14 +318,11 @@
     ontest={test}
   />
   {#snippet help()}
-    <h2 class="text-sm font-semibold">{m.dreame_connecting({}, options)}</h2>
-    <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>
-        {managed ? m.dreame_connect_managed({}, options) : m.dreame_connect_account({}, options)}
-      </li>
-      <li>{m.dreame_connect_region({}, options)}</li>
-      <li>{m.dreame_connect_save({}, options)}</li>
-    </ol>
+    <li>
+      {managed ? m.dreame_connect_managed({}, options) : m.dreame_connect_account({}, options)}
+    </li>
+    <li>{m.dreame_connect_region({}, options)}</li>
+    <li>{m.dreame_connect_save({}, options)}</li>
   {/snippet}
 </IntegrationEditor>
 

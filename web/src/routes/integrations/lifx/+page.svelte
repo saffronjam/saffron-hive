@@ -176,12 +176,9 @@
     </div>
   </form>
   {#snippet help()}
-    <h2 class="text-sm font-semibold">{m.lifx_connecting({}, opts)}</h2>
-    <ol class="mt-3 space-y-2 text-sm text-muted-foreground">
-      <li>{m.lifx_connect_network({}, opts)}</li>
-      <li>{m.lifx_connect_save({}, opts)}</li>
-      <li>{m.lifx_connect_missing({}, opts)}</li>
-    </ol>
+    <li>{m.lifx_connect_network({}, opts)}</li>
+    <li>{m.lifx_connect_save({}, opts)}</li>
+    <li>{m.lifx_connect_missing({}, opts)}</li>
   {/snippet}
 </IntegrationEditor>
 {#if loaded}

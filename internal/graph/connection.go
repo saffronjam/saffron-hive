@@ -13,6 +13,8 @@ import (
 
 func connectionTestCode(err error) model.ConnectionTestCode {
 	switch connection.Classify(err).Reason {
+	case connection.Subscription:
+		return model.ConnectionTestCodeSubscriptionExpired
 	case connection.Authentication:
 		return model.ConnectionTestCodeAuthenticationFailed
 	case connection.Timeout:
@@ -63,7 +65,11 @@ func (r *queryResolver) connectionFor(i *model.Integration) *model.IntegrationCo
 }
 
 func mapConnection(provider string, s connection.Status) *model.IntegrationConnection {
-	c := &model.IntegrationConnection{Provider: provider, Phase: model.ConnectionPhase(s.Phase), Attempts: s.Attempts, CanRetry: s.Phase == connection.Attention || (s.Phase == connection.Retrying && !s.Limited)}
+	c := &model.IntegrationConnection{Provider: provider, Phase: model.ConnectionPhase(s.Phase), Attempts: s.Attempts}
+	switch s.Phase {
+	case connection.Attention, connection.Retrying, connection.LocalOnly:
+		c.CanRetry = !s.Limited
+	}
 	if s.Reason != "" {
 		reason := model.ConnectionFailure(s.Reason)
 		c.Failure = &reason

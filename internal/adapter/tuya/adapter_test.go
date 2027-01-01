@@ -22,9 +22,9 @@ func TestMissingLANAddressMarksOfflineOnceWithoutWarning(t *testing.T) {
 	state.Register(device.Device{ID: "ac", Source: device.SourceTuya, Available: true})
 	bus := eventbus.NewChannelBus()
 	changes := bus.Subscribe(eventbus.EventDeviceAvailabilityChanged)
-	adapter := NewAdapter(nil, bus, state, nil)
+	adapter := NewAdapter(bus, state, nil)
 	for range 2 {
-		adapter.startConn(t.Context(), "ac", store.TuyaDevice{LocalKey: "key"})
+		adapter.startConn(device.Device{ID: "ac"}, store.TuyaDevice{LocalKey: "key"})
 	}
 	if d, ok := state.GetDevice("ac"); !ok || d.Available {
 		t.Fatal("expected the device to remain registered and offline")

@@ -11574,6 +11574,7 @@ type ManagedCredentials {
 }
 
 enum ConnectionPhase {
+  LOCAL_ONLY
   DISABLED
   CONNECTING
   CONNECTED
@@ -11625,6 +11626,7 @@ type TuyaConfig {
 }
 
 enum ConnectionTestCode {
+  SUBSCRIPTION_EXPIRED
   CONNECTED
   UNAVAILABLE
   UNCONFIGURED

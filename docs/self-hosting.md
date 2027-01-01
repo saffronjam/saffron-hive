@@ -75,6 +75,10 @@ Open **System → Integrations** to see connection status and failure details. *
 
 **Failed** means automatic retries are paused. Check the credentials, certificate or cloud subscription. Save corrected settings or select **Retry now** after fixing the service. Disabling or deleting the integration cancels its pending attempt. Connection recovery never replays device commands.
 
+**Local only** means Hive can reach Tuya devices on the LAN but cannot sync with Tuya Cloud. Hive restores saved device keys and addresses at startup and listens for address changes. Keep Hive on the same network as the devices so it can receive their broadcasts. Cloud access is needed to discover new devices and refresh keys after re-pairing.
+
+If the Tuya plan expires, open [Tuya Cloud Services](https://platform.tuya.com/cloud/products?productTabs=opened&productType=all) and check **IoT Core**. Once access is restored, select **Retry now** in Hive.
+
 ## MQTT
 
 Use an MQTT 3.1.1 broker reachable from the Hive container. Inside that container, `localhost` points to Hive itself.
