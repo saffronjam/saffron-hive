@@ -191,7 +191,7 @@ describe("adaptive dashboard", () => {
     await panel().getByRole("switch").first().click();
     await expect.poll(() => commands.length).toBe(1);
     expect(commands[0]).toEqual({
-      target: { type: "DEVICE_SET", deviceIds: [lightId] },
+      target: { type: "DEVICE_SET", deviceIds: [lightId], responsiveOnly: true },
       state: { on: false },
     });
     await (await toggleResponse).finished();
