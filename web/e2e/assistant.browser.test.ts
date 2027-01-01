@@ -649,7 +649,9 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
   });
   it("reopens chat editing after every dismissal", async () => {
     const rename = page.getByRole("button", { name: "Rename chat", exact: true });
-    const history = await page.getByLabel("Your chats", { exact: true }).textContent();
+    const history = page.getByRole("navigation", { name: "Your chats" });
+    await history.getByRole("button", { name: "New chat", exact: true, disabled: false }).waitFor();
+    const original = await history.textContent();
     for (const dismissal of ["cancel", "escape", "outside", "cancel"]) {
       await rename.click();
       const dialog = page.getByRole("dialog");
@@ -672,7 +674,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
       await expect
         .poll(() => dialog.isVisible(), { message: `Dismiss using ${dismissal}` })
         .toBe(false);
-      expect(await page.getByLabel("Your chats", { exact: true }).textContent()).toBe(history);
+      expect(await history.textContent()).toBe(original);
     }
   });
   it("completes imperative commands with only action cards, including follow-ups and reopening", async () => {
