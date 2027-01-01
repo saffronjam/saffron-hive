@@ -344,7 +344,7 @@ describe("Claude assistant journeys with an isolated CLI fixture", () => {
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await prompt.fill("test");
-      await expect.poll(async () => (await composer.boundingBox())!.height).toBeLessThan(65);
+      await expect.poll(async () => (await stableBounds(composer)).height).toBeLessThan(65);
       const attach = (await page
         .getByRole("button", { name: "Attach images", exact: true })
         .boundingBox())!;
