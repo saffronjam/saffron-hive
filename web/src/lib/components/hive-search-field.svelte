@@ -20,6 +20,7 @@
     disabled?: boolean;
     inputRef?: HTMLInputElement | null;
     class?: string;
+    popoverAnchor?: HTMLElement;
     popoverContentClass?: string;
     inputClass?: string;
     size?: number;
@@ -46,6 +47,7 @@
     disabled = false,
     inputRef = $bindable(null),
     class: className,
+    popoverAnchor,
     popoverContentClass,
     inputClass,
     size,
@@ -72,10 +74,14 @@
 
   const committed = $derived(tokens.slice(0, -1));
   const liveText = $derived(tokens[tokens.length - 1]?.text ?? "");
+  const filterQuery = $derived(tokens.at(-1)?.keywordQuery);
   const liveChip = $derived(chipConfigForText(liveText));
-  const liveValue = $derived(liveChip ? liveText.slice(liveChip.keyword.length + 1) : liveText);
+  const liveValue = $derived(
+    filterQuery ?? (liveChip ? liveText.slice(liveChip.keyword.length + 1) : liveText),
+  );
 
   const keywordQuery = $derived.by<string | null>(() => {
+    if (filterQuery !== undefined) return filterQuery;
     if (!liveText.startsWith(":")) return null;
     const rest = liveText.slice(1);
     if (rest.includes(":")) return null;
@@ -110,7 +116,7 @@
           : 0,
   );
   let suggestionIdx = $derived(
-    open && (onchipedit ? (keywordQuery ?? liveValue) : liveText) ? 0 : -1,
+    open && (onchipedit ? (keywordQuery ?? liveValue) : (filterQuery ?? liveText)) ? 0 : -1,
   );
 
   $effect(() => {
@@ -178,7 +184,8 @@
   }
 
   function onInput(value: string) {
-    setLive(liveChip ? liveChip.keyword + ":" + value : value);
+    if (filterQuery !== undefined) tokens = [...committed, { text: "", keywordQuery: value }];
+    else setLive(liveChip ? liveChip.keyword + ":" + value : value);
     open = true;
   }
 
@@ -187,6 +194,7 @@
   }
 
   function onBlur() {
+    if (filterQuery !== undefined) setLive("");
     onblurProp?.();
   }
 
@@ -224,7 +232,7 @@
     const input = e.currentTarget as HTMLInputElement;
 
     if (e.key === "Backspace" && input.value === "") {
-      if (liveChip) {
+      if (liveChip || filterQuery !== undefined) {
         e.preventDefault();
         setLive("");
         open = false;
@@ -389,6 +397,7 @@
   </PopoverTrigger>
   {#if open && suggestionCount > 0}
     <PopoverContent
+      customAnchor={popoverAnchor}
       class={cn(
         "min-w-(--bits-popover-anchor-width) max-w-md max-h-64 overflow-auto p-0 ring-0 shadow-card",
         popoverContentClass,

@@ -54,7 +54,9 @@
 
   let tokens = $state<Token[]>([{ text: "" }]);
   let lastEmitted = $state("");
+  let bar = $state<HTMLDivElement>();
   let liveInput = $state<HTMLInputElement | null>(null);
+  let open = $state(false);
 
   $effect(() => {
     const key = stateKey(controller.value);
@@ -65,6 +67,7 @@
   });
 
   const liveText = $derived(tokens[tokens.length - 1]?.text ?? "");
+  const pickingFilter = $derived(tokens.at(-1)?.keywordQuery !== undefined);
   const committed = $derived(tokens.slice(0, -1));
   const hasContent = $derived(tokens.length > 1 || liveText !== "");
 
@@ -135,12 +138,17 @@
   }
 
   function pickFilter(index?: number) {
+    if (index === undefined && pickingFilter) {
+      open = false;
+      tokens = [...committed, { text: "" }];
+      return;
+    }
     const editing = index === undefined ? null : matchChipKeyword(tokens[index].text, chipKeywords);
-    const keep = tokens.slice(0, -1).filter((_, i) => i !== index);
-    if (liveText && !liveText.startsWith(":") && !matchChipKeyword(liveText, chipKeywords))
-      keep.push({ text: liveText });
-    tokens = [...keep, { text: (editing ?? "") + ":" }];
-    tick().then(() => liveInput?.focus());
+    const keep = committed.filter((_, i) => i !== index);
+    if (liveText && !isIncompleteLive(liveText)) keep.push({ text: liveText });
+    tokens = [...keep, editing ? { text: editing + ":" } : { text: "", keywordQuery: "" }];
+    open = true;
+    liveInput?.focus();
   }
 
   function removeChip(index: number) {
@@ -169,6 +177,7 @@
 
 <div class={cn("relative", className)}>
   <div
+    bind:this={bar}
     role="presentation"
     class={[
       "flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-input px-2 py-1 text-sm focus-within:border-ring",
@@ -176,24 +185,30 @@
     ]}
     onclick={focusBar}
   >
-    {#if filterControls}
+    {#if chips.length}
       <Button
         variant="ghost"
         size="icon"
-        class="size-6 shrink-0 text-muted-foreground"
+        class="-my-1 -ml-1 size-8 shrink-0 text-muted-foreground"
         aria-label={m.shared_filters({}, locale.messageOptions())}
+        aria-haspopup="listbox"
+        aria-expanded={open && pickingFilter}
+        onmousedown={(e) => e.preventDefault()}
         onclick={() => pickFilter()}
       >
         <ListFilter class="size-4" />
       </Button>
     {/if}
     <HiveSearchField
+      bind:open
       onchipedit={filterControls ? pickFilter : undefined}
       onchipremove={filterControls ? removeChip : undefined}
       bind:tokens
       bind:inputRef={liveInput}
+      popoverAnchor={bar}
+      popoverContentClass="w-(--bits-popover-anchor-width)"
       chipConfigs={chips}
-      placeholder={committed.length === 0 ? resolvedPlaceholder : ""}
+      placeholder={committed.length === 0 && !pickingFilter ? resolvedPlaceholder : ""}
       class="min-w-0 flex-1"
       onchipcommit={handleChipCommit}
       onfreetextcommit={handleFreeTextCommit}

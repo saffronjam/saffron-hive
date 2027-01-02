@@ -25,7 +25,7 @@
     {
       keyword: "room",
       label: "Room",
-      options: () => [],
+      options: () => [{ value: "Kitchen", label: "Kitchen" }],
     },
   ]}
   placeholder="Search test rows..."

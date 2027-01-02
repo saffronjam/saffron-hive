@@ -38,6 +38,8 @@ export interface SearchState {
  */
 export interface Token {
   text: string;
+  /** A filter name being looked up from the button, separate from the search text. */
+  keywordQuery?: string;
 }
 
 export function emptySearchState(): SearchState {
