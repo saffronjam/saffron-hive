@@ -4,7 +4,7 @@
   import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
   import VibeChoiceCard from "$lib/components/vibe-choice-card.svelte";
-  import { Loader2 } from "@lucide/svelte";
+  import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { fade } from "svelte/transition";
   import type { ScenePreview, VibeDomain } from "$lib/scene-editable";
   import { VibeFieldDomain } from "$lib/gql/graphql";
@@ -41,6 +41,8 @@
   let selectedOptionId = $state<string | null>(null);
   let autoFinishing = false;
   let request = 0;
+  const loader = delayedLoading(() => loading && !round);
+  const grid = "grid gap-3 min-[22rem]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5";
 
   const GUIDED_ROUND = graphql(`
     query GuidedVibeChoices($input: GuidedVibeRoundInput!) {
@@ -93,13 +95,15 @@
       .toPromise();
     if (current !== request) return;
     loading = false;
-    if (result.error || !result.data) {
-      console.error(result.error);
+    const next = result.data?.guidedVibeRound;
+    if (result.error || !next?.options?.length) {
+      if (result.error) console.error(result.error);
+      round = null;
       error = m.vibe_choices_failed({}, locale.messageOptions());
       selectedOptionId = null;
       return;
     }
-    round = result.data.guidedVibeRound;
+    round = next;
     selectedOptionId = null;
   }
 
@@ -123,26 +127,38 @@
 <div class="space-y-4">
   <p class="font-medium">{m.vibe_choose_closest({}, locale.messageOptions())}</p>
 
-  {#if loading && !round}
-    <div class="flex h-40 items-center justify-center rounded-lg bg-muted">
-      <Loader2
-        class="size-5 animate-spin text-muted-foreground"
-        aria-label={m.vibe_loading_choices({}, locale.messageOptions())}
-      />
+  {#if error}
+    <div class="grid min-h-36 place-items-center">
+      <Button variant="outline" onclick={() => load(selectedIds, domain, seed)}
+        >{m.common_try_again({}, locale.messageOptions())}</Button
+      >
     </div>
-  {:else if round}
+  {:else if !round}
+    <div
+      class={grid}
+      aria-label={m.vibe_loading_choices({}, locale.messageOptions())}
+      aria-busy="true"
+    >
+      {#each [0, 1, 2, 3, 4] as placeholder}
+        <div
+          class="h-24 rounded-2xl bg-muted motion-safe:animate-pulse sm:h-36"
+          class:invisible={!loader.visible}
+          aria-hidden="true"
+        ></div>
+      {/each}
+    </div>
+  {:else}
     <div class="guided-round-stack grid">
       {#key round.round}
         <div
-          class="col-start-1 row-start-1 grid gap-3 sm:grid-cols-3 lg:grid-cols-5"
+          class="col-start-1 row-start-1 {grid}"
           aria-label={m.vibe_choices_round({ round: round.round }, locale.messageOptions())}
           in:fade={{ duration: 180 }}
           out:fade={{ duration: 240 }}
         >
           {#each round.options as option (option.id)}
             <VibeChoiceCard
-              class="min-h-36"
-              previewClass="min-h-36"
+              previewClass="h-24 sm:h-36"
               preview={option.preview}
               label={guidedVibeLabel(option.labelId)}
               overlayLabel

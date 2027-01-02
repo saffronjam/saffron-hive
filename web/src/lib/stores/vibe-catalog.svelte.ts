@@ -59,15 +59,15 @@ async function load(client: Client): Promise<void> {
   loading = true;
   error = null;
   pending = client
-    .query(VIBE_CATALOG, {}, { requestPolicy: "cache-first" })
+    .query(VIBE_CATALOG, {}, { requestPolicy: "network-only" })
     .toPromise()
     .then((result) => {
-      if (result.error || !result.data) {
-        console.error(result.error);
+      if (result.error || !result.data?.vibePresets) {
+        if (result.error) console.error(result.error);
         error = m.vibe_load_failed({}, locale.messageOptions());
         return;
       }
-      items = result.data.vibePresets as VibePreset[];
+      if (result.data.vibePresets.length) items = result.data.vibePresets;
     })
     .finally(() => {
       loading = false;

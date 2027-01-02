@@ -184,6 +184,37 @@ describe("VibeGuided", () => {
     ).toBe(false);
   });
 
+  it("keeps a retry action when Guided has no usable choices", async () => {
+    const mock = createMockClient();
+    mock.queueResult({ data: { guidedVibeRound: null } });
+    mock.queueResult({
+      data: { guidedVibeRound: { ...round(1).data.guidedVibeRound, options: [] } },
+    });
+    mock.queueResult(round(1));
+    instance = mount(VibeGuided, {
+      target: host,
+      props: {
+        domain: "full_color",
+        seed: "3",
+        selectedIds: [],
+        onchange: vi.fn(),
+        onuse: vi.fn(),
+      },
+      context: new Map([["$$_urql", mock.client]]),
+    });
+    for (const attempt of [1, 2]) {
+      await vi.waitFor(() => {
+        expect(mock.queryCount).toBe(attempt);
+        expect(host.textContent).toContain("Try again");
+      });
+      Array.from(host.querySelectorAll("button"))
+        .find((button) => button.textContent?.includes("Try again"))!
+        .click();
+      flushSync();
+    }
+    await vi.waitFor(() => expect(host.querySelector('button[aria-label="Ember"]')).not.toBeNull());
+  });
+
   it("keeps the selections visible when the next round fails", async () => {
     const mock = createMockClient();
     mock.queueResult({ error: { message: "guided service unavailable" } });

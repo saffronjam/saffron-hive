@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
+  import { delayedLoading } from "$lib/delayed-loading.svelte";
   import { watchErrorToast } from "$lib/error-toast.svelte";
   import { getContextClient } from "@urql/svelte";
   import { Camera } from "@lucide/svelte";
@@ -46,6 +48,12 @@
   let candidate = $state<{ dynamic: DynamicLighting; preview: ScenePreview } | null>(null);
   let loading = $state(false);
   let error = $state<string | null>(null);
+  const galleryLoader = delayedLoading(() => vibeCatalog.loading && !presets.length);
+  let request = 0;
+
+  onDestroy(() => {
+    request++;
+  });
 
   const PREVIEW = graphql(`
     query SceneEditorVibePreview($input: PreviewVibeInput!) {
@@ -111,6 +119,7 @@
   }
 
   async function compile(source: Source): Promise<boolean> {
+    const current = ++request;
     loading = true;
     error = null;
     const result = await client
@@ -127,9 +136,10 @@
         { requestPolicy: "network-only" },
       )
       .toPromise();
+    if (current !== request) return false;
     loading = false;
-    if (result.error || !result.data) {
-      console.error(result.error);
+    if (result.error || !result.data?.previewVibe) {
+      if (result.error) console.error(result.error);
       error = m.vibe_build_failed({}, locale.messageOptions());
       return false;
     }
@@ -158,16 +168,22 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
+    input.value = "";
+    const current = ++request;
     candidate = null;
+    loading = false;
     try {
-      photo = await normalizePhoto(file);
+      const sample = await normalizePhoto(file);
+      if (current !== request) return;
+      photo = sample;
+      guidedSelectedIds = [];
       seed = randomVibeSeed();
       await compile({ photo: { domain, seed, ...photo } });
     } catch (caught) {
+      if (current !== request) return;
       console.error(caught);
       toast.error(m.vibe_photo_failed({}, locale.messageOptions()));
     }
-    input.value = "";
   }
 
   async function rebuildPhoto() {
@@ -183,9 +199,23 @@
   }
 
   function chooseKind(next: SourceKind) {
+    if (kind === next) return;
+    request++;
     kind = next;
+    loading = false;
     candidate = null;
     error = null;
+    if (next === "photo") void rebuildPhoto();
+  }
+
+  function chooseDomain(next: VibeDomain) {
+    if (domain === next) return;
+    request++;
+    domain = next;
+    error = null;
+    loading = false;
+    guidedSelectedIds = [];
+    if (kind === "photo") void rebuildPhoto();
   }
   watchErrorToast(() => error);
   watchErrorToast(
@@ -194,8 +224,25 @@
   );
 </script>
 
-<div class="space-y-5">
+{#snippet domainButtons()}
   <div class="flex flex-wrap gap-2">
+    <Button
+      variant={domain === "full_color" ? "default" : "outline"}
+      size="sm"
+      onclick={() => chooseDomain("full_color")}
+      >{m.vibe_colors({}, locale.messageOptions())}</Button
+    >
+    <Button
+      variant={domain === "white_ambience" ? "default" : "outline"}
+      size="sm"
+      onclick={() => chooseDomain("white_ambience")}
+      >{m.vibe_whites({}, locale.messageOptions())}</Button
+    >
+  </div>
+{/snippet}
+
+<div class="flex min-h-0 flex-col gap-5">
+  <div class="flex shrink-0 flex-wrap gap-2">
     <Button
       variant={kind === "gallery" ? "default" : "outline"}
       size="sm"
@@ -213,115 +260,94 @@
     >
   </div>
 
-  {#if kind === "gallery"}
-    {#if vibeCatalog.loading && presets.length === 0}
-      <div class="grid gap-3 sm:grid-cols-2">
-        {#each [0, 1] as placeholder}<div
-            class="h-36 animate-pulse rounded-lg bg-muted"
-            aria-hidden="true"
-          ></div>{/each}
-      </div>
-    {:else if vibeCatalog.error}
-      <Button variant="outline" onclick={() => void vibeCatalog.load(client)}
-        >{m.common_try_again({}, locale.messageOptions())}</Button
-      >
-    {:else}
-      <div class="grid max-h-[60vh] gap-3 overflow-y-auto p-2 sm:grid-cols-3 lg:grid-cols-5">
-        {#each presets as preset (preset.id)}
-          <VibeChoiceCard
-            class="min-h-32"
-            previewClass="min-h-32"
-            preview={preset.preview}
-            label={vibePresetLabel(preset.id)}
-            overlayLabel
-            animateOnHover
-            frameless
-            showGlow={false}
-            movement={preset.movement}
-            cycleSeconds={preset.cycleSeconds}
-            seed={preset.seed}
-            onclick={() => selectPreset(preset)}
-          />
-        {/each}
-      </div>
-    {/if}
-  {:else if kind === "photo"}
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="space-y-4">
-        <div class="flex gap-2">
-          <Button
-            variant={domain === "full_color" ? "default" : "outline"}
-            size="sm"
-            onclick={() => {
-              domain = "full_color";
-              void rebuildPhoto();
-            }}>{m.vibe_colors({}, locale.messageOptions())}</Button
+  {#key kind}
+    <div class="-mx-1 min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-1 pb-1">
+      {#if kind === "gallery"}
+        {#if vibeCatalog.loading && !presets.length}
+          <div
+            class="grid gap-3 p-2 min-[22rem]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+            aria-busy="true"
+            aria-label={m.scene_create_loading_gallery({}, locale.messageOptions())}
           >
+            {#each [0, 1, 2, 3, 4] as placeholder}<div
+                class="h-24 rounded-2xl bg-muted motion-safe:animate-pulse sm:h-32"
+                class:invisible={!galleryLoader.visible}
+                aria-hidden="true"
+              ></div>{/each}
+          </div>
+        {:else if vibeCatalog.error || !presets.length}
+          <div class="flex h-full flex-col items-center justify-center gap-3">
+            {#if !vibeCatalog.error}<p class="text-muted-foreground">
+                {m.scene_create_no_gallery({}, locale.messageOptions())}
+              </p>{/if}
+            <Button variant="outline" onclick={() => void vibeCatalog.load(client)}
+              >{m.common_try_again({}, locale.messageOptions())}</Button
+            >
+          </div>
+        {:else}
+          <div class="grid gap-3 p-2 min-[22rem]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            {#each presets as preset (preset.id)}
+              <VibeChoiceCard
+                previewClass="h-24 sm:h-32"
+                preview={preset.preview}
+                label={vibePresetLabel(preset.id)}
+                overlayLabel
+                animateOnHover
+                frameless
+                showGlow={false}
+                movement={preset.movement}
+                cycleSeconds={preset.cycleSeconds}
+                seed={preset.seed}
+                onclick={() => selectPreset(preset)}
+              />
+            {/each}
+          </div>
+        {/if}
+      {:else if kind === "photo"}
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="space-y-4">
+            {@render domainButtons()}
+            <label
+              class="flex min-h-40 flex-col items-center justify-center rounded-lg bg-muted p-5 text-center"
+            >
+              <Camera class="mb-3 size-6 text-muted-foreground" />
+              <span class="text-sm font-medium"
+                >{photo
+                  ? m.vibe_replace_photo({}, locale.messageOptions())
+                  : m.vibe_choose_photo({}, locale.messageOptions())}</span
+              >
+              <input type="file" accept="image/*" class="sr-only" onchange={handlePhoto} />
+            </label>
+          </div>
+          <div class="min-h-40 overflow-hidden rounded-lg bg-muted">
+            {#if candidate}<VibePreview
+                preview={candidate.preview}
+                brightness={candidate.dynamic.brightness}
+                movement={candidate.dynamic.movement}
+                cycleSeconds={candidate.dynamic.cycleSeconds}
+                seed={candidate.dynamic.seed}
+              />{/if}
+          </div>
+        </div>
+        <div class="flex justify-end">
           <Button
-            variant={domain === "white_ambience" ? "default" : "outline"}
-            size="sm"
-            onclick={() => {
-              domain = "white_ambience";
-              void rebuildPhoto();
-            }}>{m.vibe_whites({}, locale.messageOptions())}</Button
+            disabled={!candidate || loading}
+            onclick={() => candidate && onselect(candidate.dynamic, candidate.preview)}
+            >{loading
+              ? m.vibe_building({}, locale.messageOptions())
+              : m.vibe_use({}, locale.messageOptions())}</Button
           >
         </div>
-        <label
-          class="flex min-h-40 flex-col items-center justify-center rounded-lg bg-muted p-5 text-center"
-        >
-          <Camera class="mb-3 size-6 text-muted-foreground" />
-          <span class="text-sm font-medium"
-            >{photo
-              ? m.vibe_replace_photo({}, locale.messageOptions())
-              : m.vibe_choose_photo({}, locale.messageOptions())}</span
-          >
-          <input type="file" accept="image/*" class="sr-only" onchange={handlePhoto} />
-        </label>
-      </div>
-      <div class="min-h-40 overflow-hidden rounded-lg bg-muted">
-        {#if candidate}<VibePreview
-            preview={candidate.preview}
-            brightness={candidate.dynamic.brightness}
-            movement={candidate.dynamic.movement}
-            cycleSeconds={candidate.dynamic.cycleSeconds}
-            seed={candidate.dynamic.seed}
-          />{/if}
-      </div>
+      {:else}
+        {@render domainButtons()}
+        <VibeGuided
+          {domain}
+          {seed}
+          selectedIds={guidedSelectedIds}
+          onchange={(ids) => (guidedSelectedIds = ids)}
+          onuse={useGuided}
+        />
+      {/if}
     </div>
-    <div class="flex justify-end">
-      <Button
-        disabled={!candidate || loading}
-        onclick={() => candidate && onselect(candidate.dynamic, candidate.preview)}
-        >{loading
-          ? m.vibe_building({}, locale.messageOptions())
-          : m.vibe_use({}, locale.messageOptions())}</Button
-      >
-    </div>
-  {:else}
-    <div class="flex gap-2">
-      <Button
-        variant={domain === "full_color" ? "default" : "outline"}
-        size="sm"
-        onclick={() => {
-          domain = "full_color";
-          guidedSelectedIds = [];
-        }}>{m.vibe_colors({}, locale.messageOptions())}</Button
-      >
-      <Button
-        variant={domain === "white_ambience" ? "default" : "outline"}
-        size="sm"
-        onclick={() => {
-          domain = "white_ambience";
-          guidedSelectedIds = [];
-        }}>{m.vibe_whites({}, locale.messageOptions())}</Button
-      >
-    </div>
-    <VibeGuided
-      {domain}
-      {seed}
-      selectedIds={guidedSelectedIds}
-      onchange={(ids) => (guidedSelectedIds = ids)}
-      onuse={useGuided}
-    />
-  {/if}
+  {/key}
 </div>
