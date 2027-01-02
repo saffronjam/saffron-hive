@@ -119,6 +119,7 @@ type AuditNoun =
   | "scene_target"
   | "scene_lighting"
   | "scene_override"
+  | "scene_exclusion"
   | "automation_node"
   | "automation_edge"
   | "effect_track"
@@ -253,6 +254,7 @@ const nounMessages: Readonly<Record<AuditNoun, typeof m.audit_action_noun_device
   scene_target: m.audit_action_noun_scene_target,
   scene_lighting: m.audit_action_noun_scene_lighting,
   scene_override: m.audit_action_noun_scene_override,
+  scene_exclusion: m.audit_action_noun_scene_exclusion,
   automation_node: m.audit_action_noun_automation_node,
   automation_edge: m.audit_action_noun_automation_edge,
   effect_track: m.audit_action_noun_effect_track,
@@ -429,6 +431,7 @@ const entityNouns: Readonly<Record<string, AuditNoun>> = {
   scene_dynamic_sources: "scene_lighting",
   scene_dynamic_samples: "scene_lighting",
   scene_light_overrides: "scene_override",
+  scene_excluded_devices: "scene_exclusion",
   scene_supporting_states: "device_state",
   floorplan_vertices: "floorplan_vertex",
   floorplan_walls: "floorplan_wall",
@@ -624,7 +627,10 @@ export function auditChanges(
   for (const { event, fields } of records.values()) {
     const snapshot: AuditSnapshot = JSON.parse(event.after) ?? JSON.parse(event.before) ?? {};
     const type = event.entityType;
-    const override = type === "scene_light_overrides" || type === "scene_supporting_states";
+    const override =
+      type === "scene_light_overrides" ||
+      type === "scene_supporting_states" ||
+      type === "scene_excluded_devices";
     const roomLink = type === "cleaning_room_links";
     let subject: string | undefined;
     if (override && snapshot.deviceId) {

@@ -164,11 +164,12 @@ type SceneLighting struct {
 
 // SceneDefinition is the complete atomic content of a Scene.
 type SceneDefinition struct {
-	StartedAt  time.Time
-	Incomplete bool
-	Targets    []SceneTarget
-	Lighting   SceneLighting
-	Supporting []SceneSupportingState
+	ExcludedDevices map[device.DeviceID]bool
+	StartedAt       time.Time
+	Incomplete      bool
+	Targets         []SceneTarget
+	Lighting        SceneLighting
+	Supporting      []SceneSupportingState
 }
 
 // SceneMemberKind identifies how one physical member participates in a run.

@@ -156,6 +156,7 @@ type Querier interface {
 	DeleteScene(ctx context.Context, id string) error
 	DeleteSceneDynamicSamples(ctx context.Context, sceneID string) error
 	DeleteSceneDynamicSource(ctx context.Context, sceneID string) error
+	DeleteSceneExclusionsExcept(ctx context.Context, arg DeleteSceneExclusionsExceptParams) error
 	DeleteSceneLightOverrides(ctx context.Context, sceneID string) error
 	DeleteSceneSupportingStates(ctx context.Context, sceneID string) error
 	DeleteSceneTargetsExcept(ctx context.Context, arg DeleteSceneTargetsExceptParams) error
@@ -239,6 +240,7 @@ type Querier interface {
 	InsertMaintenanceAcknowledgement(ctx context.Context, arg InsertMaintenanceAcknowledgementParams) error
 	InsertProviderGroupMember(ctx context.Context, arg InsertProviderGroupMemberParams) error
 	InsertSceneDynamicSample(ctx context.Context, arg InsertSceneDynamicSampleParams) error
+	InsertSceneExclusion(ctx context.Context, arg InsertSceneExclusionParams) error
 	InsertSceneLightOverride(ctx context.Context, arg InsertSceneLightOverrideParams) error
 	InsertSceneSupportingState(ctx context.Context, arg InsertSceneSupportingStateParams) error
 	InsertSceneTarget(ctx context.Context, arg InsertSceneTargetParams) error
@@ -299,6 +301,7 @@ type Querier interface {
 	ListRoomsContainingMember(ctx context.Context, arg ListRoomsContainingMemberParams) ([]ListRoomsContainingMemberRow, error)
 	ListRuntimeDisabledDeviceIDs(ctx context.Context) ([]device.DeviceID, error)
 	ListSceneDynamicSamples(ctx context.Context, sceneID string) ([]SceneDynamicSample, error)
+	ListSceneExclusions(ctx context.Context, sceneID string) ([]string, error)
 	ListSceneLightOverrides(ctx context.Context, sceneID string) ([]SceneLightOverride, error)
 	ListSceneSupportingStates(ctx context.Context, sceneID string) ([]SceneSupportingState, error)
 	ListSceneTargets(ctx context.Context, sceneID string) ([]SceneTarget, error)

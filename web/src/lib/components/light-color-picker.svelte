@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, type Snippet } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { controlIntents } from "$lib/stores/control-intents.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -21,6 +21,7 @@
   }
 
   type Mode = "color" | "temp";
+  type View = "solid" | "zones" | "effects";
 
   interface Props {
     color: ColorValue | null;
@@ -29,6 +30,10 @@
     hasColorTemp: boolean;
     mode?: Mode;
     target?: EffectTarget & { devices: Device[] };
+    zonePanel?: Snippet;
+    effectPanel?: Snippet;
+    solidFooter?: Snippet;
+    preferredView?: View;
     minColorTemp?: number;
     maxColorTemp?: number;
     hasBrightness?: boolean;
@@ -50,6 +55,10 @@
     hasColor,
     hasColorTemp,
     target,
+    zonePanel,
+    effectPanel,
+    solidFooter,
+    preferredView,
     mode = $bindable<Mode>("color"),
     minColorTemp = 150,
     maxColorTemp = 500,
@@ -84,7 +93,7 @@
   const zoneDevice = $derived(target?.devices.length === 1 ? target.devices[0] : undefined);
   const effects = $derived(target ? compatibleEffects(target.devices) : []);
   const count = $derived(
-    zoneDevice?.capabilities.find((cap) => cap.name === "multizone")?.valueMax ?? 0,
+    zoneDevice?.capabilities.find((cap) => cap.name === "multizone" && cap.canSet)?.valueMax ?? 0,
   );
   const mixed = $derived.by(() => {
     const zones = zoneDevice && controlIntents.device(zoneDevice).state?.zones;
@@ -98,24 +107,23 @@
         z.kelvin !== first.kelvin,
     );
   });
-  type View = "solid" | "zones" | "effects";
   const views = $derived.by(() => {
     const options: { value: View; label: string }[] = [];
     const opts = locale.messageOptions();
-    if (hasColor || hasColorTemp)
+    if (hasColor || hasColorTemp || hasBrightness)
       options.push({ value: "solid", label: m.pattern_solid({}, opts) });
-    if (count > 0) options.push({ value: "zones", label: m.pattern_positions({}, opts) });
-    if (effects.length) options.push({ value: "effects", label: m.effects_title({}, opts) });
+    if (count > 0 || zonePanel)
+      options.push({ value: "zones", label: m.pattern_positions({}, opts) });
+    if (effects.length || effectPanel)
+      options.push({ value: "effects", label: m.effects_title({}, opts) });
     return options;
   });
   let choice = $state<View | null>(null);
-  const view = $derived(
-    choice && views.some((v) => v.value === choice)
-      ? choice
-      : count > 0 && mixed
-        ? "zones"
-        : views[0]?.value,
-  );
+  const view = $derived.by(() => {
+    const selected = choice ?? preferredView;
+    if (selected && views.some((v) => v.value === selected)) return selected;
+    return count > 0 && mixed ? "zones" : views[0]?.value;
+  });
   const showWheelToggle = $derived(view === "solid" && hasColor && hasColorTemp);
   let panel: HTMLDivElement;
   let resize: Animation | undefined;
@@ -128,7 +136,7 @@
     const height = panel.offsetHeight;
     resize?.cancel();
     choice = value;
-    if (prefersReducedMotion.current) return;
+    if (prefersReducedMotion.current || !panel.animate) return;
     switching = true;
     clearTimeout(stopMotion);
     stopMotion = setTimeout(() => (switching = false), 400);
@@ -229,50 +237,51 @@
 <div bind:this={panel} class="flex flex-col gap-3" class:switching>
   {#if views.length > 1}
     <SegmentedControl
-      class="w-full [&>button]:flex-1"
+      class="w-full [&>button]:flex-1 max-[17rem]:[&>button]:px-1 max-[17rem]:[&>button]:text-xs"
       value={view}
       onchange={switchView}
       options={views}
     />
   {/if}
-  {#if view === "effects" && target}
+  {#if view === "effects" && effectPanel}
+    {@render effectPanel()}
+  {:else if view === "zones" && zonePanel}
+    {@render zonePanel()}
+  {:else if view === "effects" && target}
     {#key target.type + ":" + target.id}
       <LightEffectControls {target} {effects} />
     {/key}
   {:else if view === "zones" && zoneDevice}
     <GradientControls device={zoneDevice} {count} />
-  {:else if hasColor && hasColorTemp}
-    <div class="relative">
-      <div
-        class="transition-opacity duration-300 ease-out"
-        class:opacity-0={mode !== "color"}
-        class:pointer-events-none={mode !== "color"}
-      >
+  {:else if hasColor || hasColorTemp}
+    <div class="relative mx-auto w-full" class:scene-wheel={!!solidFooter}>
+      {#if hasColor && hasColorTemp}
+        <div
+          class="transition-opacity duration-300 ease-out"
+          class:opacity-0={mode !== "color"}
+          class:pointer-events-none={mode !== "color"}
+        >
+          {@render colorMode()}
+        </div>
+        <div
+          class="absolute inset-0 transition-opacity duration-300 ease-out"
+          class:opacity-0={mode !== "temp"}
+          class:pointer-events-none={mode !== "temp"}
+        >
+          {@render tempMode()}
+        </div>
+      {:else if hasColor}
         {@render colorMode()}
-      </div>
-      <div
-        class="absolute inset-0 transition-opacity duration-300 ease-out"
-        class:opacity-0={mode !== "temp"}
-        class:pointer-events-none={mode !== "temp"}
-      >
+      {:else}
         {@render tempMode()}
-      </div>
+      {/if}
     </div>
-  {:else if hasColor}
-    {@render colorMode()}
-  {:else if hasColorTemp}
-    {@render tempMode()}
   {/if}
 
-  {#if showWheelToggle || (view !== "effects" && hasBrightness)}
-    <div class="flex items-center gap-2">
+  {#if showWheelToggle || (hasBrightness && (view === "solid" || (view === "zones" && target)))}
+    <div class="flex flex-wrap items-center gap-2">
       {#if showWheelToggle}
-        <div
-          class={[
-            "flex gap-1 rounded-full bg-muted p-1",
-            !hasBrightness && "w-full [&>button]:flex-1",
-          ]}
-        >
+        <div class="flex grow gap-1 rounded-full bg-muted p-1 [&>button]:flex-1">
           <Button
             variant={mode === "color" ? "default" : "ghost"}
             size="xs"
@@ -300,7 +309,9 @@
       {#if hasBrightness}
         <div
           bind:this={brightnessEl}
-          class="relative ml-auto h-8 w-24 overflow-hidden rounded-full bg-muted select-none touch-none"
+          class="relative ml-auto h-8 overflow-hidden rounded-full bg-muted select-none touch-none {showWheelToggle
+            ? 'w-24 grow'
+            : 'w-full'}"
           class:opacity-50={disabled}
           role="slider"
           aria-label={m.device_brightness({}, locale.messageOptions())}
@@ -324,9 +335,14 @@
       {/if}
     </div>
   {/if}
+  {#if view === "solid"}{@render solidFooter?.()}{/if}
 </div>
 
 <style>
+  .scene-wheel {
+    max-width: clamp(10rem, var(--bits-popover-content-available-height, 30rem) - 10.5rem, 100%);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :global([data-bits-floating-content-wrapper]):has(.switching) {
       transition: transform 170ms cubic-bezier(0.33, 1, 0.68, 1);

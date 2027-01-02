@@ -132,6 +132,7 @@ export interface SceneData {
     dynamicSource?: ({ __typename?: string } & StoredDynamicLighting) | null;
     overrides: ({ __typename?: string } & SceneLightOverride)[];
   };
+  excludedDeviceIds: string[];
   supportingStates: ({ __typename?: string } & SceneSupportingState)[];
   preview: ScenePreview;
   activatedAt?: string | null;
@@ -153,6 +154,7 @@ export interface EditorState {
   patternId?: string | null;
   dynamicSource: DynamicLighting | null;
   overrides: Map<string, SceneLightOverride>;
+  excludedDeviceIds: Set<string>;
   supportingStates: Map<string, SceneSupportingState>;
 }
 
@@ -231,6 +233,7 @@ export function sceneToEditorState(scene: SceneData): EditorState {
         }
       : null,
     overrides: new Map(scene.lighting.overrides.map((override) => [override.deviceId, override])),
+    excludedDeviceIds: new Set(scene.excludedDeviceIds),
     supportingStates: new Map(
       scene.supportingStates.map((supporting) => [supporting.deviceId, supporting]),
     ),
@@ -318,13 +321,15 @@ export function resolveSceneTargetLights(
   return Array.from(unique.values());
 }
 
-export function sceneControllableDeviceCount(
+export function sceneControllableDeviceIds(
   state: EditorState,
   devices: Device[],
   groups: GroupLite[],
   rooms: RoomLite[],
-): number {
-  const enabledDevices = devices.filter(isRuntimeEnabledDevice);
+): Set<string> {
+  const enabledDevices = devices.filter(
+    (device) => isRuntimeEnabledDevice(device) && !state.excludedDeviceIds.has(device.id),
+  );
   const controlled = new Set<string>();
   const fieldCapabilities = new Set(["on_off", "brightness", "color", "color_temp"]);
 
@@ -349,7 +354,7 @@ export function sceneControllableDeviceCount(
     const device = devicesById.get(supporting.deviceId);
     if (device && desiredStateControlsDevice(supporting.state, device)) controlled.add(device.id);
   }
-  return controlled.size;
+  return controlled;
 }
 
 export function sceneStateInput(state: DesiredSceneState): DesiredSceneStateInput {
@@ -420,6 +425,7 @@ export function editorDefinitionInput(state: EditorState): SceneDefinitionInput 
       dynamicSource,
       overrides,
     },
+    excludedDeviceIds: [...state.excludedDeviceIds].sort(),
     supportingStates: Array.from(state.supportingStates.values()).map((supporting) => ({
       deviceId: supporting.deviceId,
       state: sceneStateInput(supporting.state),

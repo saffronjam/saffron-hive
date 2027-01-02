@@ -13,12 +13,11 @@
     open: boolean;
     effects: EffectSummary[];
     playingId?: string;
-    caps?: string[];
     onselect: (selection: EffectPickerSelection) => void;
     onclose: () => void;
   }
 
-  let { open, effects, playingId, caps = [], onselect, onclose }: Props = $props();
+  let { open, effects, playingId, onselect, onclose }: Props = $props();
 
   let drawerOpen = $state(false);
 
@@ -30,14 +29,6 @@
     if (!drawerOpen && open) {
       onclose();
     }
-  });
-
-  const filtered = $derived.by(() => {
-    if (caps.length === 0) return effects;
-    return effects.filter((e) => {
-      if (e.kind === EffectKind.Native) return true;
-      return e.requiredCapabilities.every((c) => caps.includes(c));
-    });
   });
 
   function item(effect: EffectSummary) {
@@ -52,8 +43,8 @@
   }
 
   const groups = $derived.by((): DrawerGroup<"effect">[] => {
-    const timeline = filtered.filter((e) => e.kind !== EffectKind.Native);
-    const native = filtered.filter((e) => e.kind === EffectKind.Native);
+    const timeline = effects.filter((e) => e.kind !== EffectKind.Native);
+    const native = effects.filter((e) => e.kind === EffectKind.Native);
     const out: DrawerGroup<"effect">[] = [];
     if (timeline.length > 0) {
       out.push({

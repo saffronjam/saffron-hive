@@ -1,11 +1,5 @@
 import type { EffectClipConfig, EffectClipConfigInput } from "$lib/gql/graphql";
-import {
-  EffectClipKind,
-  EffectKind,
-  type Effect,
-  type EffectClip,
-  type EffectTrack,
-} from "$lib/gql/graphql";
+import { EffectClipKind, EffectKind, type EffectClip, type EffectTrack } from "$lib/gql/graphql";
 
 export type ClipKind = "set_on_off" | "set_brightness" | "set_color" | "native_effect";
 
@@ -377,20 +371,6 @@ export interface EffectSummary {
   nativeName?: string | null;
   loop: boolean;
   requiredCapabilities: readonly string[];
-}
-
-export function effectSummary(
-  e: Pick<Effect, "id" | "name" | "icon" | "kind" | "nativeName" | "loop" | "requiredCapabilities">,
-): EffectSummary {
-  return {
-    id: e.id,
-    name: e.name,
-    icon: e.icon ?? null,
-    kind: e.kind,
-    nativeName: e.nativeName ?? null,
-    loop: e.loop,
-    requiredCapabilities: e.requiredCapabilities,
-  };
 }
 
 export function maxClipEnd(tracks: readonly EditableTrack[]): number {

@@ -239,6 +239,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Audit_Action_Noun_Room_MembersInputs */
 /** @typedef {{}} Audit_Action_Noun_RoomsInputs */
 /** @typedef {{}} Audit_Action_Noun_SceneInputs */
+/** @typedef {{}} Audit_Action_Noun_Scene_ExclusionInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_LightingInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_OverrideInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_TargetInputs */
@@ -1717,6 +1718,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Action_ApplyInputs */
 /** @typedef {{}} Scene_Action_StopInputs */
 /** @typedef {{}} Scene_Add_SourceInputs */
+/** @typedef {{}} Scene_Add_VibeInputs */
 /** @typedef {{}} Scene_BackInputs */
 /** @typedef {{}} Scene_Choose_IconInputs */
 /** @typedef {{}} Scene_Create_Add_SelectorInputs */
@@ -1740,17 +1742,15 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Editor_Add_Lighting_TargetsInputs */
 /** @typedef {{}} Scene_Editor_Add_SelectorInputs */
 /** @typedef {{}} Scene_Editor_Add_SupportingInputs */
-/** @typedef {{}} Scene_Editor_Add_Supporting_DescriptionInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Adjust_DeviceInputs */
 /** @typedef {{}} Scene_Editor_BrightnessInputs */
-/** @typedef {{}} Scene_Editor_CaptureInputs */
 /** @typedef {{}} Scene_Editor_Capture_AllInputs */
+/** @typedef {{}} Scene_Editor_CapturedInputs */
 /** @typedef {{}} Scene_Editor_ChangeInputs */
-/** @typedef {{}} Scene_Editor_Change_SourceInputs */
+/** @typedef {{}} Scene_Editor_Change_VibeInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Choose_EffectInputs */
 /** @typedef {{}} Scene_Editor_Choose_TargetsInputs */
 /** @typedef {{}} Scene_Editor_ClearInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Clear_OverrideInputs */
 /** @typedef {{}} Scene_Editor_ColorInputs */
 /** @typedef {{}} Scene_Editor_DevicesInputs */
 /** @typedef {{}} Scene_Editor_DoneInputs */
@@ -1759,7 +1759,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Editor_Edit_SelectorInputs */
 /** @typedef {{}} Scene_Editor_EffectInputs */
 /** @typedef {{}} Scene_Editor_EmptyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_ExcludeInputs */
 /** @typedef {{}} Scene_Editor_GroupsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_IncludeInputs */
 /** @typedef {{}} Scene_Editor_LightingInputs */
 /** @typedef {{}} Scene_Editor_LiveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Live_PowerInputs */
@@ -1769,24 +1771,21 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Editor_Movement_FlowingInputs */
 /** @typedef {{}} Scene_Editor_Movement_GentleInputs */
 /** @typedef {{}} Scene_Editor_Movement_StillInputs */
-/** @typedef {{}} Scene_Editor_Nesting_LimitInputs */
-/** @typedef {{}} Scene_Editor_OffInputs */
 /** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
 /** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Remove_ItemInputs */
-/** @typedef {{}} Scene_Editor_Remove_SourceInputs */
+/** @typedef {{}} Scene_Editor_Remove_VibeInputs */
 /** @typedef {{}} Scene_Editor_RoomsInputs */
 /** @typedef {{}} Scene_Editor_SelectorInputs */
 /** @typedef {{}} Scene_Editor_Selector_NameInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Set_PowerInputs */
 /** @typedef {{}} Scene_Editor_ShuffleInputs */
-/** @typedef {{}} Scene_Editor_SimpleInputs */
-/** @typedef {{}} Scene_Editor_StateInputs */
+/** @typedef {{}} Scene_Editor_Source_DescriptionInputs */
+/** @typedef {{}} Scene_Editor_SourcesInputs */
 /** @typedef {{}} Scene_Editor_Supporting_DevicesInputs */
-/** @typedef {{}} Scene_Editor_TargetsInputs */
 /** @typedef {{}} Scene_Error_SaveInputs */
 /** @typedef {{}} Scene_FallbackInputs */
 /** @typedef {{}} Scene_GenericInputs */
@@ -5916,6 +5915,21 @@ export const audit_action_noun_scene = /** @type {((inputs?: Audit_Action_Noun_S
 	if (locale === "sv") return __sv.audit_action_noun_scene(inputs)
 	if (locale === "ru") return __ru.audit_action_noun_scene(inputs)
 	return __en.audit_action_noun_scene(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "scene device exclusion" |
+*
+* @param {Audit_Action_Noun_Scene_ExclusionInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const audit_action_noun_scene_exclusion = /** @type {((inputs?: Audit_Action_Noun_Scene_ExclusionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Audit_Action_Noun_Scene_ExclusionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.audit_action_noun_scene_exclusion(inputs)
+	if (locale === "ru") return __ru.audit_action_noun_scene_exclusion(inputs)
+	return __en.audit_action_noun_scene_exclusion(inputs)
 });
 /**
 * | output |
@@ -28141,6 +28155,21 @@ export const scene_add_source = /** @type {((inputs?: Scene_Add_SourceInputs, op
 /**
 * | output |
 * | --- |
+* | "Add Vibe" |
+*
+* @param {Scene_Add_VibeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_add_vibe = /** @type {((inputs?: Scene_Add_VibeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Add_VibeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.scene_add_vibe(inputs)
+	if (locale === "ru") return __ru.scene_add_vibe(inputs)
+	return __en.scene_add_vibe(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Back to scenes" |
 *
 * @param {Scene_BackInputs} inputs
@@ -28486,21 +28515,6 @@ export const scene_editor_add_supporting = /** @type {((inputs?: Scene_Editor_Ad
 /**
 * | output |
 * | --- |
-* | "Add controllable non-light devices." |
-*
-* @param {Scene_Editor_Add_Supporting_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_add_supporting_description = /** @type {((inputs?: Scene_Editor_Add_Supporting_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Add_Supporting_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_add_supporting_description(inputs)
-	if (locale === "ru") return __ru.scene_editor_add_supporting_description(inputs)
-	return __en.scene_editor_add_supporting_description(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Adjust {name}" |
 *
 * @param {Scene_Editor_Adjust_DeviceInputs} inputs
@@ -28531,21 +28545,6 @@ export const scene_editor_brightness = /** @type {((inputs?: Scene_Editor_Bright
 /**
 * | output |
 * | --- |
-* | "Capture" |
-*
-* @param {Scene_Editor_CaptureInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_capture = /** @type {((inputs?: Scene_Editor_CaptureInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_CaptureInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_capture(inputs)
-	if (locale === "ru") return __ru.scene_editor_capture(inputs)
-	return __en.scene_editor_capture(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Capture all" |
 *
 * @param {Scene_Editor_Capture_AllInputs} inputs
@@ -28557,6 +28556,21 @@ export const scene_editor_capture_all = /** @type {((inputs?: Scene_Editor_Captu
 	if (locale === "sv") return __sv.scene_editor_capture_all(inputs)
 	if (locale === "ru") return __ru.scene_editor_capture_all(inputs)
 	return __en.scene_editor_capture_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Captured" |
+*
+* @param {Scene_Editor_CapturedInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_editor_captured = /** @type {((inputs?: Scene_Editor_CapturedInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_CapturedInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.scene_editor_captured(inputs)
+	if (locale === "ru") return __ru.scene_editor_captured(inputs)
+	return __en.scene_editor_captured(inputs)
 });
 /**
 * | output |
@@ -28576,17 +28590,17 @@ export const scene_editor_change = /** @type {((inputs?: Scene_Editor_ChangeInpu
 /**
 * | output |
 * | --- |
-* | "Change source" |
+* | "Change Vibe" |
 *
-* @param {Scene_Editor_Change_SourceInputs} inputs
+* @param {Scene_Editor_Change_VibeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_change_source = /** @type {((inputs?: Scene_Editor_Change_SourceInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Change_SourceInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const scene_editor_change_vibe = /** @type {((inputs?: Scene_Editor_Change_VibeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Change_VibeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_change_source(inputs)
-	if (locale === "ru") return __ru.scene_editor_change_source(inputs)
-	return __en.scene_editor_change_source(inputs)
+	if (locale === "sv") return __sv.scene_editor_change_vibe(inputs)
+	if (locale === "ru") return __ru.scene_editor_change_vibe(inputs)
+	return __en.scene_editor_change_vibe(inputs)
 });
 /**
 * | output |
@@ -28632,21 +28646,6 @@ export const scene_editor_clear = /** @type {((inputs?: Scene_Editor_ClearInputs
 	if (locale === "sv") return __sv.scene_editor_clear(inputs)
 	if (locale === "ru") return __ru.scene_editor_clear(inputs)
 	return __en.scene_editor_clear(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Clear override for {name}" |
-*
-* @param {Scene_Editor_Clear_OverrideInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_clear_override = /** @type {((inputs: Scene_Editor_Clear_OverrideInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Clear_OverrideInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_clear_override(inputs)
-	if (locale === "ru") return __ru.scene_editor_clear_override(inputs)
-	return __en.scene_editor_clear_override(inputs)
 });
 /**
 * | output |
@@ -28756,7 +28755,7 @@ export const scene_editor_effect = /** @type {((inputs?: Scene_Editor_EffectInpu
 /**
 * | output |
 * | --- |
-* | "Empty." |
+* | "No devices in this scene." |
 *
 * @param {Scene_Editor_EmptyInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
@@ -28767,6 +28766,21 @@ export const scene_editor_empty = /** @type {((inputs?: Scene_Editor_EmptyInputs
 	if (locale === "sv") return __sv.scene_editor_empty(inputs)
 	if (locale === "ru") return __ru.scene_editor_empty(inputs)
 	return __en.scene_editor_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Exclude {name} from scene" |
+*
+* @param {Scene_Editor_ExcludeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_editor_exclude = /** @type {((inputs: Scene_Editor_ExcludeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_ExcludeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.scene_editor_exclude(inputs)
+	if (locale === "ru") return __ru.scene_editor_exclude(inputs)
+	return __en.scene_editor_exclude(inputs)
 });
 /**
 * | output |
@@ -28782,6 +28796,21 @@ export const scene_editor_groups = /** @type {((inputs?: Scene_Editor_GroupsInpu
 	if (locale === "sv") return __sv.scene_editor_groups(inputs)
 	if (locale === "ru") return __ru.scene_editor_groups(inputs)
 	return __en.scene_editor_groups(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add {name} to scene" |
+*
+* @param {Scene_Editor_IncludeInputs} inputs
+* @param {{ locale?: "en" | "sv" | "ru" }} options
+* @returns {LocalizedString}
+*/
+export const scene_editor_include = /** @type {((inputs: Scene_Editor_IncludeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_IncludeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "sv") return __sv.scene_editor_include(inputs)
+	if (locale === "ru") return __ru.scene_editor_include(inputs)
+	return __en.scene_editor_include(inputs)
 });
 /**
 * | output |
@@ -28921,36 +28950,6 @@ export const scene_editor_movement_still = /** @type {((inputs?: Scene_Editor_Mo
 /**
 * | output |
 * | --- |
-* | "Nesting limit reached." |
-*
-* @param {Scene_Editor_Nesting_LimitInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_nesting_limit = /** @type {((inputs?: Scene_Editor_Nesting_LimitInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Nesting_LimitInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_nesting_limit(inputs)
-	if (locale === "ru") return __ru.scene_editor_nesting_limit(inputs)
-	return __en.scene_editor_nesting_limit(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Off" |
-*
-* @param {Scene_Editor_OffInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_off = /** @type {((inputs?: Scene_Editor_OffInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_OffInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_off(inputs)
-	if (locale === "ru") return __ru.scene_editor_off(inputs)
-	return __en.scene_editor_off(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Use fewer Zigbee lights to resume motion." |
 *
 * @param {Scene_Editor_Output_OverloadedInputs} inputs
@@ -29041,17 +29040,17 @@ export const scene_editor_remove_item = /** @type {((inputs: Scene_Editor_Remove
 /**
 * | output |
 * | --- |
-* | "Remove source" |
+* | "Remove Vibe" |
 *
-* @param {Scene_Editor_Remove_SourceInputs} inputs
+* @param {Scene_Editor_Remove_VibeInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_remove_source = /** @type {((inputs?: Scene_Editor_Remove_SourceInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Remove_SourceInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const scene_editor_remove_vibe = /** @type {((inputs?: Scene_Editor_Remove_VibeInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Remove_VibeInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_remove_source(inputs)
-	if (locale === "ru") return __ru.scene_editor_remove_source(inputs)
-	return __en.scene_editor_remove_source(inputs)
+	if (locale === "sv") return __sv.scene_editor_remove_vibe(inputs)
+	if (locale === "ru") return __ru.scene_editor_remove_vibe(inputs)
+	return __en.scene_editor_remove_vibe(inputs)
 });
 /**
 * | output |
@@ -29131,32 +29130,32 @@ export const scene_editor_shuffle = /** @type {((inputs?: Scene_Editor_ShuffleIn
 /**
 * | output |
 * | --- |
-* | "Simple" |
+* | "Rooms, groups and selectors include lights. Add other devices individually." |
 *
-* @param {Scene_Editor_SimpleInputs} inputs
+* @param {Scene_Editor_Source_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_simple = /** @type {((inputs?: Scene_Editor_SimpleInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_SimpleInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const scene_editor_source_description = /** @type {((inputs?: Scene_Editor_Source_DescriptionInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_Source_DescriptionInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_simple(inputs)
-	if (locale === "ru") return __ru.scene_editor_simple(inputs)
-	return __en.scene_editor_simple(inputs)
+	if (locale === "sv") return __sv.scene_editor_source_description(inputs)
+	if (locale === "ru") return __ru.scene_editor_source_description(inputs)
+	return __en.scene_editor_source_description(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "State" |
+* | "Sources" |
 *
-* @param {Scene_Editor_StateInputs} inputs
+* @param {Scene_Editor_SourcesInputs} inputs
 * @param {{ locale?: "en" | "sv" | "ru" }} options
 * @returns {LocalizedString}
 */
-export const scene_editor_state = /** @type {((inputs?: Scene_Editor_StateInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_StateInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
+export const scene_editor_sources = /** @type {((inputs?: Scene_Editor_SourcesInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_SourcesInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_state(inputs)
-	if (locale === "ru") return __ru.scene_editor_state(inputs)
-	return __en.scene_editor_state(inputs)
+	if (locale === "sv") return __sv.scene_editor_sources(inputs)
+	if (locale === "ru") return __ru.scene_editor_sources(inputs)
+	return __en.scene_editor_sources(inputs)
 });
 /**
 * | output |
@@ -29172,21 +29171,6 @@ export const scene_editor_supporting_devices = /** @type {((inputs?: Scene_Edito
 	if (locale === "sv") return __sv.scene_editor_supporting_devices(inputs)
 	if (locale === "ru") return __ru.scene_editor_supporting_devices(inputs)
 	return __en.scene_editor_supporting_devices(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Targets" |
-*
-* @param {Scene_Editor_TargetsInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_targets = /** @type {((inputs?: Scene_Editor_TargetsInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_TargetsInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_targets(inputs)
-	if (locale === "ru") return __ru.scene_editor_targets(inputs)
-	return __en.scene_editor_targets(inputs)
 });
 /**
 * | output |

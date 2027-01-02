@@ -26,6 +26,7 @@
     scenes: SceneData[];
     selection: TableSelection;
     applyingId: string | null;
+    canApply: (scene: SceneData) => boolean;
     onapply: (scene: SceneData) => void;
     onstop?: (scene: SceneData) => void;
     ondelete: (scene: SceneData) => void;
@@ -38,6 +39,7 @@
     scenes,
     selection,
     applyingId,
+    canApply,
     onapply,
     onstop,
     ondelete,
@@ -229,7 +231,7 @@
           size="icon-sm"
           haptic="execute"
           onclick={() => onapply(s)}
-          disabled={applying}
+          disabled={applying || !canApply(s)}
           class="transition-opacity duration-200"
           aria-label={m.scenes_apply({}, locale.messageOptions())}
         >

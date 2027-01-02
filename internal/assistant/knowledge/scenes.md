@@ -1,6 +1,6 @@
 # Scenes and effects
 
-Scenes combine targets with one lighting design and explicit per-device behaviours. Targets can reference devices, groups, rooms or selectors. Explicit behaviours override lighting for their device and include it as a member. Manual lighting is capability-filtered. Vibe lighting is a canonical perceptual field with full_color or white_ambience domain, seed, brightness, movement and pace.
+Scenes combine targets with one lighting design and explicit per-device behaviours. Targets can reference devices, groups, rooms or selectors. Per-device behaviours override lighting. `excludedDeviceIds` skips devices across every source while preserving their saved settings. Keep exclusions when editing unless the user asks to include those devices. Manual lighting is capability-filtered. Vibe lighting is a canonical perceptual field with full_color or white_ambience domain, seed, brightness, movement and pace.
 
 Discover scene input types, vibePresets, guidedVibeRound and previewVibe. Gallery, guided selections and normalized photos compile into the same Vibe representation through these APIs. Use attachment_photo for the existing 128×128 RGB photo sample (width, height, rgbBase64). Preview before saving a new Vibe. Preserve targets/behaviours not mentioned by the user.
 

@@ -1,11 +1,10 @@
 <script lang="ts">
   import { watchErrorToast } from "$lib/error-toast.svelte";
-  import { authorSceneStates } from "$lib/scene-authoring";
+  import { authorSceneStates, createSceneTargetEditor } from "$lib/scene-authoring";
   import { onMount, tick } from "svelte";
   import { goto, pushState, replaceState } from "$app/navigation";
   import { page } from "$app/state";
-  import { cubicIn, cubicOut } from "svelte/easing";
-  import { flip } from "svelte/animate";
+  import { cubicIn, cubicInOut, cubicOut } from "svelte/easing";
   import { fly, slide } from "svelte/transition";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
@@ -28,7 +27,7 @@
     editorDefinitionInput,
     isSceneSupportingDevice,
     newTargetUid,
-    sceneStateInput,
+    resolveSceneTargetLights,
     type DynamicLighting,
     type EditableTarget,
     type EditorState,
@@ -38,8 +37,6 @@
     type VibeDomain,
   } from "$lib/scene-editable";
   import { scenesStore } from "$lib/stores/scenes.svelte";
-  import { effectsStore } from "$lib/stores/effects.svelte";
-  import { effectSummary } from "$lib/effect-editable";
   import { vibeCatalog, type VibePreset } from "$lib/stores/vibe-catalog.svelte";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -172,6 +169,7 @@
   let stageVisible = $state(true);
   let pendingStage = $state<Stage | null>(null);
   let reducedMotion = $state(false);
+  const rowMotion = $derived({ duration: reducedMotion ? 0 : 160, easing: cubicInOut });
   let kind = $state<CreationKind | null>(null);
   let name = $state("");
   let seed = $state<string>(randomVibeSeed());
@@ -179,7 +177,6 @@
   let source = $state<VibeSource | null>(null);
   let preview = $state<ScenePreview | null>(null);
   const presets = $derived(vibeCatalog.items);
-  const effects = $derived(effectsStore.items.map(effectSummary));
   let selectedPresetId = $state<string | null>(null);
   let photo = $state<NormalizedPhotoSample | null>(null);
   let guidedSelectedIds = $state<string[]>([]);
@@ -187,7 +184,9 @@
   let movement = $state(0.45);
   let cycleSeconds = $state(720);
   let targets = $state<EditableTarget[]>([]);
+  let patternId = $state<string | null>(null);
   let overrides = $state<Map<string, SceneLightOverride>>(new Map());
+  let excludedDeviceIds = $state(new Set<string>());
   let supportingStates = $state<Map<string, SceneSupportingState>>(new Map());
   let targetDrawerOpen = $state(false);
   let supportingDrawerOpen = $state(false);
@@ -226,7 +225,9 @@
   const creationEditor = $derived.by((): EditorState => ({
     targets,
     dynamicSource: currentDynamicSource(),
+    patternId,
     overrides,
+    excludedDeviceIds,
     supportingStates,
   }));
   const stageOrder: Record<Stage, number> = { start: 0, look: 1, targets: 2, adjust: 3, name: 4 };
@@ -417,7 +418,9 @@
 
   function updateCreationEditor(next: EditorState) {
     targets = next.targets;
+    patternId = next.patternId ?? null;
     overrides = new Map(next.overrides);
+    excludedDeviceIds = next.excludedDeviceIds;
     supportingStates = new Map(next.supportingStates);
     if (!next.dynamicSource) {
       source = null;
@@ -502,7 +505,18 @@
     if (await requestPreview(nextSource)) moveTo("targets");
   }
 
-  async function addTarget(type: DirectTargetKind, id: string) {
+  const targetEditor = createSceneTargetEditor(
+    () => creationEditor,
+    (entries) => resolveSceneTargetLights(entries, devices, groupsLite, roomsLite),
+    (ids, fallback) => authoredStates(ids, "current", fallback),
+    (changes) => {
+      targets = changes.targets;
+      overrides = changes.overrides;
+      excludedDeviceIds = changes.excludedDeviceIds;
+    },
+  );
+
+  function addTarget(type: DirectTargetKind, id: string) {
     let label = id;
     let icon: string | null | undefined;
     let deviceType: string | undefined;
@@ -512,13 +526,6 @@
       label = deviceDisplayName(device);
       icon = device.icon;
       deviceType = device.type;
-      if (kind === "individual") {
-        const state = (await authoredStates([device.id], "current", true)).get(device.id);
-        if (!state) return;
-        const next = new Map(overrides);
-        next.set(device.id, { kind: "state", deviceId: device.id, state });
-        overrides = next;
-      }
     } else if (type === "group") {
       const group = groups.find((candidate) => candidate.id === id);
       if (!group) return;
@@ -531,7 +538,10 @@
       icon = room.icon;
     }
     if (targets.some((target) => target.type === type && target.id === id)) return;
-    targets = [...targets, { uid: newTargetUid(), type, id, name: label, icon, deviceType }];
+    void targetEditor.change([
+      ...targets,
+      { uid: newTargetUid(), type, id, name: label, icon, deviceType },
+    ]);
   }
 
   function addSelector() {
@@ -556,17 +566,13 @@
   }
 
   function setSelector(uid: string, expression: Clause[]) {
-    targets = targets.map((target) => (target.uid === uid ? { ...target, expression } : target));
+    void targetEditor.change(
+      targets.map((target) => (target.uid === uid ? { ...target, expression } : target)),
+    );
   }
 
   function removeTarget(uid: string) {
-    const removed = targets.find((target) => target.uid === uid);
-    targets = targets.filter((target) => target.uid !== uid);
-    if (removed?.type === "device") {
-      const next = new Map(overrides);
-      next.delete(removed.id);
-      overrides = next;
-    }
+    void targetEditor.change(targets.filter((target) => target.uid !== uid));
   }
 
   async function addSupporting(_type: "device", id: string) {
@@ -582,6 +588,8 @@
   function removeBehavior(id: string) {
     const next = new Map(supportingStates);
     next.delete(id);
+    excludedDeviceIds = new Set(excludedDeviceIds);
+    excludedDeviceIds.delete(id);
     supportingStates = next;
   }
 
@@ -839,12 +847,7 @@
           <div class="space-y-3">
             {#each targets as target (target.uid)}
               {@const targetName = targetDisplayName(target)}
-              <div
-                class="overflow-hidden rounded-lg bg-muted p-3"
-                in:slide={{ duration: reducedMotion ? 0 : 180, easing: cubicOut }}
-                out:slide={{ duration: reducedMotion ? 0 : 150, easing: cubicIn }}
-                animate:flip={{ duration: reducedMotion ? 0 : 160 }}
-              >
+              <div class="overflow-hidden rounded-lg bg-muted p-3" transition:slide={rowMotion}>
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2">
                     <HiveChip type={target.type} label={targetName} iconOverride={target.icon} />
@@ -889,8 +892,7 @@
             {#if device && (!targets.some((target) => target.type === "device" && target.id === device.id) || !isLightControlDevice(device))}
               <div
                 class="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2"
-                in:slide={{ duration: reducedMotion ? 0 : 180, easing: cubicOut }}
-                out:slide={{ duration: reducedMotion ? 0 : 150, easing: cubicIn }}
+                transition:slide={rowMotion}
               >
                 <p class="text-sm font-medium">{deviceDisplayName(device)}</p>
                 <div class="flex items-center gap-2">
@@ -929,7 +931,6 @@
           {devices}
           groups={groupsLite}
           rooms={roomsLite}
-          {effects}
           onchange={updateCreationEditor}
           onpreviewchange={(value) => (preview = value)}
         />

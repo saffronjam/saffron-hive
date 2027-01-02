@@ -237,6 +237,7 @@
 /** @typedef {{}} Audit_Action_Noun_Room_MembersInputs */
 /** @typedef {{}} Audit_Action_Noun_RoomsInputs */
 /** @typedef {{}} Audit_Action_Noun_SceneInputs */
+/** @typedef {{}} Audit_Action_Noun_Scene_ExclusionInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_LightingInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_OverrideInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_TargetInputs */
@@ -1715,6 +1716,7 @@
 /** @typedef {{}} Scene_Action_ApplyInputs */
 /** @typedef {{}} Scene_Action_StopInputs */
 /** @typedef {{}} Scene_Add_SourceInputs */
+/** @typedef {{}} Scene_Add_VibeInputs */
 /** @typedef {{}} Scene_BackInputs */
 /** @typedef {{}} Scene_Choose_IconInputs */
 /** @typedef {{}} Scene_Create_Add_SelectorInputs */
@@ -1738,17 +1740,15 @@
 /** @typedef {{}} Scene_Editor_Add_Lighting_TargetsInputs */
 /** @typedef {{}} Scene_Editor_Add_SelectorInputs */
 /** @typedef {{}} Scene_Editor_Add_SupportingInputs */
-/** @typedef {{}} Scene_Editor_Add_Supporting_DescriptionInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Adjust_DeviceInputs */
 /** @typedef {{}} Scene_Editor_BrightnessInputs */
-/** @typedef {{}} Scene_Editor_CaptureInputs */
 /** @typedef {{}} Scene_Editor_Capture_AllInputs */
+/** @typedef {{}} Scene_Editor_CapturedInputs */
 /** @typedef {{}} Scene_Editor_ChangeInputs */
-/** @typedef {{}} Scene_Editor_Change_SourceInputs */
+/** @typedef {{}} Scene_Editor_Change_VibeInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Choose_EffectInputs */
 /** @typedef {{}} Scene_Editor_Choose_TargetsInputs */
 /** @typedef {{}} Scene_Editor_ClearInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Clear_OverrideInputs */
 /** @typedef {{}} Scene_Editor_ColorInputs */
 /** @typedef {{}} Scene_Editor_DevicesInputs */
 /** @typedef {{}} Scene_Editor_DoneInputs */
@@ -1757,7 +1757,9 @@
 /** @typedef {{}} Scene_Editor_Edit_SelectorInputs */
 /** @typedef {{}} Scene_Editor_EffectInputs */
 /** @typedef {{}} Scene_Editor_EmptyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_ExcludeInputs */
 /** @typedef {{}} Scene_Editor_GroupsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_IncludeInputs */
 /** @typedef {{}} Scene_Editor_LightingInputs */
 /** @typedef {{}} Scene_Editor_LiveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Live_PowerInputs */
@@ -1767,24 +1769,21 @@
 /** @typedef {{}} Scene_Editor_Movement_FlowingInputs */
 /** @typedef {{}} Scene_Editor_Movement_GentleInputs */
 /** @typedef {{}} Scene_Editor_Movement_StillInputs */
-/** @typedef {{}} Scene_Editor_Nesting_LimitInputs */
-/** @typedef {{}} Scene_Editor_OffInputs */
 /** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
 /** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Remove_ItemInputs */
-/** @typedef {{}} Scene_Editor_Remove_SourceInputs */
+/** @typedef {{}} Scene_Editor_Remove_VibeInputs */
 /** @typedef {{}} Scene_Editor_RoomsInputs */
 /** @typedef {{}} Scene_Editor_SelectorInputs */
 /** @typedef {{}} Scene_Editor_Selector_NameInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Set_PowerInputs */
 /** @typedef {{}} Scene_Editor_ShuffleInputs */
-/** @typedef {{}} Scene_Editor_SimpleInputs */
-/** @typedef {{}} Scene_Editor_StateInputs */
+/** @typedef {{}} Scene_Editor_Source_DescriptionInputs */
+/** @typedef {{}} Scene_Editor_SourcesInputs */
 /** @typedef {{}} Scene_Editor_Supporting_DevicesInputs */
-/** @typedef {{}} Scene_Editor_TargetsInputs */
 /** @typedef {{}} Scene_Error_SaveInputs */
 /** @typedef {{}} Scene_FallbackInputs */
 /** @typedef {{}} Scene_GenericInputs */
@@ -3332,6 +3331,10 @@ export const audit_action_noun_rooms = /** @type {(inputs: Audit_Action_Noun_Roo
 
 export const audit_action_noun_scene = /** @type {(inputs: Audit_Action_Noun_SceneInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`сцену`)
+};
+
+export const audit_action_noun_scene_exclusion = /** @type {(inputs: Audit_Action_Noun_Scene_ExclusionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`исключение устройства из сцены`)
 };
 
 export const audit_action_noun_scene_lighting = /** @type {(inputs: Audit_Action_Noun_Scene_LightingInputs) => LocalizedString} */ () => {
@@ -9449,6 +9452,10 @@ export const scene_add_source = /** @type {(inputs: Scene_Add_SourceInputs) => L
 	return /** @type {LocalizedString} */ (`Добавить источник`)
 };
 
+export const scene_add_vibe = /** @type {(inputs: Scene_Add_VibeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Добавить атмосферу`)
+};
+
 export const scene_back = /** @type {(inputs: Scene_BackInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Назад к сценам`)
 };
@@ -9541,10 +9548,6 @@ export const scene_editor_add_supporting = /** @type {(inputs: Scene_Editor_Add_
 	return /** @type {LocalizedString} */ (`Добавить дополнительные устройства`)
 };
 
-export const scene_editor_add_supporting_description = /** @type {(inputs: Scene_Editor_Add_Supporting_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Добавьте управляемые несветовые устройства.`)
-};
-
 export const scene_editor_adjust_device = /** @type {(inputs: Scene_Editor_Adjust_DeviceInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Настроить ${i?.name}`)
 };
@@ -9553,20 +9556,20 @@ export const scene_editor_brightness = /** @type {(inputs: Scene_Editor_Brightne
 	return /** @type {LocalizedString} */ (`Яркость`)
 };
 
-export const scene_editor_capture = /** @type {(inputs: Scene_Editor_CaptureInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Запомнить`)
-};
-
 export const scene_editor_capture_all = /** @type {(inputs: Scene_Editor_Capture_AllInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Запомнить всё`)
+};
+
+export const scene_editor_captured = /** @type {(inputs: Scene_Editor_CapturedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Запомнено`)
 };
 
 export const scene_editor_change = /** @type {(inputs: Scene_Editor_ChangeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Изменить`)
 };
 
-export const scene_editor_change_source = /** @type {(inputs: Scene_Editor_Change_SourceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Изменить источник`)
+export const scene_editor_change_vibe = /** @type {(inputs: Scene_Editor_Change_VibeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Изменить атмосферу`)
 };
 
 export const scene_editor_choose_effect = /** @type {(inputs: Scene_Editor_Choose_EffectInputs) => LocalizedString} */ (i) => {
@@ -9579,10 +9582,6 @@ export const scene_editor_choose_targets = /** @type {(inputs: Scene_Editor_Choo
 
 export const scene_editor_clear = /** @type {(inputs: Scene_Editor_ClearInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Очистить`)
-};
-
-export const scene_editor_clear_override = /** @type {(inputs: Scene_Editor_Clear_OverrideInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Удалить переопределение для ${i?.name}`)
 };
 
 export const scene_editor_color = /** @type {(inputs: Scene_Editor_ColorInputs) => LocalizedString} */ () => {
@@ -9614,11 +9613,19 @@ export const scene_editor_effect = /** @type {(inputs: Scene_Editor_EffectInputs
 };
 
 export const scene_editor_empty = /** @type {(inputs: Scene_Editor_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Пусто.`)
+	return /** @type {LocalizedString} */ (`В сцене нет устройств.`)
+};
+
+export const scene_editor_exclude = /** @type {(inputs: Scene_Editor_ExcludeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Исключить ${i?.name} из сцены`)
 };
 
 export const scene_editor_groups = /** @type {(inputs: Scene_Editor_GroupsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Группы`)
+};
+
+export const scene_editor_include = /** @type {(inputs: Scene_Editor_IncludeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Добавить ${i?.name} в сцену`)
 };
 
 export const scene_editor_lighting = /** @type {(inputs: Scene_Editor_LightingInputs) => LocalizedString} */ () => {
@@ -9657,14 +9664,6 @@ export const scene_editor_movement_still = /** @type {(inputs: Scene_Editor_Move
 	return /** @type {LocalizedString} */ (`Неподвижное`)
 };
 
-export const scene_editor_nesting_limit = /** @type {(inputs: Scene_Editor_Nesting_LimitInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Достигнут предел вложенности.`)
-};
-
-export const scene_editor_off = /** @type {(inputs: Scene_Editor_OffInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Выключено`)
-};
-
 export const scene_editor_output_overloaded = /** @type {(inputs: Scene_Editor_Output_OverloadedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Чтобы возобновить движение, уменьшите количество ламп Zigbee.`)
 };
@@ -9689,8 +9688,8 @@ export const scene_editor_remove_item = /** @type {(inputs: Scene_Editor_Remove_
 	return /** @type {LocalizedString} */ (`Удалить ${i?.name}`)
 };
 
-export const scene_editor_remove_source = /** @type {(inputs: Scene_Editor_Remove_SourceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Удалить источник`)
+export const scene_editor_remove_vibe = /** @type {(inputs: Scene_Editor_Remove_VibeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Удалить атмосферу`)
 };
 
 export const scene_editor_rooms = /** @type {(inputs: Scene_Editor_RoomsInputs) => LocalizedString} */ () => {
@@ -9713,20 +9712,16 @@ export const scene_editor_shuffle = /** @type {(inputs: Scene_Editor_ShuffleInpu
 	return /** @type {LocalizedString} */ (`Рандомизировать`)
 };
 
-export const scene_editor_simple = /** @type {(inputs: Scene_Editor_SimpleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Обычный`)
+export const scene_editor_source_description = /** @type {(inputs: Scene_Editor_Source_DescriptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Комнаты, группы и фильтры включают светильники. Остальные устройства добавляются по отдельности.`)
 };
 
-export const scene_editor_state = /** @type {(inputs: Scene_Editor_StateInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Состояние`)
+export const scene_editor_sources = /** @type {(inputs: Scene_Editor_SourcesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Источники`)
 };
 
 export const scene_editor_supporting_devices = /** @type {(inputs: Scene_Editor_Supporting_DevicesInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Дополнительные устройства`)
-};
-
-export const scene_editor_targets = /** @type {(inputs: Scene_Editor_TargetsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Объекты`)
 };
 
 export const scene_error_save = /** @type {(inputs: Scene_Error_SaveInputs) => LocalizedString} */ () => {

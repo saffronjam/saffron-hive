@@ -186,7 +186,7 @@ func (r *Runner) Apply(ctx context.Context, sceneID string) (result store.Scene,
 		return store.Scene{}, err
 	}
 	r.publishActivated(active)
-	if moving(storedScene.Definition.Lighting) {
+	if moving(storedScene.Definition) {
 		r.startContinuous(active)
 	}
 	storedScene.ActivatedAt = &startedAt
@@ -317,7 +317,7 @@ func (r *Runner) Hydrate(ctx context.Context) error {
 			_ = r.deactivate(runCtx, run.SceneID)
 			continue
 		}
-		if moving(storedScene.Definition.Lighting) {
+		if moving(storedScene.Definition) {
 			r.startContinuous(active)
 		}
 	}
@@ -363,6 +363,9 @@ func (r *Runner) validateDefinition(ctx context.Context, definition store.SceneD
 		return err
 	}
 	for _, override := range definition.Lighting.Overrides {
+		if definition.ExcludedDevices[override.DeviceID] {
+			continue
+		}
 		target, ok := r.reader.GetDevice(override.DeviceID)
 		if !ok {
 			return fmt.Errorf("Scene light override device %q is unavailable", override.DeviceID)
@@ -377,6 +380,9 @@ func (r *Runner) validateDefinition(ctx context.Context, definition store.SceneD
 		}
 	}
 	for _, supporting := range definition.Supporting {
+		if definition.ExcludedDevices[supporting.DeviceID] {
+			continue
+		}
 		target, ok := r.reader.GetDevice(supporting.DeviceID)
 		if !ok {
 			return fmt.Errorf("Scene supporting device %q is unavailable", supporting.DeviceID)
@@ -743,7 +749,7 @@ func (r *Runner) reconcileSettled(ctx context.Context) {
 				continue
 			}
 			// Moving fields continuously advance their expected frame ahead of device reports.
-			if member.Kind == store.SceneMemberField && moving(active.definition.Lighting) {
+			if member.Kind == store.SceneMemberField && moving(active.definition) {
 				continue
 			}
 			current, _ := r.reader.GetDeviceState(id)
@@ -840,7 +846,7 @@ func (r *Runner) refreshMembership(ctx context.Context, active *activeScene) err
 		return err
 	}
 	r.acquireDynamic(active)
-	if moving(definition.Lighting) {
+	if moving(definition) {
 		r.startContinuous(active)
 	} else {
 		r.unregisterContinuous(sceneOwner(active.run.RunID))
@@ -980,12 +986,13 @@ func stringCompare(left, right string) int {
 
 func (r *Runner) SetAudit(recorder audit.RunRecorder) { r.audit = recorder }
 
-func moving(l store.SceneLighting) bool {
+func moving(definition store.SceneDefinition) bool {
+	l := definition.Lighting
 	if l.Dynamic != nil && l.Dynamic.Movement > 0 || l.Pattern != nil && l.Pattern.Motion != "static" {
 		return true
 	}
 	for _, o := range l.Overrides {
-		if o.Pattern != nil && o.Pattern.Motion != "static" {
+		if !definition.ExcludedDevices[o.DeviceID] && o.Pattern != nil && o.Pattern.Motion != "static" {
 			return true
 		}
 	}

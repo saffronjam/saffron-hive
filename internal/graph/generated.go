@@ -1475,19 +1475,20 @@ type ComplexityRoot struct {
 	}
 
 	Scene struct {
-		ActivatedAt      func(childComplexity int) int
-		Application      func(childComplexity int) int
-		CreatedBy        func(childComplexity int) int
-		ID               func(childComplexity int) int
-		Icon             func(childComplexity int) int
-		Incomplete       func(childComplexity int) int
-		Lighting         func(childComplexity int) int
-		Name             func(childComplexity int) int
-		Preview          func(childComplexity int) int
-		Revision         func(childComplexity int) int
-		Rooms            func(childComplexity int) int
-		SupportingStates func(childComplexity int) int
-		Targets          func(childComplexity int) int
+		ActivatedAt       func(childComplexity int) int
+		Application       func(childComplexity int) int
+		CreatedBy         func(childComplexity int) int
+		ExcludedDeviceIds func(childComplexity int) int
+		ID                func(childComplexity int) int
+		Icon              func(childComplexity int) int
+		Incomplete        func(childComplexity int) int
+		Lighting          func(childComplexity int) int
+		Name              func(childComplexity int) int
+		Preview           func(childComplexity int) int
+		Revision          func(childComplexity int) int
+		Rooms             func(childComplexity int) int
+		SupportingStates  func(childComplexity int) int
+		Targets           func(childComplexity int) int
 	}
 
 	SceneActiveEvent struct {
@@ -8706,6 +8707,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Scene.CreatedBy(childComplexity), true
+	case "Scene.excludedDeviceIds":
+		if e.ComplexityRoot.Scene.ExcludedDeviceIds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Scene.ExcludedDeviceIds(childComplexity), true
 	case "Scene.id":
 		if e.ComplexityRoot.Scene.ID == nil {
 			break
@@ -10543,6 +10550,8 @@ type Scene {
   targets: [SceneTargetEntry!]!
   lighting: SceneLighting!
   supportingStates: [SceneSupportingState!]!
+  "Devices omitted from every source while retaining their scene settings."
+  excludedDeviceIds: [ID!]!
   preview: ScenePreview!
   createdBy: UserRef
   activatedAt: DateTime
@@ -12075,6 +12084,7 @@ input SceneDefinitionInput {
   targets: [SceneTargetInput!]!
   lighting: SceneLightingInput!
   supportingStates: [SceneSupportingStateInput!]!
+  excludedDeviceIds: [ID!]! = []
 }
 
 input UpdateSceneInput {
@@ -39348,6 +39358,8 @@ func (ec *executionContext) fieldContext_Mutation_applyScene(ctx context.Context
 				return ec.fieldContext_Scene_lighting(ctx, field)
 			case "supportingStates":
 				return ec.fieldContext_Scene_supportingStates(ctx, field)
+			case "excludedDeviceIds":
+				return ec.fieldContext_Scene_excludedDeviceIds(ctx, field)
 			case "preview":
 				return ec.fieldContext_Scene_preview(ctx, field)
 			case "createdBy":
@@ -39435,6 +39447,8 @@ func (ec *executionContext) fieldContext_Mutation_deactivateScene(ctx context.Co
 				return ec.fieldContext_Scene_lighting(ctx, field)
 			case "supportingStates":
 				return ec.fieldContext_Scene_supportingStates(ctx, field)
+			case "excludedDeviceIds":
+				return ec.fieldContext_Scene_excludedDeviceIds(ctx, field)
 			case "preview":
 				return ec.fieldContext_Scene_preview(ctx, field)
 			case "createdBy":
@@ -39522,6 +39536,8 @@ func (ec *executionContext) fieldContext_Mutation_createScene(ctx context.Contex
 				return ec.fieldContext_Scene_lighting(ctx, field)
 			case "supportingStates":
 				return ec.fieldContext_Scene_supportingStates(ctx, field)
+			case "excludedDeviceIds":
+				return ec.fieldContext_Scene_excludedDeviceIds(ctx, field)
 			case "preview":
 				return ec.fieldContext_Scene_preview(ctx, field)
 			case "createdBy":
@@ -39609,6 +39625,8 @@ func (ec *executionContext) fieldContext_Mutation_updateScene(ctx context.Contex
 				return ec.fieldContext_Scene_lighting(ctx, field)
 			case "supportingStates":
 				return ec.fieldContext_Scene_supportingStates(ctx, field)
+			case "excludedDeviceIds":
+				return ec.fieldContext_Scene_excludedDeviceIds(ctx, field)
 			case "preview":
 				return ec.fieldContext_Scene_preview(ctx, field)
 			case "createdBy":
@@ -48378,6 +48396,8 @@ func (ec *executionContext) fieldContext_Query_scenes(_ context.Context, field g
 				return ec.fieldContext_Scene_lighting(ctx, field)
 			case "supportingStates":
 				return ec.fieldContext_Scene_supportingStates(ctx, field)
+			case "excludedDeviceIds":
+				return ec.fieldContext_Scene_excludedDeviceIds(ctx, field)
 			case "preview":
 				return ec.fieldContext_Scene_preview(ctx, field)
 			case "createdBy":
@@ -48454,6 +48474,8 @@ func (ec *executionContext) fieldContext_Query_scene(ctx context.Context, field 
 				return ec.fieldContext_Scene_lighting(ctx, field)
 			case "supportingStates":
 				return ec.fieldContext_Scene_supportingStates(ctx, field)
+			case "excludedDeviceIds":
+				return ec.fieldContext_Scene_excludedDeviceIds(ctx, field)
 			case "preview":
 				return ec.fieldContext_Scene_preview(ctx, field)
 			case "createdBy":
@@ -52795,6 +52817,35 @@ func (ec *executionContext) fieldContext_Scene_supportingStates(_ context.Contex
 				return ec.fieldContext_SceneSupportingState_state(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type SceneSupportingState", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Scene_excludedDeviceIds(ctx context.Context, field graphql.CollectedField, obj *model.Scene) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Scene_excludedDeviceIds,
+		func(ctx context.Context) (any, error) {
+			return obj.ExcludedDeviceIds, nil
+		},
+		nil,
+		ec.marshalNID2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Scene_excludedDeviceIds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Scene",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	return fc, nil
@@ -66341,7 +66392,11 @@ func (ec *executionContext) unmarshalInputSceneDefinitionInput(ctx context.Conte
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"targets", "lighting", "supportingStates"}
+	if _, present := asMap["excludedDeviceIds"]; !present {
+		asMap["excludedDeviceIds"] = []any{}
+	}
+
+	fieldsInOrder := [...]string{"targets", "lighting", "supportingStates", "excludedDeviceIds"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -66369,6 +66424,13 @@ func (ec *executionContext) unmarshalInputSceneDefinitionInput(ctx context.Conte
 				return it, err
 			}
 			it.SupportingStates = data
+		case "excludedDeviceIds":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("excludedDeviceIds"))
+			data, err := ec.unmarshalNID2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ExcludedDeviceIds = data
 		}
 	}
 	return it, nil
@@ -78405,6 +78467,11 @@ func (ec *executionContext) _Scene(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "supportingStates":
 			out.Values[i] = ec._Scene_supportingStates(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "excludedDeviceIds":
+			out.Values[i] = ec._Scene_excludedDeviceIds(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

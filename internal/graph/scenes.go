@@ -84,6 +84,12 @@ func sceneDefinitionFromInput(input *model.SceneDefinitionInput, existing *store
 		},
 		Supporting: supporting,
 	}
+	if len(input.ExcludedDeviceIds) > 0 {
+		definition.ExcludedDevices = make(map[device.DeviceID]bool, len(input.ExcludedDeviceIds))
+		for _, id := range input.ExcludedDeviceIds {
+			definition.ExcludedDevices[device.DeviceID(id)] = true
+		}
+	}
 	if dynamicInput := input.Lighting.DynamicSource.Value(); dynamicInput != nil {
 		var existingDynamic *store.DynamicLighting
 		if existing != nil {

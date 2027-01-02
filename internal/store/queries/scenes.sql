@@ -129,3 +129,14 @@ DELETE FROM scene_supporting_states WHERE scene_id = ?;
 
 -- name: ClaimSceneRevision :execrows
 UPDATE scenes SET revision = revision + 1 WHERE id = sqlc.arg('id') AND revision = sqlc.arg('expected_revision');
+
+-- name: ListSceneExclusions :many
+SELECT device_id FROM scene_excluded_devices WHERE scene_id = ? ORDER BY device_id;
+
+-- name: InsertSceneExclusion :exec
+INSERT INTO scene_excluded_devices (scene_id, device_id) VALUES (?, ?) ON CONFLICT DO NOTHING;
+
+-- name: DeleteSceneExclusionsExcept :exec
+DELETE FROM scene_excluded_devices
+WHERE scene_id = sqlc.arg('scene_id')
+  AND device_id NOT IN (SELECT value FROM json_each(CAST(sqlc.arg('ids_json') AS TEXT)));

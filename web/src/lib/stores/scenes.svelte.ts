@@ -93,6 +93,7 @@ graphql(`
         nativeEffectName
       }
     }
+    excludedDeviceIds
     supportingStates {
       deviceId
       state {
@@ -220,7 +221,7 @@ interface ActivationSettle {
 export function createScenesStore() {
   const base = createEntityStore<Scene, ScenesStoreQuery>({
     name: "scenes",
-    version: 6,
+    version: 7,
     query: SCENES_QUERY,
     select: (data) => data.scenes,
   });
@@ -330,6 +331,7 @@ export function createScenesStore() {
       const result = await client.mutation(CREATE_SCENE, { input }).toPromise();
       if (result.error || !result.data) throw result.error ?? new Error("createScene failed");
       base.upsert(result.data.createScene);
+      base.flushPersist();
       return result.data.createScene;
     },
 
@@ -337,6 +339,7 @@ export function createScenesStore() {
       const result = await client.mutation(UPDATE_SCENE, { id, input }).toPromise();
       if (result.error || !result.data) throw result.error ?? new Error("updateScene failed");
       base.upsert(result.data.updateScene);
+      base.flushPersist();
       if (result.data?.updateScene.application?.success === false)
         toast.warning(m.saved_scene_deactivation_failed({}, locale.messageOptions()));
       return result.data.updateScene;
@@ -346,12 +349,14 @@ export function createScenesStore() {
       const result = await client.mutation(DELETE_SCENE, { id }).toPromise();
       if (result.error) throw result.error;
       base.remove(id);
+      base.flushPersist();
     },
 
     async deleteMany(client: Client, ids: string[]): Promise<void> {
       const result = await client.mutation(BATCH_DELETE_SCENES, { ids }).toPromise();
       if (result.error) throw result.error;
       base.removeMany(ids);
+      base.flushPersist();
     },
 
     /**

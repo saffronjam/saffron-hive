@@ -130,7 +130,7 @@ func TestUpgradeSecrets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := runMigration("up", 0); err != nil {
+	if err := runMigration("up", 1); err != nil {
 		t.Fatal(err)
 	}
 	st := store.New(db, testdb.Key)

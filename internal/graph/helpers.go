@@ -721,15 +721,16 @@ func resolveDeviceStateFromReader(sr device.StateReader, id device.DeviceID) *mo
 
 func mapScene(ctx context.Context, sr device.StateReader, tr device.TargetResolver, s GraphStore, scene store.Scene) *model.Scene {
 	mapped := &model.Scene{Incomplete: scene.Definition.Incomplete,
-		ID:               scene.ID,
-		Revision:         int(scene.Revision),
-		Name:             scene.Name,
-		Icon:             scene.Icon,
-		CreatedBy:        mapUserRef(scene.CreatedBy),
-		ActivatedAt:      scene.ActivatedAt,
-		Rooms:            computeScenePresentRooms(ctx, sr, tr, s, scene.Definition),
-		Targets:          make([]*model.SceneTargetEntry, len(scene.Definition.Targets)),
-		SupportingStates: make([]*model.SceneSupportingState, len(scene.Definition.Supporting)),
+		ID:                scene.ID,
+		Revision:          int(scene.Revision),
+		Name:              scene.Name,
+		Icon:              scene.Icon,
+		CreatedBy:         mapUserRef(scene.CreatedBy),
+		ActivatedAt:       scene.ActivatedAt,
+		Rooms:             computeScenePresentRooms(ctx, sr, tr, s, scene.Definition),
+		Targets:           make([]*model.SceneTargetEntry, len(scene.Definition.Targets)),
+		SupportingStates:  make([]*model.SceneSupportingState, len(scene.Definition.Supporting)),
+		ExcludedDeviceIds: scene.Definition.ExcludedDeviceIDs(),
 	}
 	for i, target := range scene.Definition.Targets {
 		var resolved model.SceneTarget
@@ -834,7 +835,7 @@ func previewScene(definition store.SceneDefinition) *model.ScenePreview {
 	rgb := lightfield.RGB{R: 1, G: 0.82, B: 0.62}
 	state := store.DesiredState{}
 	for _, override := range definition.Lighting.Overrides {
-		if override.Kind == store.SceneLightOverrideState && override.State != nil {
+		if !definition.ExcludedDevices[override.DeviceID] && override.Kind == store.SceneLightOverrideState && override.State != nil {
 			state = *override.State
 			break
 		}
@@ -1644,6 +1645,9 @@ func computeScenePresentRooms(ctx context.Context, sr device.StateReader, tr dev
 	}
 	for _, supporting := range definition.Supporting {
 		sceneDevs[supporting.DeviceID] = struct{}{}
+	}
+	for id := range definition.ExcludedDevices {
+		delete(sceneDevs, id)
 	}
 	if len(sceneDevs) == 0 {
 		return []*model.Room{}

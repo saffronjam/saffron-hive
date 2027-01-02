@@ -2,13 +2,12 @@
   import FieldHint from "$lib/components/field-hint.svelte";
   import { watchErrorToast } from "$lib/error-toast.svelte";
   let authoringError = $state<string | null>(null);
-  import { authorSceneStates } from "$lib/scene-authoring";
-  import { onMount, tick } from "svelte";
+  import { authorSceneStates, createSceneTargetEditor, hasSceneOutput } from "$lib/scene-authoring";
+  import { onMount } from "svelte";
   import { getContextClient } from "@urql/svelte";
   import { graphql } from "$lib/gql";
-  import { flip } from "svelte/animate";
-  import { cubicIn, cubicOut } from "svelte/easing";
-  import { fly, slide } from "svelte/transition";
+  import { cubicInOut } from "svelte/easing";
+  import { fade, slide } from "svelte/transition";
   import { Button } from "$lib/components/ui/button/index.js";
   import {
     Select,
@@ -18,15 +17,10 @@
   } from "$lib/components/ui/select/index.js";
   import { Slider } from "$lib/components/ui/slider/index.js";
   import { Switch } from "$lib/components/ui/switch/index.js";
-  import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
-  import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-  } from "$lib/components/ui/dropdown-menu/index.js";
+  import SegmentedControl from "./segmented-control.svelte";
+  import DynamicIcon from "./icons/dynamic-icon.svelte";
+  import { compareLocalized } from "$lib/i18n/format";
   import { Input } from "$lib/components/ui/input/index.js";
-  import { Tabs, TabsContent, TabsList, TabsTrigger } from "$lib/components/ui/tabs/index.js";
   import {
     Dialog,
     DialogContent,
@@ -38,48 +32,27 @@
   import type { DrawerGroup } from "$lib/components/hive-drawer";
   import HiveChip from "$lib/components/hive-chip.svelte";
   import HiveIcon from "$lib/components/hive-icon.svelte";
-  import PatternEditor from "./pattern-editor.svelte";
-  import { capturedPattern, defaultPattern, frame, stripBackground } from "$lib/pattern";
+  import SceneCaptureButton from "./scene-capture-button.svelte";
+  import SceneLightControls from "./scene-light-controls.svelte";
   import { effectsStore } from "$lib/stores/effects.svelte";
-  let zoneDraft = $state(defaultPattern());
-  let zoneTarget = $state("");
   const patterns = $derived(effectsStore.items.filter((e) => !!e.pattern));
-  import LightColorPicker from "$lib/components/light-color-picker.svelte";
   import TargetSelectorField from "$lib/components/target-selector-field.svelte";
   import VibePreview from "$lib/components/vibe-preview.svelte";
   import VibeSourcePicker from "$lib/components/vibe-source-picker.svelte";
-  import EffectPickerDrawer from "$lib/components/effect-picker-drawer.svelte";
-  import type { EffectPickerSelection } from "$lib/effect-controls";
   import DeviceStateEditor from "$lib/components/graph/device-state-editor.svelte";
   import {
-    displayedSceneState,
     isSceneSupportingDevice,
     newTargetUid,
     resolveSceneTargetLights,
-    stateEmpty,
     type DesiredSceneState,
     type DynamicLighting,
     type EditorState,
     type SceneLightOverride,
     type ScenePreview,
   } from "$lib/scene-editable";
-  import {
-    deviceSceneCapabilities,
-    deviceStore,
-    isLightControlDevice,
-    type Device,
-  } from "$lib/stores/devices";
-  import {
-    evaluateExpression,
-    type Clause,
-    type GroupLite,
-    type RoomLite,
-  } from "$lib/target-resolve";
-  import { buildTargetTree, type TargetTreeNode } from "$lib/target-tree";
-  import type { EffectSummary } from "$lib/effect-editable";
+  import { deviceStore, isLightControlDevice, type Device } from "$lib/stores/devices";
+  import type { Clause, GroupLite, RoomLite } from "$lib/target-resolve";
   import { deviceDisplayName, deviceIcon, entityDisplayName, groupDisplayName } from "$lib/utils";
-  import { rgbToXy } from "$lib/color";
-  import { miredToRgb } from "$lib/device-tint";
   import { randomVibeSeed } from "$lib/vibe-seed";
   import {
     cycleSecondsToPacePosition,
@@ -94,20 +67,13 @@
   import { vibePresetLabel } from "$lib/i18n/vibe";
   import {
     Check,
-    ChevronDown,
-    ChevronRight,
     DoorOpen,
     Eye,
     Filter,
     Group as GroupIcon,
-    Lightbulb,
-    Palette,
     Pencil,
     Plus,
     Shuffle,
-    SlidersHorizontal,
-    Sparkles,
-    Trash2,
     X,
   } from "@lucide/svelte";
 
@@ -129,11 +95,10 @@
     devices: Device[];
     groups: GroupLite[];
     rooms: RoomLite[];
-    effects?: EffectSummary[];
     onchange: (state: EditorState) => void;
     onpreviewchange?: (preview: ScenePreview) => void;
     vibePickerOpen?: boolean;
-    showAddVibeInTargets?: boolean;
+    showAddVibe?: boolean;
     authoringBusy?: boolean;
   }
 
@@ -144,11 +109,10 @@
     devices,
     groups,
     rooms,
-    effects = [],
     onchange,
     onpreviewchange,
     vibePickerOpen = $bindable(false),
-    showAddVibeInTargets = true,
+    showAddVibe = true,
     authoringBusy = $bindable(false),
   }: Props = $props();
   const client = getContextClient();
@@ -170,17 +134,14 @@
   }
 
   let targetDrawerOpen = $state(false);
-  let supportingDrawerOpen = $state(false);
-  let effectPicker = $state<{ deviceId: string; caps: string[] } | null>(null);
-  let targetLiveMode = $state(false);
-  let targetActionMode = $state<"edit" | "live">("edit");
-  let pendingTargetActionMode = $state<"edit" | "live" | null>(null);
-  let targetActionsVisible = $state(true);
-  let supportingLiveMode = $state(false);
-  let sidePanel = $state("targets");
+  const opts = $derived(locale.messageOptions());
+  let mode = $state<"edit" | "live">("edit");
   let reducedMotion = $state(false);
   let rowTransitionsReady = $state(false);
-  let expanded = $state(new Set<string>());
+  const rowMotion = $derived({
+    duration: reducedMotion || !rowTransitionsReady ? 0 : 160,
+    easing: cubicInOut,
+  });
   let selectorEditor = $state<{ uid: string | null; name: string; expression: Clause[] } | null>(
     null,
   );
@@ -231,8 +192,52 @@
   });
 
   const devicesById = $derived(new Map(devices.map((device) => [device.id, device])));
-  const resolvedLights = $derived(
-    resolveSceneTargetLights(editor.targets, devices, groups, rooms, { includeDisabled: true }),
+  const sources = $derived.by(() => {
+    const lights = editor.targets.map((target) => {
+      const device = target.type === "device" ? devicesById.get(target.id) : undefined;
+      return {
+        target,
+        key: target.uid,
+        id: target.id,
+        name: targetDisplayName(target),
+        icon: device?.icon ?? target.icon,
+        deviceType: device?.type ?? target.deviceType,
+        members: resolveEditorTargets([target]),
+      };
+    });
+    const appliances = Array.from(editor.supportingStates.keys(), (id) => {
+      const device = devicesById.get(id) ?? $deviceStore[id];
+      return {
+        target: null,
+        key: "appliance:" + id,
+        id,
+        name: device ? deviceDisplayName(device) : id,
+        icon: device?.icon,
+        deviceType: device?.type,
+        members: device && !device.detached ? [device] : [],
+      };
+    });
+    return [...lights, ...appliances];
+  });
+  const rows = $derived.by(() => {
+    const byId = new Map<string, { device: Device; labels: string[] }>();
+    for (const source of sources) {
+      for (const device of source.members) {
+        const row = byId.get(device.id) ?? { device, labels: [] };
+        if (source.target && source.target.type !== "device") row.labels.push(source.name);
+        byId.set(device.id, row);
+      }
+    }
+    return [...byId.values()].sort((a, b) =>
+      compareLocalized(deviceDisplayName(a.device), deviceDisplayName(b.device)),
+    );
+  });
+  const includedIds = $derived(
+    new Set(
+      rows
+        .map(({ device }) => device.id)
+        .filter((id) => !editor.excludedDeviceIds.has(id) && hasSceneOutput(editor, id)),
+    ),
   );
   const dynamicZigbeeLightIds = $derived.by(() => {
     const excluded = new Set<string>();
@@ -245,9 +250,12 @@
         continue;
       excluded.add(override.deviceId);
     }
-    return resolvedLights
+    return rows
+      .map(({ device }) => device)
       .filter(
         (device) =>
+          includedIds.has(device.id) &&
+          isLightControlDevice(device) &&
           device.source === "zigbee2mqtt" &&
           !device.disabled &&
           !device.detached &&
@@ -278,7 +286,12 @@
       {
         heading: m.scene_editor_devices({}, locale.messageOptions()),
         items: devices
-          .filter((device) => isLightControlDevice(device) && !existing.has(`device:${device.id}`))
+          .filter(
+            (device) =>
+              (isLightControlDevice(device) || isSceneSupportingDevice(device)) &&
+              !existing.has(`device:${device.id}`) &&
+              !editor.supportingStates.has(device.id),
+          )
           .map((device) => ({
             type: "device" as const,
             id: device.id,
@@ -314,27 +327,6 @@
     ];
   });
 
-  const supportingGroups = $derived.by((): DrawerGroup<"device">[] => [
-    {
-      heading: m.scene_editor_devices({}, locale.messageOptions()),
-      items: devices
-        .filter(
-          (device) =>
-            !isLightControlDevice(device) &&
-            isSceneSupportingDevice(device) &&
-            !editor.supportingStates.has(device.id),
-        )
-        .map((device) => ({
-          type: "device" as const,
-          id: device.id,
-          name: deviceDisplayName(device),
-          icon: deviceIcon(device.type, device.roles.contact),
-          iconRef: device.icon,
-          badgeType: device.type,
-        })),
-    },
-  ]);
-
   function update(next: Partial<EditorState>) {
     onchange({ ...editor, ...next });
   }
@@ -349,6 +341,13 @@
     updateDynamic({ seed: previewSeed });
   }
 
+  const targetEditor = createSceneTargetEditor(
+    () => editor,
+    resolveEditorTargets,
+    (ids, fallback) => authoredStates(ids, "current", fallback),
+    update,
+  );
+
   function addTarget(type: DirectTargetKind, id: string) {
     let name = id;
     let icon: string | null | undefined;
@@ -356,6 +355,10 @@
     if (type === "device") {
       const device = devices.find((candidate) => candidate.id === id);
       if (!device) return;
+      if (!isLightControlDevice(device)) {
+        void addSupporting(id);
+        return;
+      }
       name = deviceDisplayName(device);
       icon = device.icon;
       deviceType = device.type;
@@ -370,9 +373,10 @@
       name = room.name ?? id;
       icon = room.icon;
     }
-    update({
-      targets: [...editor.targets, { uid: newTargetUid(), type, id, name, icon, deviceType }],
-    });
+    void targetEditor.change([
+      ...editor.targets,
+      { uid: newTargetUid(), type, id, name, icon, deviceType },
+    ]);
   }
 
   function addSelector() {
@@ -381,7 +385,7 @@
 
   function targetDisplayName(target: EditorState["targets"][number]): string {
     if (target.type === "device") {
-      const device = devices.find((candidate) => candidate.id === target.id);
+      const device = devicesById.get(target.id);
       if (device) return deviceDisplayName(device);
     } else if (target.type === "group") {
       const group = groups.find((candidate) => candidate.id === target.id);
@@ -407,182 +411,57 @@
     const selection = selectorEditor;
     if (!selection) return;
     const name = selection.name.trim();
-    if (selection.uid === null) {
-      update({
-        targets: [
-          ...editor.targets,
-          {
-            uid: newTargetUid(),
-            type: "expression",
-            id: "",
-            name,
-            expression: selection.expression,
-          },
-        ],
-      });
-    } else {
-      update({
-        targets: editor.targets.map((target) =>
-          target.uid === selection.uid
-            ? { ...target, name, expression: selection.expression }
-            : target,
-        ),
-      });
-    }
+    const targets =
+      selection.uid === null
+        ? [
+            ...editor.targets,
+            {
+              uid: newTargetUid(),
+              type: "expression" as const,
+              id: "",
+              name,
+              expression: selection.expression,
+            },
+          ]
+        : editor.targets.map((target) =>
+            target.uid === selection.uid
+              ? { ...target, name, expression: selection.expression }
+              : target,
+          );
+    void targetEditor.change(targets);
     selectorEditor = null;
   }
 
   function removeTarget(uid: string) {
-    const targets = editor.targets.filter((target) => target.uid !== uid);
-    const resolved = new Set(resolveEditorTargets(targets).map((device) => device.id));
-    const overrides = new Map(
-      Array.from(editor.overrides).filter(([deviceId]) => resolved.has(deviceId)),
-    );
-    update({ targets, overrides });
+    void targetEditor.change(editor.targets.filter((target) => target.uid !== uid));
   }
 
-  function setOverride(override: SceneLightOverride) {
+  function changeOverride(deviceId: string, value: SceneLightOverride | null) {
+    targetEditor.cancelCapture(deviceId);
     const overrides = new Map(editor.overrides);
-    overrides.set(override.deviceId, override);
+    if (value) overrides.set(deviceId, value);
+    else overrides.delete(deviceId);
     update({ overrides });
-  }
-
-  function clearOverride(deviceId: string) {
-    const overrides = new Map(editor.overrides);
-    overrides.delete(deviceId);
-    update({ overrides });
-  }
-
-  function stateOverride(deviceId: string): DesiredSceneState {
-    const current = editor.overrides.get(deviceId);
-    return current?.kind === "state" ? current.state : {};
-  }
-
-  function cleanState(state: DesiredSceneState): DesiredSceneState {
-    return Object.fromEntries(
-      Object.entries(state).filter(([, value]) => value != null),
-    ) as DesiredSceneState;
-  }
-
-  function updateStateOverride(deviceId: string, patch: Partial<DesiredSceneState>) {
-    const state = cleanState({ ...stateOverride(deviceId), ...patch });
-    if (patch.color || patch.colorTemp) delete state.zones;
-    if (patch.zones) {
-      delete state.color;
-      delete state.colorTemp;
-      delete state.brightness;
-    }
-    if (stateEmpty(state)) clearOverride(deviceId);
-    else setOverride({ kind: "state", deviceId, state });
-  }
-
-  function clearStateField(deviceId: string, field: keyof DesiredSceneState) {
-    updateStateOverride(deviceId, { [field]: null });
-  }
-
-  function useStateOverride(device: Device) {
-    const current = editor.overrides.get(device.id);
-    if (current?.kind === "state") return;
-    if (current) clearOverride(device.id);
-  }
-
-  async function captureAllTargets() {
-    const states = await authoredStates(
-      resolvedLights.map((d) => d.id),
-      "current",
-    );
-    const overrides = new Map(editor.overrides);
-    for (const device of resolvedLights) {
-      const state = states.get(device.id);
-      if (state) overrides.set(device.id, { kind: "state", deviceId: device.id, state });
-    }
-    update({ overrides });
-  }
-
-  function setTargetMode(live: boolean) {
-    targetLiveMode = live;
-    const next = live ? "live" : "edit";
-    if (next === targetActionMode) {
-      pendingTargetActionMode = null;
-      targetActionsVisible = true;
-      return;
-    }
-    pendingTargetActionMode = next;
-    targetActionsVisible = false;
-  }
-
-  async function finishTargetActionExit(event: Event) {
-    if (event.target !== event.currentTarget) return;
-    const next = pendingTargetActionMode;
-    if (!next) return;
-    targetActionMode = next;
-    pendingTargetActionMode = null;
-    await tick();
-    targetActionsVisible = true;
   }
 
   function resolveEditorTargets(targets: EditorState["targets"]): Device[] {
     return resolveSceneTargetLights(targets, devices, groups, rooms, { includeDisabled: true });
   }
 
-  function openEffect(device: Device) {
-    effectPicker = {
-      deviceId: device.id,
-      caps: device.capabilities
-        .filter((capability) => capability.canSet)
-        .map((capability) => capability.name),
-    };
+  async function addSupporting(id: string) {
+    const state = (await authoredStates([id], "current", true)).get(id);
+    if (!state || editor.supportingStates.has(id)) return;
+    updateSupporting(id, state);
   }
 
-  function pickEffect(selection: EffectPickerSelection) {
-    const target = effectPicker;
-    if (!target) return;
-    if (selection.kind === "timeline")
-      setOverride({ kind: "effect", deviceId: target.deviceId, effectId: selection.effectId });
-    else
-      setOverride({
-        kind: "native_effect",
-        deviceId: target.deviceId,
-        nativeEffectName: selection.nativeName,
-      });
-    effectPicker = null;
-  }
-
-  async function addSupporting(_type: "device", id: string) {
-    const device = devices.find((candidate) => candidate.id === id);
-    if (!device) return;
-    const state = (await authoredStates([device.id], "current", true)).get(device.id);
-    if (!state) return;
+  function updateSupporting(deviceId: string, state: DesiredSceneState | null) {
+    targetEditor.cancelCapture(deviceId);
     const supportingStates = new Map(editor.supportingStates);
-    supportingStates.set(id, { deviceId: id, state });
-    update({ supportingStates });
-  }
-
-  function updateSupportingPayload(deviceId: string, payload: string) {
-    let state: DesiredSceneState = {};
-    try {
-      state = JSON.parse(payload) as DesiredSceneState;
-    } catch {
-      return;
-    }
-    const supportingStates = new Map(editor.supportingStates);
-    if (Object.keys(state).length === 0) supportingStates.delete(deviceId);
+    if (!state || Object.keys(state).length === 0) supportingStates.delete(deviceId);
     else supportingStates.set(deviceId, { deviceId, state });
-    update({ supportingStates });
-  }
-
-  function removeSupporting(id: string) {
-    const supportingStates = new Map(editor.supportingStates);
-    supportingStates.delete(id);
-    update({ supportingStates });
-  }
-
-  async function captureSupporting(device: Device) {
-    const state = (await authoredStates([device.id], "current")).get(device.id);
-    if (!state || !editor.supportingStates.has(device.id)) return;
-    const supportingStates = new Map(editor.supportingStates);
-    supportingStates.set(device.id, { deviceId: device.id, state });
-    update({ supportingStates });
+    const excludedDeviceIds = new Set(editor.excludedDeviceIds);
+    excludedDeviceIds.delete(deviceId);
+    update({ supportingStates, excludedDeviceIds });
   }
 
   function chooseVibe() {
@@ -595,621 +474,267 @@
     vibePickerOpen = false;
   }
 
-  function toggleFolder(key: string) {
-    const next = new Set(expanded);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    expanded = next;
-  }
-
-  function targetTree(target: EditorState["targets"][number]): TargetTreeNode | null {
-    if (target.type === "expression") return null;
-    return buildTargetTree(
-      target.uid,
-      { type: target.type, id: target.id },
-      devicesById,
-      groups,
-      rooms,
-      { deviceFilter: isLightControlDevice },
-    );
-  }
-
-  function targetExpressionDevices(target: EditorState["targets"][number]): Device[] {
-    return evaluateExpression(target.expression ?? [], devices, groups, rooms).filter(
-      isLightControlDevice,
-    );
-  }
-
-  function overrideLabel(override: SceneLightOverride): string {
-    if (override.kind === "state") return m.scene_editor_state({}, locale.messageOptions());
-    if (override.kind === "effect")
-      return (
-        effects.find((effect) => effect.id === override.effectId)?.name ??
-        m.scene_editor_effect({}, locale.messageOptions())
-      );
-    return override.nativeEffectName;
-  }
-
-  function displayState(device: Device): DesiredSceneState {
-    if (targetLiveMode) return displayedSceneState(device) ?? {};
-    return stateOverride(device.id);
-  }
-
-  function swatchColor(state: DesiredSceneState): string | null {
-    if (state.color) return `rgb(${state.color.r}, ${state.color.g}, ${state.color.b})`;
-    if (state.colorTemp != null) {
-      const color = miredToRgb(state.colorTemp);
-      return `rgb(${color.r}, ${color.g}, ${color.b})`;
-    }
-    return null;
-  }
-
-  function setColor(deviceId: string, color: { r: number; g: number; b: number }) {
-    const xy = rgbToXy(color.r, color.g, color.b);
-    updateStateOverride(deviceId, { color: { ...color, ...xy }, colorTemp: null });
-  }
-
-  function setColorTemp(deviceId: string, colorTemp: number) {
-    updateStateOverride(deviceId, { colorTemp, color: null });
-  }
-
-  function setPower(deviceId: string, on: boolean) {
-    updateStateOverride(deviceId, { on });
-  }
   watchErrorToast(() => authoringError);
 </script>
 
-{#snippet statePicker(device: Device)}
-  {@const capabilities = deviceSceneCapabilities(device)}
-  {@const state = stateOverride(device.id)}
-  {@const zoneCount = device.capabilities.find((c) => c.name === "multizone")?.valueMax ?? 0}
-  <Popover
-    onOpenChange={(v) => {
-      if (!v) zoneTarget = "";
-    }}
-  >
-    <PopoverTrigger>
-      <Button
-        variant={editor.overrides.get(device.id)?.kind === "state" ? "secondary" : "ghost"}
-        size="icon-sm"
-        class="rounded-r-none border-0"
-        onclick={() => useStateOverride(device)}
-        aria-label={m.scene_editor_adjust_device(
-          { name: deviceDisplayName(device) },
-          locale.messageOptions(),
-        )}
-      >
-        <Palette class="size-3.5" />
-      </Button>
-    </PopoverTrigger>
-    <PopoverContent
-      class="max-h-[78dvh] w-80 max-w-[94vw] space-y-3 overflow-y-auto p-3"
-      align="end"
-    >
-      {#if zoneCount}
-        {#if state.zones?.length}<div
-            class="h-5 rounded-md"
-            style:background={stripBackground(state.zones)}
-          ></div>{/if}
-        {#if zoneTarget === device.id}
-          <PatternEditor bind:pattern={zoneDraft} count={zoneCount} animated={false} />
-          <div class="flex justify-end gap-2">
-            <Button variant="outline" onclick={() => (zoneTarget = "")}>{m.common_cancel()}</Button
-            ><Button
-              onclick={() => {
-                updateStateOverride(device.id, { on: true, zones: frame(zoneDraft, zoneCount) });
-                zoneTarget = "";
-              }}>{m.pattern_apply()}</Button
-            >
-          </div>
-        {:else}
-          <Button
-            variant="outline"
-            class="w-full"
-            onclick={() => {
-              const zones = state.zones ?? device.state?.zones;
-              zoneDraft = zones?.length ? capturedPattern(zones) : defaultPattern();
-              zoneTarget = device.id;
-            }}>{m.pattern_gradient()} · {zoneCount}</Button
-          >
-        {/if}
-      {/if}
-      {#if zoneTarget !== device.id}
-        <LightColorPicker
-          color={state.color ?? null}
-          colorTemp={state.colorTemp ?? null}
-          brightness={state.brightness ?? null}
-          hasColor={capabilities.hasColor}
-          hasColorTemp={capabilities.hasColorTemp}
-          hasBrightness={capabilities.hasBrightness}
-          oncolorchange={(color) => setColor(device.id, color)}
-          ontempchange={(colorTemp) => setColorTemp(device.id, colorTemp)}
-          onbrightnesschange={(brightness) => updateStateOverride(device.id, { brightness })}
-          compact
-        />{/if}
-      <div class="flex flex-wrap gap-1 border-t border-border pt-3">
-        {#if capabilities.hasOnOff}
-          <Button
-            variant={state.on != null ? "secondary" : "outline"}
-            size="xs"
-            onclick={() =>
-              state.on != null ? clearStateField(device.id, "on") : setPower(device.id, true)}
-            >{m.scene_editor_power({}, locale.messageOptions())}</Button
-          >
-        {/if}
-        {#if capabilities.hasBrightness}
-          <Button
-            variant={state.brightness != null ? "secondary" : "outline"}
-            size="xs"
-            onclick={async () =>
-              state.brightness != null
-                ? clearStateField(device.id, "brightness")
-                : updateStateOverride(device.id, {
-                    brightness: (await authoredStates([device.id], "defaults")).get(device.id)
-                      ?.brightness,
-                  })}>{m.scene_editor_brightness({}, locale.messageOptions())}</Button
-          >
-        {/if}
-        {#if capabilities.hasColor || capabilities.hasColorTemp}
-          <Button
-            variant={state.color != null || state.colorTemp != null ? "secondary" : "outline"}
-            size="xs"
-            onclick={() => {
-              if (state.color != null || state.colorTemp != null) {
-                updateStateOverride(device.id, { color: null, colorTemp: null });
-              } else if (capabilities.hasColorTemp) {
-                setColorTemp(device.id, 370);
-              } else {
-                setColor(device.id, { r: 255, g: 255, b: 255 });
-              }
-            }}>{m.scene_editor_color({}, locale.messageOptions())}</Button
-          >
-        {/if}
-        {#if !stateEmpty(state)}
-          <Button variant="ghost" size="xs" class="ml-auto" onclick={() => clearOverride(device.id)}
-            >{m.scene_editor_clear({}, locale.messageOptions())}</Button
-          >
-        {/if}
-      </div>
-    </PopoverContent>
-  </Popover>
-{/snippet}
-
-{#snippet rowControls(device: Device)}
-  {@const override = editor.overrides.get(device.id)}
-  {@const capabilities = deviceSceneCapabilities(device)}
-  {@const state = displayState(device)}
-  {@const color = swatchColor(state)}
+{#snippet deviceRow(device: Device, labels: string[])}
+  {@const name = deviceDisplayName(device)}
+  {@const live = mode === "live"}
+  {@const included = includedIds.has(device.id)}
+  {@const supporting = editor.supportingStates.get(device.id)}
+  {@const power = live ? device.state?.on : supporting?.state.on}
+  {@const complex = device.capabilities.some(
+    (c) =>
+      c.canSet &&
+      [
+        "target_temperature",
+        "hvac_mode",
+        "fan_mode",
+        "swing",
+        "brightness",
+        "color",
+        "color_temp",
+      ].includes(c.name),
+  )}
   <div
-    class="flex items-center gap-2"
-    onclick={(event) => event.stopPropagation()}
-    role="presentation"
+    class="rounded-md px-2 py-1.5 transition-colors duration-200 hover:bg-muted/60"
+    in:fade={{ delay: rowMotion.duration / 2, duration: rowMotion.duration / 2 }}
+    out:fade={{ duration: rowMotion.duration / 2 }}
   >
-    {#if targetLiveMode}
-      {#if color}<span
-          class="size-4 rounded-full border border-border"
-          style:background-color={color}
-        ></span>{/if}
-      {#if capabilities.hasOnOff}<Switch
-          checked={state.on ?? false}
-          disabled
-          aria-label={m.scene_editor_live_power(
-            { name: deviceDisplayName(device) },
-            locale.messageOptions(),
-          )}
-        />{/if}
-    {:else}
-      <div class="flex items-center rounded-md border border-border dark:border-input">
-        {@render statePicker(device)}
-        <Button
-          variant={override?.kind === "effect" || override?.kind === "native_effect"
-            ? "secondary"
-            : "ghost"}
-          size="icon-sm"
-          class="rounded-l-none border-0"
-          onclick={() => openEffect(device)}
-          aria-label={m.scene_editor_choose_effect(
-            { name: deviceDisplayName(device) },
-            locale.messageOptions(),
-          )}><Sparkles class="size-3.5" /></Button
-        >
-      </div>
-      {#if override?.kind === "effect" || override?.kind === "native_effect"}
-        <Button variant="ghost" size="xs" onclick={() => openEffect(device)}
-          ><Sparkles class="size-3.5" />{overrideLabel(override)}</Button
-        >
-      {:else}
-        <span
-          class="size-4 rounded-full border border-border transition-colors duration-200"
-          class:bg-muted={color === null}
-          style:background-color={color ?? undefined}
-        ></span>
-        {#if capabilities.hasOnOff}
-          <Switch
-            checked={state.on ?? false}
-            class={state.on == null ? "opacity-40" : ""}
-            onCheckedChange={(on) => setPower(device.id, on)}
-            aria-label={m.scene_editor_set_power(
-              { name: deviceDisplayName(device) },
-              locale.messageOptions(),
-            )}
-          />
-        {/if}
-      {/if}
-      {#if override}
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          onclick={() => clearOverride(device.id)}
-          aria-label={m.scene_editor_clear_override(
-            { name: deviceDisplayName(device) },
-            locale.messageOptions(),
-          )}><X class="size-3.5" /></Button
-        >
-      {/if}
-    {/if}
-  </div>
-{/snippet}
-
-{#snippet deviceRow(device: Device, targetUid: string | null = null)}
-  <div
-    class="flex min-h-10 items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-200 hover:bg-muted/60"
-  >
-    <HiveIcon
-      type={device.type}
-      contactRole={device.roles.contact}
-      iconOverride={device.icon}
-      class="size-4 shrink-0 text-muted-foreground"
-    />
-    <span class="min-w-0 flex-1 truncate text-sm">{deviceDisplayName(device)}</span>
-    {@render rowControls(device)}
-    {#if targetUid}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onclick={() => removeTarget(targetUid)}
-        aria-label={m.scene_editor_remove_item(
-          { name: deviceDisplayName(device) },
-          locale.messageOptions(),
-        )}><Trash2 class="size-4" /></Button
-      >
-    {/if}
-  </div>
-{/snippet}
-
-{#snippet folderChildren(node: TargetTreeNode)}
-  {#if node.kind !== "device"}
-    {#each node.children as child (child.key)}
-      {#if child.kind === "device"}
-        {@render deviceRow(child.device)}
-      {:else}
-        {@render folderRow(child)}
-      {/if}
-    {/each}
-    {#if node.children.length === 0}
-      <p class="px-2 py-1 text-xs text-muted-foreground">
-        {node.truncated
-          ? m.scene_editor_nesting_limit({}, locale.messageOptions())
-          : m.scene_editor_empty({}, locale.messageOptions())}
-      </p>
-    {/if}
-  {/if}
-{/snippet}
-
-{#snippet folderRow(node: TargetTreeNode)}
-  {#if node.kind !== "device"}
-    <div class="flex flex-col">
+    <div class="flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1">
       <div
-        class="flex min-h-9 items-center gap-2 rounded-md px-2 py-1 transition-colors duration-200 outline-none hover:bg-muted/60"
-        role="button"
-        tabindex={-1}
-        onclick={() => toggleFolder(node.key)}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleFolder(node.key);
-          }
-        }}
+        class="flex min-w-0 grow items-center gap-2 transition-opacity duration-200"
+        class:basis-32={included}
+        class:basis-0={!included}
+        class:opacity-50={!included}
       >
-        {#if expanded.has(node.key)}<ChevronDown
-            class="size-4 shrink-0 text-muted-foreground"
-          />{:else}<ChevronRight class="size-4 shrink-0 text-muted-foreground" />{/if}
         <HiveIcon
-          type={node.kind}
-          iconOverride={node.icon}
+          type={device.type}
+          contactRole={device.roles.contact}
+          iconOverride={device.icon}
           class="size-4 shrink-0 text-muted-foreground"
         />
-        <span class="truncate text-sm">{node.name}</span><span class="text-xs text-muted-foreground"
-          >{node.reachableCount}</span
-        >
-      </div>
-      <div
-        class="grid {expanded.has(node.key)
-          ? 'grid-rows-[1fr] opacity-100'
-          : 'grid-rows-[0fr] opacity-0'} transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
-        aria-hidden={!expanded.has(node.key)}
-      >
-        <div class="min-h-0 overflow-hidden" inert={!expanded.has(node.key)}>
-          <div class="flex flex-col gap-1 pb-1 pl-6">{@render folderChildren(node)}</div>
-        </div>
-      </div>
-    </div>
-  {/if}
-{/snippet}
-
-{#snippet targetRow(target: EditorState["targets"][number])}
-  {#if target.type === "device"}
-    {@const device = devicesById.get(target.id)}
-    {#if device}{@render deviceRow(device, target.uid)}{/if}
-  {:else}
-    {@const expressionDevices = target.type === "expression" ? targetExpressionDevices(target) : []}
-    {@const tree = target.type === "expression" ? null : targetTree(target)}
-    {@const count =
-      target.type === "expression"
-        ? expressionDevices.length
-        : tree?.kind === "device"
-          ? 1
-          : (tree?.reachableCount ?? 0)}
-    {@const targetName = targetDisplayName(target)}
-    <div class="flex flex-col">
-      <div
-        class="flex min-h-10 items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-200 outline-none hover:bg-muted/60"
-        role="button"
-        tabindex={-1}
-        onclick={() => toggleFolder(target.uid)}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleFolder(target.uid);
-          }
-        }}
-      >
-        {#if expanded.has(target.uid)}<ChevronDown
-            class="size-4 shrink-0 text-muted-foreground"
-          />{:else}<ChevronRight class="size-4 shrink-0 text-muted-foreground" />{/if}
-        {#if target.type === "expression"}<Filter
-            class="size-4 shrink-0 text-muted-foreground"
-          />{:else}<HiveIcon
-            type={target.type}
-            iconOverride={target.icon}
-            class="size-4 shrink-0 text-muted-foreground"
-          />{/if}
-        <span class="truncate text-sm font-medium">{targetName}</span><span
-          class="text-xs text-muted-foreground">{count}</span
-        ><span class="flex-1"></span>
-        <div
-          class="flex items-center gap-1"
-          onclick={(event) => event.stopPropagation()}
-          role="presentation"
-        >
-          {#if target.type === "expression"}<Button
-              variant="ghost"
-              size="icon-sm"
-              onclick={() => editSelector(target.uid)}
-              aria-label={m.scene_editor_edit_item({ name: targetName }, locale.messageOptions())}
-              ><Pencil class="size-4" /></Button
-            >{/if}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onclick={() => removeTarget(target.uid)}
-            aria-label={m.scene_editor_remove_item({ name: targetName }, locale.messageOptions())}
-            ><Trash2 class="size-4" /></Button
-          >
-        </div>
-      </div>
-      <div
-        class="grid {expanded.has(target.uid)
-          ? 'grid-rows-[1fr] opacity-100'
-          : 'grid-rows-[0fr] opacity-0'} transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
-        aria-hidden={!expanded.has(target.uid)}
-      >
-        <div class="min-h-0 overflow-hidden" inert={!expanded.has(target.uid)}>
-          <div class="flex flex-col gap-1 pb-1 pl-6">
-            {#if target.type === "expression"}
-              {#each expressionDevices as device (device.id)}{@render deviceRow(device)}{/each}
-            {:else if tree && tree.kind !== "device"}
-              {@render folderChildren(tree)}
-            {/if}
-          </div>
-        </div>
-      </div>
-    </div>
-  {/if}
-{/snippet}
-
-{#snippet targetToolbar()}
-  <div class="flex min-h-9 w-full flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center rounded-md border border-border dark:border-input">
-      <Button
-        variant={!targetLiveMode ? "secondary" : "ghost"}
-        size="sm"
-        class="rounded-r-none border-0"
-        onclick={() => setTargetMode(false)}
-        aria-pressed={!targetLiveMode}
-        ><Pencil class="size-3.5" /><span class="hidden sm:inline"
-          >{m.scene_editor_edit({}, locale.messageOptions())}</span
-        ></Button
-      >
-      <Button
-        variant={targetLiveMode ? "secondary" : "ghost"}
-        size="sm"
-        class="rounded-l-none border-0"
-        onclick={() => setTargetMode(true)}
-        aria-pressed={targetLiveMode}
-        ><Eye class="size-3.5" /><span class="hidden sm:inline"
-          >{m.scene_editor_live({}, locale.messageOptions())}</span
-        ></Button
-      >
-    </div>
-    <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-      {#if patterns.length && !editor.dynamicSource}
-        {@const none = m.pattern_none({}, locale.messageOptions())}
-        <Select
-          type="single"
-          value={editor.patternId ?? ""}
-          onValueChange={(id) => update({ patternId: id || null, dynamicSource: null })}
-        >
-          <SelectTrigger
-            size="sm"
-            class="max-w-40"
-            aria-label={m.pattern_name({}, locale.messageOptions())}
-          >
-            <span class="truncate"
-              >{patterns.find((p) => p.id === editor.patternId)?.name ?? none}</span
-            >
-          </SelectTrigger>
-          <SelectContent align="end" class="max-w-[min(20rem,90vw)]">
-            <SelectItem value="">{none}</SelectItem>
-            {#each patterns as p (p.id)}
-              <SelectItem value={p.id} label={p.name}
-                ><span class="truncate">{p.name}</span></SelectItem
-              >
-            {/each}
-          </SelectContent>
-        </Select>
-      {/if}
-      {#if showAddVibeInTargets && !editor.dynamicSource && !editor.patternId}<Button
-          variant="outline"
-          size="sm"
-          onclick={chooseVibe}
-          ><Plus class="size-4" /> {m.scene_add_source({}, locale.messageOptions())}</Button
-        >{/if}
-      {#if targetActionsVisible}
-        <div
-          class="flex items-center gap-2"
-          onoutroend={finishTargetActionExit}
-          in:fly={{ x: reducedMotion ? 0 : 6, duration: reducedMotion ? 0 : 150, easing: cubicOut }}
-          out:fly={{
-            x: reducedMotion ? 0 : -6,
-            duration: reducedMotion ? 0 : 130,
-            easing: cubicIn,
-          }}
-        >
-          {#if targetActionMode === "live"}
-            <Button variant="outline" size="sm" onclick={captureAllTargets} disabled={authoringBusy}
-              >{m.scene_editor_capture_all({}, locale.messageOptions())}</Button
-            >
-          {:else}
-            <DropdownMenu>
-              <DropdownMenuTrigger>
-                {#snippet child({ props })}
-                  <Button {...props} variant="outline" size="sm"
-                    ><Plus class="size-4" />
-                    {m.scene_editor_add({}, locale.messageOptions())}</Button
-                  >
-                {/snippet}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onclick={() => (targetDrawerOpen = true)}
-                  ><Plus class="size-4" />
-                  {m.scene_editor_simple({}, locale.messageOptions())}</DropdownMenuItem
-                >
-                <DropdownMenuItem onclick={addSelector}
-                  ><SlidersHorizontal class="size-4" />
-                  {m.scene_editor_selector({}, locale.messageOptions())}</DropdownMenuItem
-                >
-              </DropdownMenuContent>
-            </DropdownMenu>
+        <div class="min-w-0">
+          <div class="text-sm [overflow-wrap:anywhere]">{name}</div>
+          {#if sources.length > 1 && labels.length}
+            <div class="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+              {labels.join(", ")}
+            </div>
           {/if}
         </div>
-      {/if}
-    </div>
-  </div>
-  {#if incomplete}
-    <FieldHint warning message={m.scene_incomplete({}, locale.messageOptions())} />
-  {/if}
-{/snippet}
-
-{#snippet supportingToolbar()}
-  <div class="flex min-h-9 w-full flex-wrap items-center justify-between gap-2">
-    <Button
-      variant={supportingLiveMode ? "default" : "outline"}
-      size="sm"
-      onclick={() => (supportingLiveMode = !supportingLiveMode)}
-      ><Eye class="size-4" /> {m.scene_editor_live({}, locale.messageOptions())}</Button
-    >
-    <Button
-      variant="outline"
-      size="sm"
-      class="ml-auto"
-      onclick={() => (supportingDrawerOpen = true)}
-      ><Plus class="size-4" /> {m.scene_editor_add({}, locale.messageOptions())}</Button
-    >
-  </div>
-{/snippet}
-
-{#snippet targetList()}
-  <div class="flex flex-col gap-1">
-    {#each editor.targets as target (target.uid)}
-      <div
-        in:slide={{ duration: reducedMotion || !rowTransitionsReady ? 0 : 180, easing: cubicOut }}
-        out:slide={{ duration: reducedMotion || !rowTransitionsReady ? 0 : 150, easing: cubicIn }}
-        animate:flip={{ duration: reducedMotion || !rowTransitionsReady ? 0 : 160 }}
-      >
-        {@render targetRow(target)}
       </div>
-    {/each}
+      <div class="ml-auto flex max-w-full items-center justify-end gap-2 empty:hidden">
+        {#if included}
+          {#if !supporting}
+            <SceneLightControls
+              {device}
+              {live}
+              override={editor.overrides.get(device.id)}
+              onchange={(value) => changeOverride(device.id, value)}
+              defaultBrightness={async () =>
+                (await authoredStates([device.id], "defaults")).get(device.id)?.brightness}
+            />
+          {:else if live}
+            {#if power != null}
+              <Switch
+                checked={power}
+                disabled
+                aria-label={m.scene_editor_live_power({ name }, opts)}
+              />
+            {/if}
+          {:else if !complex && power != null}
+            <Switch
+              class="after:inset-x-0"
+              checked={power}
+              aria-label={m.scene_editor_set_power({ name }, opts)}
+              onCheckedChange={(on) => updateSupporting(device.id, { ...supporting.state, on })}
+            />
+          {/if}
+        {/if}
+        {#if !live}
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={included
+              ? m.scene_editor_exclude({ name }, opts)
+              : m.scene_editor_include({ name }, opts)}
+            onclick={() => targetEditor.setIncluded(device.id, !included)}
+          >
+            {#if included}<X class="size-3.5" />{:else}<Plus class="size-4" />{/if}
+          </Button>
+        {/if}
+      </div>
+    </div>
+    {#if included && supporting && !live && (complex || power == null)}
+      <DeviceStateEditor
+        target={null}
+        capabilities={device.capabilities}
+        value={JSON.stringify(supporting.state)}
+        onchange={(payload) =>
+          updateSupporting(device.id, JSON.parse(payload) as DesiredSceneState)}
+        {devices}
+        {groups}
+        {rooms}
+        compact
+      />
+    {/if}
   </div>
 {/snippet}
 
-{#snippet supportingList()}
-  <div class="space-y-2">
-    {#each Array.from(editor.supportingStates.values()) as supporting (supporting.deviceId)}
-      {@const device =
-        devices.find((candidate) => candidate.id === supporting.deviceId) ??
-        $deviceStore[supporting.deviceId]}
-      {#if device}
-        <div
-          class="rounded-lg bg-muted px-3 py-2"
-          in:slide={{ duration: reducedMotion || !rowTransitionsReady ? 0 : 180, easing: cubicOut }}
-          out:slide={{ duration: reducedMotion || !rowTransitionsReady ? 0 : 150, easing: cubicIn }}
-        >
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <Lightbulb class="size-4 text-muted-foreground" />
-              <div>
-                <p class="text-sm font-medium">{deviceDisplayName(device)}</p>
-                {#if supportingLiveMode}<p class="text-xs text-muted-foreground">
-                    {device.state?.on === false
-                      ? m.scene_editor_off({}, locale.messageOptions())
-                      : m.scene_editor_live({}, locale.messageOptions())}
-                  </p>{/if}
-              </div>
-            </div>
-            <div class="flex gap-1">
-              {#if supportingLiveMode}<Button
-                  variant="outline"
-                  size="xs"
-                  onclick={() => captureSupporting(device)}
-                  disabled={authoringBusy}
-                  >{m.scene_editor_capture({}, locale.messageOptions())}</Button
-                >{/if}<Button
+{#snippet devicesPanel()}
+  <div class="min-w-0 space-y-6">
+    <section class="space-y-3 rounded-lg bg-card p-4 shadow-card select-none sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-medium">{m.scene_editor_sources({}, opts)}</h2>
+        <div class="ml-auto flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onclick={addSelector}
+            aria-label={m.scene_editor_add_selector({}, opts)}
+          >
+            <Filter class="size-3.5" /><span class="hidden sm:inline"
+              >{m.scene_editor_add_selector({}, opts)}</span
+            >
+          </Button>
+          <Button variant="outline" size="sm" onclick={() => (targetDrawerOpen = true)}>
+            <Plus class="size-4" />{m.scene_add_source({}, opts)}
+          </Button>
+        </div>
+      </div>
+      {#if sources.length}
+        <div class="flex flex-wrap gap-2">
+          {#each sources as source (source.key)}
+            {@const target = source.target}
+            {@const name = source.name}
+            {@const Icon =
+              target?.type === "expression"
+                ? Filter
+                : target?.type === "room"
+                  ? DoorOpen
+                  : target?.type === "group"
+                    ? GroupIcon
+                    : deviceIcon(source.deviceType ?? "device")}
+            <div
+              class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted py-1 pr-1 pl-2.5 text-sm"
+            >
+              <DynamicIcon icon={source.icon} class="size-4 shrink-0 text-muted-foreground">
+                {#snippet fallback()}
+                  <Icon class="size-4 shrink-0 text-muted-foreground" />
+                {/snippet}
+              </DynamicIcon>
+              <span class="truncate">{name}</span>
+              {#if target?.type === "expression"}
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onclick={() => editSelector(target.uid)}
+                  aria-label={m.scene_editor_edit_item({ name }, opts)}
+                  ><Pencil class="size-3.5" /></Button
+                >
+              {/if}
+              <Button
                 variant="ghost"
-                size="icon-sm"
-                onclick={() => removeSupporting(device.id)}
-                aria-label={m.scene_editor_remove_item(
-                  { name: deviceDisplayName(device) },
-                  locale.messageOptions(),
-                )}><Trash2 class="size-4" /></Button
+                size="icon-xs"
+                class="text-muted-foreground"
+                onclick={() =>
+                  target ? removeTarget(target.uid) : updateSupporting(source.id, null)}
+                aria-label={m.scene_editor_remove_item({ name }, opts)}
+                ><X class="size-3.5" /></Button
               >
             </div>
-          </div>
-          {#if !supportingLiveMode}<div class="mt-2">
-              <DeviceStateEditor
-                target={null}
-                capabilities={device.capabilities}
-                value={JSON.stringify(supporting.state)}
-                onchange={(payload) => updateSupportingPayload(device.id, payload)}
-                {devices}
-                {groups}
-                {rooms}
-                compact
-              />
-            </div>{/if}
+          {/each}
         </div>
+      {:else}
+        <p class="text-sm text-muted-foreground">{m.scene_editor_source_description({}, opts)}</p>
       {/if}
-    {/each}
+      {#if incomplete}<FieldHint warning message={m.scene_incomplete({}, opts)} />{/if}
+    </section>
+    <section class="space-y-3 rounded-lg bg-card p-4 shadow-card select-none sm:p-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-lg font-medium">{m.scene_editor_devices({}, opts)}</h2>
+        <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {#if patterns.length && !editor.dynamicSource}
+            {@const none = m.pattern_none({}, locale.messageOptions())}
+            <Select
+              type="single"
+              value={editor.patternId ?? ""}
+              onValueChange={(id) => update({ patternId: id || null, dynamicSource: null })}
+            >
+              <SelectTrigger
+                size="sm"
+                class="max-w-40"
+                aria-label={m.pattern_name({}, locale.messageOptions())}
+              >
+                <span class="truncate"
+                  >{patterns.find((p) => p.id === editor.patternId)?.name ?? none}</span
+                >
+              </SelectTrigger>
+              <SelectContent align="end" class="max-w-[min(20rem,90vw)]">
+                <SelectItem value="">{none}</SelectItem>
+                {#each patterns as p (p.id)}
+                  <SelectItem value={p.id} label={p.name}
+                    ><span class="truncate">{p.name}</span></SelectItem
+                  >
+                {/each}
+              </SelectContent>
+            </Select>
+          {/if}
+          {#if showAddVibe && !editor.dynamicSource && !editor.patternId}<Button
+              variant="outline"
+              size="sm"
+              onclick={chooseVibe}
+              ><Plus class="size-4" /> {m.scene_add_vibe({}, locale.messageOptions())}</Button
+            >{/if}
+
+          {#if mode === "live" && includedIds.size}
+            <SceneCaptureButton
+              capture={() =>
+                targetEditor.captureCurrent(
+                  rows
+                    .filter(({ device }) => includedIds.has(device.id) && !device.disabled)
+                    .map(({ device }) => device.id),
+                )}
+              disabled={authoringBusy}
+            />
+          {/if}
+          <SegmentedControl
+            value={mode}
+            onchange={(value) => (mode = value)}
+            options={[
+              {
+                value: "edit",
+                label: m.scene_editor_edit({}, opts),
+                icon: Pencil,
+                hideLabelOnMobile: true,
+              },
+              {
+                value: "live",
+                label: m.scene_editor_live({}, opts),
+                icon: Eye,
+                hideLabelOnMobile: true,
+              },
+            ]}
+          />
+        </div>
+      </div>
+      <div class="divide-y divide-border/60">
+        {#each rows as { device, labels } (device.id)}
+          <div
+            class="py-0.5"
+            inert={device.disabled}
+            class:opacity-50={device.disabled}
+            transition:slide={rowMotion}
+          >
+            {@render deviceRow(device, labels)}
+          </div>
+        {:else}
+          <p class="text-sm text-muted-foreground" transition:slide={rowMotion}>
+            {m.scene_editor_empty({}, opts)}
+          </p>
+        {/each}
+      </div>
+    </section>
   </div>
 {/snippet}
 
@@ -1243,7 +768,7 @@
             size="icon-sm"
             class="sm:w-auto sm:gap-1 sm:px-2.5"
             onclick={chooseVibe}
-            aria-label={m.scene_editor_change_source({}, locale.messageOptions())}
+            aria-label={m.scene_editor_change_vibe({}, locale.messageOptions())}
             ><Pencil class="size-4" /><span class="hidden sm:inline"
               >{m.scene_editor_change({}, locale.messageOptions())}</span
             ></Button
@@ -1253,7 +778,7 @@
             size="icon-sm"
             class="text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:gap-1 sm:px-2.5"
             onclick={() => update({ dynamicSource: null })}
-            aria-label={m.scene_editor_remove_source({}, locale.messageOptions())}
+            aria-label={m.scene_editor_remove_vibe({}, locale.messageOptions())}
             ><X class="size-4" /><span class="hidden sm:inline"
               >{m.scene_editor_remove({}, locale.messageOptions())}</span
             ></Button
@@ -1359,87 +884,29 @@
       </div>
     </section>
 
-    <section class="min-w-0 overflow-hidden rounded-lg bg-card p-5 shadow-card select-none">
-      <Tabs bind:value={sidePanel} class="gap-4">
-        <div class="space-y-3">
-          <TabsList class="grid w-full grid-cols-[minmax(0,3fr)_minmax(0,5fr)]">
-            <TabsTrigger value="targets"
-              >{m.scene_editor_targets({}, locale.messageOptions())}</TabsTrigger
-            >
-            <TabsTrigger value="supporting"
-              >{m.scene_editor_supporting_devices({}, locale.messageOptions())}</TabsTrigger
-            >
-          </TabsList>
-          {#if sidePanel === "targets"}
-            {@render targetToolbar()}
-          {:else}
-            {@render supportingToolbar()}
-          {/if}
-        </div>
-
-        <TabsContent value="targets" class="m-0 space-y-3">
-          {@render targetList()}
-        </TabsContent>
-
-        <TabsContent value="supporting" class="m-0 space-y-4">
-          {@render supportingList()}
-        </TabsContent>
-      </Tabs>
-    </section>
+    {@render devicesPanel()}
   </div>
 {:else}
-  <div class="grid items-start gap-6 lg:grid-cols-2">
-    <section
-      class="min-w-0 space-y-4 overflow-hidden rounded-lg bg-card p-5 shadow-card select-none"
-    >
-      <h2 class="text-lg font-medium">{m.scene_editor_targets({}, locale.messageOptions())}</h2>
-      {@render targetToolbar()}
-      {@render targetList()}
-    </section>
-
-    <section
-      class="min-w-0 space-y-4 overflow-hidden rounded-lg bg-card p-5 shadow-card select-none"
-    >
-      <h2 class="text-lg font-medium">
-        {m.scene_editor_supporting_devices({}, locale.messageOptions())}
-      </h2>
-      {@render supportingToolbar()}
-      {@render supportingList()}
-    </section>
-  </div>
+  {@render devicesPanel()}
 {/if}
 
 <HiveDrawer
   bind:open={targetDrawerOpen}
-  title={m.scene_editor_add_lighting_targets({}, locale.messageOptions())}
-  description={m.scene_editor_choose_targets({}, locale.messageOptions())}
+  title={m.scene_add_source({}, opts)}
+  description={m.scene_editor_source_description({}, opts)}
   multiple
   groups={targetDrawerGroups}
   onselect={addTarget}
 />
-<HiveDrawer
-  bind:open={supportingDrawerOpen}
-  title={m.scene_editor_add_supporting({}, locale.messageOptions())}
-  description={m.scene_editor_add_supporting_description({}, locale.messageOptions())}
-  multiple
-  groups={supportingGroups}
-  onselect={addSupporting}
-/>
-<EffectPickerDrawer
-  open={effectPicker !== null}
-  {effects}
-  caps={effectPicker?.caps ?? []}
-  onselect={pickEffect}
-  onclose={() => (effectPicker = null)}
-/>
-
 <Dialog bind:open={vibePickerOpen}>
-  <DialogContent class="sm:max-w-4xl">
+  <DialogContent
+    class="h-[38rem] max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-4 overflow-hidden p-4 sm:max-w-4xl sm:gap-6 sm:p-6 lg:h-[27rem]"
+  >
     <DialogHeader
       ><DialogTitle
         >{editor.dynamicSource
-          ? m.scene_editor_change_source({}, locale.messageOptions())
-          : m.scene_add_source({}, locale.messageOptions())}</DialogTitle
+          ? m.scene_editor_change_vibe({}, locale.messageOptions())
+          : m.scene_add_vibe({}, locale.messageOptions())}</DialogTitle
       ></DialogHeader
     >
     <VibeSourcePicker onselect={setDynamicSource} />

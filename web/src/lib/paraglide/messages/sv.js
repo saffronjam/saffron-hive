@@ -237,6 +237,7 @@
 /** @typedef {{}} Audit_Action_Noun_Room_MembersInputs */
 /** @typedef {{}} Audit_Action_Noun_RoomsInputs */
 /** @typedef {{}} Audit_Action_Noun_SceneInputs */
+/** @typedef {{}} Audit_Action_Noun_Scene_ExclusionInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_LightingInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_OverrideInputs */
 /** @typedef {{}} Audit_Action_Noun_Scene_TargetInputs */
@@ -1715,6 +1716,7 @@
 /** @typedef {{}} Scene_Action_ApplyInputs */
 /** @typedef {{}} Scene_Action_StopInputs */
 /** @typedef {{}} Scene_Add_SourceInputs */
+/** @typedef {{}} Scene_Add_VibeInputs */
 /** @typedef {{}} Scene_BackInputs */
 /** @typedef {{}} Scene_Choose_IconInputs */
 /** @typedef {{}} Scene_Create_Add_SelectorInputs */
@@ -1738,17 +1740,15 @@
 /** @typedef {{}} Scene_Editor_Add_Lighting_TargetsInputs */
 /** @typedef {{}} Scene_Editor_Add_SelectorInputs */
 /** @typedef {{}} Scene_Editor_Add_SupportingInputs */
-/** @typedef {{}} Scene_Editor_Add_Supporting_DescriptionInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Adjust_DeviceInputs */
 /** @typedef {{}} Scene_Editor_BrightnessInputs */
-/** @typedef {{}} Scene_Editor_CaptureInputs */
 /** @typedef {{}} Scene_Editor_Capture_AllInputs */
+/** @typedef {{}} Scene_Editor_CapturedInputs */
 /** @typedef {{}} Scene_Editor_ChangeInputs */
-/** @typedef {{}} Scene_Editor_Change_SourceInputs */
+/** @typedef {{}} Scene_Editor_Change_VibeInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Choose_EffectInputs */
 /** @typedef {{}} Scene_Editor_Choose_TargetsInputs */
 /** @typedef {{}} Scene_Editor_ClearInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Clear_OverrideInputs */
 /** @typedef {{}} Scene_Editor_ColorInputs */
 /** @typedef {{}} Scene_Editor_DevicesInputs */
 /** @typedef {{}} Scene_Editor_DoneInputs */
@@ -1757,7 +1757,9 @@
 /** @typedef {{}} Scene_Editor_Edit_SelectorInputs */
 /** @typedef {{}} Scene_Editor_EffectInputs */
 /** @typedef {{}} Scene_Editor_EmptyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_ExcludeInputs */
 /** @typedef {{}} Scene_Editor_GroupsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_IncludeInputs */
 /** @typedef {{}} Scene_Editor_LightingInputs */
 /** @typedef {{}} Scene_Editor_LiveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Live_PowerInputs */
@@ -1767,24 +1769,21 @@
 /** @typedef {{}} Scene_Editor_Movement_FlowingInputs */
 /** @typedef {{}} Scene_Editor_Movement_GentleInputs */
 /** @typedef {{}} Scene_Editor_Movement_StillInputs */
-/** @typedef {{}} Scene_Editor_Nesting_LimitInputs */
-/** @typedef {{}} Scene_Editor_OffInputs */
 /** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
 /** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Remove_ItemInputs */
-/** @typedef {{}} Scene_Editor_Remove_SourceInputs */
+/** @typedef {{}} Scene_Editor_Remove_VibeInputs */
 /** @typedef {{}} Scene_Editor_RoomsInputs */
 /** @typedef {{}} Scene_Editor_SelectorInputs */
 /** @typedef {{}} Scene_Editor_Selector_NameInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Set_PowerInputs */
 /** @typedef {{}} Scene_Editor_ShuffleInputs */
-/** @typedef {{}} Scene_Editor_SimpleInputs */
-/** @typedef {{}} Scene_Editor_StateInputs */
+/** @typedef {{}} Scene_Editor_Source_DescriptionInputs */
+/** @typedef {{}} Scene_Editor_SourcesInputs */
 /** @typedef {{}} Scene_Editor_Supporting_DevicesInputs */
-/** @typedef {{}} Scene_Editor_TargetsInputs */
 /** @typedef {{}} Scene_Error_SaveInputs */
 /** @typedef {{}} Scene_FallbackInputs */
 /** @typedef {{}} Scene_GenericInputs */
@@ -3312,6 +3311,10 @@ export const audit_action_noun_rooms = /** @type {(inputs: Audit_Action_Noun_Roo
 
 export const audit_action_noun_scene = /** @type {(inputs: Audit_Action_Noun_SceneInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`scenen`)
+};
+
+export const audit_action_noun_scene_exclusion = /** @type {(inputs: Audit_Action_Noun_Scene_ExclusionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`uteslutning av enhet från scen`)
 };
 
 export const audit_action_noun_scene_lighting = /** @type {(inputs: Audit_Action_Noun_Scene_LightingInputs) => LocalizedString} */ () => {
@@ -9306,6 +9309,10 @@ export const scene_add_source = /** @type {(inputs: Scene_Add_SourceInputs) => L
 	return /** @type {LocalizedString} */ (`Lägg till källa`)
 };
 
+export const scene_add_vibe = /** @type {(inputs: Scene_Add_VibeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lägg till Vibe`)
+};
+
 export const scene_back = /** @type {(inputs: Scene_BackInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tillbaka till scenerna`)
 };
@@ -9398,10 +9405,6 @@ export const scene_editor_add_supporting = /** @type {(inputs: Scene_Editor_Add_
 	return /** @type {LocalizedString} */ (`Lägg till kompletterande enheter`)
 };
 
-export const scene_editor_add_supporting_description = /** @type {(inputs: Scene_Editor_Add_Supporting_DescriptionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Lägg till kontrollerbara icke-ljusenheter.`)
-};
-
 export const scene_editor_adjust_device = /** @type {(inputs: Scene_Editor_Adjust_DeviceInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Justera ${i?.name}`)
 };
@@ -9410,20 +9413,20 @@ export const scene_editor_brightness = /** @type {(inputs: Scene_Editor_Brightne
 	return /** @type {LocalizedString} */ (`Ljusstyrka`)
 };
 
-export const scene_editor_capture = /** @type {(inputs: Scene_Editor_CaptureInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Fånga`)
-};
-
 export const scene_editor_capture_all = /** @type {(inputs: Scene_Editor_Capture_AllInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Fånga alla`)
+};
+
+export const scene_editor_captured = /** @type {(inputs: Scene_Editor_CapturedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fångat`)
 };
 
 export const scene_editor_change = /** @type {(inputs: Scene_Editor_ChangeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ändra`)
 };
 
-export const scene_editor_change_source = /** @type {(inputs: Scene_Editor_Change_SourceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Byt källa`)
+export const scene_editor_change_vibe = /** @type {(inputs: Scene_Editor_Change_VibeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Byt Vibe`)
 };
 
 export const scene_editor_choose_effect = /** @type {(inputs: Scene_Editor_Choose_EffectInputs) => LocalizedString} */ (i) => {
@@ -9436,10 +9439,6 @@ export const scene_editor_choose_targets = /** @type {(inputs: Scene_Editor_Choo
 
 export const scene_editor_clear = /** @type {(inputs: Scene_Editor_ClearInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rensa`)
-};
-
-export const scene_editor_clear_override = /** @type {(inputs: Scene_Editor_Clear_OverrideInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Rensa åsidosättning för ${i?.name}`)
 };
 
 export const scene_editor_color = /** @type {(inputs: Scene_Editor_ColorInputs) => LocalizedString} */ () => {
@@ -9471,11 +9470,19 @@ export const scene_editor_effect = /** @type {(inputs: Scene_Editor_EffectInputs
 };
 
 export const scene_editor_empty = /** @type {(inputs: Scene_Editor_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Tömma.`)
+	return /** @type {LocalizedString} */ (`Inga enheter i scenen.`)
+};
+
+export const scene_editor_exclude = /** @type {(inputs: Scene_Editor_ExcludeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Uteslut ${i?.name} från scenen`)
 };
 
 export const scene_editor_groups = /** @type {(inputs: Scene_Editor_GroupsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Grupper`)
+};
+
+export const scene_editor_include = /** @type {(inputs: Scene_Editor_IncludeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Lägg till ${i?.name} i scenen`)
 };
 
 export const scene_editor_lighting = /** @type {(inputs: Scene_Editor_LightingInputs) => LocalizedString} */ () => {
@@ -9514,14 +9521,6 @@ export const scene_editor_movement_still = /** @type {(inputs: Scene_Editor_Move
 	return /** @type {LocalizedString} */ (`Fortfarande`)
 };
 
-export const scene_editor_nesting_limit = /** @type {(inputs: Scene_Editor_Nesting_LimitInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Häckningsgränsen nådd.`)
-};
-
-export const scene_editor_off = /** @type {(inputs: Scene_Editor_OffInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Av`)
-};
-
 export const scene_editor_output_overloaded = /** @type {(inputs: Scene_Editor_Output_OverloadedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Använd färre Zigbee-lampor för att få rörelse igen.`)
 };
@@ -9546,8 +9545,8 @@ export const scene_editor_remove_item = /** @type {(inputs: Scene_Editor_Remove_
 	return /** @type {LocalizedString} */ (`Ta bort ${i?.name}`)
 };
 
-export const scene_editor_remove_source = /** @type {(inputs: Scene_Editor_Remove_SourceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ta bort källan`)
+export const scene_editor_remove_vibe = /** @type {(inputs: Scene_Editor_Remove_VibeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ta bort Vibe`)
 };
 
 export const scene_editor_rooms = /** @type {(inputs: Scene_Editor_RoomsInputs) => LocalizedString} */ () => {
@@ -9570,20 +9569,16 @@ export const scene_editor_shuffle = /** @type {(inputs: Scene_Editor_ShuffleInpu
 	return /** @type {LocalizedString} */ (`Blanda`)
 };
 
-export const scene_editor_simple = /** @type {(inputs: Scene_Editor_SimpleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Enkel`)
+export const scene_editor_source_description = /** @type {(inputs: Scene_Editor_Source_DescriptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rum, grupper och urval inkluderar lampor. Lägg till andra enheter en och en.`)
 };
 
-export const scene_editor_state = /** @type {(inputs: Scene_Editor_StateInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Tillstånd`)
+export const scene_editor_sources = /** @type {(inputs: Scene_Editor_SourcesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Källor`)
 };
 
 export const scene_editor_supporting_devices = /** @type {(inputs: Scene_Editor_Supporting_DevicesInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kompletterande enheter`)
-};
-
-export const scene_editor_targets = /** @type {(inputs: Scene_Editor_TargetsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Gäller för`)
 };
 
 export const scene_error_save = /** @type {(inputs: Scene_Error_SaveInputs) => LocalizedString} */ () => {

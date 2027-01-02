@@ -33,6 +33,7 @@ func TestSceneDefinitionRoundTrip(t *testing.T) {
 	createSceneDevice(t, s, "light-1", device.Light)
 	createSceneDevice(t, s, "plug-1", device.Plug)
 	definition := manualDefinition()
+	definition.ExcludedDevices = map[device.DeviceID]bool{"light-1": true, "plug-1": true}
 	definition.Lighting.Overrides = []SceneLightOverride{{
 		DeviceID: "light-1", Kind: SceneLightOverrideState,
 		State: &DesiredState{
@@ -51,6 +52,14 @@ func TestSceneDefinitionRoundTrip(t *testing.T) {
 	listed, err := s.ListScenes(context.Background())
 	if err != nil || len(listed) != 1 || !reflect.DeepEqual(listed[0].Definition, definition) {
 		t.Fatalf("list = %#v, %v", listed, err)
+	}
+	definition.ExcludedDevices = nil
+	if err := saveSceneDefinition(t, s, context.Background(), scene.ID, definition); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := s.GetScene(context.Background(), scene.ID)
+	if err != nil || !reflect.DeepEqual(restored.Definition, definition) {
+		t.Fatalf("restored scene = %#v, %v", restored.Definition, err)
 	}
 }
 
@@ -97,6 +106,7 @@ func TestSceneDeleteCascadesComposition(t *testing.T) {
 	createSceneDevice(t, s, "light-1", device.Light)
 	createSceneDevice(t, s, "plug-1", device.Plug)
 	definition := manualDefinition()
+	definition.ExcludedDevices = map[device.DeviceID]bool{"light-1": true}
 	definition.Lighting.Overrides = []SceneLightOverride{{DeviceID: "light-1", Kind: SceneLightOverrideState, State: &DesiredState{On: device.Ptr(true)}}}
 	definition.Supporting = []SceneSupportingState{{DeviceID: "plug-1", State: DesiredState{On: device.Ptr(true)}}}
 	if _, err := s.CreateScene(context.Background(), CreateSceneParams{ID: "scene-1", Name: "Delete", Definition: definition}); err != nil {
@@ -105,7 +115,7 @@ func TestSceneDeleteCascadesComposition(t *testing.T) {
 	if err := s.DeleteScene(context.Background(), "scene-1"); err != nil {
 		t.Fatal(err)
 	}
-	for _, table := range []string{"scene_targets", "scene_dynamic_sources", "scene_light_overrides", "scene_supporting_states"} {
+	for _, table := range []string{"scene_targets", "scene_dynamic_sources", "scene_light_overrides", "scene_supporting_states", "scene_excluded_devices"} {
 		var count int
 		if err := s.db.QueryRow("SELECT count(*) FROM " + table + " WHERE scene_id = 'scene-1'").Scan(&count); err != nil || count != 0 {
 			t.Fatalf("%s count=%d err=%v", table, count, err)

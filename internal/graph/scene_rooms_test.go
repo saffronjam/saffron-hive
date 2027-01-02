@@ -106,3 +106,15 @@ func TestComputeScenePresentRoomsEmptyForNoMatches(t *testing.T) {
 		t.Fatalf("a scene with no actions should surface no rooms, got %v", got)
 	}
 }
+
+func TestExcludedSceneDevicesDoNotContributeRooms(t *testing.T) {
+	reader, resolver, rooms := sceneRoomsFixture()
+	definition := store.SceneDefinition{
+		Targets:         []store.SceneTarget{{Type: device.TargetRoom, ID: "r-living"}},
+		Supporting:      []store.SceneSupportingState{{DeviceID: "d-plug", State: store.DesiredState{On: device.Ptr(false)}}},
+		ExcludedDevices: map[device.DeviceID]bool{"d-light": true, "d-plug": true},
+	}
+	if got := computeScenePresentRooms(context.Background(), reader, resolver, rooms, definition); len(got) != 0 {
+		t.Fatalf("rooms from excluded devices: %v", got)
+	}
+}

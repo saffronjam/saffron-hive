@@ -1727,9 +1727,11 @@ type Scene struct {
 	Targets          []*SceneTargetEntry     `json:"targets"`
 	Lighting         *SceneLighting          `json:"lighting"`
 	SupportingStates []*SceneSupportingState `json:"supportingStates"`
-	Preview          *ScenePreview           `json:"preview"`
-	CreatedBy        *UserRef                `json:"createdBy,omitempty"`
-	ActivatedAt      *time.Time              `json:"activatedAt,omitempty"`
+	// Devices omitted from every source while retaining their scene settings.
+	ExcludedDeviceIds []string      `json:"excludedDeviceIds"`
+	Preview           *ScenePreview `json:"preview"`
+	CreatedBy         *UserRef      `json:"createdBy,omitempty"`
+	ActivatedAt       *time.Time    `json:"activatedAt,omitempty"`
 }
 
 // Emitted whenever a scene's activation state flips. activatedAt is non-null
@@ -1756,9 +1758,10 @@ type SceneAuthoringInput struct {
 }
 
 type SceneDefinitionInput struct {
-	Targets          []*SceneTargetInput          `json:"targets"`
-	Lighting         *SceneLightingInput          `json:"lighting"`
-	SupportingStates []*SceneSupportingStateInput `json:"supportingStates"`
+	Targets           []*SceneTargetInput          `json:"targets"`
+	Lighting          *SceneLightingInput          `json:"lighting"`
+	SupportingStates  []*SceneSupportingStateInput `json:"supportingStates"`
+	ExcludedDeviceIds []string                     `json:"excludedDeviceIds"`
 }
 
 type SceneLightOverride struct {

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,6 +15,16 @@ import (
 	"github.com/saffronjam/saffron-hive/internal/lightfield"
 	"github.com/saffronjam/saffron-hive/internal/store/sqlite"
 )
+
+// ExcludedDeviceIDs lists the scene's device exclusions in stable order.
+func (d SceneDefinition) ExcludedDeviceIDs() []string {
+	ids := make([]string, 0, len(d.ExcludedDevices))
+	for id := range d.ExcludedDevices {
+		ids = append(ids, string(id))
+	}
+	slices.Sort(ids)
+	return ids
+}
 
 // CreateScene atomically inserts a Scene and its complete definition.
 func (s *DB) CreateScene(ctx context.Context, params CreateSceneParams) (Scene, error) {
@@ -211,6 +222,11 @@ func ValidateSceneDefinition(definition SceneDefinition) error {
 			return fmt.Errorf("target %d has invalid type %q", i, target.Type)
 		}
 	}
+	for id, excluded := range definition.ExcludedDevices {
+		if id == "" || !excluded {
+			return errors.New("invalid scene device exclusion")
+		}
+	}
 	seenLights := map[device.DeviceID]bool{}
 	for i, override := range definition.Lighting.Overrides {
 		if override.DeviceID == "" || seenLights[override.DeviceID] {
@@ -341,6 +357,18 @@ func replaceSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID stri
 		}
 		seenTargetIDs[target.EntryID] = struct{}{}
 	}
+	excluded, err := marshalStringArray(definition.ExcludedDeviceIDs())
+	if err != nil {
+		return err
+	}
+	if err := q.DeleteSceneExclusionsExcept(ctx, sqlite.DeleteSceneExclusionsExceptParams{SceneID: sceneID, IdsJson: excluded}); err != nil {
+		return fmt.Errorf("delete scene exclusions: %w", err)
+	}
+	for id := range definition.ExcludedDevices {
+		if err := q.InsertSceneExclusion(ctx, sqlite.InsertSceneExclusionParams{SceneID: sceneID, DeviceID: string(id)}); err != nil {
+			return fmt.Errorf("exclude scene device %q: %w", id, err)
+		}
+	}
 	if err := q.DeleteSceneLightOverrides(ctx, sceneID); err != nil {
 		return fmt.Errorf("delete Scene light overrides: %w", err)
 	}
@@ -450,6 +478,16 @@ func loadSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID string)
 		return SceneDefinition{}, err
 	} else if found {
 		definition.Lighting.Dynamic = &dynamic
+	}
+	excluded, err := q.ListSceneExclusions(ctx, sceneID)
+	if err != nil {
+		return SceneDefinition{}, err
+	}
+	if len(excluded) != 0 {
+		definition.ExcludedDevices = make(map[device.DeviceID]bool, len(excluded))
+		for _, id := range excluded {
+			definition.ExcludedDevices[device.DeviceID(id)] = true
+		}
 	}
 	overrides, err := q.ListSceneLightOverrides(ctx, sceneID)
 	if err != nil {

@@ -13,8 +13,17 @@
       else void goto("/scenes");
       return;
     }
-    const signature = currentSignature(sceneToEditorState(scene), scene.name, scene.icon ?? null);
-    if (signature === savedSignature && !discard) return;
+    reconcileScene(scene, discard);
+  }
+
+  function reconcileScene(scene: SceneData, discard = false) {
+    if (!discard && scene.revision < savedRevision) return;
+    if (
+      !discard &&
+      scene.revision === savedRevision &&
+      currentSignature(sceneToEditorState(scene), scene.name, scene.icon ?? null) === savedSignature
+    )
+      return;
     if (dirty && !discard) {
       externalConflict = true;
       return;
@@ -30,7 +39,6 @@
   import { goto } from "$app/navigation";
   import { onMount } from "svelte";
   import { getContextClient } from "@urql/svelte";
-  import { graphql } from "$lib/gql";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import SceneEditor from "$lib/components/scene-editor.svelte";
@@ -40,13 +48,12 @@
   import AnimatedIcon from "$lib/components/icons/animated-icon.svelte";
   import {
     editorDefinitionInput,
-    sceneControllableDeviceCount,
+    sceneControllableDeviceIds,
     sceneToEditorState,
     type EditorState,
     type SceneData,
     type ScenePreview,
   } from "$lib/scene-editable";
-  import { effectSummary, type EffectSummary } from "$lib/effect-editable";
   import { deviceStore, isRuntimeEnabledDevice } from "$lib/stores/devices";
   import { groupsStore } from "$lib/stores/groups.svelte";
   import { roomsStore } from "$lib/stores/rooms.svelte";
@@ -58,20 +65,6 @@
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
   import { entityDisplayName } from "$lib/utils";
-
-  const EFFECTS = graphql(`
-    query SceneEditorEffects {
-      effects {
-        id
-        name
-        icon
-        kind
-        nativeName
-        loop
-        requiredCapabilities
-      }
-    }
-  `);
 
   const sceneId = $derived(page.params.id ?? "");
   const client = getContextClient();
@@ -100,7 +93,6 @@
   let icon = $state<string | null>(null);
   let editorState = $state<EditorState | null>(null);
   let preview = $state<ScenePreview | null>(null);
-  let effects = $state<EffectSummary[]>([]);
   let loading = $state(true);
   let saving = $state(false);
   let authoringBusy = $state(false);
@@ -115,7 +107,7 @@
   const incomplete = $derived(scenesStore.byId.get(sceneId)?.incomplete ?? false);
   const active = $derived(scenesStore.byId.get(sceneId)?.activatedAt != null);
   const controllableDeviceCount = $derived(
-    editorState ? sceneControllableDeviceCount(editorState, devices, groups, rooms) : 0,
+    editorState ? sceneControllableDeviceIds(editorState, devices, groups, rooms).size : 0,
   );
 
   function currentSignature(state = editorState, sceneName = name, sceneIcon = icon): string {
@@ -213,25 +205,24 @@
 
   onMount(() => {
     pageHeader.viewToggle = null;
-    void client
-      .query(EFFECTS, {})
-      .toPromise()
-      .then((result) => {
-        if (result.data) effects = result.data.effects.map(effectSummary);
-      });
   });
 
   $effect(() => {
     const id = sceneId;
-    if (initializedSceneId === id) return;
-    const scene = scenesStore.byId.get(id);
-    if (scene) {
-      setInitialScene(scene as unknown as SceneData);
-      initializedSceneId = id;
-      loading = false;
+    const scene = scenesStore.byId.get(id) as unknown as SceneData | undefined;
+    if (initializedSceneId === id) {
+      if (scene && scene.revision > savedRevision && !saving && !authoringBusy)
+        reconcileScene(scene);
       return;
     }
-    loading = !scenesStore.hydrated;
+    if (!scene) {
+      loading = !scenesStore.hydrated;
+      return;
+    }
+    setInitialScene(scene);
+    initializedSceneId = id;
+    loading = false;
+    externalConflict = false;
   });
 
   $effect(() => {
@@ -294,7 +285,7 @@
     >
   </div>
 {:else}
-  <div class="mx-auto max-w-[90rem] space-y-6">
+  <div class={["mx-auto space-y-6", editorState.dynamicSource ? "max-w-[90rem]" : "max-w-5xl"]}>
     {#if externalConflict}
       <ExternalChangeBanner
         onreload={() => {
@@ -302,7 +293,9 @@
         }}
       />
     {/if}
-    <div class="editor-enter flex items-center gap-3 rounded-lg shadow-card bg-card p-4">
+    <div
+      class="editor-enter flex items-center gap-3 rounded-lg shadow-card bg-card p-4 max-[18rem]:flex-wrap"
+    >
       <IconPicker
         value={icon}
         onselect={(value) => {
@@ -323,17 +316,17 @@
           refreshDirty();
         }}
         aria-label={m.scene_name_aria({}, locale.messageOptions())}
-        class="max-w-md text-lg font-medium"
+        class="max-w-md text-lg font-medium max-[18rem]:order-last max-[18rem]:basis-full"
       />
       {#if !editorState.dynamicSource}
         <Button
-          class="ml-auto sm:w-auto sm:gap-1 sm:px-2.5"
+          class="ml-auto max-[18rem]:w-auto max-[18rem]:gap-1 max-[18rem]:px-2 sm:w-auto sm:gap-1 sm:px-2.5"
           variant="outline"
           size="icon-sm"
           onclick={() => (vibePickerOpen = true)}
-          aria-label={m.scene_add_source({}, locale.messageOptions())}
-          ><Plus class="size-4" /><span class="hidden sm:inline"
-            >{m.scene_add_source({}, locale.messageOptions())}</span
+          aria-label={m.scene_add_vibe({}, locale.messageOptions())}
+          ><Plus class="size-4" /><span class="hidden max-[18rem]:inline sm:inline"
+            >{m.scene_add_vibe({}, locale.messageOptions())}</span
           ></Button
         >
       {/if}
@@ -347,11 +340,10 @@
         {devices}
         {groups}
         {rooms}
-        {effects}
         onchange={handleEditorChange}
         onpreviewchange={(value) => (preview = value)}
         bind:vibePickerOpen
-        showAddVibeInTargets={false}
+        showAddVibe={false}
       />
     </div>
   </div>

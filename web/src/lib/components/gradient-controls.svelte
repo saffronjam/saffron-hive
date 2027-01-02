@@ -3,7 +3,12 @@
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
   import { graphql } from "$lib/gql";
-  import { EffectKind, CommandTargetType, type PatternInput } from "$lib/gql/graphql";
+  import {
+    EffectKind,
+    CommandTargetType,
+    type LightZoneInput,
+    type PatternInput,
+  } from "$lib/gql/graphql";
   import { graphqlErrorMessage } from "$lib/graphql-error";
   import { deviceStore, type Device } from "$lib/stores/devices";
   import { controlIntents } from "$lib/stores/control-intents.svelte";
@@ -15,10 +20,20 @@
   import { Button } from "./ui/button/index.js";
   import { Input } from "./ui/input/index.js";
   import { toast } from "svelte-sonner";
-  let { device, count }: { device: Device; count: number } = $props();
+  let {
+    device,
+    count,
+    draft,
+  }: {
+    device: Device;
+    count: number;
+    draft?: { zones?: LightZoneInput[] | null; onapply: (colors: LightZoneInput[]) => void };
+  } = $props();
   const client = getContextClient();
   const opts = $derived(locale.messageOptions());
-  const zones = $derived(controlIntents.device(device).state?.zones);
+  const zones = $derived(
+    draft ? (draft.zones ?? device.state?.zones) : controlIntents.device(device).state?.zones,
+  );
   let open = $state(false),
     busy = $state(false),
     name = $state("");
@@ -28,6 +43,11 @@
   }
   async function apply(p: PatternInput) {
     const colors = frame(p, count);
+    if (draft) {
+      draft.onapply(colors);
+      open = false;
+      return;
+    }
     const editing = open;
     if (editing) busy = true;
     try {
@@ -109,14 +129,14 @@
     <DialogTitle>{m.pattern_gradient({}, opts)}</DialogTitle>
     <div class="-mx-3 min-w-0 space-y-4 overflow-y-auto px-3 py-1">
       <PatternEditor bind:pattern {count} animated={false} />
-      {#if !auth.isGuest()}<Input
+      {#if !draft && !auth.isGuest()}<Input
           bind:value={name}
           aria-label={m.effect_name_label({}, opts)}
           placeholder={m.effects_name_placeholder({}, opts)}
         />{/if}
     </div>
     <DialogFooter class="flex-row flex-wrap justify-end">
-      {#if !auth.isGuest()}<Button
+      {#if !draft && !auth.isGuest()}<Button
           type="button"
           variant="outline"
           disabled={busy || !name.trim()}

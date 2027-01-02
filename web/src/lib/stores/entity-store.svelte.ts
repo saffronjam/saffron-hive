@@ -148,6 +148,7 @@ export function createEntityStore<TItem extends Identified, TData>(
     upsert,
     remove,
     removeMany,
+    flushPersist,
     refresh,
 
     async start(client: Client) {

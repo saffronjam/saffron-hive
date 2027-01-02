@@ -577,6 +577,11 @@ type SceneDynamicSource struct {
 	GridHeight        int64
 }
 
+type SceneExcludedDevice struct {
+	SceneID  string
+	DeviceID string
+}
+
 type SceneLightOverride struct {
 	SceneID           string
 	DeviceID          string

@@ -232,6 +232,8 @@ type Scene {
   targets: [SceneTargetEntry!]!
   lighting: SceneLighting!
   supportingStates: [SceneSupportingState!]!
+  "Devices omitted from every source while retaining their scene settings."
+  excludedDeviceIds: [ID!]!
   preview: ScenePreview!
   createdBy: UserRef
   activatedAt: DateTime
@@ -1764,6 +1766,7 @@ input SceneDefinitionInput {
   targets: [SceneTargetInput!]!
   lighting: SceneLightingInput!
   supportingStates: [SceneSupportingStateInput!]!
+  excludedDeviceIds: [ID!]! = []
 }
 
 input UpdateSceneInput {

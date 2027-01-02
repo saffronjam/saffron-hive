@@ -19,6 +19,7 @@ const scene = {
     dynamicSource: null,
     overrides: [],
   },
+  excludedDeviceIds: [],
   supportingStates: [],
   preview: {
     width: 1,
@@ -54,6 +55,18 @@ describe("scenesStore", () => {
     expect(fresh.scenesStore.items).toEqual([]);
     expect(fresh.scenesStore.hydrated).toBe(false);
     fresh.scenesStore.stop();
+  });
+
+  it("restores device exclusions when the page reloads immediately after saving", async () => {
+    const { scenesStore } = bootStore();
+    const mock = createMockClient();
+    const updated = { ...scene, revision: 2, excludedDeviceIds: ["lamp"] };
+    mock.queueMutationResult({ data: { updateScene: updated } });
+    await scenesStore.update(mock.client, scene.id, { expectedRevision: 1 });
+    const reopened = createScenesStore();
+    expect(reopened.byId.get(scene.id)?.excludedDeviceIds).toEqual(["lamp"]);
+    scenesStore.stop();
+    reopened.stop();
   });
 
   it("keeps the active state stable while an apply result settles", async () => {

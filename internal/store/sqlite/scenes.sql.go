@@ -93,6 +93,22 @@ func (q *Queries) DeleteSceneDynamicSource(ctx context.Context, sceneID string) 
 	return err
 }
 
+const deleteSceneExclusionsExcept = `-- name: DeleteSceneExclusionsExcept :exec
+DELETE FROM scene_excluded_devices
+WHERE scene_id = ?1
+  AND device_id NOT IN (SELECT value FROM json_each(CAST(?2 AS TEXT)))
+`
+
+type DeleteSceneExclusionsExceptParams struct {
+	SceneID string
+	IdsJson string
+}
+
+func (q *Queries) DeleteSceneExclusionsExcept(ctx context.Context, arg DeleteSceneExclusionsExceptParams) error {
+	_, err := q.db.ExecContext(ctx, deleteSceneExclusionsExcept, arg.SceneID, arg.IdsJson)
+	return err
+}
+
 const deleteSceneLightOverrides = `-- name: DeleteSceneLightOverrides :exec
 DELETE FROM scene_light_overrides WHERE scene_id = ?
 `
@@ -217,6 +233,20 @@ func (q *Queries) InsertSceneDynamicSample(ctx context.Context, arg InsertSceneD
 		arg.Brightness,
 		arg.Mireds,
 	)
+	return err
+}
+
+const insertSceneExclusion = `-- name: InsertSceneExclusion :exec
+INSERT INTO scene_excluded_devices (scene_id, device_id) VALUES (?, ?) ON CONFLICT DO NOTHING
+`
+
+type InsertSceneExclusionParams struct {
+	SceneID  string
+	DeviceID string
+}
+
+func (q *Queries) InsertSceneExclusion(ctx context.Context, arg InsertSceneExclusionParams) error {
+	_, err := q.db.ExecContext(ctx, insertSceneExclusion, arg.SceneID, arg.DeviceID)
 	return err
 }
 
@@ -377,6 +407,33 @@ func (q *Queries) ListSceneDynamicSamples(ctx context.Context, sceneID string) (
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSceneExclusions = `-- name: ListSceneExclusions :many
+SELECT device_id FROM scene_excluded_devices WHERE scene_id = ? ORDER BY device_id
+`
+
+func (q *Queries) ListSceneExclusions(ctx context.Context, sceneID string) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, listSceneExclusions, sceneID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var device_id string
+		if err := rows.Scan(&device_id); err != nil {
+			return nil, err
+		}
+		items = append(items, device_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

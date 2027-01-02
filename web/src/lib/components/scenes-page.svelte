@@ -23,7 +23,7 @@
   import AnimatedGrid from "$lib/components/animated-grid.svelte";
   import ListView from "$lib/components/list-view.svelte";
   import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
-  import { deviceStore, isRuntimeEnabledDevice, type Device } from "$lib/stores/devices";
+  import { deviceStore, isRuntimeEnabledDevice, isLightControlDevice } from "$lib/stores/devices";
   import { roomsStore } from "$lib/stores/rooms.svelte";
   import { scenesStore, type Scene as SceneData } from "$lib/stores/scenes.svelte";
   import { vibeCatalog } from "$lib/stores/vibe-catalog.svelte";
@@ -35,11 +35,15 @@
   import { pageHeader } from "$lib/stores/page-header.svelte";
   import { profile, type ListView as ListViewMode } from "$lib/stores/profile.svelte";
   import {
-    SceneLightOverrideKind,
-    SceneTargetType,
-    type DesiredSceneStateInput,
-    type SceneDefinitionInput,
-  } from "$lib/gql/graphql";
+    editorDefinitionInput,
+    isSceneSupportingDevice,
+    sceneControllableDeviceIds,
+    sceneToEditorState,
+    resolveSceneTargetLights,
+    newTargetUid,
+    type SceneData as EditableScene,
+  } from "$lib/scene-editable";
+  import { authorSceneStates, createSceneTargetEditor } from "$lib/scene-authoring";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
 
@@ -55,11 +59,6 @@
   let { visible }: Props = $props();
 
   type SceneTargetKind = "device" | "group" | "room";
-
-  function isScenePickerTarget(d: Device): boolean {
-    const has = (n: string) => d.capabilities.some((c) => c.name === n && c.canSet);
-    return has("on_off") || has("state") || has("brightness") || has("color") || has("color_temp");
-  }
 
   const clientRef = getContextClient();
   const loader = delayedLoading(() => !scenesStore.hydrated && scenesStore.error === null);
@@ -77,10 +76,12 @@
     void locale.currentLanguage;
     if (!quickAddScene) return [];
     const existing = new Set(quickAddScene.targets.map((a) => `${a.targetType}:${a.targetId}`));
+    for (const { deviceId } of quickAddScene.supportingStates) existing.add(`device:${deviceId}`);
     const result: DrawerGroup<SceneTargetKind>[] = [];
 
     const devs = devicesRef.filter(
-      (d) => isScenePickerTarget(d) && !existing.has(`device:${d.id}`),
+      (d) =>
+        (isLightControlDevice(d) || isSceneSupportingDevice(d)) && !existing.has(`device:${d.id}`),
     );
     if (devs.length > 0) {
       result.push({
@@ -155,39 +156,29 @@
     const scene = quickAddScene;
     const picks = pendingQuickAdds;
     pendingQuickAdds = [];
-    const newTargets = [
-      ...scene.targets.map((a) => ({
-        targetType: a.targetType as SceneTargetType,
-        targetId: a.targetId,
-      })),
-      ...picks.map((pick) => ({ ...pick, targetType: pick.targetType as SceneTargetType })),
-    ];
     try {
-      const overrides = scene.lighting.overrides.map((override) => ({
-        deviceId: override.deviceId,
-        kind: override.kind as SceneLightOverrideKind,
-        state: override.state as DesiredSceneStateInput | null | undefined,
-        effectId: override.effectId,
-        nativeEffectName: override.nativeEffectName,
-      }));
-      const definition: SceneDefinitionInput = {
-        targets: newTargets,
-        lighting: {
-          dynamicSource: scene.lighting.dynamicSource
-            ? {
-                seed: scene.lighting.dynamicSource.seed,
-                brightness: scene.lighting.dynamicSource.brightness,
-                movement: scene.lighting.dynamicSource.movement,
-                cycleSeconds: scene.lighting.dynamicSource.cycleSeconds,
-              }
-            : undefined,
-          overrides,
-        },
-        supportingStates: scene.supportingStates.map((supporting) => ({
-          deviceId: supporting.deviceId,
-          state: supporting.state as DesiredSceneStateInput,
-        })),
-      };
+      let draft = sceneToEditorState(scene as unknown as EditableScene);
+      const targetEditor = createSceneTargetEditor(
+        () => draft,
+        (targets) => resolveSceneTargetLights(targets, devicesRef, groupsRef, roomsRef),
+        (ids, fallback) => authorSceneStates(clientRef, ids, "current", fallback),
+        (next) => (draft = next),
+      );
+      const targets = [...draft.targets];
+      const appliances: string[] = [];
+      for (const { targetType, targetId } of picks) {
+        const device = targetType === "device" ? $deviceStore[targetId] : undefined;
+        if (device && isSceneSupportingDevice(device)) appliances.push(targetId);
+        else targets.push({ uid: newTargetUid(), type: targetType, id: targetId, name: "" });
+      }
+      await targetEditor.change(targets);
+      if (appliances.length) {
+        const states = await authorSceneStates(clientRef, appliances, "current", true);
+        for (const [deviceId, state] of states) {
+          draft.supportingStates.set(deviceId, { deviceId, state });
+        }
+      }
+      const definition = editorDefinitionInput(draft);
       await scenesStore.update(clientRef, scene.id, {
         expectedRevision: scene.revision,
         definition,
@@ -248,6 +239,19 @@
     } catch (e) {
       toast.error(graphqlErrorMessage(e, m.scenes_error_icon({}, locale.messageOptions())));
     }
+  }
+
+  const deviceIdsByScene = $derived.by(() => {
+    const ids = new Map<string, Set<string>>();
+    for (const scene of scenes) {
+      const state = sceneToEditorState(scene as unknown as EditableScene);
+      ids.set(scene.id, sceneControllableDeviceIds(state, devicesRef, groupsRef, roomsRef));
+    }
+    return ids;
+  });
+
+  function canApply(scene: SceneData) {
+    return !scene.incomplete && (deviceIdsByScene.get(scene.id)?.size ?? 0) > 0;
   }
 
   async function handleApply(scene: SceneData) {
@@ -388,10 +392,8 @@
       if (targetValues.length > 0 && !s.targets.some((a) => targetValues.includes(a.targetType)))
         return false;
       if (deviceValues.length > 0) {
-        const matches = deviceValues.some((id) =>
-          s.targets.some((target) => target.targetType === "device" && target.targetId === id),
-        );
-        if (!matches) return false;
+        const ids = deviceIdsByScene.get(s.id);
+        if (!deviceValues.some((id) => ids?.has(id))) return false;
       }
       if (emptyValues.length > 0) {
         const isEmpty = s.targets.length === 0 && s.supportingStates.length === 0;
@@ -492,8 +494,6 @@
             {#snippet card()}
               <AnimatedGrid>
                 {#each filteredScenes as scene (scene.id)}
-                  {@const noTargets =
-                    scene.targets.length === 0 && scene.supportingStates.length === 0}
                   {@const applying = applyingId === scene.id}
                   {@const active = scene.activatedAt != null}
                   {@const tintColors = scenePreviewColors(scene.preview)}
@@ -550,7 +550,7 @@
                           size="icon-sm"
                           haptic="execute"
                           onclick={() => handleApply(scene)}
-                          disabled={applying || noTargets}
+                          disabled={applying || !canApply(scene)}
                           class="transition-opacity duration-200"
                           aria-label={m.scenes_apply({}, locale.messageOptions())}
                         >
@@ -567,6 +567,7 @@
                 scenes={filteredScenes}
                 {selection}
                 {applyingId}
+                {canApply}
                 onapply={handleApply}
                 onstop={handleStop}
                 ondelete={(s) => (deleteConfirmScene = s)}

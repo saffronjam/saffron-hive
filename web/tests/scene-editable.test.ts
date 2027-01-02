@@ -1,14 +1,23 @@
 import { describe, expect, it, vi } from "bun:test";
+import { createSceneTargetEditor } from "$lib/scene-authoring";
+import type { Device } from "$lib/stores/devices";
 import {
   buildTargetInfo,
   displayedSceneState,
   editorDefinitionInput,
-  sceneControllableDeviceCount,
+  resolveSceneTargetLights,
+  sceneControllableDeviceIds,
   sceneToEditorState,
+  type EditableTarget,
   type EditorState,
   type SceneData,
 } from "$lib/scene-editable";
-import { SceneLightOverrideKind, SceneTargetType } from "$lib/gql/graphql";
+import {
+  SceneLightOverrideKind,
+  SceneTargetType,
+  TargetClauseSubject,
+  TargetClauseOperator,
+} from "$lib/gql/graphql";
 
 vi.stubGlobal("crypto", { randomUUID: () => "uid" });
 
@@ -101,11 +110,13 @@ describe("typed scene editing", () => {
           { kind: "effect", deviceId: "light-2", effectId: "fireplace" },
         ],
       },
+      excludedDeviceIds: ["light-2"],
       supportingStates: [{ deviceId: "plug-1", state: { on: true } }],
       preview: { width: 1, height: 1, pixels: [{ r: 10, g: 20, b: 30 }], swatches: [] },
     };
 
     const state = sceneToEditorState(scene);
+    expect(editorDefinitionInput(state).excludedDeviceIds).toEqual(["light-2"]);
     expect(state.dynamicSource).toMatchObject({
       presetId: "night-sky",
       seed: "seed",
@@ -133,6 +144,7 @@ describe("typed scene editing", () => {
         ["light-1", { kind: "state", deviceId: "light-1", state: { color: { r: 1, g: 2, b: 3 } } }],
         ["light-2", { kind: "effect", deviceId: "light-2", effectId: "fireplace" }],
       ]),
+      excludedDeviceIds: new Set<string>(),
       supportingStates: new Map([["plug-1", { deviceId: "plug-1", state: { on: false } }]]),
     });
 
@@ -169,6 +181,7 @@ describe("typed scene editing", () => {
         samples: [],
       },
       overrides: new Map(),
+      excludedDeviceIds: new Set<string>(),
       supportingStates: new Map(),
     });
 
@@ -203,7 +216,7 @@ describe("typed scene editing", () => {
     ).toEqual({ targetTemperature: 21, hvacMode: "heat" });
   });
 
-  it("counts only outputs the Scene runtime can control", () => {
+  it("resolves only the devices the Scene runtime can control", () => {
     const light = {
       id: "light-1",
       type: "light",
@@ -237,10 +250,11 @@ describe("typed scene editing", () => {
       targets: [{ uid: "target", type: "room" as const, id: "living", name: "Living room" }],
       dynamicSource: null,
       overrides: new Map(),
+      excludedDeviceIds: new Set<string>(),
       supportingStates: new Map(),
     };
 
-    expect(sceneControllableDeviceCount(state, [light, plug], [], [room])).toBe(0);
+    expect(sceneControllableDeviceIds(state, [light, plug], [], [room])).toEqual(new Set());
     state.dynamicSource = {
       domain: "full_color",
       sourceKind: "preset",
@@ -253,11 +267,158 @@ describe("typed scene editing", () => {
       gridHeight: 2,
       samples: [],
     };
-    expect(sceneControllableDeviceCount(state, [light, plug], [], [room])).toBe(1);
+    expect(sceneControllableDeviceIds(state, [light, plug], [], [room])).toEqual(
+      new Set(["light-1"]),
+    );
 
+    state.excludedDeviceIds.add("light-1");
+    expect(sceneControllableDeviceIds(state, [light, plug], [], [room])).toEqual(new Set());
     state.dynamicSource = null;
     state.supportingStates.set("plug-1", { deviceId: "plug-1", state: { on: true } });
-    expect(sceneControllableDeviceCount(state, [light, plug], [], [room])).toBe(1);
-    expect(sceneControllableDeviceCount(state, [light, disabledPlug], [], [room])).toBe(0);
+    expect(sceneControllableDeviceIds(state, [light, plug], [], [room])).toEqual(
+      new Set(["plug-1"]),
+    );
+    state.excludedDeviceIds.add("plug-1");
+    expect(sceneControllableDeviceIds(state, [light, plug], [], [room])).toEqual(new Set());
+    state.excludedDeviceIds.clear();
+    expect(sceneControllableDeviceIds(state, [light, disabledPlug], [], [room])).toEqual(new Set());
+  });
+});
+
+describe("adding lights to a scene", () => {
+  const room: EditableTarget = { uid: "r", id: "room", name: "Study", type: "room" };
+  const bulb: EditableTarget = { uid: "b", id: "bulb", name: "Desk", type: "device" };
+  const selector: EditableTarget = {
+    uid: "s",
+    id: "",
+    name: "Desk",
+    type: "expression",
+    expression: [
+      { subject: TargetClauseSubject.Device, op: TargetClauseOperator.Is, values: ["bulb"] },
+    ],
+  };
+
+  function setup() {
+    const devices: Device[] = ["bulb", "strip", "sensor"].map((id) => ({
+      id,
+      friendlyName: id,
+      type: id === "sensor" ? "sensor" : "light",
+      revision: 1,
+      source: "lifx",
+      roles: {},
+      available: true,
+      disabled: false,
+      detached: false,
+      seen: true,
+      attributes: [],
+      capabilities: [],
+    }));
+    const groups = [
+      { id: "desk", members: devices.map(({ id }) => ({ memberType: "device", memberId: id })) },
+    ];
+    const rooms = [{ id: "room", members: [{ memberType: "group", memberId: "desk" }] }];
+    const draft: EditorState = {
+      targets: [],
+      overrides: new Map(),
+      excludedDeviceIds: new Set<string>(),
+      supportingStates: new Map(),
+      dynamicSource: null,
+    };
+    const capture = vi.fn(async (ids: string[]) => new Map(ids.map((id) => [id, { on: false }])));
+    const editor = createSceneTargetEditor(
+      () => draft,
+      (targets) => resolveSceneTargetLights(targets, devices, groups, rooms),
+      capture,
+      (changes) => Object.assign(draft, changes),
+    );
+    return { editor, draft, capture };
+  }
+
+  it("keeps a shared light's edits until its last source is removed", async () => {
+    const { editor, draft, capture } = setup();
+    await editor.change([selector]);
+    draft.overrides.set("bulb", { kind: "effect", deviceId: "bulb", effectId: "lake" });
+    await editor.change([selector, room, bulb]);
+    expect(capture.mock.calls.map(([ids]) => ids)).toEqual([["bulb"], ["strip"]]);
+    await editor.change([room]);
+    expect(editorDefinitionInput(draft).lighting.overrides).toEqual([
+      { kind: SceneLightOverrideKind.Effect, deviceId: "bulb", effectId: "lake" },
+      { kind: SceneLightOverrideKind.State, deviceId: "strip", state: { on: false } },
+    ]);
+    await editor.change([]);
+    expect(draft.overrides.size).toBe(0);
+  });
+
+  it("keeps exclusions across overlapping sources and restores the saved state", async () => {
+    const { editor, draft, capture } = setup();
+    await editor.change([room, selector]);
+    editor.setIncluded("bulb", false);
+    await editor.change([selector]);
+    await editor.captureCurrent(["bulb"]);
+    expect(capture).toHaveBeenCalledOnce();
+    expect(editorDefinitionInput(draft).excludedDeviceIds).toEqual(["bulb"]);
+    await editor.setIncluded("bulb", true);
+    expect(draft.overrides.get("bulb")).toMatchObject({ state: { on: false } });
+    expect(draft.excludedDeviceIds.size).toBe(0);
+    expect(capture).toHaveBeenCalledOnce();
+    editor.setIncluded("bulb", false);
+    await editor.change([]);
+    expect(draft.excludedDeviceIds.size).toBe(0);
+  });
+
+  it("ignores an in-flight capture after exclusion", async () => {
+    const { editor, draft } = setup();
+    const pending = editor.change([room]);
+    editor.setIncluded("bulb", false);
+    await pending;
+    expect(draft.overrides.has("bulb")).toBe(false);
+    await editor.setIncluded("bulb", true);
+    expect(draft.overrides.get("bulb")).toMatchObject({ state: { on: false } });
+  });
+
+  it("keeps inherited power unset and respects edits while a capture is pending", async () => {
+    const { editor, draft, capture } = setup();
+    draft.patternId = "sunset";
+    await editor.change([room]);
+    expect(capture).not.toHaveBeenCalled();
+    const pending = editor.captureCurrent(["bulb", "strip"]);
+    editor.cancelCapture("bulb");
+    await pending;
+    expect(draft.overrides.has("bulb")).toBe(false);
+    expect(draft.overrides.get("strip")).toMatchObject({ state: { on: false } });
+  });
+
+  it("captures lights and appliances together and respects a later edit", async () => {
+    const { editor, draft, capture } = setup();
+    await editor.change([room]);
+    for (const id of ["fan", "plug"]) {
+      draft.supportingStates.set(id, { deviceId: id, state: { on: true } });
+    }
+    const pending = editor.captureCurrent(["bulb", "strip", "fan", "plug"]);
+    editor.cancelCapture("plug");
+    await pending;
+    expect(capture.mock.calls.at(-1)?.[0]).toEqual(["bulb", "strip", "fan", "plug"]);
+    expect(draft.supportingStates.get("fan")?.state.on).toBe(false);
+    expect(draft.supportingStates.get("plug")?.state.on).toBe(true);
+    expect(draft.overrides.size).toBe(2);
+  });
+
+  it("ignores an earlier capture when the same light is removed and added again", async () => {
+    const { editor, draft, capture } = setup();
+    const first = Promise.withResolvers<Map<string, { on: boolean }>>();
+    capture.mockImplementationOnce(() => first.promise);
+    const pending = editor.change([room]);
+    await editor.change([]);
+    await editor.change([bulb]);
+    first.resolve(
+      new Map([
+        ["bulb", { on: true }],
+        ["strip", { on: true }],
+      ]),
+    );
+    await pending;
+    expect(editorDefinitionInput(draft).lighting.overrides).toEqual([
+      { kind: SceneLightOverrideKind.State, deviceId: "bulb", state: { on: false } },
+    ]);
   });
 });

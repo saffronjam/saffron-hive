@@ -105,7 +105,7 @@ func buildApplyPlan(
 	at time.Time,
 	cadence time.Duration,
 ) (ApplyPlan, error) {
-	targetContext := resolveTargetContext(ctx, targetResolver, stateReader, definition.Targets)
+	targetContext := resolveTargetContext(ctx, targetResolver, stateReader, definition)
 	targeted := make(map[device.DeviceID]bool, len(targetContext.DeviceIDs))
 	for _, id := range targetContext.DeviceIDs {
 		targeted[id] = true
@@ -216,6 +216,9 @@ func buildApplyPlan(
 		}
 	}
 	for _, supporting := range definition.Supporting {
+		if definition.ExcludedDevices[supporting.DeviceID] {
+			continue
+		}
 		commands[supporting.DeviceID] = commandFromDesired(stateReader, supporting.DeviceID, supporting.State)
 	}
 
@@ -287,11 +290,11 @@ func resolveTargetContext(
 	ctx context.Context,
 	resolver device.TargetResolver,
 	reader device.StateReader,
-	targets []store.SceneTarget,
+	definition store.SceneDefinition,
 ) spatial.TargetContext {
 	seen := map[device.DeviceID]bool{}
 	positiveRoots := map[device.DeviceID][]spatial.StructuralRoot{}
-	for _, target := range targets {
+	for _, target := range definition.Targets {
 		var ids []device.DeviceID
 		if target.Type == device.TargetExpression {
 			ids = device.EvaluateExpression(ctx, reader, resolver, target.Expression)
@@ -306,7 +309,7 @@ func resolveTargetContext(
 		}
 		for _, id := range ids {
 			target, ok := reader.GetDevice(id)
-			if !ok || target.Removed || target.RuntimeDisabled() || !device.IsLightControlDevice(target) {
+			if definition.ExcludedDevices[id] || !ok || target.Removed || target.RuntimeDisabled() || !device.IsLightControlDevice(target) {
 				delete(positiveRoots, id)
 				continue
 			}

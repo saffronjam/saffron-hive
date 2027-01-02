@@ -147,6 +147,16 @@ func TestBuildApplyPlanProjectsOneVibeAcrossHeterogeneousLights(t *testing.T) {
 			}
 		}
 	}
+	definition.Targets = append(definition.Targets, store.SceneTarget{Type: device.TargetDevice, ID: "rgb"})
+	definition.Lighting.Overrides = []store.SceneLightOverride{{DeviceID: "rgb", Kind: store.SceneLightOverrideEffect, EffectID: "lake"}}
+	definition.Supporting = []store.SceneSupportingState{{DeviceID: "plug", State: store.DesiredState{On: device.Ptr(true)}}}
+	state.Register(device.Device{ID: "plug", Type: device.Plug, Capabilities: []device.Capability{writableCap(device.CapOnOff)}})
+	definition.ExcludedDevices = map[device.DeviceID]bool{"rgb": true, "plug": true}
+	plan, err = BuildApplyPlan(context.Background(), resolver, state, nil, "run-1", definition, time.Unix(100, 0))
+	if err != nil || len(plan.EffectRuns) != 0 || len(plan.Commands) != 1 || plan.Commands[0].DeviceID != "white" || len(plan.DynamicDeviceIDs) != 1 || plan.DynamicDeviceIDs[0] != "white" {
+		t.Fatalf("plan after exclusions = %#v, %v", plan, err)
+	}
+
 }
 
 func TestBuildApplyPlanAppliesSparseOverridesAndSupportingStates(t *testing.T) {
