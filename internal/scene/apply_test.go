@@ -136,6 +136,9 @@ func TestBuildApplyPlanProjectsOneVibeAcrossHeterogeneousLights(t *testing.T) {
 		t.Fatalf("commands = %#v", plan.Commands)
 	}
 	for _, command := range plan.Commands {
+		if command.On == nil || !*command.On {
+			t.Fatalf("Vibe power = %#v", command)
+		}
 		switch command.DeviceID {
 		case "rgb":
 			if command.Color == nil || command.ColorTemp != nil {
@@ -145,6 +148,22 @@ func TestBuildApplyPlanProjectsOneVibeAcrossHeterogeneousLights(t *testing.T) {
 			if command.ColorTemp == nil || command.Color != nil {
 				t.Fatalf("white command = %#v", command)
 			}
+		}
+	}
+	for _, override := range []store.SceneLightOverride{
+		{DeviceID: "rgb", Kind: store.SceneLightOverrideState},
+		{DeviceID: "rgb", Kind: store.SceneLightOverrideEffect, EffectID: "lake"},
+		{DeviceID: "rgb", Kind: store.SceneLightOverrideNativeEffect, NativeEffectName: "blink"},
+	} {
+		override.State = &store.DesiredState{On: device.Ptr(false)}
+		definition.Lighting.Overrides = []store.SceneLightOverride{override}
+		off, err := BuildApplyPlan(context.Background(), resolver, state, nil, "off", definition, time.Unix(100, 0))
+		if err != nil || len(off.Commands) != 2 || len(off.EffectRuns) != 0 || len(off.DynamicDeviceIDs) != 1 || off.DynamicDeviceIDs[0] != "white" {
+			t.Fatalf("%s off plan = %#v, %v", override.Kind, off, err)
+		}
+		cmd := off.Commands[0]
+		if cmd.DeviceID != "rgb" || cmd.On == nil || *cmd.On || cmd.Color != nil || cmd.Brightness != nil {
+			t.Fatalf("expected power off only, got %#v", cmd)
 		}
 	}
 	definition.Targets = append(definition.Targets, store.SceneTarget{Type: device.TargetDevice, ID: "rgb"})
@@ -192,7 +211,7 @@ func TestBuildApplyPlanAppliesSparseOverridesAndSupportingStates(t *testing.T) {
 		commands[command.DeviceID] = command
 	}
 	light := commands["light-1"]
-	if light.On != nil || light.Brightness == nil || *light.Brightness != 42 || light.ColorTemp != nil {
+	if light.On == nil || !*light.On || light.Brightness == nil || *light.Brightness != 42 || light.ColorTemp != nil {
 		t.Fatalf("sparse light = %#v", light)
 	}
 	if _, exists := commands["light-2"]; exists {

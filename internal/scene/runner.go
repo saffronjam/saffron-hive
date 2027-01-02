@@ -992,7 +992,7 @@ func moving(definition store.SceneDefinition) bool {
 		return true
 	}
 	for _, o := range l.Overrides {
-		if !definition.ExcludedDevices[o.DeviceID] && o.Pattern != nil && o.Pattern.Motion != "static" {
+		if !definition.ExcludedDevices[o.DeviceID] && !o.Off() && o.Pattern != nil && o.Pattern.Motion != "static" {
 			return true
 		}
 	}

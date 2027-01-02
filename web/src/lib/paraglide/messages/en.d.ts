@@ -1770,7 +1770,6 @@ export const scene_editor_movement_still: (inputs: Scene_Editor_Movement_StillIn
 export const scene_editor_output_overloaded: (inputs: Scene_Editor_Output_OverloadedInputs) => LocalizedString;
 export const scene_editor_output_too_fast: (inputs: Scene_Editor_Output_Too_FastInputs) => LocalizedString;
 export const scene_editor_pace: (inputs: Scene_Editor_PaceInputs) => LocalizedString;
-export const scene_editor_power: (inputs: Scene_Editor_PowerInputs) => LocalizedString;
 export const scene_editor_remove: (inputs: Scene_Editor_RemoveInputs) => LocalizedString;
 export const scene_editor_remove_item: (inputs: Scene_Editor_Remove_ItemInputs) => LocalizedString;
 export const scene_editor_remove_vibe: (inputs: Scene_Editor_Remove_VibeInputs) => LocalizedString;
@@ -4558,7 +4557,6 @@ export type Scene_Editor_Output_Too_FastInputs = {
     duration: NonNullable<unknown>;
 };
 export type Scene_Editor_PaceInputs = {};
-export type Scene_Editor_PowerInputs = {};
 export type Scene_Editor_RemoveInputs = {};
 export type Scene_Editor_Remove_ItemInputs = {
     name: NonNullable<unknown>;

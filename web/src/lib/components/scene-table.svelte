@@ -134,10 +134,7 @@
 {/snippet}
 
 {#snippet colorCell(s: SceneData)}
-  {@const active = s.activatedAt != null}
-  <div class="transition-opacity duration-300 ease-out" style="opacity: {active ? 1 : 0.35}">
-    <HiveColorSwatch color={scenePreviewGradient(s.preview)} />
-  </div>
+  <HiveColorSwatch color={scenePreviewGradient(s.preview)} />
 {/snippet}
 
 {#snippet iconCell(s: SceneData)}

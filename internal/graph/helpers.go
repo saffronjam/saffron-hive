@@ -832,26 +832,39 @@ func previewScene(definition store.SceneDefinition) *model.ScenePreview {
 			return mapPreview(preview)
 		}
 	}
-	rgb := lightfield.RGB{R: 1, G: 0.82, B: 0.62}
-	state := store.DesiredState{}
+	var state *store.DesiredState
 	for _, override := range definition.Lighting.Overrides {
-		if !definition.ExcludedDevices[override.DeviceID] && override.Kind == store.SceneLightOverrideState && override.State != nil {
-			state = *override.State
+		if definition.ExcludedDevices[override.DeviceID] || override.Kind != store.SceneLightOverrideState || override.Off() || override.State == nil {
+			continue
+		}
+		candidate := override.State
+		if candidate.Brightness != nil && *candidate.Brightness == 0 {
+			continue
+		}
+		if candidate.Color != nil || candidate.ColorTemp != nil {
+			state = candidate
 			break
 		}
+		if state == nil {
+			state = candidate
+		}
 	}
+	if state == nil {
+		return &model.ScenePreview{Width: 1, Height: 1, Pixels: []*model.PreviewPixel{{}}, Swatches: []*model.PreviewSwatch{}}
+	}
+	color := device.Color{R: 255, G: 209, B: 158}
 	if state.Color != nil {
-		rgb = lightfield.RGB{R: float64(state.Color.R) / 255, G: float64(state.Color.G) / 255, B: float64(state.Color.B) / 255}
-	} else if state.ColorTemp != nil && *state.ColorTemp > 0 {
-		rgb = lightfield.MiredsToSRGB(float64(*state.ColorTemp))
+		color = *state.Color
+	} else if state.ColorTemp != nil {
+		rgb := lightfield.MiredsToSRGB(float64(max(150, min(500, *state.ColorTemp))))
+		color = device.Color{R: int(math.Round(rgb.R * 255)), G: int(math.Round(rgb.G * 255)), B: int(math.Round(rgb.B * 255))}
 	}
+	scale := 1.0
 	if state.Brightness != nil {
-		scale := float64(*state.Brightness) / 254
-		rgb.R *= scale
-		rgb.G *= scale
-		rgb.B *= scale
+		scale = float64(*state.Brightness) / 254
 	}
-	pixel := &model.PreviewPixel{R: int(math.Round(rgb.R * 255)), G: int(math.Round(rgb.G * 255)), B: int(math.Round(rgb.B * 255))}
+	channel := func(c int) int { return int(math.Round(float64(c) * scale)) }
+	pixel := &model.PreviewPixel{R: channel(color.R), G: channel(color.G), B: channel(color.B)}
 	return &model.ScenePreview{Width: 1, Height: 1, Pixels: []*model.PreviewPixel{pixel}, Swatches: []*model.PreviewSwatch{{X: 0.5, Y: 0.5, Color: pixel}}}
 }
 
@@ -1578,21 +1591,23 @@ func sceneLightOverridesFromInput(inputs []*model.SceneLightOverrideInput) ([]st
 	overrides := make([]store.SceneLightOverride, len(inputs))
 	for i, input := range inputs {
 		override := store.SceneLightOverride{DeviceID: device.DeviceID(input.DeviceID), Kind: store.SceneLightOverrideKind(input.Kind)}
-		switch input.Kind {
-		case model.SceneLightOverrideKindState:
-			if !input.State.IsSet() || input.State.Value() == nil || input.EffectID.IsSet() || input.NativeEffectName.IsSet() {
-				return nil, fmt.Errorf("light override %d requires only state", i)
-			}
+		if input.State.IsSet() && input.State.Value() != nil {
 			state := desiredStateFromInput(input.State.Value())
 			override.State = &state
+		}
+		switch input.Kind {
+		case model.SceneLightOverrideKindState:
+			if override.State == nil || input.EffectID.IsSet() || input.NativeEffectName.IsSet() {
+				return nil, fmt.Errorf("light override %d requires only state", i)
+			}
 		case model.SceneLightOverrideKindEffect:
-			if input.State.IsSet() || !input.EffectID.IsSet() || input.EffectID.Value() == nil || input.NativeEffectName.IsSet() {
-				return nil, fmt.Errorf("light override %d requires only effectId", i)
+			if !input.EffectID.IsSet() || input.EffectID.Value() == nil || input.NativeEffectName.IsSet() {
+				return nil, fmt.Errorf("light override %d requires an effectId", i)
 			}
 			override.EffectID = *input.EffectID.Value()
 		case model.SceneLightOverrideKindNativeEffect:
-			if input.State.IsSet() || input.EffectID.IsSet() || !input.NativeEffectName.IsSet() || input.NativeEffectName.Value() == nil {
-				return nil, fmt.Errorf("light override %d requires only nativeEffectName", i)
+			if input.EffectID.IsSet() || !input.NativeEffectName.IsSet() || input.NativeEffectName.Value() == nil {
+				return nil, fmt.Errorf("light override %d requires a nativeEffectName", i)
 			}
 			override.NativeEffectName = *input.NativeEffectName.Value()
 		default:

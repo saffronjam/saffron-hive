@@ -31,6 +31,7 @@ func createSceneDevice(t *testing.T, s *DB, id device.DeviceID, deviceType devic
 func TestSceneDefinitionRoundTrip(t *testing.T) {
 	s := newTestStore(t)
 	createSceneDevice(t, s, "light-1", device.Light)
+	createSceneDevice(t, s, "light-2", device.Light)
 	createSceneDevice(t, s, "plug-1", device.Plug)
 	definition := manualDefinition()
 	definition.ExcludedDevices = map[device.DeviceID]bool{"light-1": true, "plug-1": true}
@@ -40,6 +41,9 @@ func TestSceneDefinitionRoundTrip(t *testing.T) {
 			On: device.Ptr(true), Brightness: device.Ptr(123), ColorTemp: device.Ptr(250),
 			Color: &device.Color{R: 20, G: 40, B: 60, X: 0.2, Y: 0.3}, Transition: device.Ptr(1.2),
 		},
+	}, {
+		DeviceID: "light-2", Kind: SceneLightOverrideNativeEffect, NativeEffectName: "blink",
+		State: &DesiredState{On: device.Ptr(false)},
 	}}
 	definition.Supporting = []SceneSupportingState{{DeviceID: "plug-1", State: DesiredState{On: device.Ptr(false)}}}
 	scene, err := s.CreateScene(context.Background(), CreateSceneParams{ID: "scene-1", Name: "Evening", Definition: definition})
@@ -128,6 +132,10 @@ func TestSceneValidationAndNotFound(t *testing.T) {
 		{},
 		{Targets: []SceneTarget{{Type: device.TargetExpression}}},
 		{Lighting: SceneLighting{Overrides: []SceneLightOverride{{DeviceID: "d", Kind: SceneLightOverrideEffect}}}},
+		{Targets: manualDefinition().Targets, Lighting: SceneLighting{Overrides: []SceneLightOverride{{
+			DeviceID: "d", Kind: SceneLightOverrideEffect, EffectID: "lake",
+			State: &DesiredState{On: device.Ptr(false), Brightness: device.Ptr(40)},
+		}}}},
 		{Lighting: SceneLighting{Overrides: []SceneLightOverride{{DeviceID: "d", Kind: SceneLightOverrideState, State: &DesiredState{}}}}},
 		{Supporting: []SceneSupportingState{{DeviceID: "d"}}},
 	}

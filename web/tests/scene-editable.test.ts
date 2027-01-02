@@ -142,7 +142,19 @@ describe("typed scene editing", () => {
       dynamicSource: null,
       overrides: new Map([
         ["light-1", { kind: "state", deviceId: "light-1", state: { color: { r: 1, g: 2, b: 3 } } }],
-        ["light-2", { kind: "effect", deviceId: "light-2", effectId: "fireplace" }],
+        [
+          "light-2",
+          { kind: "effect", deviceId: "light-2", effectId: "fireplace", state: { on: false } },
+        ],
+        [
+          "light-3",
+          {
+            kind: "native_effect",
+            deviceId: "light-3",
+            nativeEffectName: "blink",
+            state: { on: true },
+          },
+        ],
       ]),
       excludedDeviceIds: new Set<string>(),
       supportingStates: new Map([["plug-1", { deviceId: "plug-1", state: { on: false } }]]),
@@ -160,7 +172,18 @@ describe("typed scene editing", () => {
         kind: SceneLightOverrideKind.State,
         state: { color: { r: 1, g: 2, b: 3, x: 0, y: 0 } },
       },
-      { deviceId: "light-2", kind: SceneLightOverrideKind.Effect, effectId: "fireplace" },
+      {
+        deviceId: "light-2",
+        kind: SceneLightOverrideKind.Effect,
+        effectId: "fireplace",
+        state: { on: false },
+      },
+      {
+        deviceId: "light-3",
+        kind: SceneLightOverrideKind.NativeEffect,
+        nativeEffectName: "blink",
+        state: { on: true },
+      },
     ]);
     expect(definition.supportingStates).toEqual([{ deviceId: "plug-1", state: { on: false } }]);
   });
@@ -376,7 +399,7 @@ describe("adding lights to a scene", () => {
     expect(draft.overrides.get("bulb")).toMatchObject({ state: { on: false } });
   });
 
-  it("keeps inherited power unset and respects edits while a capture is pending", async () => {
+  it("keeps pattern defaults and respects edits while a capture is pending", async () => {
     const { editor, draft, capture } = setup();
     draft.patternId = "sunset";
     await editor.change([room]);

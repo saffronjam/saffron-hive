@@ -24866,20 +24866,6 @@ export const scene_editor_pace: ((inputs?: Scene_Editor_PaceInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Power" |
-*
-* @param {Scene_Editor_PowerInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_power: ((inputs?: Scene_Editor_PowerInputs, options?: {
-    locale?: "en" | "sv" | "ru";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Scene_Editor_PowerInputs, {
-    locale?: "en" | "sv" | "ru";
-}, {}>;
-/**
-* | output |
-* | --- |
 * | "Remove" |
 *
 * @param {Scene_Editor_RemoveInputs} inputs
@@ -35182,7 +35168,6 @@ export type Scene_Editor_Output_Too_FastInputs = {
     duration: NonNullable<unknown>;
 };
 export type Scene_Editor_PaceInputs = {};
-export type Scene_Editor_PowerInputs = {};
 export type Scene_Editor_RemoveInputs = {};
 export type Scene_Editor_Remove_ItemInputs = {
     name: NonNullable<unknown>;

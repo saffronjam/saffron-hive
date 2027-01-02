@@ -233,6 +233,12 @@ func ValidateSceneDefinition(definition SceneDefinition) error {
 			return fmt.Errorf("light override %d has an empty or duplicate device", i)
 		}
 		seenLights[override.DeviceID] = true
+		if override.Kind != SceneLightOverrideState && override.State != nil {
+			power := override.State.On
+			if power == nil || *override.State != (DesiredState{On: power}) {
+				return fmt.Errorf("light override %d permits only power alongside an effect", i)
+			}
+		}
 		switch override.Kind {
 		case SceneLightOverrideState:
 			if override.State == nil || override.EffectID != "" || override.NativeEffectName != "" {
@@ -245,11 +251,11 @@ func ValidateSceneDefinition(definition SceneDefinition) error {
 				return fmt.Errorf("light override %d: %w", i, err)
 			}
 		case SceneLightOverrideEffect:
-			if override.State != nil || override.EffectID == "" || override.NativeEffectName != "" {
+			if override.EffectID == "" || override.NativeEffectName != "" {
 				return fmt.Errorf("light override %d has invalid effect shape", i)
 			}
 		case SceneLightOverrideNativeEffect:
-			if override.State != nil || override.EffectID != "" || override.NativeEffectName == "" {
+			if override.EffectID != "" || override.NativeEffectName == "" {
 				return fmt.Errorf("light override %d has invalid native-effect shape", i)
 			}
 		default:
@@ -501,7 +507,7 @@ func loadSceneDefinition(ctx context.Context, q *sqlite.Queries, sceneID string)
 			DeviceID: device.DeviceID(row.DeviceID), Kind: SceneLightOverrideKind(row.Kind),
 			EffectID: textValue(row.EffectID), NativeEffectName: textValue(row.NativeEffectName),
 		}
-		if override.Kind == SceneLightOverrideState {
+		if override.Kind == SceneLightOverrideState || row.OnState != nil {
 			state := desiredStateFromColumns(
 				row.OnState, row.Brightness, row.ColorTemp, row.ColorR, row.ColorG, row.ColorB,
 				row.ColorX, row.ColorY, row.Transition, row.TargetTemperature, row.HvacMode, row.FanMode, row.Swing,

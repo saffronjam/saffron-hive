@@ -147,6 +147,11 @@ type SceneLightOverride struct {
 	NativeEffectName string
 }
 
+// Off keeps the configured appearance or effect dormant while the Scene powers the light down.
+func (o SceneLightOverride) Off() bool {
+	return o.State != nil && o.State.On != nil && !*o.State.On
+}
+
 // SceneSupportingState is an explicit non-light Scene member.
 type SceneSupportingState struct {
 	DeviceID device.DeviceID

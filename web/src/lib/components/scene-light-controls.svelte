@@ -4,7 +4,7 @@
   import { Switch } from "$lib/components/ui/switch/index.js";
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover/index.js";
   import { rgbToXy } from "$lib/color";
-  import { miredToRgb } from "$lib/device-tint";
+  import { sceneLightSwatch } from "$lib/device-tint";
   import { compatibleEffects, effectName, type EffectPickerSelection } from "$lib/effect-controls";
   import { m } from "$lib/i18n/messages";
   import { locale } from "$lib/i18n/locale.svelte";
@@ -23,7 +23,6 @@
   import GradientControls from "./gradient-controls.svelte";
   import HiveColorSwatch from "./hive-color-swatch.svelte";
   import LightColorPicker from "./light-color-picker.svelte";
-  import SegmentedControl from "./segmented-control.svelte";
 
   let {
     device,
@@ -48,13 +47,12 @@
   const hasColor = $derived(caps.hasColor || caps.hasColorTemp);
   const hasLight = $derived(hasColor || caps.hasBrightness || count > 0);
   const state = $derived<DesiredSceneState>(
-    live ? (displayedSceneState(device) ?? {}) : override?.kind === "state" ? override.state : {},
+    live ? (displayedSceneState(device) ?? {}) : (override?.state ?? {}),
   );
+  const power = $derived(state.on ?? true);
   const swatch = $derived.by(() => {
     if (count && state.zones?.length) return stripBackground(state.zones);
-    if (!hasColor) return null;
-    const c = state.color ?? (state.colorTemp != null ? miredToRgb(state.colorTemp) : null);
-    return c ? `rgb(${c.r}, ${c.g}, ${c.b})` : null;
+    return hasColor ? sceneLightSwatch(state) : null;
   });
   const effects = $derived(live ? [] : compatibleEffects([device]));
   const effectId = $derived(
@@ -76,6 +74,7 @@
 
   function patch(changes: DesiredSceneState) {
     const next = { ...sceneStateInput(state), ...changes };
+    if (caps.hasOnOff) next.on ??= power;
     if (changes.color || changes.colorTemp || changes.brightness != null) delete next.zones;
     if (changes.zones) {
       delete next.color;
@@ -87,12 +86,25 @@
     onchange(stateEmpty(next) ? null : { kind: "state", deviceId: device.id, state: next });
   }
 
+  function setPower(on: boolean) {
+    if (override && override.kind !== "state") {
+      onchange({ ...override, state: { on } });
+    } else {
+      patch({ on });
+    }
+  }
+
+  function clearAppearance() {
+    onchange(caps.hasOnOff ? { kind: "state", deviceId: device.id, state: { on: power } } : null);
+  }
+
   function pickEffect(selection: EffectPickerSelection) {
     const deviceId = device.id;
+    const settings = caps.hasOnOff ? { state: { on: power } } : {};
     onchange(
       selection.kind === "timeline"
-        ? { kind: "effect", deviceId, effectId: selection.effectId }
-        : { kind: "native_effect", deviceId, nativeEffectName: selection.nativeName },
+        ? { kind: "effect", deviceId, effectId: selection.effectId, ...settings }
+        : { kind: "native_effect", deviceId, nativeEffectName: selection.nativeName, ...settings },
     );
   }
 
@@ -108,24 +120,14 @@
   }
 </script>
 
-{#snippet clearOverride()}
-  <Button variant="ghost" size="xs" class="ml-auto flex" onclick={() => onchange(null)}
+{#snippet clearButton()}
+  <Button variant="ghost" size="xs" class="ml-auto flex" onclick={clearAppearance}
     >{m.scene_editor_clear({}, opts)}</Button
   >
 {/snippet}
 
 {#snippet solidFooter()}
   <div class="flex flex-wrap gap-1 border-t border-border pt-3">
-    {#if caps.hasOnOff}
-      <Button
-        variant={state.on != null ? "secondary" : "outline"}
-        size="xs"
-        aria-pressed={state.on != null}
-        onclick={() => patch({ on: state.on != null ? null : true })}
-      >
-        {m.scene_editor_power({}, opts)}
-      </Button>
-    {/if}
     {#if caps.hasBrightness}
       <Button
         variant={state.brightness != null ? "secondary" : "outline"}
@@ -149,7 +151,9 @@
         }}>{m.scene_editor_color({}, opts)}</Button
       >
     {/if}
-    {#if override}{@render clearOverride()}{/if}
+    {#if effectId || state.color || state.colorTemp != null || state.brightness != null || state.zones?.length}
+      {@render clearButton()}
+    {/if}
   </div>
 {/snippet}
 
@@ -160,14 +164,14 @@
   <GradientControls
     {device}
     {count}
-    draft={{ zones: state.zones, onapply: (zones) => patch({ zones, on: state.on ?? true }) }}
+    draft={{ zones: state.zones, onapply: (zones) => patch({ zones }) }}
   />
-  {#if state.zones?.length}{@render clearOverride()}{/if}
+  {#if state.zones?.length}{@render clearButton()}{/if}
 {/snippet}
 
 {#snippet effectPanel()}
   <EffectChoices {effects} selectedId={effectId} onselect={pickEffect} />
-  {#if effectId}{@render clearOverride()}{/if}
+  {#if effectId}{@render clearButton()}{/if}
 {/snippet}
 
 {#if live}
@@ -235,24 +239,12 @@
       </PopoverContent>
     </Popover>
   {/if}
-  {#if !effectId && caps.hasOnOff}
-    {#if state.on == null}
-      <SegmentedControl
-        ariaLabel={m.scene_editor_set_power({ name }, opts)}
-        value=""
-        options={[
-          { value: "on", label: m.state_on({}, opts) },
-          { value: "off", label: m.state_off({}, opts) },
-        ]}
-        onchange={(choice) => patch({ on: choice === "on" })}
-      />
-    {:else}
-      <Switch
-        checked={state.on}
-        class="after:inset-x-0"
-        onCheckedChange={(on) => patch({ on })}
-        aria-label={m.scene_editor_set_power({ name }, opts)}
-      />
-    {/if}
+  {#if caps.hasOnOff}
+    <Switch
+      checked={power}
+      class="after:inset-x-0"
+      onCheckedChange={setPower}
+      aria-label={m.scene_editor_set_power({ name }, opts)}
+    />
   {/if}
 {/if}

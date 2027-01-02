@@ -918,7 +918,6 @@
   "scene_editor_selector": "Selector",
   "scene_editor_effect": "Effect",
   "scene_editor_adjust_device": "Adjust {name}",
-  "scene_editor_power": "Power",
   "scene_editor_brightness": "Brightness",
   "scene_editor_color": "Color",
   "scene_editor_clear": "Clear",

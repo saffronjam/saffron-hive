@@ -50,7 +50,12 @@
     type SceneLightOverride,
     type ScenePreview,
   } from "$lib/scene-editable";
-  import { deviceStore, isLightControlDevice, type Device } from "$lib/stores/devices";
+  import {
+    deviceSceneCapabilities,
+    deviceStore,
+    isLightControlDevice,
+    type Device,
+  } from "$lib/stores/devices";
   import type { Clause, GroupLite, RoomLite } from "$lib/target-resolve";
   import { deviceDisplayName, deviceIcon, entityDisplayName, groupDisplayName } from "$lib/utils";
   import { randomVibeSeed } from "$lib/vibe-seed";
@@ -242,6 +247,10 @@
   const dynamicZigbeeLightIds = $derived.by(() => {
     const excluded = new Set<string>();
     for (const override of editor.overrides.values()) {
+      if (override.state?.on === false) {
+        excluded.add(override.deviceId);
+        continue;
+      }
       if (override.kind === "state") continue;
       if (
         override.kind === "effect" &&
@@ -482,20 +491,22 @@
   {@const live = mode === "live"}
   {@const included = includedIds.has(device.id)}
   {@const supporting = editor.supportingStates.get(device.id)}
-  {@const power = live ? device.state?.on : supporting?.state.on}
-  {@const complex = device.capabilities.some(
-    (c) =>
-      c.canSet &&
-      [
-        "target_temperature",
-        "hvac_mode",
-        "fan_mode",
-        "swing",
-        "brightness",
-        "color",
-        "color_temp",
-      ].includes(c.name),
-  )}
+  {@const power = live ? device.state?.on : (supporting?.state.on ?? true)}
+  {@const extraControls = supporting
+    ? device.capabilities.filter(
+        (c) =>
+          c.canSet &&
+          [
+            "target_temperature",
+            "hvac_mode",
+            "fan_mode",
+            "swing",
+            "brightness",
+            "color",
+            "color_temp",
+          ].includes(c.name),
+      )
+    : []}
   <div
     class="rounded-md px-2 py-1.5 transition-colors duration-200 hover:bg-muted/60"
     in:fade={{ delay: rowMotion.duration / 2, duration: rowMotion.duration / 2 }}
@@ -534,19 +545,14 @@
               defaultBrightness={async () =>
                 (await authoredStates([device.id], "defaults")).get(device.id)?.brightness}
             />
-          {:else if live}
-            {#if power != null}
-              <Switch
-                checked={power}
-                disabled
-                aria-label={m.scene_editor_live_power({ name }, opts)}
-              />
-            {/if}
-          {:else if !complex && power != null}
+          {:else if deviceSceneCapabilities(device).hasOnOff && power != null}
             <Switch
               class="after:inset-x-0"
               checked={power}
-              aria-label={m.scene_editor_set_power({ name }, opts)}
+              disabled={live}
+              aria-label={live
+                ? m.scene_editor_live_power({ name }, opts)
+                : m.scene_editor_set_power({ name }, opts)}
               onCheckedChange={(on) => updateSupporting(device.id, { ...supporting.state, on })}
             />
           {/if}
@@ -565,10 +571,10 @@
         {/if}
       </div>
     </div>
-    {#if included && supporting && !live && (complex || power == null)}
+    {#if included && supporting && !live && extraControls.length}
       <DeviceStateEditor
         target={null}
-        capabilities={device.capabilities}
+        capabilities={extraControls}
         value={JSON.stringify(supporting.state)}
         onchange={(payload) =>
           updateSupporting(device.id, JSON.parse(payload) as DesiredSceneState)}
@@ -739,14 +745,14 @@
 {/snippet}
 
 {#if editor.dynamicSource}
-  <div class="grid items-start gap-6 xl:grid-cols-[minmax(42rem,1fr)_minmax(30rem,32rem)]">
-    <section class="space-y-5 rounded-lg bg-card p-5 shadow-card">
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_min(42%,32rem)]">
+    <section class="min-w-0 space-y-5 rounded-lg bg-card p-4 shadow-card sm:p-5">
       <div class="flex items-start justify-between gap-3">
-        <div class="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center">
+        <div class="flex min-w-0 flex-col flex-wrap items-start gap-2 sm:flex-row sm:items-center">
           <h2 class="text-lg font-medium">
             {m.scene_editor_lighting({}, locale.messageOptions())}
           </h2>
-          <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div class="flex flex-wrap items-center gap-2">
             <HiveChip
               type="color"
               label={editor.dynamicSource.domain === "white_ambience"

@@ -520,6 +520,57 @@ describe("advanced Scene browser journeys", () => {
     await page.getByRole("button", { name: "Change Vibe" }).waitFor();
   }, 60_000);
 
+  it("uses a single power switch for each Vibe light and saves Off independently of exclusion", async () => {
+    await openCreation();
+    await page.getByRole("button", { name: /Gallery/ }).click();
+    await page.getByRole("button", { name: new RegExp(presetLabel) }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await addDrawerTarget(ROOM_NAME);
+    await addDrawerTarget(GROUP_NAME);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    const power = page.getByRole("switch", { name: "Set Bedroom Light power" });
+    const other = page.getByRole("switch", { name: "Set Living Room Light power" });
+    expect(await power.isChecked()).toBe(true);
+    expect(await other.isChecked()).toBe(true);
+    expect(await page.getByRole("button", { name: /^(On|Off)$/ }).count()).toBe(0);
+    await power.click();
+    await finishCreation("Vibe power");
+    expect(await power.isChecked()).toBe(false);
+    expect(await other.isChecked()).toBe(true);
+    const panel = page
+      .getByRole("heading", { name: "Devices", exact: true })
+      .locator("xpath=ancestor::section[1]");
+    const panelBounds = await panel.boundingBox();
+    expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.getByRole("button", { name: "Exclude Bedroom Light from scene" }).click();
+    await saveAndReopen();
+    const add = page.getByRole("button", { name: "Add Bedroom Light to scene" });
+    await add.waitFor();
+    expect(await power.count()).toBe(0);
+    await add.click();
+    expect(await power.isChecked()).toBe(false);
+    await saveAndReopen();
+    expect(await power.isChecked()).toBe(false);
+    expect(await other.isChecked()).toBe(true);
+    await publishDeviceState("Bedroom Light", { state: "ON" });
+    const commands = await subscribeMQTTCommands();
+    try {
+      await page.getByRole("button", { name: "Apply", exact: true }).click();
+      await expect
+        .poll(() =>
+          commands.messages.some(
+            (message) =>
+              message.topic === "zigbee2mqtt/Bedroom Light/set" &&
+              JSON.parse(message.payload).state === "OFF",
+          ),
+        )
+        .toBe(true);
+      await page.getByRole("button", { name: "Stop", exact: true }).click();
+    } finally {
+      await commands.cleanup();
+    }
+  }, 60_000);
+
   it("maps wizard steps onto browser back and forward history", async () => {
     await openCreation();
     await page.getByRole("button", { name: /Gallery/ }).click();

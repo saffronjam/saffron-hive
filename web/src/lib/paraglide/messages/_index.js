@@ -1774,7 +1774,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
-/** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Remove_ItemInputs */
 /** @typedef {{}} Scene_Editor_Remove_VibeInputs */
@@ -28991,21 +28990,6 @@ export const scene_editor_pace = /** @type {((inputs?: Scene_Editor_PaceInputs, 
 	if (locale === "sv") return __sv.scene_editor_pace(inputs)
 	if (locale === "ru") return __ru.scene_editor_pace(inputs)
 	return __en.scene_editor_pace(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Power" |
-*
-* @param {Scene_Editor_PowerInputs} inputs
-* @param {{ locale?: "en" | "sv" | "ru" }} options
-* @returns {LocalizedString}
-*/
-export const scene_editor_power = /** @type {((inputs?: Scene_Editor_PowerInputs, options?: { locale?: "en" | "sv" | "ru" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Scene_Editor_PowerInputs, { locale?: "en" | "sv" | "ru" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "sv") return __sv.scene_editor_power(inputs)
-	if (locale === "ru") return __ru.scene_editor_power(inputs)
-	return __en.scene_editor_power(inputs)
 });
 /**
 * | output |

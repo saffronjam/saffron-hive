@@ -896,9 +896,9 @@
               >
                 <p class="text-sm font-medium">{deviceDisplayName(device)}</p>
                 <div class="flex items-center gap-2">
-                  {#if behavior.state.on != null}<Switch
-                      checked={behavior.state.on}
-                      onclick={() => setBehaviorOn(device.id, !behavior.state.on)}
+                  {#if deviceSceneCapabilities(device).hasOnOff}<Switch
+                      checked={behavior.state.on ?? true}
+                      onCheckedChange={(on) => setBehaviorOn(device.id, on)}
                       aria-label={m.scene_create_turn_on(
                         { name: deviceDisplayName(device) },
                         locale.messageOptions(),

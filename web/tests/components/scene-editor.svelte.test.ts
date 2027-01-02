@@ -106,14 +106,76 @@ describe("scene light controls", () => {
     return { mock, onchange };
   }
 
-  it("offers a direct Off choice for unset power without a palette or a false off switch", () => {
+  it("shows inherited power as On and switches it Off with one click", () => {
     const { onchange } = renderLight(["on_off"]);
-    expect(host.textContent).not.toContain("Unchanged");
-    expect(host.querySelector('[role="switch"]')).toBeNull();
+    const power = host.querySelector<HTMLButtonElement>('[role="switch"]');
+    expect(power?.getAttribute("aria-checked")).toBe("true");
+    expect(host.querySelector('[aria-label="Off"], [aria-label="On"]')).toBeNull();
     expect(host.querySelector('[aria-label="Adjust Lamp"]')).toBeNull();
     expect(host.querySelector('[aria-label="Choose effect for Lamp"]')).toBeNull();
-    host.querySelector<HTMLButtonElement>('[aria-label="Off"]')!.click();
+    expect(onchange).not.toHaveBeenCalled();
+    power!.click();
     expect(onchange).toHaveBeenCalledWith({
+      kind: "state",
+      deviceId: "lamp",
+      state: { on: false },
+    });
+  });
+
+  it("defaults a temperature-only light to On and keeps its temperature when switching Off", () => {
+    const { onchange } = renderLight(["on_off", "color_temp"], {
+      kind: "state",
+      deviceId: "lamp",
+      state: { on: null, colorTemp: 370 },
+    });
+    const power = host.querySelector<HTMLButtonElement>('[role="switch"]');
+    expect(power?.getAttribute("aria-checked")).toBe("true");
+    power!.click();
+    expect(onchange).toHaveBeenLastCalledWith({
+      kind: "state",
+      deviceId: "lamp",
+      state: { on: false, colorTemp: 370 },
+    });
+  });
+
+  it("scales the swatch by scene brightness without darkening the picker color", () => {
+    const { onchange } = renderLight(["on_off", "color", "brightness"], {
+      kind: "state",
+      deviceId: "lamp",
+      state: { on: true, brightness: 127, color: { r: 255, g: 140, b: 44 } },
+    });
+    const swatch = host.querySelector<HTMLElement>('[aria-label="Adjust Lamp"] span')!;
+    expect(swatch.style.background).toBe("rgb(128, 70, 22)");
+    host.querySelector<HTMLButtonElement>('[role="switch"]')!.click();
+    expect(onchange.mock.lastCall![0].state.color).toMatchObject({ r: 255, g: 140, b: 44 });
+  });
+
+  it("dims a warm white swatch even when the light has no power control", () => {
+    renderLight(["color_temp", "brightness"], {
+      kind: "state",
+      deviceId: "lamp",
+      state: { brightness: 127, colorTemp: 500 },
+    });
+    expect(host.querySelector('[role="switch"]')).toBeNull();
+    const swatch = host.querySelector<HTMLElement>('[aria-label="Adjust Lamp"] span')!;
+    expect(swatch.style.background).toBe("rgb(128, 69, 7)");
+  });
+
+  it("clears the appearance without changing scene power or removing the light", () => {
+    const { onchange } = renderLight(["on_off", "color_temp", "brightness"], {
+      kind: "state",
+      deviceId: "lamp",
+      state: { on: false, brightness: 128, colorTemp: 370 },
+    });
+    host.querySelector<HTMLButtonElement>('[aria-label="Adjust Lamp"]')!.click();
+    flushSync();
+    const picker = document.querySelector("[data-popover-content]")!;
+    expect(picker.textContent).not.toContain("Power");
+    const clear = Array.from(picker.querySelectorAll("button")).find(
+      (button) => button.textContent?.trim() === "Clear",
+    );
+    clear!.click();
+    expect(onchange).toHaveBeenLastCalledWith({
       kind: "state",
       deviceId: "lamp",
       state: { on: false },
@@ -162,11 +224,29 @@ describe("scene light controls", () => {
         kind: "native_effect",
         deviceId: "lamp",
         nativeEffectName: "blink",
+        state: { on: false },
       });
     } finally {
       effectsStore.stop();
       effectsStore.clear();
     }
+  });
+
+  it("can turn off a selected effect without losing it", () => {
+    const { onchange } = renderLight(["on_off"], {
+      kind: "native_effect",
+      deviceId: "lamp",
+      nativeEffectName: "blink",
+    });
+    const power = host.querySelector<HTMLButtonElement>('[role="switch"]');
+    expect(power?.getAttribute("aria-checked")).toBe("true");
+    power!.click();
+    expect(onchange).toHaveBeenLastCalledWith({
+      kind: "native_effect",
+      deviceId: "lamp",
+      nativeEffectName: "blink",
+      state: { on: false },
+    });
   });
 
   it("edits zones and effects inside the picker without sending any live commands", async () => {
@@ -211,6 +291,7 @@ describe("scene light controls", () => {
         kind: "effect",
         deviceId: "lamp",
         effectId: "lake",
+        state: { on: false },
       });
       expect(mock.mutations).toHaveLength(0);
     } finally {

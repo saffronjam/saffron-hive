@@ -1772,7 +1772,6 @@
 /** @typedef {{}} Scene_Editor_Output_OverloadedInputs */
 /** @typedef {{ duration: NonNullable<unknown> }} Scene_Editor_Output_Too_FastInputs */
 /** @typedef {{}} Scene_Editor_PaceInputs */
-/** @typedef {{}} Scene_Editor_PowerInputs */
 /** @typedef {{}} Scene_Editor_RemoveInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Scene_Editor_Remove_ItemInputs */
 /** @typedef {{}} Scene_Editor_Remove_VibeInputs */
@@ -9674,10 +9673,6 @@ export const scene_editor_output_too_fast = /** @type {(inputs: Scene_Editor_Out
 
 export const scene_editor_pace = /** @type {(inputs: Scene_Editor_PaceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Цикл`)
-};
-
-export const scene_editor_power = /** @type {(inputs: Scene_Editor_PowerInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Питание`)
 };
 
 export const scene_editor_remove = /** @type {(inputs: Scene_Editor_RemoveInputs) => LocalizedString} */ () => {

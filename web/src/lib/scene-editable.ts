@@ -82,8 +82,13 @@ type StoredDynamicLighting = Omit<
 
 export type SceneLightOverride =
   | { kind: "state"; deviceId: string; state: DesiredSceneState }
-  | { kind: "effect"; deviceId: string; effectId: string }
-  | { kind: "native_effect"; deviceId: string; nativeEffectName: string };
+  | { kind: "effect"; deviceId: string; effectId: string; state?: { on: boolean } | null }
+  | {
+      kind: "native_effect";
+      deviceId: string;
+      nativeEffectName: string;
+      state?: { on: boolean } | null;
+    };
 
 export interface SceneSupportingState {
   deviceId: string;
@@ -396,14 +401,17 @@ export function editorDefinitionInput(state: EditorState): SceneDefinitionInput 
         state: sceneStateInput(override.state),
       };
     }
+    const power = override.state ? { state: { on: override.state.on } } : {};
     if (override.kind === "effect") {
       return {
+        ...power,
         deviceId: override.deviceId,
         kind: SceneLightOverrideKind.Effect,
         effectId: override.effectId,
       };
     }
     return {
+      ...power,
       deviceId: override.deviceId,
       kind: SceneLightOverrideKind.NativeEffect,
       nativeEffectName: override.nativeEffectName,

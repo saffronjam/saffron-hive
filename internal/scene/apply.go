@@ -189,6 +189,14 @@ func buildApplyPlan(
 		if !targeted[override.DeviceID] {
 			continue
 		}
+		if override.Off() {
+			off := commandFromDesired(stateReader, override.DeviceID, store.DesiredState{On: override.State.On})
+			if off.On != nil {
+				commands[override.DeviceID] = off
+				plan.DynamicDeviceIDs = deleteDeviceID(plan.DynamicDeviceIDs, override.DeviceID)
+				continue
+			}
+		}
 		switch override.Kind {
 		case store.SceneLightOverrideState:
 			commands[override.DeviceID] = mergeCommand(commands[override.DeviceID], commandFromDesired(stateReader, override.DeviceID, *override.State))
@@ -232,6 +240,11 @@ func buildApplyPlan(
 		command := commands[id]
 		if isEmptyCommand(command) {
 			continue
+		}
+		if command.On == nil {
+			if target, ok := stateReader.GetDevice(id); ok && hasWritableCapability(target, device.CapOnOff) {
+				command.On = device.Ptr(true)
+			}
 		}
 		command.Origin = origin
 		plan.Commands = append(plan.Commands, command)

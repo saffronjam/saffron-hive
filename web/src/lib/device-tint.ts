@@ -103,6 +103,13 @@ export function miredToRgb(mired: number): RGB {
   return kelvinToRgb(1e6 / clamped);
 }
 
+export function sceneLightSwatch(state: TintInput): string | null {
+  const color = state.color ?? (state.colorTemp != null ? miredToRgb(state.colorTemp) : null);
+  if (!color) return null;
+  const scale = clamp01((state.brightness ?? BRIGHTNESS_MAX) / BRIGHTNESS_MAX);
+  return toCss(lerpRgb({ r: 0, g: 0, b: 0 }, color, scale));
+}
+
 /**
  * The heat ramp's stops, in Celsius. Cold reads deep blue, comfortable reads
  * green, warm runs yellow to red — the vocabulary of a heat map rather than of
