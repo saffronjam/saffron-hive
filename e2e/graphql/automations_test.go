@@ -942,13 +942,41 @@ func TestAutomations_ActivateScene(t *testing.T) {
 			if err := json.Unmarshal(msg.Payload, &payload); err != nil {
 				return false
 			}
-			return payload["state"] == "OFF" && payload["brightness"] == float64(37)
+			if payload["state"] != "OFF" {
+				return false
+			}
+			if _, sent := payload["brightness"]; sent {
+				t.Fatalf("off command sent the saved brightness: %s", msg.Payload)
+			}
+			return true
 		default:
 			return false
 		}
 	})
 	if !ok {
 		t.Fatal("timed out waiting for activated scene command")
+	}
+
+	data, err := graphqlQuery(`query($id: ID!) {
+		scene(id: $id) { lighting { overrides { state { brightness } } } }
+	}`, map[string]any{"id": sceneID})
+	if err != nil {
+		t.Fatalf("read activated scene: %v", err)
+	}
+	var result struct {
+		Scene struct {
+			Lighting struct {
+				Overrides []struct {
+					State struct{ Brightness int }
+				}
+			}
+		}
+	}
+	if err := json.Unmarshal(data, &result); err != nil {
+		t.Fatalf("decode activated scene: %v", err)
+	}
+	if overrides := result.Scene.Lighting.Overrides; len(overrides) != 1 || overrides[0].State.Brightness != 37 {
+		t.Fatalf("expected saved brightness 37, got %+v", overrides)
 	}
 }
 
