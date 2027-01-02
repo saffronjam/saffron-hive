@@ -549,6 +549,6 @@
   auth.isAuthenticated() &&
   !auth.isGuest() &&
   !PUBLIC_ROUTES.some((r) => $page.url.pathname.startsWith(r))
-    ? "calc(64px + env(safe-area-inset-bottom, 0px) + 16px)"
+    ? { bottom: "calc(64px + env(safe-area-inset-bottom, 0px) + 16px)" }
     : "16px"}
 />
